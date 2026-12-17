@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The name stays in English in every language of the interface. -->
+    <string name="app_name" translatable="false">That’s The Number</string>
+
+    <!-- The placeholder start page. Written in sentence case: the page draws the capitals. -->
+    <string name="start_status">In the making</string>
+</resources>

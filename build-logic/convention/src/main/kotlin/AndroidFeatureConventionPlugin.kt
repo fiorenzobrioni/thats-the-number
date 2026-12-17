@@ -1,0 +1,31 @@
+import com.callbackdev.thatsthenumber.buildlogic.library
+import com.callbackdev.thatsthenumber.buildlogic.libs
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.kotlin.dsl.dependencies
+
+/**
+ * A `feature:*` module: an Android library with Compose and Hilt, wired to the core modules.
+ * Features depend on `core:*` and never on each other.
+ */
+class AndroidFeatureConventionPlugin : Plugin<Project> {
+    override fun apply(target: Project) {
+        with(target) {
+            pluginManager.apply("thatsthenumber.android.library")
+            pluginManager.apply("thatsthenumber.android.compose")
+            pluginManager.apply("thatsthenumber.android.hilt")
+
+            dependencies {
+                add("implementation", project(":core:model"))
+                add("implementation", project(":core:domain"))
+                add("implementation", project(":core:data"))
+                add("implementation", project(":core:designsystem"))
+                add("testImplementation", project(":core:testing"))
+
+                add("implementation", libs.library("androidx-hilt-lifecycle-viewmodel-compose"))
+                add("implementation", libs.library("androidx-lifecycle-runtime-compose"))
+                add("implementation", libs.library("androidx-lifecycle-viewmodel-compose"))
+            }
+        }
+    }
+}

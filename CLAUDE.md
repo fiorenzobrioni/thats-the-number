@@ -1,0 +1,143 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in
+this repository.
+
+## What this repository is
+
+**That's The Number** is a private, offline Android app (Kotlin / Jetpack Compose Material 3): a set
+of number games, the counterpart of **That's The Word**. No account, no ads, no tracking, no internet
+permission at all. It belongs to a small family of single-purpose apps by callbackdev, with
+**Chiaro** (weather), **Passo** (step counter), **Tempo** (clock and agenda), **Tetto** (budget),
+**Saldo** (finance) and That's The Word: same developer identity, same build and release setup, same
+visual language.
+
+**State (17 Dec 2026): the foundations only.** The build, the design system, CI, the signing and a
+placeholder start page. **The games are not decided**: there is no `VISION.md` and no `PLANNING.md`
+yet, the owner is still working on the idea. Never invent a game, a rule or an answer the owner has
+not given. When the two documents come they are the source of truth, kept as the family's (the vision
+says what the product is, the plan has the phases and the log of decisions): update this file then.
+
+Until then, what has been decided is in `docs/adr/`. Still open: the games themselves, the launcher
+mark and the app's colour (both placeholders), whether Spanish stays among the interface's languages
+(ADR 0001).
+
+## Build and commands
+
+Stack: Kotlin 2.4 (compiled by AGP 9's built-in Kotlin), Compose Material 3, Hilt; Gradle 9.9 /
+AGP 9.5, version catalog in `gradle/libs.versions.toml`, convention plugins in `build-logic/`. Room
+(KSP), DataStore, Navigation 3 and kotlinx.serialization are in the catalog, not used yet.
+Package/applicationId: `com.callbackdev.thatsthenumber`. minSdk 34, compile/targetSdk 37. Java 21.
+
+- Build debug APK: `./gradlew :app:assembleDebug` (output: `app/build/outputs/apk/debug/app-debug.apk`)
+- All unit tests: `./gradlew test`
+- One module: `./gradlew :core:designsystem:test`; one class: `--tests "com.callbackdev.thatsthenumber.core.designsystem.ContrastTest"`
+- Lint (every module, via `checkDependencies`): `./gradlew :app:lintDebug`
+- Format: `./gradlew spotlessApply` (CI runs `spotlessCheck`; rules in `.editorconfig`)
+- Forbidden-permission check on the merged manifests: `./gradlew :app:checkForbiddenPermissions`
+- Installable minified build: `./gradlew :app:assembleRelease -PsignReleaseWithDebugKey`
+- **KSP runs one at a time** (`kspOneAtATime` in `build-logic`): two KSP2 runs side by side can write
+  nothing for a class, with no error. After each run `KspOutputCheck` fails the build if a Hilt or
+  Room class has no generated code: a new kind of generated class adds its annotation there.
+- On a machine with no system JDK, prepend `JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"`;
+  the SDK's path goes in `local.properties` (not committed) or `ANDROID_HOME`.
+- **Maven Central answers HTTP 429** (it happens in the Claude Code cloud sandbox): add
+  `--init-script gradle/google-maven-mirror.init.gradle.kts` to any command. The workflows do it
+  already.
+
+**Convention plugins** (`build-logic/convention`): `thatsthenumber.android.application`,
+`.android.library`, `.android.compose`, `.android.feature`, `.android.hilt`, `.android.room`,
+`.jvm.library`. SDK levels and the Java version live in `ThatsTheNumber.kt`; a module's own build file
+only says what is specific to it. The feature plugin expects `:core:domain` and `:core:data`, which
+join the build before the first feature.
+
+**Version**: `thatsthenumber.versionName` in `gradle.properties` is the only place it is written;
+`versionCode` is derived (major * 10000 + minor * 100 + patch). `release.yml` refuses a tag that does
+not match it.
+
+## Modules
+
+| Module | Kind | Holds |
+|---|---|---|
+| `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums |
+| `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `heroNumber`), shapes, motion, page gutter (`PageWidth.kt`) |
+| `:core:testing` | Android library, test-only | `assertAccessible()` (labels, 48dp touch targets, no text cut), `walkPage()` and `writeScreenshot()`, shared as `testImplementation` |
+| `:app` | application | `Application`, `MainActivity`, the shell with the placeholder page, DI entry points |
+
+To come with their first code, as in the family: `:core:domain` (pure Kotlin, all the game logic, with
+its tests), `:core:data` (Room, DataStore, repositories), `:feature:*`. Pure modules stay pure: a class
+there that needs a `Context` is in the wrong module. Features depend on `core:*`, never on each other.
+
+## Invariants (non-negotiable)
+
+- **Never add a forbidden permission**: the list is `ForbiddenPermissionPatterns` in
+  `ForbiddenPermissions.kt` (network, location, exact alarms, battery exemptions, advertising id,
+  camera, microphone, SMS, contacts, accounts, calendar, phone state, storage, installed apps,
+  sensors). The build fails on the merged manifest; a library that adds one is removed or patched with
+  `tools:node="remove"`. Files go through the Storage Access Framework, sharing through the share sheet.
+- **No ads, no analytics, no accounts, no Play Services, no proprietary library**, and nothing that
+  phones home.
+- **Battery first**: no service, no polling, no wakelocks, no exact alarms, no periodic workers.
+- **Backup is an allowlist** (`app/src/main/res/xml/data_extraction_rules.xml`): the database and the
+  settings file, nothing else. A database or settings file with another name must be named there.
+- **Every user-facing string is a resource, in English, Italian and Spanish** (`values/`,
+  `values-it/`, `values-es/`), with plurals where counts appear, each written in its language, never
+  translated word for word. The name stays *That's The Number* in every language
+  (`translatable="false"`). Capitals are drawn (`uppercase(locale)`), never written in a string.
+  Numbers and dates are formatted with the locale's own patterns.
+- **The database is a contract**, from the day there is one: the Room schema is exported and
+  committed, every migration has a test, never `fallbackToDestructiveMigration`.
+- **No new third-party dependency without approval**, and its license must be GPL-3.0-compatible
+  (Apache-2.0, MIT, BSD).
+
+## Code style
+
+Kotlin official style (ktlint `intellij_idea` via Spotless), no `!!`, `Flow` over `LiveData`,
+immutable UI state, MVVM with unidirectional data flow. Code and documentation in English. Comments
+explain *why*, not what.
+
+## Design
+
+The family's visual language (`docs/adr/0002-design-language.md`), held as roles (color, type, shape)
+in `:core:designsystem`, never as hexes inside a composable; `theme/Scheme.kt` is generated, never
+hand-edited. Every animation collapses to a fade under reduced motion and never gates information.
+Nothing is said by colour alone. No dead tab, and no button drawn before it does something.
+
+**Accessibility and foldables**, from the start: a screen's tests call `assertAccessible()` on what
+they draw, and walk the page at twice the text size and on an open foldable (`walkPage()`, which also
+wants a heading on the first screen); text inks are pinned at 4.5:1 by `ContrastTest`. A page leaves
+`pageGutter()` on each side. The UI tests write screenshots to each module's `build/screenshots`: look
+at them after changing a screen, before committing.
+
+## The family in the code
+
+The sister apps are named **only** in the root `README.md` and in the project's documents (the ADRs,
+this file): never in a string the app shows, and never in the code, comments and tests included.
+
+## Signing and CI
+
+- **Debug signing**: `keystore/debug.keystore` is intentionally committed (alias
+  `thatsthenumber-debug`, passwords `android`) so debug APKs from CI and any machine share one
+  signature. Do not regenerate it. Debug builds and the debug-signed release carry a crash page
+  (`app/src/crashpage`), never a release signed with the release key.
+- **Release signing**: the real keystore lives OUTSIDE the repo; the `release` signingConfig is created
+  only when the four `THATSTHENUMBER_KEYSTORE*` / `THATSTHENUMBER_KEY_*` properties are all set (from
+  `~/.gradle/gradle.properties` locally, from `ORG_GRADLE_PROJECT_*` env vars in CI). In CI they come
+  from the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`
+  (the family's names). Never commit the real key, never regenerate it.
+- **The release key's SHA-256 fingerprint** is
+  `F4:6A:02:61:87:E0:51:58:B6:D9:E1:5F:CE:EC:9A:D7:31:A4:93:36:E4:83:08:10:30:E6:7A:A7:3A:60:4D:69`:
+  published in `keystore/README.md` and the root README, pinned in `release.yml`, which refuses an
+  APK signed by any other key.
+- **CI** (`android-ci.yml`, pull requests and pushes to `main`): formatting, forbidden permissions,
+  unit tests and lint run *before* the APKs. **Release** (`release.yml`, on `v*` tags; by hand it is a
+  rehearsal that publishes nothing): the same gates, then the signed APK, its SHA-256 and the R8
+  mapping on a GitHub Release, with the body taken from the tag's `CHANGELOG.md` section (write it
+  before tagging).
+
+## Writing `README.md` (root file only)
+
+**No em dashes (`—`) or en dashes (`–`) in the root `README.md`.** Rewrite the sentence rather
+than swapping in a hyphen: use a colon when the clause explains, a full stop when the thoughts
+are separate, parentheses for an aside. Same house style as the family, deliberately scoped to
+that one file: every other file keeps normal punctuation.

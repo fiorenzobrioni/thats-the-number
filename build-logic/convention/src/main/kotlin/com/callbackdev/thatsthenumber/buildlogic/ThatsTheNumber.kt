@@ -1,0 +1,38 @@
+package com.callbackdev.thatsthenumber.buildlogic
+
+import org.gradle.api.JavaVersion
+import org.gradle.api.Project
+import org.gradle.api.artifacts.VersionCatalog
+import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.kotlin.dsl.getByType
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+/**
+ * The platform levels, in one place.
+ *
+ * minSdk 34 (Android 14): the per-app language picker, themed icons and predictive back are all
+ * native, so no legacy code path exists anywhere in the app. 37 is Android 17.
+ */
+object ThatsTheNumberSdk {
+    const val MIN = 34
+    const val TARGET = 37
+    const val COMPILE = 37
+
+    /**
+     * The platform's minor level: 37.2, the newest stable one (Dec 2026). Compose 1.13 asks
+     * for 37.1 at least. A target has no minor: [TARGET] stays the whole number.
+     */
+    const val COMPILE_MINOR = 2
+}
+
+/**
+ * Java 21 everywhere, set as source/target levels rather than through a Gradle toolchain: a toolchain would make every build look for, or download, a separate
+ * JDK 21, when the JDK running Gradle (Android Studio's own, or CI's) already is one.
+ */
+internal val ThatsTheNumberJavaVersion = JavaVersion.VERSION_21
+internal val ThatsTheNumberJvmTarget = JvmTarget.JVM_21
+
+internal val Project.libs: VersionCatalog
+    get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
+
+internal fun VersionCatalog.library(alias: String) = findLibrary(alias).get()

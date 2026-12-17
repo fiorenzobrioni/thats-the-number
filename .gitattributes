@@ -1,0 +1,8 @@
+# The Unix launcher must keep LF on every machine: with CRLF it does not run on CI.
+gradlew text eol=lf
+*.bat text eol=crlf
+
+*.jar binary
+*.keystore binary
+*.ttf binary
+*.png binary

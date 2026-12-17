@@ -1,0 +1,76 @@
+package com.callbackdev.thatsthenumber.shell
+
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
+import com.callbackdev.thatsthenumber.core.testing.assertAccessible
+import com.callbackdev.thatsthenumber.core.testing.walkPage
+import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** The placeholder start page, in the three languages, both themes and the sizes every page is held to. */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "en-rGB-w411dp-h891dp-xxhdpi")
+class StartPageTest {
+    @get:Rule val compose = createComposeRule()
+
+    private fun draw(dark: Boolean = false) {
+        compose.setContent { ThatsTheNumberTheme(darkTheme = dark) { ThatsTheNumberRoot() } }
+    }
+
+    @Test
+    fun `says the name, and that the game is being made`() {
+        draw()
+        compose.onNodeWithContentDescription("That’s The Number").assertIsDisplayed()
+        compose.onNodeWithContentDescription("In the making").assertIsDisplayed()
+        // The capitals are drawn: TalkBack gets the words.
+        compose.onAllNodesWithText("THAT’S THE NUMBER").assertCountEquals(0)
+        compose.assertAccessible()
+        compose.writeScreenshot("start")
+    }
+
+    @Test
+    fun `dark`() {
+        draw(dark = true)
+        compose.writeScreenshot("start-dark")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `in Italian`() {
+        draw()
+        compose.onNodeWithContentDescription("That’s The Number").assertIsDisplayed()
+        compose.onNodeWithContentDescription("In lavorazione").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
+    fun `in Spanish`() {
+        draw()
+        compose.onNodeWithContentDescription("En preparación").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h640dp-xhdpi", fontScale = 2f)
+    fun `on a small phone at twice the text size`() {
+        draw()
+        compose.walkPage(hasTestTag(ShellTags.PAGE), "start-large-text")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w841dp-h701dp-xxhdpi")
+    fun `on an open foldable`() {
+        draw()
+        compose.walkPage(hasTestTag(ShellTags.PAGE), "start-foldable")
+    }
+}

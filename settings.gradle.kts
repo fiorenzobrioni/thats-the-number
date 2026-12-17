@@ -1,0 +1,33 @@
+pluginManagement {
+    // The convention plugins: every module's Android, Kotlin, Compose, Hilt
+    // and Room setup is written once, in build-logic/, and applied by id.
+    includeBuild("build-logic")
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "thats-the-number"
+
+// core:model (and core:domain, when it comes) are pure Kotlin/JVM; feature modules depend on core:*,
+// never on each other; :app wires everything together. A module joins here with its first code.
+include(":app")
+include(":core:model")
+include(":core:designsystem")
+include(":core:testing")
