@@ -15,6 +15,9 @@ import java.time.LocalDate
  * before the first daily gives none, and a game already begun keeps the date it was begun for.
  */
 class DailyCalendar(private val clock: Clock) {
+    /** The instant it is now: when a game is begun, when it ends. */
+    fun now(): Instant = Instant.now(clock)
+
     /** The local date now. */
     fun today(): LocalDate = LocalDate.now(clock)
 

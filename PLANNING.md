@@ -20,8 +20,8 @@
 - **Released**: nothing yet.
 - **Done**: Phase 0, the foundations (17 Dec 2026, ADR 0001 and 0002): the build, the design system, CI, the debug key and the release key (pinned), a placeholder start page in three languages.
 - **Planned**: the vision and this plan (18 Dec 2026), from the proposal the owner approved whole, with Slide's summit and the Lattice confirmed the same day. Everything in the vision is planned, a phase and a version at a time, from 1.0.0 to 1.90.0 (§11). The version is 0.1.0.
-- **Under way**: Phase 1, a daily played (1.0.0). Steps 1 and 2 of five are done (18 Dec 2026): the engine, `:core:domain`, and the tile with its marks, chosen by the owner on the board (§7.2); nothing of them is on a page yet.
-- **Next**: Phase 1's step 3, the data (§11). Phases 2 to 9 open with their planning session.
+- **Under way**: Phase 1, a daily played (1.0.0). Steps 1, 2 and 3 of five are done (18 Dec 2026): the engine, `:core:domain`; the tile with its marks, chosen by the owner on the board (§7.2); the data, `:core:data`, where a game is kept row by row and taken up (§5). Nothing of them is on a page yet.
+- **Next**: Phase 1's step 4, the page (§11). Phases 2 to 9 open with their planning session.
 
 ---
 
@@ -231,7 +231,7 @@ What follows from it:
 
 ### `:core:model` (pure)
 
-`Script`, `Mark` (`RIGHT`, `ELSEWHERE`, `ABSENT`), `Family`, `GameMode`, `GameSetup`, `GameState`, `GameStatus`, `Refusal`; later `Level`, `HintKind`, a number's facts, the notebook's entry, `Milestone`. The appearance's enums are there already.
+`Script`, `Mark` (`RIGHT`, `ELSEWHERE`, `ABSENT`), `Family`, `GameMode`, `GameSetup`, `GameState`, `GameStatus`, `Refusal`, `UserSettings`; later `Level`, `HintKind`, a number's facts, the notebook's entry, `Milestone`. The appearance's enums are there already.
 
 ### Room (`ThatsTheNumberDatabase`, file `thatsthenumber.db`, the name the backup's allowlist already carries; version 1 with Phase 1)
 
@@ -242,11 +242,13 @@ What follows from it:
 
 The columns that Phase 1 does not yet write (`level`, `hard`, `practice`) are in version 1 all the same: they are the daily's own, and a migration for each would buy nothing. The notebook and the milestones are Phase 3's tables, Slide's and the Lattice's their own phases': each with its migration and its test.
 
-`GameRepository` saves a game after every row in one transaction (the row, and the status when it ends) and gives a script's game of a date as a `Flow`; a game is taken up by replaying its rows through `Game.play`.
+`GameRepository` saves a game after every row in one transaction (the row, and the status when it ends) and gives a script's game of a date as a `Flow`; a game is taken up by replaying its rows through `Game.resume` (§4.3), which does not ask a saved row again whether it is well written. A script's counted game of a date is begun once, whoever asks (`dailyGame`), for a date from the first daily to today and never for one to come; one already begun is given back whatever the clock says now.
+
+**The names on disk** are written out one by one (`Stored`, pinned by `StoredTest`) and are never an enum's own name, so that a name changed in the code changes nothing a phone has saved: a script is `factors`, `digits` or `numerals`; a mode `daily`; a status `playing`, `won` or `lost`; a family `multiples_of_9`, `multiples_of_11`, `multiples_of_7`, `triangular`, `squares`, `multiples_of_13` or `primes`; a row's kind `attempt`. A row's tiles are the engine's own (a prime, a digit, a numeral's letter by its place in `IVXLCDM`), in Factors in the ascending order they were played in. `started_at` and `finished_at` are milliseconds from the epoch. A game written with a name this version does not know, or with rows that cannot be its own, is an error and never a game made up.
 
 ### DataStore (Preferences), file `settings` (already in the allowlist)
 
-Phase 1: the appearance (theme, dress, typeface), which the theme reads today from its defaults. The levels, Hard, sound, touch, motion and the lens come with their phases.
+Phase 1: the appearance (theme, dress, typeface), which the theme reads today from its defaults: the keys `theme` (`system`, `light`, `dark`), `palette` (`paper`, `vivid`) and `font` (`google_sans`, `inter`, `system`), read by `SettingsRepository` into `UserSettings`, whose defaults are the phone's light or dark, the vivid dress and Google Sans. A setting is never a reason to stop: a name this version does not know reads as its default, and a file that is no settings file any more is replaced by an empty one. The levels, Hard, sound, touch, motion and the lens come with their phases.
 
 ### Backup
 
@@ -451,7 +453,7 @@ Planned to the detail a session builds from (§15, 18 Dec 2026, «Phase 1 in det
 
 - [x] **Step 1, the engine** (18 Dec 2026, §15). `:core:model` and `:core:domain` join the build. The three scripts with `Roman` and `Family` (§4.1), the feedback (§4.2), `Game` (§4.3), `SeededRandom`, the pools, the orders and `Dailies` (§4.6, §6.1). Every value `tools/reference/daily.py` prints is pinned in a test; every case of §4.12 that is the daily's is named in one; every numeral from 1 to 3999 is written and read back; every member of every family is accepted and its two neighbours refused. No Android in either module.
 - [x] **Step 2, the board** (18 Dec 2026, §15). The feedback, the tile and the row's value drawn (§7.2), as a page of pictures made from Compose previews of the real tiles, with the three proposals side by side. **The owner chooses**; the choice is recorded in §15, the colours enter `:core:designsystem` with `ContrastTest`'s pairs, and §7.2 is rewritten as what was chosen.
-- [ ] **Step 3, the data.** `:core:data` joins the build: `ThatsTheNumberDatabase` version 1 with its schema exported (§5), `GameRepository`, `SettingsRepository`, the injected clock and zone, the ticker that says when the day changes. Tested on Robolectric: a game saved row by row and read back, the unique index, a game taken up after the process is gone.
+- [x] **Step 3, the data** (18 Dec 2026, §15). `:core:data` joins the build: `ThatsTheNumberDatabase` version 1 with its schema exported (§5), `GameRepository`, `SettingsRepository`, the injected clock and zone, the ticker that says when the day changes. Tested on Robolectric: a game saved row by row and read back, the unique index, a game taken up after the process is gone.
 - [ ] **Step 4, the page.** The shell on Navigation 3 with the provisional start page (§7.9); `:feature:game` (§7.3): the grid, the three keyboards with their marks, the hidden sentence, the row's value, the refusals' line, the first end card (§7.4); the strings of §7.8 in the three languages, read again in each. UI tests from states with `assertAccessible()` and `walkPage()`; the screenshots looked at.
 - [ ] **Step 5, the hand.** The motion of §7.5 with the reduced motion's fades, the haptics of §7.6, TalkBack's sentences of §7.7 with their tests. The measures of §4.9 taken again on the engine's own pools. `thatsthenumber.versionName` to 1.0.0 and the version's `CHANGELOG.md` section.
 
@@ -532,7 +534,7 @@ Not scheduled.
 - **Whole pools, not samples**: a pool is small enough to be walked whole in a test (every numeral read back, every shipped grid solved, every family member accepted and its neighbours refused).
 - **Frozen things are pinned**: the orders, the grids and the problems by checksum; the seeded generator by its first values; the daily against `tools/reference/daily.py`.
 - **Pages from states**, with `assertAccessible()`, `walkPage()` and their screenshots.
-- **Migrations**, each with its test, from the first.
+- **Migrations**, each with its test, from the first. `SchemaTest` pins every version's identity hash as it was committed, asks the code for its own, and opens the first release's file, with a game in it, through the builder the app uses: Room's helper holds a file to the exported schemas and never to the code, and Room writes the current version's schema anew at every build.
 
 ## 13. Working with Claude Code
 
@@ -654,3 +656,18 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - **One thing found, and decided by the plan's words**: the twin's tile gives its corner to the layer in pixels, so its shape changes with the screen's density. `GameTileTest` found it (a "round" 56 dp tile was not a circle). Here the corner is a share of the side, as §7.2 says, and the board's pictures of the large tiles showed the twin's slip; the owner was told with a picture of both, and answered (Open 15): "La correzione delle tessere da fare anche sull'app gemella la tengo presente e appena ho una pausa sugli sviluppi dell'app gemella la facciamo." This game stays as §7.2 says.
 - **Not kept in the code**: the board's generator and the two proposals not chosen. The measure stays in `tools/measure/`, since §7.2 quotes it.
 - **Left to step 4**, noted here so that it is found: the value's column was drawn at the text's own size, and at twice the text size it would be twice as wide; whether the value is sized by the tile, as a symbol is, is the page's to settle with `walkPage()`.
+
+### 18 Dec 2026 — Phase 1, step 3: the data (owner: "Ho mergiato le due PR, procedi con il passo 3")
+
+- **Built**: `:core:data` joins the build, and `:app` depends on it. `db/`: `ThatsTheNumberDatabase` version 1, file `thatsthenumber.db`, with `GameEntity`, `RowEntity` and `GameDao`; its schema is exported and committed (`core/data/schemas/`). `GameRepository`: a script's counted game of a date begun once (`dailyGame`), a game as a `Flow` by its id or by its script and date, a day's games by their script for the start page, `save` after every row. `SettingsRepository` on the `settings` file, with `UserSettings` in `:core:model`. `DayTicker`, today's date and the next when it begins, on `DailyCalendar.untilNextDay()`: one wait until midnight, only while collected. `DataModule` (Hilt): the database, the settings' store, the phone's clock and a `DailyCalendar`, the last two made anew at every read so that a zone crossed is seen. Nothing of it is on a page: the app is as it was.
+- **Tested**, 36 tests in `:core:data` on Robolectric, two in `:app` and one more of the calendar's (217 in all): a daily saved row by row and read back to its end, in the three scripts, with the rows as the phone holds them; a game that ends missed; one counted game a script a date, asked twelve times at once, and the unique index itself (a second counted game refused, a replay and another date let be); a game taken up from the file alone, the database closed and opened anew; a game begun before midnight finished after it, and the new day's own; the date a game is started on in the zone the phone is in; no game begun for a day to come or before the first daily; the clock set back; a game keeping the number it was begun with when the order gives another; saving twice; a state that is not the game's own; the rows going with their game; the two flows; a game that cannot be one. The settings: the defaults, what is chosen found again by an app opened anew, the file's keys and names, an unknown name, a broken file. The ticker at midnight, on the 23-hour day the clocks go forward, and collected again after two days. `BackupRulesTest` in `:app` reads `data_extraction_rules.xml` and holds its lines to the names the code gives its two files.
+- **Nothing recorded was changed.** What the plan left to the step that builds, written here so that the next steps find it:
+  - **The names on disk** (§5, now written there): lower case, written out in `Stored`, never an enum's name; the settings' keys `theme`, `palette`, `font`. They are a contract from 1.0.0 with the schema, and `StoredTest` pins each: a test that fails there is not corrected to pass.
+  - **`started_at` and `finished_at` are milliseconds from the epoch**; Phase 1 writes `level` as NULL, `hard` as 0 and `practice` as 0.
+  - **`dailyGame` begins a game for any date from the first daily to today**, not for today alone: a page still showing yesterday at 00:00:01 must not fail, and `started_on` beside `daily_date` says a game was begun late. What a game begun late counts for is the streak's and the archive's rule, Phase 2's to plan (§4.8); nothing in Phase 1 reaches a past date except a game already begun.
+  - **`save` takes the game played on, and refuses anything else**: another setup, other first rows than the ones kept, a state from before the last row kept. It writes only the rows not kept yet, so saving twice changes nothing, and `finished_at` is written once.
+  - **`DailyCalendar.now()`** joins the calendar in `:core:domain`: the repository reads the instant a game begins and ends through the one class that reads the time.
+  - **The schema's test is not Room's helper alone.** The helper compares a file with the exported schemas, never with the code, and Room rewrites the current version's schema at every build: an entity changed with no new version passed in silence. `SchemaTest` pins each version's hash, asks the code for its own and opens version 1's file with the app's builder; both slips were tried and are caught. The Room convention now puts the schemas' copy before the tests' assets (they raced, and a test read the schemas of the build before).
+  - **Room's helper asked for a database by name fails on Windows** (it takes the name from the path by its `/`): it is given the file and a driver instead, the same framework SQLite. The twin's schema test, written by name, fails the same way on the owner's machine and passes in CI; told to the owner, the twin's to correct in its own repository.
+- **Left to step 4**, noted here so that it is found: the shell gives `SettingsRepository`'s settings to the theme (nothing in Phase 1 writes them, so the app looks as it does); the start page collects `DayTicker` and `GameRepository.dailies(date)` in its lifecycle; Hilt has checked `DataModule`'s own bindings, and the repositories' are checked the day a view model asks for one.
+- **Left for a phone**: the backup's allowlist tried with `bmgr`, now that the two files exist.

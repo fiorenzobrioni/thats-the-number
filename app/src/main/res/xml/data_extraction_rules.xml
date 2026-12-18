@@ -7,8 +7,8 @@
   - `files/datastore/settings.preferences_pb`: what the player chose.
 
   Left out by not being named: caches and `no_backup`. Written with the foundations, before those
-  files exist, so that no build ever carries more than this; to be checked with `bmgr` on a device
-  when the database arrives.
+  files existed, so that no build ever carries more than this. `BackupRulesTest` holds these lines
+  to the names the code gives its two files; still to be checked with `bmgr` on a device.
 
   The same list twice on purpose: `<cloud-backup>` is the copy Android sends to Google Drive,
   end-to-end encrypted with the phone's PIN, pattern or password since Android 9, and only if the

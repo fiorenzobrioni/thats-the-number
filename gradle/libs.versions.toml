@@ -1,8 +1,8 @@
 # That's The Number's dependency graph, one place. Every version is the latest STABLE at the time
 # it was written: no alpha, beta or rc unless something needs one and says why.
 # Every library must carry a GPL-3.0-compatible license (Apache-2.0, MIT, BSD); a new one
-# needs approval before it lands here (CLAUDE.md). Room, DataStore, Navigation 3 and serialization
-# are the stack chosen with the foundations: no module uses them yet.
+# needs approval before it lands here (CLAUDE.md). Navigation 3 and serialization are the stack
+# chosen with the foundations: no module uses them yet.
 [versions]
 agp = "9.5.3"
 # AGP 9 compiles Kotlin itself ("built-in Kotlin"). The compose and serialization compiler

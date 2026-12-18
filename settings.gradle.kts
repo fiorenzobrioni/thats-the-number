@@ -30,5 +30,6 @@ rootProject.name = "thats-the-number"
 include(":app")
 include(":core:model")
 include(":core:domain")
+include(":core:data")
 include(":core:designsystem")
 include(":core:testing")

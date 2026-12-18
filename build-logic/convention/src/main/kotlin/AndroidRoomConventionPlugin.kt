@@ -34,6 +34,12 @@ class AndroidRoomConventionPlugin : Plugin<Project> {
                 }
             }
 
+            // Room writes the schemas while the tests' assets are put together from them, and
+            // nothing orders the two: left alone, a test reads the schemas of the build before.
+            tasks.matching { it.name.startsWith("merge") && it.name.endsWith("UnitTestAssets") }.configureEach {
+                mustRunAfter(tasks.matching { it.name == "copyRoomSchemas" })
+            }
+
             dependencies {
                 add("implementation", libs.library("androidx-room-runtime"))
                 add("ksp", libs.library("androidx-room-compiler"))
