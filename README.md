@@ -20,7 +20,8 @@ at all.
 > **Status: planned, and the first engine built.** The foundations are laid (the build, the design
 > system, CI, the signing) and the games are written down: [VISION.md](VISION.md) says what the app
 > will be, [PLANNING.md](PLANNING.md) how it will be made. The rules of the daily (a hidden number
-> a day in three scripts) are written and tested, with no page to play them on yet. There is
+> a day in three scripts) are written and tested, and the tile with its three marks is drawn, with
+> no page to play them on yet. There is
 > nothing to play or to install, and this page is a placeholder until there is.
 
 ## Principles

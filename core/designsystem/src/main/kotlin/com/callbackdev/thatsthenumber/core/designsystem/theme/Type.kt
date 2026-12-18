@@ -107,11 +107,18 @@ private fun TextStyle.heading(family: FontFamily): TextStyle = copy(fontFamily =
  * @property wordmark the app's name where a page shows it (the start page): bold, widely tracked
  *   (+0.12em), 30sp on a 36sp line, balanced on two lines where they do not fit on one.
  * @property eyebrow a short line in capitals above or below a title: medium, tracked +0.16em, 12sp on a 16sp line.
+ * @property tileSymbol what a tile carries, a prime, a digit or a numeral's letter: bold; its size is the
+ *   tile's to set (a share of its side), not the text size's.
  * @property heroNumber the one number a page is for (a streak, a score): bold, tracked in, tabular
  *   so the figures do not wobble as they change (64sp on a 68sp line, −0.02em).
  */
 @Immutable
-data class ThatsTheNumberType(val wordmark: TextStyle, val eyebrow: TextStyle, val heroNumber: TextStyle)
+data class ThatsTheNumberType(
+    val wordmark: TextStyle,
+    val eyebrow: TextStyle,
+    val tileSymbol: TextStyle,
+    val heroNumber: TextStyle,
+)
 
 private fun typeFor(family: FontFamily) = ThatsTheNumberType(
     wordmark = TextStyle(
@@ -129,6 +136,12 @@ private fun typeFor(family: FontFamily) = ThatsTheNumberType(
         lineHeight = 16.sp,
         letterSpacing = 0.16.em,
         lineBreak = LineBreak.Heading,
+    ),
+    tileSymbol = TextStyle(
+        fontFamily = family,
+        fontWeight = FontWeight.Bold,
+        fontSize = 28.sp,
+        lineHeight = 32.sp,
     ),
     heroNumber = TextStyle(
         fontFamily = family,

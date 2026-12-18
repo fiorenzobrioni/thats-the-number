@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import com.callbackdev.thatsthenumber.core.designsystem.theme.FeedbackColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.schemeFor
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.google.common.truth.Truth.assertWithMessage
@@ -49,9 +50,50 @@ class ContrastTest {
         }
     }
 
-    private fun expect(dress: Dress, what: String, ink: Color, ground: Color) {
+    /** The marks' colours are the game's own, the same on every dress (PLANNING.md §7.2). */
+    @Test
+    fun `a mark's symbol reads on its ground`() {
+        expect("the marks", "onRight on right", FeedbackColors.OnRight, FeedbackColors.Right)
+        expect("the marks", "onElsewhere on elsewhere", FeedbackColors.OnElsewhere, FeedbackColors.Elsewhere)
+        for (dress in dresses) {
+            val s = dress.scheme
+            // An absent tile, a tile typed and not yet marked: the only grounds that follow the dress.
+            expect(dress.name, "an absent tile's ink", s.onSurfaceVariant, s.surfaceContainerHighest)
+            expect(dress.name, "a typed tile's ink", s.onSurface, s.surfaceContainerHigh)
+        }
+    }
+
+    /**
+     * On a dark page the right place's ink blue is nearly as dark as what is around it, and its
+     * rim is what keeps the tile apart: 3:1, WCAG's threshold for a shape, from the page, from an
+     * empty tile, from a typed one and from an absent one.
+     */
+    @Test
+    fun `the right place's rim stands apart from every dark ground`() {
+        for (dress in dresses.filter { it.scheme.surface.luminance() < 0.2f }) {
+            val s = dress.scheme
+            val grounds = listOf(
+                "the page" to s.surface,
+                "an empty tile" to s.surfaceContainerLow,
+                "a typed tile" to s.surfaceContainerHigh,
+                "an absent tile" to s.surfaceContainerHighest,
+            )
+            for ((ground, color) in grounds) {
+                expect(dress.name, "the rim against $ground", FeedbackColors.RightRim, color, SHAPE_CONTRAST)
+            }
+        }
+        assertWithMessage("a dark dress to check").that(
+            dresses.count {
+                it.scheme.surface.luminance() < 0.2f
+            },
+        ).isEqualTo(2)
+    }
+
+    private fun expect(dress: Dress, what: String, ink: Color, ground: Color) = expect(dress.name, what, ink, ground)
+
+    private fun expect(where: String, what: String, ink: Color, ground: Color, atLeast: Double = TEXT_CONTRAST) {
         val ratio = contrast(ink.compositeOver(ground), ground)
-        assertWithMessage("${dress.name}: $what is ${"%.2f".format(ratio)}:1").that(ratio).isAtLeast(TEXT_CONTRAST)
+        assertWithMessage("$where: $what is ${"%.2f".format(ratio)}:1").that(ratio).isAtLeast(atLeast)
     }
 
     private fun contrast(a: Color, b: Color): Double {
@@ -61,5 +103,6 @@ class ContrastTest {
 
     private companion object {
         const val TEXT_CONTRAST = 4.5
+        const val SHAPE_CONTRAST = 3.0
     }
 }
