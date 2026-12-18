@@ -1,88 +1,99 @@
 package com.callbackdev.thatsthenumber.shell
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import com.callbackdev.thatsthenumber.R
-import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
-import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
-import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
-import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
+import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
+import com.callbackdev.thatsthenumber.feature.game.GameRoute
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 
-/** The app's pages. One for now: a placeholder, until the game is decided. */
-@Composable
-fun ThatsTheNumberRoot() {
-    Surface(Modifier.fillMaxSize()) {
-        StartPage()
-    }
-}
+/** Where the shell can go: the start page, and a game by its id. Saved with the activity's state. */
+@Serializable
+data object StartKey : NavKey
+
+@Serializable
+data class GameKey(val gameId: Long) : NavKey
 
 /**
- * The placeholder start page: the name and one line saying the game is being made. No button: one is
- * drawn when it does something. The capitals are drawn, not written, so TalkBack reads the lines as
- * words and the strings stay in sentence case for the translators.
+ * The app's pages (Navigation 3): the start page, and the game page above it. Each page's view
+ * models live as long as its entry on the back stack; predictive back pops it.
  */
 @Composable
-internal fun StartPage(modifier: Modifier = Modifier) {
-    val locale = LocalConfiguration.current.locales[0]
-    val name = stringResource(R.string.app_name)
-    val status = stringResource(R.string.start_status)
-    Column(
-        modifier
-            .fillMaxSize()
-            .testTag(ShellTags.PAGE)
-            .verticalScroll(rememberScrollState())
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
-            .padding(pageGutter())
-            .padding(horizontal = ScreenMargin, vertical = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            text = name.uppercase(locale),
-            style = ThatsTheNumberTheme.type.wordmark,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.clearAndSetSemantics {
-                contentDescription = name
-                heading()
+fun ThatsTheNumberRoot() {
+    val backStack = rememberNavBackStack(StartKey)
+    val reduced = reducedMotion()
+    Surface(Modifier.fillMaxSize()) {
+        NavDisplay(
+            backStack = backStack,
+            onBack = { backStack.removeLastOrNull() },
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            transitionSpec = { pageTransition(reduced, forward = true) },
+            popTransitionSpec = { pageTransition(reduced, forward = false) },
+            predictivePopTransitionSpec = { pageTransition(reduced, forward = false) },
+            entryProvider = entryProvider {
+                entry<StartKey> {
+                    // One game page at a time: a second touch before the first has opened its game
+                    // finds the start page no longer on top, and opens nothing.
+                    StartRoute(onOpenGame = { if (backStack.lastOrNull() == StartKey) backStack.add(GameKey(it)) })
+                }
+                entry<GameKey> { key ->
+                    GameRoute(
+                        gameId = key.gameId,
+                        // Back from the game is back to the start page, never out of the app.
+                        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                    )
+                }
             },
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = status.uppercase(locale),
-            style = ThatsTheNumberTheme.type.eyebrow,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.clearAndSetSemantics { contentDescription = status },
         )
     }
 }
 
-/** What the shell's tests find the page by. */
-internal object ShellTags {
-    const val PAGE = "start_page"
+/** A page arriving slides a little and fades, on the family's spring; a fade alone under reduced motion. */
+private fun pageTransition(reduced: Boolean, forward: Boolean): ContentTransform {
+    if (reduced) return fadeIn(ThatsTheNumberMotion.fade()) togetherWith fadeOut(ThatsTheNumberMotion.fade())
+    val sign = if (forward) 1 else -1
+    val arriving = fadeIn(ThatsTheNumberMotion.spatial()) +
+        slideInHorizontally(ThatsTheNumberMotion.spatial()) { sign * it / PAGE_SLIDE }
+    val leaving = fadeOut(ThatsTheNumberMotion.spatial()) +
+        slideOutHorizontally(ThatsTheNumberMotion.spatial()) { -sign * it / PAGE_SLIDE }
+    return arriving togetherWith leaving
+}
+
+/** A page slides by this share of its width as it arrives or leaves. */
+private const val PAGE_SLIDE = 6
+
+/** The start page from its view model: nothing is drawn until the day's games are read. */
+@Composable
+private fun StartRoute(onOpenGame: (Long) -> Unit) {
+    val viewModel = hiltViewModel<StartViewModel>()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val current = state ?: return
+    StartPage(
+        state = current,
+        // The game of the date the page shows: a touch a moment after midnight opens what was touched.
+        onOpen = { script -> scope.launch { onOpenGame(viewModel.open(script, current.date)) } },
+    )
 }

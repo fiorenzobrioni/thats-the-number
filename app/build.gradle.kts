@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.thatsthenumber.android.application)
     alias(libs.plugins.thatsthenumber.android.compose)
     alias(libs.plugins.thatsthenumber.android.hilt)
+    // The shell's places (Navigation 3) are saved with the activity's state.
+    alias(libs.plugins.kotlin.serialization)
 }
 
 // The version lives in gradle.properties; versionCode follows from it,
@@ -99,17 +101,25 @@ android {
 
 dependencies {
     implementation(project(":core:model"))
-    // The engine, ahead of the page that plays it: `:app:lintDebug` reads a module only through here.
+    // The start page asks the engine for the day's numbers and what is kept for how each stands;
+    // `:core:data`'s Hilt module joins the app's graph here.
     implementation(project(":core:domain"))
-    // What is kept, ahead of the page that keeps it: its Hilt module joins the app's graph, and
-    // `:app:lintDebug` reads it, from today.
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
+    implementation(project(":feature:game"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.androidx.junit)
+    // The start page's view model is tested on a real database.
+    testImplementation(libs.androidx.room.runtime)
 }

@@ -68,6 +68,8 @@ import kotlin.math.hypot
  *
  * @param active the row's next empty tile, where the next symbol goes: its frame is the typed
  *   tile's, so the eye finds its place without a cursor that blinks.
+ * @param setDown false for a symbol that was on its tile when the page was drawn (a row taken up
+ *   with keys typed in it): it stands there, and does not pop as one just typed does.
  * @param revealDelayMillis when set, the mark is revealed that long after the tile is first drawn
  *   with it; when null, a mark is drawn at rest (a game taken up).
  */
@@ -80,6 +82,7 @@ fun GameTile(
     revealDelayMillis: Long? = null,
     celebrateDelayMillis: Long? = null,
     active: Boolean = false,
+    setDown: Boolean = true,
 ) {
     val reduced = reducedMotion()
     val colors = MaterialTheme.colorScheme
@@ -96,7 +99,7 @@ fun GameTile(
     val pop = remember { Animatable(1f) }
     val turn = remember { Animatable(0f) }
     LaunchedEffect(symbol) {
-        if (symbol != null && mark == null && !reduced) {
+        if (symbol != null && mark == null && !reduced && setDown) {
             pop.snapTo(1f)
             turn.snapTo(0f)
             // The symbol decides the side, so a row is not five tiles leaning the same way.

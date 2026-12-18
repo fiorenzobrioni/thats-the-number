@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="start_status">En preparación</string>
+    <string name="daily_to_play">Por jugar</string>
+    <string name="daily_under_way">En curso</string>
+    <plurals name="daily_found_in">
+        <item quantity="one">Encontrado en %d</item>
+        <item quantity="many">Encontrado en %d</item>
+        <item quantity="other">Encontrado en %d</item>
+    </plurals>
+    <string name="daily_missed">Fallado</string>
+    <string name="daily_line">#%1$d · %2$s</string>
 </resources>
