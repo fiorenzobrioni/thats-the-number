@@ -55,7 +55,7 @@ def solve_stats(sols, guesses, tries=6, sample=None, seed=1):
 def primes_upto(n): return [p for p in range(2, n+1) if all(p % q for q in range(2, int(p**.5)+1))]
 
 print("== FACTORS ==")
-for k, pmax, cap in [(4, 11, None), (4, 13, 999), (5, 23, 9999), (5, 23, None), (5, 47, 9999), (6, 47, 99999), (6, 97, 99999)]:
+for k, pmax, cap in [(4, 11, None), (4, 13, 999), (5, 23, 9999), (5, 23, 99999), (5, 23, None), (5, 47, 9999), (6, 47, 99999), (6, 97, 99999)]:
     ps = primes_upto(pmax)
     sols = [c for c in itertools.combinations_with_replacement(ps, k) if cap is None or math.prod(c) <= cap]
     avg, fail, dist, first = solve_stats(sols, sols, sample=300)
@@ -83,6 +83,7 @@ fams = {
  "multiples of 9": [n for n in range(1000, 10000) if n % 9 == 0],
  "multiples of 11": [n for n in range(1000, 10000) if n % 11 == 0],
  "multiples of 7": [n for n in range(1000, 10000) if n % 7 == 0],
+ "multiples of 13": [n for n in range(1000, 10000) if n % 13 == 0],
  "squares": [n*n for n in range(32, 100)],
  "triangular": [n*(n+1)//2 for n in range(1, 200) if 1000 <= n*(n+1)//2 <= 9999],
  "palindromes": [n for n in range(1000, 10000) if str(n) == str(n)[::-1]],

@@ -26,13 +26,20 @@ last PR bumps `thatsthenumber.versionName` and writes the version's `CHANGELOG.m
 pushed only when the owner asks, and `release.yml` stays as it is. The database is a contract from
 1.0.0; the daily's orders, the grids and the problems are pinned for good at 1.90.0.
 
-Still open (PLANNING §15): the games' names in the three languages, the launcher mark and the app's
-colour (both placeholders), whether Spanish stays among the interface's languages (ADR 0001). What
-was decided before the plan is in `docs/adr/`.
+**A phase is planned before it is built.** Each phase is built in its own sessions, and a session
+knows only what this repository says. A phase opens with a session that builds nothing and brings its
+part of PLANNING §4 to §7 to the detail Phase 1 has; the building sessions follow, one step each.
+Phase 1 is planned (five steps, PLANNING §11); Phases 2 to 9 are not yet. What a session needs and
+does not find here is asked, not guessed.
+
+Still open (PLANNING §15): whether Factors' daily stays below 100 000 (Open 14, the plan is written
+on the proposal), the launcher mark and the app's colour (both placeholders), the name's check on the
+registers before the first tag. What was decided before the plan is in `docs/adr/`.
 
 The names of other people's games (VISION §13) appear only in that section: never in a string, in
 the code, in the README or in a release note. A figure quoted in the plan comes from a script in
-`tools/measure/` (Python, run by hand; not part of the build).
+`tools/measure/`, and `tools/reference/daily.py` prints the values the daily's tests pin (Python,
+run by hand; not part of the build).
 
 ## Build and commands
 

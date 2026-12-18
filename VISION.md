@@ -47,10 +47,23 @@ People have written numbers in three truly different ways, and each is a game he
 
 The scripts are to this app what the three game languages are to the twin: the daily has one number for each, and the player chooses which to play.
 
-- **Interface**: English, Italian, Spanish. It follows the device's language and can be changed from the settings. (Spanish was assumed with the foundations, ADR 0001: to be confirmed, §16.)
+- **Interface**: English, Italian, Spanish (the owner, 18 Dec 2026). It follows the device's language and can be changed from the settings.
 - Numbers are written with each language's own separators.
 
-The working names in this document are English; the names in the three languages are an open question (§16). The Italian names used in the proposal: Fattori, Cifre, Romani, Scorri, Reticolo, Regola, Conti, Retta, Ponte.
+The working names in this document are the English ones. The games' names in the three languages (the owner, 18 Dec 2026):
+
+| English | Italian | Spanish |
+|---|---|---|
+| Today's number | Il numero di oggi | El número de hoy |
+| Factors | Fattori | Factores |
+| Digits | Cifre | Cifras |
+| Numerals | Romani | Romanos |
+| Slide | Scorri | Desliza |
+| Lattice | Reticolo | Retículo |
+| Rule | Regola | Regla |
+| Bridge | Ponte | Puente |
+| Count | Conti | Cuentas |
+| Line | Retta | Recta |
 
 ## 6. Basic rules of the daily
 
@@ -65,7 +78,8 @@ Common to the three scripts:
 ### Factors
 
 - The keyboard has **prime numbers**, not digits. A number is composed by multiplying them, and its product is shown while it is typed.
-- The hidden number has a known count of prime factors (five in the daily); its tiles are its factors **in ascending order**.
+- The hidden number has a known count of prime factors (five in the daily); its tiles are its factors **in ascending order**. The daily's number has five digits at the most (proposed, §16).
+- Six attempts.
 - Any choice of primes is a number, so nothing is refused: there is no wrong word.
 - The order is a clue of its own. Hidden 1386 = 2 · 3 · 3 · 7 · 11, attempt 420 = 2 · 2 · 3 · 5 · 7: right, absent, right, absent, elsewhere. "There is a 7, but not at the end" also says that the last prime is greater than 7.
 
@@ -74,12 +88,13 @@ Common to the three scripts:
 - The hidden number belongs to a **family** that is said before the game: a multiple of 11, a square, a prime.
 - Every attempt must belong to the family. This is the script's spelling: in a multiple of 9, three digits known all but decide the fourth.
 - A refusal teaches: "3000 is not a square. The nearest are 2916 = 54² and 3025 = 55²."
-- The family changes with the day of the week, the easy ones first and the hard ones at the weekend.
+- The family changes with the day of the week, the easy ones first and the hard ones at the weekend: the multiples of 9, of 11, of 7, the triangular numbers, the squares, the multiples of 13, and on Sunday the primes.
+- Four digits, six attempts.
 
 ### Numerals
 
 - The keyboard has the seven letters I V X L C D M. Every attempt must be a well-formed numeral of the hidden one's length (MCDXV = 1415).
-- It is the gentle script, the one to start from, and the one that looks most like the twin: fewer attempts (§16).
+- It is the gentle script, the one to start from, and the one that looks most like the twin: five to seven letters in the daily, and four attempts.
 
 ## 7. The app's structure
 
@@ -235,12 +250,10 @@ Note: these are informed assessments, not legal advice.
 
 ## 16. Open questions
 
-1. **The games' names** in the three interface languages.
+1. **Factors' daily below 100 000.** Proposed when the real numbers showed that without a limit the daily can hide 3 637 933 (PLANNING.md §15, Open 14). Awaiting the owner's word.
 2. **The name's availability.** The stores and the trademark registers must be checked by hand before the first release, and the marks of §13 confirmed on the registers.
-3. **Spanish** among the interface's languages (ADR 0001).
-4. **The mark and the app's colour**, both placeholders.
-5. **The attempts and the pools** of each script, proposed in PLANNING.md from a first measure and to be felt by playing.
-6. **The notes on the cards**: how many, and which numbers.
+3. **The mark and the app's colour**, both placeholders.
+4. **The notes on the cards**: how many, and which numbers.
 
 ## The owner's answers (18 Dec 2026)
 
@@ -248,6 +261,7 @@ Note: these are informed assessments, not legal advice.
 2. **Two questions asked with the approval**: whether 1024 would suit the app better than 2048, with its rights and its difficulty, the choice left to Claude; and whether a game of the nine-by-nine grid's family, with levels, is a good choice or noise, with an original variant if it is. The answers: 2048 as Slide's summit with every power a milestone, and the Lattice.
 3. **Both answers confirmed** ("Ti do la conferma per i due punti aperti"), and **everything in version 1.0**, the version rising phase by phase on the way ("Aumentiamo la versione di fase in fase fino ad arrivare ad 1.0 (0.10, 0.20, ecc.)"). This changes answer 1's order of the versions, which gave the daily alone to 1.0.
 4. **The versions, changed the same day** ("partirei con 1.0 al posto di 0.10 e poi lasciamo gli incrementi 1.10, 1.20, ecc."): the first phase closes 1.0 and the last 1.90, so that the release workflow stays as it is and as the twin's. A tag is pushed only when the owner asks; the database is a contract from 1.0, the frozen orders are pinned at 1.90 (PLANNING.md §15, Open 13).
+5. **The proposals still open, taken** ("Ok a tutto con le tue proposte"): the games' names (§5), Spanish, the attempts of each script, the daily numerals' lengths and the week of Digits (§6); and the rule that every phase is planned in a session of its own before it is built (PLANNING.md, How it is made).
 
 ## References
 

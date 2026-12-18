@@ -12,14 +12,15 @@
 - **This file** is the living plan: the architecture and the rules the code keeps (§1 to §10, §12 to §14: living, changed in place with the code, never archived), the phases still open (§11), what is open (§15, Open), and the log of the current period (§15, after Open). New decisions are written **at the end of the log**, one `###` section per intervention, with who asked and the date.
 - **`docs/planning/NN-<period>.md`** will be the closed periods of the log, with the phases they closed, **frozen**. A decision that changes an old one is written here, naming the one it changes. The index script and the first archive come from the family when the log first passes ~80 KB, or at a release.
 - **`docs/adr/`** keeps what was decided before this plan (the foundations, the design language). From here on a decision is written in §15's log.
-- **`tools/measure/`** holds the scripts behind every figure this plan quotes. A figure that changes is measured again there, not corrected by hand.
+- **`tools/measure/`** holds the scripts behind every figure this plan quotes. A figure that changes is measured again there, not corrected by hand. **`tools/reference/`** holds the plan's rules written a second time, in Python, where the engine's tests need values to be checked against.
+- **A phase is planned before it is built** (the owner, §15, 18 Dec 2026, «Phase 1 in detail»). The phases are built in separate sessions, and a session knows only what the repository says. So a phase opens with a session that builds nothing: it reads this plan, the vision and the code as they are, brings the phase's part of §4 to §7 to the detail Phase 1 has (the rules with their names, the tables, the pages, the sentences in the three languages, the steps and their acceptance), measures what can be measured, and asks the owner what is open, each question with a proposal. Its PR changes this file only. The building sessions follow, one step each.
 
 ## State
 
 - **Released**: nothing yet.
 - **Done**: Phase 0, the foundations (17 Dec 2026, ADR 0001 and 0002): the build, the design system, CI, the debug key and the release key (pinned), a placeholder start page in three languages.
 - **Planned**: the vision and this plan (18 Dec 2026), from the proposal the owner approved whole, with Slide's summit and the Lattice confirmed the same day. Everything in the vision is planned, a phase and a version at a time, from 1.0.0 to 1.90.0 (§11); nothing of the game is built. The version is 0.1.0.
-- **Next**: Phase 1, a daily played (1.0.0), when the owner asks for it.
+- **Next**: Phase 1, a daily played (1.0.0), planned to the detail (§11): its first step is the engine, when the owner asks for it. Phases 2 to 9 open with their planning session.
 
 ---
 
@@ -34,7 +35,7 @@ The family's, as ADR 0001 records it, at its versions of 17 Dec 2026.
 | UI | Jetpack Compose, stable Material 3 in the family's design language (ADR 0002), edge-to-edge; the game's own tiles, keyboards, motion and feedback (§7) |
 | Architecture | MVVM with unidirectional data flow; coroutines and `Flow`; Hilt |
 | Persistence | Room for the games, their attempts, the notebook and the milestones (schema exported, every migration tested); DataStore (Preferences) for the settings |
-| The numbers | Computed in `:core:domain` from their rules. The frozen orders, the notes, the Lattice's grids and Slide's problems ship as small files written by scripts in `tools/` (Python, as the family's) |
+| The numbers | Computed in `:core:domain` from their rules, the daily's orders too (§4.6). The notes, the Lattice's grids and Slide's problems ship as small files written by scripts in `tools/` (Python, as the family's) |
 | Serialization | kotlinx.serialization: the navigation routes and the backup file |
 | Background | Nothing. A daily reminder, if the owner wants one, is one inexact alarm a day, as the twin's (Open 12) |
 | Navigation | Navigation 3 |
@@ -71,7 +72,8 @@ thats-the-number/
 │   ├── slide/              # Phase 5
 │   └── lattice/            # Phase 6; then rule, bridge, count and line, each with its phase
 ├── tools/
-│   └── measure/            # The scripts behind this plan's figures
+│   ├── measure/            # The scripts behind this plan's figures
+│   └── reference/          # The plan's rules in Python, for the engine's tests to be pinned against
 └── docs/adr/               # What was decided before this plan
 ```
 
@@ -92,43 +94,63 @@ Everything in this section is `:core:domain`, pure Kotlin, and every rule is nam
 
 ### 4.1 A script
 
-A script says how a number is written as a row of tiles:
-
-- its **keys** (what the keyboard holds);
-- a number's **spelling**, the row of its tiles;
-- whether a row is **well written**, and what to say when it is not;
-- the row's **value**.
+A script says how a number is written as a row of tiles. `Script` (`FACTORS`, `DIGITS`, `NUMERALS`, in `:core:model`) names it; `NumberScript` (`:core:domain`) is what it does: its `keys`, a number's spelling (`spell(number): List<Int>`), a row's value (`value(row): Long`), and whether a row is well written (`check(row, setup): Refusal?`). A tile is an `Int`: the prime itself, the digit, or the letter's place among I V X L C D M (0 to 6).
 
 | | Factors | Digits | Numerals |
 |---|---|---|---|
-| Keys | The primes of the level (2 to 23 in the daily: nine keys) | 0 to 9 | I V X L C D M |
+| Keys | The primes of the level (2, 3, 5, 7, 11, 13, 17, 19, 23 in the daily: nine keys) | 0 to 9 | I V X L C D M |
 | Spelling | The prime factors with their repeats, ascending | The decimal digits | The standard numeral, with the six subtractive pairs (IV, IX, XL, XC, CD, CM) |
-| Well written when | It has the hidden number's count of tiles. Keys are taken in any order and the row sorts itself | It has the right count of digits, no leading zero, and belongs to the game's family | It is the standard numeral of a number from 1 to 3999, of the hidden one's length |
-| A refusal says | Nothing is refused | The nearest members of the family below and above | The standard numeral of what was meant, when the row adds up to a number (IIII is IV) |
+| Tiles in the daily | Five | Four | Five, six or seven: the hidden numeral's own length |
+| Well written when | The row is full. Nothing else is asked | The row is full, does not start with 0 and belongs to the game's family | The row is full and is the standard numeral of a number from 1 to 3999 |
+| A refusal says | Nothing is refused | The nearest members of the family below and above | The standard numeral of what was meant |
+
+In every script Enter does nothing until the row is full, and Delete takes away the key typed last.
+
+**Factors.** The row is kept ascending while it is typed: a key enters at its place among the tiles already there, so 7, 2, 3 reads 2 · 3 · 7. The page remembers the order of typing for Delete; the engine sees only the sorted row, and two orders of typing are one row. The value is the product, a `Long` (23⁵ is 6 436 343; the largest level's 47⁶ fits too). The hidden number of the daily is below 100 000 (Open 14), and the page says so; an attempt may be any five primes.
+
+**Digits.** `Family` (`MULTIPLES_OF_9`, `MULTIPLES_OF_11`, `MULTIPLES_OF_7`, `TRIANGULAR`, `SQUARES`, `MULTIPLES_OF_13`, `PRIMES`) has `contains(number)` and `nearest(number, digits)`, the members with that count of digits just below and just above (either may be missing at an end: below 1024 there is no four-digit square). The 0 key is quiet while the row is empty. A row outside the family is refused with `Refusal.NotInFamily(below, above)`, and the page writes each neighbour so that it shows why it belongs: a multiple as its product (3003 = 11 × 273), a square as its root (3025 = 55²), a triangular number as its sum (3003 = 1 + 2 + … + 77), a prime alone.
+
+**Numerals.** `Roman.write(number)` gives the standard numeral of 1 to 3999 and `Roman.read(letters)` reads any row leniently: left to right, a letter smaller than the one after it is taken away, every other is added (IIII is 4, IC is 99, VX is 5). A row is well written when `write(read(row))` is the row itself. Otherwise it is refused with `Refusal.NotStandard(written)`, the standard numeral of what was read ("IIII is written IV"), or with `Refusal.OutOfRange` when what was read is above 3999 (MMMM). A well-written full row always has the hidden numeral's length, because the row has that many places.
 
 ### 4.2 The feedback
 
-One algorithm for the three scripts, in two passes: first every tile equal to the hidden one in its place is **right**; then, left to right, a tile is **elsewhere** if the hidden row still holds an unmatched tile of its kind, otherwise **absent**. Repeats are counted, never guessed: against 2 · 3 · 3 · 7 · 11 the row 2 · 2 · 3 · 5 · 7 is right, absent, right, absent, elsewhere.
+One algorithm for the three scripts (`marks(row, hidden): List<Mark>`), in two passes: first every tile equal to the hidden one in its place is `RIGHT`; then, left to right, a tile is `ELSEWHERE` if the hidden row still holds an unmatched tile of its kind, otherwise `ABSENT`. Repeats are counted, never guessed: against 2 · 3 · 3 · 7 · 11 the row 2 · 2 · 3 · 5 · 7 is right, absent, right, absent, elsewhere.
+
+A key takes its symbol's best mark over the rows played (`RIGHT` over `ELSEWHERE` over `ABSENT`); a key never played has none.
 
 ### 4.3 A game
 
-A hidden number, a script, a level, a count of attempts, the rows played, the hints spent. It ends won when a row is all right, lost when the attempts end. Six attempts in Factors and Digits, four in Numerals: proposed from §4.9's measure, to be felt by playing (Open 7).
+- `GameSetup`: the script, the mode (`DAILY` in Phase 1; the archive's and free play's come with Phase 2), the date and the daily's number for a daily, the hidden number, the count of tiles, the count of attempts, the family in Digits.
+- `GameState`: the setup, the rows played in order, the status (`PLAYING`, `WON`, `LOST`).
+- `Game.play(state, row)` is pure: it answers a `Refusal`, or the next state. A game is won when a row's marks are all `RIGHT`, lost when the attempts end. A refused row costs nothing.
+- **Six attempts in Factors and Digits, four in Numerals** (the owner, §15, 18 Dec 2026, Open 7, from §4.9's measure).
+- The marks are never stored: they follow from the hidden number and the rows. A game taken up again is its rows played anew.
 
-### 4.4 The Hard option
+### 4.4 The Hard option (Phase 2)
 
-A right tile stays in its place and an elsewhere tile must be used again. In Digits and Numerals the row must also still be well written, which can leave very few rows: the option is offered there only if a test over the whole pool finds no position without a legal row.
+A right tile stays in its place and an elsewhere tile must be used again. In Digits and Numerals the row must also still be well written, which can leave very few rows: the option is offered there only if a test over the whole pool finds no position without a legal row (Open 11).
 
-### 4.5 Hints
+### 4.5 Hints (Phase 3)
 
 Each takes one attempt, drawn in the row it spends (VISION §9): greater or smaller than the last row; one tile in its place. The family's rule in Digits is free and always at hand.
 
-### 4.6 The daily, the archive and free play
+### 4.6 The daily
 
-- **A pool** is every number a script can hide at a level, computed from its rule (§6).
-- **The daily's order** of each pool is a frozen permutation: the number of a date is the pool's entry at the count of days from the first daily, and the pool starts again when it ends. A test pins the first numbers and a checksum of the whole order.
-- **Digits** takes its family from the day of the week and its number from that family's own order.
-- The day changes at local midnight; a game begun before midnight stays that day's.
-- **The archive** plays any date from the first daily to today. **Free play** draws from the level's pool with the seeded generator, never repeating until the pool ends.
+- **The first daily is 18 December 2026** (`Dailies.FIRST`), the day the game was decided. A date's `day` is the count of days from it, and the daily's number, shown as #n, is `day + 1`. No date before it can be played.
+- **A pool** is every number a script can hide, computed from its rule (§6.1) and taken in ascending order.
+- **The seeded generator** (`SeededRandom`) is SplitMix64: the state grows by `0x9E3779B97F4A7C15`, then `z = (z xor (z ushr 30)) * 0xBF58476D1CE4E5B9`, `z = (z xor (z ushr 27)) * 0x94D049BB133111EB`, and the output is `z xor (z ushr 31)`. `nextInt(bound)` is the output's high 32 bits times the bound, shifted down by 32. From seed 0 its first outputs are `0xE220A8397B1DCDAF`, `0x6E789E6AA1B965F4`, `0x06C45D188009454F`.
+- **A pool's order** is its Fisher–Yates shuffle with the pool's own seed (§6.1): for `i` from the last place down to 1, `j = nextInt(i + 1)`, and the two places are exchanged. It is computed when first asked for and kept; nothing is shipped.
+- **Factors and Numerals** hide the order's entry at `day` modulo the pool's size. **Digits** takes its family from the day of the week (§6.2) and hides that family's entry at `day / 7` modulo its size, so that each family moves on once a week.
+- `Dailies.on(date)` gives the three setups of a date. The day changes at local midnight; a game begun before midnight stays its own day's and can be finished.
+- **The reference** is `tools/reference/daily.py`, which follows this section in Python and prints what the Kotlin tests pin: the generator's first outputs, each pool's count, the first five numbers and the checksum of each order (`h = h * 31 + value` from 17, as a wrapping `Long`), and the three numbers of twelve dates. The first three days:
+
+| Date | # | Factors | Digits | Numerals |
+|---|---|---|---|---|
+| Fri 18 Dec 2026 | 1 | 20 230 = 2 · 5 · 7 · 17 · 17 | 3969, a square | 717 = DCCXVII |
+| Sat 19 Dec 2026 | 2 | 16 731 = 3 · 3 · 11 · 13 · 13 | 8021, a multiple of 13 | 3519 = MMMDXIX |
+| Sun 20 Dec 2026 | 3 | 24 794 = 2 · 7 · 7 · 11 · 23 | 2179, a prime | 169 = CLXIX |
+
+- **The archive** plays any date from the first daily to today, and **free play** draws from a level's pool with the seeded generator, never repeating until the pool ends: both are Phase 2's.
 
 ### 4.7 The number's facts
 
@@ -147,9 +169,10 @@ A greedy solver, near the best possible play; a person needs about one attempt m
 | Factors: four tiles, primes to 11 | 70 | 2.4 | none |
 | Factors: five tiles, primes to 23 | 1287 | 3.1 | none |
 | Factors: five tiles, primes to 23, under 10 000 | 315 | 3.2 | none |
+| Factors: five tiles, primes to 23, under 100 000 (the daily, Open 14) | 803 | 3.0 | none |
 | Factors: six tiles, primes to 47, under 100 000 | 1855 | 4.1 | 5% |
 | Factors: six tiles, primes to 97, under 100 000 | 2926 | 6.4 | 43% |
-| Digits: four-digit multiples of 9 / 11 / 7 | 1000 / 819 / 1286 | 3.5 / 3.3 / 3.4 | none |
+| Digits: four-digit multiples of 9 / 11 / 7 / 13 | 1000 / 819 / 1286 / 693 | 3.5 / 3.3 / 3.4 / 3.3 | none |
 | Digits: four-digit primes | 1061 | 3.5 | none |
 | Digits: four-digit squares / triangular numbers | 68 / 96 | 2.5 / 2.7 | none |
 | Digits: four-digit palindromes | 90 | 4.7 | none |
@@ -160,7 +183,7 @@ What follows from it:
 - Factors and Digits sit where a six-attempt game should; the 25 primes below 100 are too many keys for six attempts, so the keyboard stops at 47.
 - Numerals is easier the longer it is: its grammar says a great deal. Four attempts, and it is the script a new player starts from.
 - Palindromes are left out (the feedback says too little), and so are the cubes (twelve numbers).
-- Five tiles under 10 000 are 315 numbers, less than a year of dailies; without the cap they are 1287, up to 6 436 343. The cap is Open 7.
+- Five tiles under 10 000 are 315 numbers, less than a year of dailies; without a cap they are 1287, up to 6 436 343, and with the real order in hand the first daily would have been 3 637 933 = 13 · 23 · 23 · 23 · 23: no longer a number anyone reads. Below 100 000 they are 803, more than two years, none longer than five digits, and no harder (Open 14).
 
 ### 4.10 Slide (Phase 5)
 
@@ -196,7 +219,7 @@ What follows from it:
 - Factors: keys typed out of order; the same number typed in two orders is one row; the product's overflow at the largest level (`Long`, with the test at 47⁶).
 - Digits: a leading zero; a number of the wrong length; a refusal at the two ends of a family (below the smallest member there is no "nearest below").
 - Numerals: every number from 1 to 3999 written and read back; IIII, VV, IC, MMMM refused, each with what it says.
-- The daily: the day's change at midnight with a game open; a time zone crossed; the clock set back; the pool's end and its second round; the first daily's date.
+- The daily: the day's change at midnight with a game open; a time zone crossed; the clock set back; a pool's last day and the first of its second round (day 803 of Factors is day 0's number); the first daily's date, and the day before it, which has none.
 - Slide: 2 2 2 2 and 4 2 2 in each direction; a move that changes nothing brings no tile; the same seed and the same moves give the same board.
 - The Lattice: every shipped grid has one solution (a test solves them all).
 
@@ -204,24 +227,56 @@ What follows from it:
 
 ## 5. Data model
 
-- **`:core:model`** (pure): the scripts, a level, a tile's mark, a game's summary, a number's facts, the appearance's enums that are there already.
-- **Room** (`ThatsTheNumberDatabase`, file `thatsthenumber.db`, the name the backup's allowlist already carries; version 1 with Phase 1): a game (its game, script, level, date when it is a daily, how it ended), its rows in order (the attempts and the hints), the notebook's numbers (the number, when and how it was met), the milestones reached. A later game adds its tables with a migration and its test.
-- **DataStore** (file `settings`, already in the allowlist): the levels, the Hard option, sound, touch, motion, the appearance, the lens.
-- **Backup**: one file of the app's own, written and read through the Storage Access Framework, checked before anything is replaced.
+### `:core:model` (pure)
+
+`Script`, `Mark` (`RIGHT`, `ELSEWHERE`, `ABSENT`), `Family`, `GameMode`, `GameSetup`, `GameState`, `GameStatus`, `Refusal`; later `Level`, `HintKind`, a number's facts, the notebook's entry, `Milestone`. The appearance's enums are there already.
+
+### Room (`ThatsTheNumberDatabase`, file `thatsthenumber.db`, the name the backup's allowlist already carries; version 1 with Phase 1)
+
+| Table | Columns | Notes |
+|---|---|---|
+| `games` | `id`, `script`, `mode`, `daily_date` (epoch day, for a daily), `level` (for free play, from Phase 2), `family` (Digits), `hidden` (the number), `tiles`, `attempts`, `hard`, `status`, `started_at`, `started_on` (the local date it was started on, an epoch day), `finished_at`, `practice` (0 for the counted game; 1, 2… for a finished day's replays, from Phase 2) | The hidden number is stored with its game, so a game already played keeps its number if an order changes before 1.90.0 (Open 13). A daily's counted game is one per script and date: a unique index on `(script, daily_date, practice)`. The marks are never stored |
+| `rows` | `game_id`, `position`, `kind` (`attempt`; a hint's kinds from Phase 3), `tiles` (the row's tiles, as numbers with a space between) | Cascade on the game's delete |
+
+The columns that Phase 1 does not yet write (`level`, `hard`, `practice`) are in version 1 all the same: they are the daily's own, and a migration for each would buy nothing. The notebook and the milestones are Phase 3's tables, Slide's and the Lattice's their own phases': each with its migration and its test.
+
+`GameRepository` saves a game after every row in one transaction (the row, and the status when it ends) and gives a script's game of a date as a `Flow`; a game is taken up by replaying its rows through `Game.play`.
+
+### DataStore (Preferences), file `settings` (already in the allowlist)
+
+Phase 1: the appearance (theme, dress, typeface), which the theme reads today from its defaults. The levels, Hard, sound, touch, motion and the lens come with their phases.
+
+### Backup
+
+One file of the app's own, written and read through the Storage Access Framework, checked before anything is replaced (Phase 3).
 
 ## 6. The numbers
 
-### 6.1 The pools
+### 6.1 The daily's pools
 
-Computed, never listed by hand: §4.9's table is their first draft, and Phase 1 fixes them with their counts in a test.
+Computed, never listed by hand. Their counts, the first numbers of their orders and their checksums are pinned in `:core:domain`'s tests against `tools/reference/daily.py`.
+
+| Pool | Rule | Numbers | Seed | The order starts |
+|---|---|---|---|---|
+| Factors | The products of five primes from 2 to 23, repeats allowed, below 100 000 (Open 14) | 803 | 101 | 20230, 16731, 24794, 5775, 10948 |
+| Digits, multiples of 9 | From 1008 to 9999 | 1000 | 201 | 9567, 4194, 7011, 1647, 4518 |
+| Digits, multiples of 11 | From 1001 to 9999 | 819 | 202 | 5434, 8162, 5610, 8030, 2409 |
+| Digits, multiples of 7 | From 1001 to 9996 | 1286 | 203 | 1575, 2436, 1792, 5264, 4809 |
+| Digits, triangular numbers | n(n + 1)/2 with four digits, from 1035 to 9870 | 96 | 204 | 5460, 3486, 1770, 5151, 1891 |
+| Digits, squares | From 32² to 99² | 68 | 205 | 3969, 8464, 4900, 1089, 2916 |
+| Digits, multiples of 13 | From 1001 to 9997 | 693 | 206 | 8021, 2821, 9555, 5291, 5252 |
+| Digits, primes | From 1009 to 9973 | 1061 | 207 | 2179, 1373, 3083, 1823, 5927 |
+| Numerals | The numbers from 1 to 3999 whose numeral has five, six or seven letters, from 18 to 3990 | 1653 | 301 | 717, 3519, 169, 1053, 2511 |
+
+The pools of the other levels (VISION §9) are fixed with free play, in Phase 2.
 
 ### 6.2 The families of Digits
 
-The week proposed, easy to hard (Open 7): Monday the multiples of 9, Tuesday of 11, Wednesday of 7, Thursday the triangular numbers, Friday the squares, Saturday the multiples of 13, Sunday the primes. Each has its rule in a sentence, at hand during the game.
+The week (the owner, §15, 18 Dec 2026, Open 7), easy to hard: Monday the multiples of 9, Tuesday of 11, Wednesday of 7, Thursday the triangular numbers, Friday the squares, Saturday the multiples of 13, Sunday the primes. The page says the family before the first row. Each has its rule in a sentence, at hand during the game from Phase 3.
 
-### 6.3 The frozen orders
+### 6.3 The orders
 
-Each pool's order is written once by a script with a fixed seed, shipped as a file and pinned by a checksum in a test. A pool that grows adds at the end.
+An order is not a file: it is its pool, its seed and §4.6's shuffle, pinned by the tests. Until 1.90.0 a pool or a seed may still change (Open 13); from then on a pool that grows adds at the end of its order and never moves a number already given to a date.
 
 ### 6.4 The notes
 
@@ -233,14 +288,97 @@ Generated by scripts in `tools/`, frozen as files, each solved again by a test.
 
 ## 7. The look and feel of the game
 
-- **The family's language** (ADR 0002), and where a game departs: the tile, the three keyboards, the feedback, the motion and the sounds are this game's own.
-- **The feedback**: colour and shape together. The proposal is the twin's vocabulary (a square for the right place, a round for elsewhere, a sunk tile for absent), so that who plays both reads both; drawn on a board, light and dark, under the three colour blindnesses and in grey, and chosen by the owner before it is built.
-- **The row and its value**: every row carries its value in digits at its side, and in Factors the product changes with every key.
-- **Three keyboards**: nine prime keys, ten digit keys, seven letters. Each key at least 48 dp, with its mark after every row.
-- **Motion**: a tile entered, the reveal, a refusal's shake with its sentence, the win, two tiles merging in Slide. Everything collapses to a fade under reduced motion and nothing waits for an animation to be known.
-- **Sharing**: a picture of the app's own and a line of text, without the number.
-- **Accessibility**: TalkBack reads a revealed row as one sentence ("2, right place; 2, absent; ..."), and a number always with its value; `assertAccessible()` and `walkPage()` on every page.
-- **The start page**: the three dailies first; a game appears below them only when it can be played.
+### 7.1 The family's language, and where a game departs
+
+The family's design system, copied (ADR 0002): the generated dresses, the typefaces, the shapes, the springs, the page gutter, the accessibility checks; no dead control. This game's own: the tile, the three keyboards, the feedback, the motion and the sounds. Who plays the twin must feel at home: what the two games share (a tile's shapes, a key's press, the words for the marks) is the same in both, and is different only where a number asks for it.
+
+### 7.2 The feedback: colour and shape together
+
+The marks are said by colour **and** shape (VISION §6), and the colours are the game's own, never the dress's. The proposal is the twin's vocabulary: the right place a square tile in the app's colour, elsewhere a round tile in the family's amber, absent a tile sunk into the page and quiet. **Drawn on a board and chosen by the owner before it is built** (Phase 1, step 2): three proposals, light and dark, under the three colour blindnesses and in grey, with a row of each script (five primes, four digits, seven letters) and the reveal's motion. The board also settles the two things below that only a drawing can: where a row's value stands, and how a two-digit prime sits on a tile. Each ink is then pinned at 4.5:1 on its ground by `ContrastTest`.
+
+### 7.3 The game page (Phase 1)
+
+Top to bottom, in the page's column (`pageGutter()` on each side):
+
+- **The top bar**: back, and the game's line in the `eyebrow` role, "Factors · #12".
+- **What is hidden**, one sentence under it: in Factors "Five primes. A number below 100 000."; in Digits the family, "A multiple of 11"; in Numerals "A numeral of six letters".
+- **The grid**: the tiles across, the attempts down, the tiles as large as their room allows and 56 dp at the most. Across, a row is always whole: seven letters with their value are about 34 dp a tile on a 360 dp phone. Down, never under 44 dp: where the rows have too little room (a large text, a short window) the page scrolls.
+- **A row's value**, in digits with the language's own separators: at the row's end, in tabular figures, quiet until the row is revealed. In Factors it is the product and changes with every key; in Numerals it is the number the letters read as; in Digits the row is the value and nothing is repeated. Its place is the board's to confirm (§7.2).
+- **The key of the marks** under the grid while a game is played: each mark's tile in small with its words, quiet, wrapping at a large text size.
+- **The refusal's line** above the keyboard, never a toast: the sentence of §4.1's refusal, and the row shakes.
+- **The keyboard**: two rows of symbols and a third with Delete and Enter, every key at least 48 dp each way, each key in its symbol's best mark by colour and by a small mark of its shape. Factors: 2 3 5 7 11, then 13 17 19 23. Digits: 1 2 3 4 5, then 6 7 8 9 0. Numerals: I V X L, then C D M. A hardware keyboard types digits and letters; the phone's own keyboard is never used.
+- **A game that is over** shows its rows, the rows not played closed, and the end card in the keyboard's place.
+
+### 7.4 The end card, in its first form (Phase 1)
+
+The line the name stands for when the number is found (§7.8), or what it was when it is not; **the number large**, in the `heroNumber` role, on one line; under it its three scripts, each with its name (the factors, the digits, the numeral when the number is below 4000); under a hairline how the game went ("Found in 3 attempts"). The facts, the note, the share and the notebook's mark join it in Phase 3.
+
+### 7.5 Motion
+
+Every moment has its movement, every movement collapses to a fade under reduced motion, and no animation gates information: a mark can be read, and by TalkBack too, as soon as the row is played.
+
+| Moment | Movement |
+|---|---|
+| A key pressed | as the twin's key |
+| A tile typed | the tile pops with the game's spring (`playful`); in Factors the tiles already there make room for it at its place, and the product turns to its new value |
+| A row revealed | tile by tile, the mark's colour fills while the tile takes its shape; then the row's value settles |
+| A row refused | the row shakes sideways on a spring, and the line above the keyboard says why |
+| A number found | the row's tiles lift one by one in a wave, the victory line arrives, the rows not played close, the end card rises with the number |
+
+### 7.6 Haptics and sound
+
+Phase 1: the view's haptic constants on a key, a refusal and a win, no `VIBRATE`. The sounds come with Phase 4.
+
+### 7.7 Accessibility
+
+- A tile is not a target; a key is, at 48 dp, with its symbol and its mark as its label ("7, elsewhere").
+- TalkBack reads a revealed row as one sentence, the value last: "2, right place. 2, not in the number. 3, right place. 5, not in the number. 7, elsewhere. 420." A numeral's row reads its letters one by one, then its value.
+- The row being typed is read back as it changes, with its value.
+- Every page's tests call `assertAccessible()` and `walkPage()` at twice the text size and on an open foldable.
+
+### 7.8 The words
+
+**The games' names** (the owner, §15, 18 Dec 2026, Open 3), each written in its language:
+
+| Working name | English | Italian | Spanish |
+|---|---|---|---|
+| The daily | Today's number | Il numero di oggi | El número de hoy |
+| Factors | Factors | Fattori | Factores |
+| Digits | Digits | Cifre | Cifras |
+| Numerals | Numerals | Romani | Romanos |
+| Slide | Slide | Scorri | Desliza |
+| The Lattice | Lattice | Reticolo | Retículo |
+| Rule | Rule | Regola | Regla |
+| Bridge | Bridge | Ponte | Puente |
+| Count | Count | Conti | Cuentas |
+| Line | Line | Retta | Recta |
+
+**Phase 1's sentences**, as drafts: the step that writes them reads them again in each language, takes the twin's own words wherever the two games say the same thing, and uses plurals wherever a count appears. Numbers enter a sentence already written with the language's separators.
+
+| What | English | Italian | Spanish |
+|---|---|---|---|
+| Found | That's the number. | Ecco il numero. | Ese es el número. |
+| Missed | It was %s. | Era %s. | Era %s. |
+| How it went | Found in one attempt / in %d attempts | Trovato in un tentativo / in %d tentativi | Encontrado en un intento / en %d intentos |
+| The marks | right place, elsewhere, not in the number | al posto giusto, altrove, non nel numero | en su sitio, en otro sitio, no está en el número |
+| Hidden, Factors | Five primes. A number below %s. | Cinque primi. Un numero sotto %s. | Cinco primos. Un número por debajo de %s. |
+| Hidden, Numerals | A numeral of %d letters | Un numero romano di %d lettere | Un número romano de %d letras |
+| The families | A multiple of %d · A triangular number · A square · A prime | Un multiplo di %d · Un numero triangolare · Un quadrato · Un numero primo | Un múltiplo de %d · Un número triangular · Un cuadrado · Un número primo |
+| Not in the family | %1$s is not a square. The nearest: %2$s and %3$s. | %1$s non è un quadrato. I più vicini: %2$s e %3$s. | %1$s no es un cuadrado. Los más cercanos: %2$s y %3$s. |
+| Not standard | %1$s is written %2$s. | %1$s si scrive %2$s. | %1$s se escribe %2$s. |
+| Out of range | Numerals stop here at MMMCMXCIX, 3999. | Qui i numeri romani si fermano a MMMCMXCIX, 3999. | Aquí los números romanos llegan hasta MMMCMXCIX, 3999. |
+| A daily's state | To play · Under way · Found in %d · Missed | Da giocare · In corso · Trovato in %d · Mancato | Por jugar · En curso · Encontrado en %d · Fallado |
+
+A refusal with one neighbour only has its own sentence ("The nearest: %2$s."), and each family has its own "is not" sentence: a string per family, never a sentence assembled from pieces.
+
+### 7.9 The provisional start page (Phase 1)
+
+In `:app`'s shell until Phase 2's `:feature:home` takes its place: the name, today's date, and one row per script with its name, the daily's number and its state (to play, under way, found in n, missed). A touch opens the script's game of today. It is a page to reach the game from, with its heading and its tests, and nothing more is drawn on it.
+
+### 7.10 Later phases
+
+- **Sharing** (Phase 3): a picture of the app's own and a line of text, without the number.
+- **The start page** (Phase 2): the three dailies first; a game appears below them only when it can be played.
 
 ## 8. Notifications and system surfaces
 
@@ -261,6 +399,8 @@ None. `ForbiddenPermissions.kt` is the gate, and the build fails on the merged m
 **Everything in VISION §8 is planned, in ten phases, and each phase closes a version** (the owner, §15, 18 Dec 2026, «The versions from 1.0»): the first is 1.0.0, then 1.10.0, 1.20.0, and so on to 1.90.0, the app whole. The steps of ten leave room: a phase added between two takes a number between them (1.35.0), and a mend after a phase is a patch (1.10.1). The version is `thatsthenumber.versionName`, bumped in the phase's last PR with its `CHANGELOG.md` section; the version code follows from it (1.10.0 is 11000). Every version is an ordinary one for `release.yml`, which stays as it is and as the twin's; a tag is pushed only when the owner asks (Open 13), and **the first tag, whichever version it is, waits for Open 4**: the name and the marks checked by hand on the stores and the registers.
 
 Each phase ends with a merged PR, green CI, its acceptance met and something new to play: no version is a phase of plumbing alone. The phases need **a look on a physical device**.
+
+**A phase opens with its planning session** (How it is made). Phase 1 has had its own; the steps written below for Phases 2 to 6 are what each must hold, not yet what a session builds from, and Phases 7 to 9 are a line each.
 
 **How to run a step** (the family's): one step is one session. Read CLAUDE.md, the step and the files it names; build it with its tests (the domain's first); run `spotlessApply`, `test`, `:app:lintDebug` and `:app:checkForbiddenPermissions`; look at the screenshots the step changes; tick the step, record its decisions in §15, and add its line to `CHANGELOG.md`'s Unreleased section in the player's words. A step that changes a decision already recorded says so, and the owner confirms it before anything is built.
 
@@ -285,17 +425,19 @@ Each phase ends with a merged PR, green CI, its acceptance met and something new
 
 ### Phase 1 — A daily played (1.0.0)
 
-- [ ] `:core:domain`: the three scripts (§4.1), the feedback (§4.2), a game (§4.3)
-- [ ] The pools with their counts pinned; the families and their refusals; the daily's orders and dates; the seeded generator (§4.6, §6)
-- [ ] Every case of §4.12 that is the daily's, named in a test
-- [ ] The measures of §4.9 taken again on the real pools, and Open 7 asked with them
-- [ ] The feedback and the tile drawn on a board, chosen by the owner (§7), then `ContrastTest`'s pairs
-- [ ] `:core:data`: the database's version 1, the settings; a game saved after every row and taken up where it was
-- [ ] The shell (Navigation 3); `:feature:game`: the grid, the three keyboards, the refusals' sentence, the row's value, a first end card
-- [ ] The motion and the haptics; the reduced motion's fades
-- [ ] UI tests with `assertAccessible()` and `walkPage()`; TalkBack's sentences; the screenshots looked at
+Planned to the detail a session builds from (§15, 18 Dec 2026, «Phase 1 in detail»): §4.1 to §4.3 and §4.6, §5, §6.1 to §6.3, §7.2 to §7.9. Five steps, each a session and a PR, in this order; step 2 stops for the owner's choice.
 
-**Acceptance:** today's number of each script played from a provisional start page, closed in the middle and taken up again; the same date gives the same three numbers in every test run; at twice the text size nothing is cut; on a phone, the reveal at the screen's refresh rate.
+- [ ] **Step 1, the engine.** `:core:model` and `:core:domain` join the build. The three scripts with `Roman` and `Family` (§4.1), the feedback (§4.2), `Game` (§4.3), `SeededRandom`, the pools, the orders and `Dailies` (§4.6, §6.1). Every value `tools/reference/daily.py` prints is pinned in a test; every case of §4.12 that is the daily's is named in one; every numeral from 1 to 3999 is written and read back; every member of every family is accepted and its two neighbours refused. No Android in either module.
+- [ ] **Step 2, the board.** The feedback, the tile and the row's value drawn (§7.2), as a page of pictures made from Compose previews of the real tiles, with the three proposals side by side. **The owner chooses**; the choice is recorded in §15, the colours enter `:core:designsystem` with `ContrastTest`'s pairs, and §7.2 is rewritten as what was chosen.
+- [ ] **Step 3, the data.** `:core:data` joins the build: `ThatsTheNumberDatabase` version 1 with its schema exported (§5), `GameRepository`, `SettingsRepository`, the injected clock and zone, the ticker that says when the day changes. Tested on Robolectric: a game saved row by row and read back, the unique index, a game taken up after the process is gone.
+- [ ] **Step 4, the page.** The shell on Navigation 3 with the provisional start page (§7.9); `:feature:game` (§7.3): the grid, the three keyboards with their marks, the hidden sentence, the row's value, the refusals' line, the first end card (§7.4); the strings of §7.8 in the three languages, read again in each. UI tests from states with `assertAccessible()` and `walkPage()`; the screenshots looked at.
+- [ ] **Step 5, the hand.** The motion of §7.5 with the reduced motion's fades, the haptics of §7.6, TalkBack's sentences of §7.7 with their tests. The measures of §4.9 taken again on the engine's own pools. `thatsthenumber.versionName` to 1.0.0 and the version's `CHANGELOG.md` section.
+
+**Acceptance:**
+- [ ] Today's number of each script played from the start page, closed in the middle and taken up again (a test through the page's view model, Room and the real engine; then on a phone).
+- [ ] The same date gives the same three numbers in every test run, and they are the reference's.
+- [ ] At twice the text size and on an open foldable nothing is cut; a seven-letter numeral's row is whole on a 320 dp phone.
+- [ ] On a phone: the reveal at the screen's refresh rate; TalkBack through a whole game.
 
 ### Phase 2 — Start, the archive and free play (1.10.0)
 
@@ -320,7 +462,7 @@ Each phase ends with a merged PR, green CI, its acceptance met and something new
 
 - [ ] `:feature:onboarding` and the guided first game, in Numerals
 - [ ] `:feature:settings`; the sounds, from a script
-- [ ] The mark and the app's colour, chosen by the owner on a board (Open 6); the games' names in the three languages (Open 3)
+- [ ] The mark and the app's colour, chosen by the owner on a board (Open 6)
 - [ ] TalkBack through a whole game on a phone
 
 **Acceptance:** somebody who has never seen the app finds the first number without reading a rule; the daily lacks nothing the vision promises for it.
@@ -366,13 +508,14 @@ Not scheduled.
 
 - **The domain first**: every rule that decides a mark, a number, a date or a streak has its test before its page.
 - **Whole pools, not samples**: a pool is small enough to be walked whole in a test (every numeral read back, every shipped grid solved, every family member accepted and its neighbours refused).
-- **Frozen things are pinned**: the orders, the grids and the problems by checksum; the seeded generator by its first values.
+- **Frozen things are pinned**: the orders, the grids and the problems by checksum; the seeded generator by its first values; the daily against `tools/reference/daily.py`.
 - **Pages from states**, with `assertAccessible()`, `walkPage()` and their screenshots.
 - **Migrations**, each with its test, from the first.
 
 ## 13. Working with Claude Code
 
-- Read CLAUDE.md, VISION.md and the step before touching anything.
+- Read CLAUDE.md, VISION.md and the step before touching anything. A session starts from the repository alone: what it needs and does not find here is asked, not guessed.
+- A phase whose part of this plan is not yet at Phase 1's detail is planned first, in a session of its own (How it is made).
 - Never invent a game, a rule, a number's fact or an answer the owner has not given: a doubt is a question in §15's Open, with a proposal.
 - A figure in this plan comes from a script in `tools/measure/`; a design is felt on a prototype before it is promised.
 - The names of §13 of the vision never enter the code, the strings or the README.
@@ -389,7 +532,8 @@ Not scheduled.
 | A frozen order that must change | It cannot: an error is mended by adding at the end, and a date already played keeps its number |
 | Problems that are not puzzles | Nothing is shipped until the entry rule is settled on a prototype (Open 9) |
 | A name or a look too near another's | Own names and own look throughout; the registers checked by hand before the release (Open 4) |
-| The measures flatter the game | They are a solver's: every count of attempts is felt by playing before it is fixed (Open 7) |
+| The measures flatter the game | They are a solver's: the counts of attempts are felt by playing, and can still change until 1.90.0 (Open 13) |
+| A new session builds on what it guesses | A phase is planned before it is built, in the repository; `tools/reference/` gives the engine's tests values that do not come from the engine |
 
 ---
 
@@ -401,17 +545,18 @@ What is still to decide, in one place, each with a proposal. A new question is w
 
 - [x] **1. Slide's summit.** Closed by the owner (§15, 18 Dec 2026, «Everything in 1.0»): the classic rules with 2048 as the summit and every power a milestone; no game at 1024 (§4.10).
 - [x] **2. The Lattice.** Closed by the owner (the same entry): yes, alone of its kind, ahead of Rule (§4.11).
-- [ ] **3. The games' names** in the three languages. Proposal: the Italian of the vision's §5, with English and Spanish written beside them on a page for the owner.
+- [x] **3. The games' names** in the three languages. Closed by the owner (§15, 18 Dec 2026, «Phase 1 in detail»): §7.8's table.
 - [ ] **4. The name and the marks**, checked by hand on the stores and the registers before the first tag is pushed (§11).
-- [ ] **5. Spanish** among the interface's languages (ADR 0001). Proposal: yes, as the twin.
+- [x] **5. Spanish** among the interface's languages (ADR 0001). Closed by the owner (the same entry): yes, as the twin.
 - [ ] **6. The mark and the app's colour.** To be drawn on a board with the family's marks, the twin's beside it.
-- [ ] **7. The attempts, the pools and the week** (§4.3, §4.9, §6.2). Proposals: six attempts, and four in Numerals; Factors' daily without the cap; the daily numerals of five to seven letters; the week of §6.2. Asked again with Phase 1's measures.
+- [x] **7. The attempts, the pools and the week** (§4.3, §4.9, §6.2). Closed by the owner (the same entry), who took the proposals: six attempts, and four in Numerals; the daily numerals of five to seven letters; the week of §6.2. One of the four, Factors' daily without a cap, was taken back by Claude the same day on what the real numbers showed, and is Open 14.
 - [ ] **8. The notes** (§6.4): how many for Phase 3, and which numbers. Proposal: every number that a daily of the first year hides and that has a story, and no fewer than fifty.
 - [ ] **9. Slide's Problems and Game of the day**: where a tile enters in a problem; the day's game's length; whether the classic has an undo. Proposals after the prototype; no undo.
 - [ ] **10. The Lattice's second sign and the boxes** (§4.11).
 - [ ] **11. Hard in Digits and Numerals** (§4.4): offered only if the test finds no dead end.
 - [ ] **12. A daily reminder**, as the twin's. Proposal: none.
 - [x] **13. What is a contract, and from when.** Closed by the owner (§15, 18 Dec 2026, «The versions from 1.0»), who took the proposals and then moved the versions: the version is bumped at every phase, and a tag is pushed only when the owner asks, as an ordinary release (`release.yml` unchanged); the database is a contract from 1.0.0, every change with its migration and its test, so that a phone that follows the versions never loses a game; the daily's orders, the grids and the problems may still change until 1.90.0, where they are pinned for good, a version that changes one saying so in its `CHANGELOG.md` section, and a game already played keeps its number because the number is stored with it.
+- [ ] **14. Factors' daily below 100 000** (§4.9, §6.1). The owner took "without the cap" with Open 7's other proposals; writing the real order showed what it hides (3 637 933 on the first day, up to 6 436 343). Proposal: the hidden number below 100 000, 803 numbers, the attempts still free to be any five primes. The plan and the reference are written on the proposal; the owner's word closes it, and a no changes one line of the reference and the values pinned from it.
 
 ### Log since 18 Dec 2026
 
@@ -444,3 +589,14 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - **What it costs, said to the owner**: the name 1.0.0 now belongs to the first phase, a daily played from a provisional start page, without the archive, the first run and the mark. Nothing obliges a tag there: a version is published when the owner asks, and its notes say what is in it.
 - **What was a rule "before 1.0" has a new date**: the database is a contract from 1.0.0; the frozen orders, grids and problems are pinned at 1.90.0.
 - **The version itself stays 0.1.0** until Phase 1 closes.
+
+### 18 Dec 2026 — Phase 1 in detail, and a phase planned before it is built (owner, asked whether the plan was enough for a phase to start in a new session, and told it was not: "Ok a tutto con le tue proposte.")
+
+- **Asked**: whether this plan holds what a new session needs to build a phase. **Answered**: not evenly. The daily's rules were near it; the database was a sentence, the generator had no algorithm, the pages no layout, the sentences were not written; Phases 7 to 9 were a line each.
+- **Taken by the owner**: the rule that a phase opens with its planning session (How it is made, §13), and Phase 1 brought to that detail in the plan's own PR.
+- **Open 3, 5 and 7 closed** on their proposals: the names (§7.8), Spanish, the attempts, the numerals' lengths and the week.
+- **Written for Phase 1**: the scripts with their types and refusals (§4.1); the game as a pure function (§4.3); the first daily's date, the generator, the shuffle and the rule that gives a date its three numbers (§4.6); the database's version 1 (§5); the nine pools with their counts, seeds and first numbers (§6.1); the page, the end card, the motion, TalkBack's sentences and the words in the three languages (§7.3 to §7.9); five steps and their acceptance (§11).
+- **The orders are computed, not shipped**: a pool, a seed and a shuffle, pinned by the tests. This changes the first plan's §6.3, which had a script write each order to a file.
+- **`tools/reference/daily.py`** follows §4.6 in Python and prints the values the Kotlin tests pin. The generator's first outputs from seed 0 are the published ones for SplitMix64.
+- **Changed against a proposal the owner had taken**: Factors' daily without a cap. The real order put 3 637 933 on the first day. Measured again (§4.9): below 100 000 there are 803 numbers at 3.0 attempts on average. Written on the new proposal and left open for the owner's word (Open 14).
+- **The multiples of 13**, Saturday's family, were not in the first measure: 693 numbers, 3.3 attempts.
