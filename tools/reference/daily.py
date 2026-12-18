@@ -66,7 +66,7 @@ def roman(n):
 
 
 FACTORS_KEYS = [2, 3, 5, 7, 11, 13, 17, 19, 23]
-FACTORS_BELOW = 100_000  # the daily hides a number of five digits at the most (PLANNING §15, Open 14)
+FACTORS_BELOW = 100_000  # the daily hides a number of five digits at the most (PLANNING §6.1)
 FOUR_DIGITS = range(1000, 10000)
 
 # name -> (seed, pool). The seeds are arbitrary and frozen with the orders.

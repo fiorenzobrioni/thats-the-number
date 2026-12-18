@@ -78,7 +78,7 @@ Common to the three scripts:
 ### Factors
 
 - The keyboard has **prime numbers**, not digits. A number is composed by multiplying them, and its product is shown while it is typed.
-- The hidden number has a known count of prime factors (five in the daily); its tiles are its factors **in ascending order**. The daily's number has five digits at the most (proposed, §16).
+- The hidden number has a known count of prime factors (five in the daily); its tiles are its factors **in ascending order**. The daily's number has five digits at the most (the owner, 18 Dec 2026).
 - Six attempts.
 - Any choice of primes is a number, so nothing is refused: there is no wrong word.
 - The order is a clue of its own. Hidden 1386 = 2 · 3 · 3 · 7 · 11, attempt 420 = 2 · 2 · 3 · 5 · 7: right, absent, right, absent, elsewhere. "There is a 7, but not at the end" also says that the last prime is greater than 7.
@@ -250,10 +250,9 @@ Note: these are informed assessments, not legal advice.
 
 ## 16. Open questions
 
-1. **Factors' daily below 100 000.** Proposed when the real numbers showed that without a limit the daily can hide 3 637 933 (PLANNING.md §15, Open 14). Awaiting the owner's word.
-2. **The name's availability.** The stores and the trademark registers must be checked by hand before the first release, and the marks of §13 confirmed on the registers.
-3. **The mark and the app's colour**, both placeholders.
-4. **The notes on the cards**: how many, and which numbers.
+1. **The name's availability.** The stores and the trademark registers must be checked by hand before the first release, and the marks of §13 confirmed on the registers.
+2. **The mark and the app's colour**, both placeholders.
+3. **The notes on the cards**: how many, and which numbers.
 
 ## The owner's answers (18 Dec 2026)
 
@@ -262,6 +261,7 @@ Note: these are informed assessments, not legal advice.
 3. **Both answers confirmed** ("Ti do la conferma per i due punti aperti"), and **everything in version 1.0**, the version rising phase by phase on the way ("Aumentiamo la versione di fase in fase fino ad arrivare ad 1.0 (0.10, 0.20, ecc.)"). This changes answer 1's order of the versions, which gave the daily alone to 1.0.
 4. **The versions, changed the same day** ("partirei con 1.0 al posto di 0.10 e poi lasciamo gli incrementi 1.10, 1.20, ecc."): the first phase closes 1.0 and the last 1.90, so that the release workflow stays as it is and as the twin's. A tag is pushed only when the owner asks; the database is a contract from 1.0, the frozen orders are pinned at 1.90 (PLANNING.md §15, Open 13).
 5. **The proposals still open, taken** ("Ok a tutto con le tue proposte"): the games' names (§5), Spanish, the attempts of each script, the daily numerals' lengths and the week of Digits (§6); and the rule that every phase is planned in a session of its own before it is built (PLANNING.md, How it is made).
+6. **Factors' daily below 100 000** ("Confermo il tetto"), proposed when the real numbers showed that without a limit the daily could hide 3 637 933.
 
 ## References
 

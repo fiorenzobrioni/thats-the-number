@@ -106,7 +106,7 @@ A script says how a number is written as a row of tiles. `Script` (`FACTORS`, `D
 
 In every script Enter does nothing until the row is full, and Delete takes away the key typed last.
 
-**Factors.** The row is kept ascending while it is typed: a key enters at its place among the tiles already there, so 7, 2, 3 reads 2 · 3 · 7. The page remembers the order of typing for Delete; the engine sees only the sorted row, and two orders of typing are one row. The value is the product, a `Long` (23⁵ is 6 436 343; the largest level's 47⁶ fits too). The hidden number of the daily is below 100 000 (Open 14), and the page says so; an attempt may be any five primes.
+**Factors.** The row is kept ascending while it is typed: a key enters at its place among the tiles already there, so 7, 2, 3 reads 2 · 3 · 7. The page remembers the order of typing for Delete; the engine sees only the sorted row, and two orders of typing are one row. The value is the product, a `Long` (23⁵ is 6 436 343; the largest level's 47⁶ fits too). The hidden number of the daily is below 100 000 (the owner, §15, 18 Dec 2026, Open 14), and the page says so; an attempt may be any five primes.
 
 **Digits.** `Family` (`MULTIPLES_OF_9`, `MULTIPLES_OF_11`, `MULTIPLES_OF_7`, `TRIANGULAR`, `SQUARES`, `MULTIPLES_OF_13`, `PRIMES`) has `contains(number)` and `nearest(number, digits)`, the members with that count of digits just below and just above (either may be missing at an end: below 1024 there is no four-digit square). The 0 key is quiet while the row is empty. A row outside the family is refused with `Refusal.NotInFamily(below, above)`, and the page writes each neighbour so that it shows why it belongs: a multiple as its product (3003 = 11 × 273), a square as its root (3025 = 55²), a triangular number as its sum (3003 = 1 + 2 + … + 77), a prime alone.
 
@@ -549,14 +549,14 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - [ ] **4. The name and the marks**, checked by hand on the stores and the registers before the first tag is pushed (§11).
 - [x] **5. Spanish** among the interface's languages (ADR 0001). Closed by the owner (the same entry): yes, as the twin.
 - [ ] **6. The mark and the app's colour.** To be drawn on a board with the family's marks, the twin's beside it.
-- [x] **7. The attempts, the pools and the week** (§4.3, §4.9, §6.2). Closed by the owner (the same entry), who took the proposals: six attempts, and four in Numerals; the daily numerals of five to seven letters; the week of §6.2. One of the four, Factors' daily without a cap, was taken back by Claude the same day on what the real numbers showed, and is Open 14.
+- [x] **7. The attempts, the pools and the week** (§4.3, §4.9, §6.2). Closed by the owner (the same entry), who took the proposals: six attempts, and four in Numerals; the daily numerals of five to seven letters; the week of §6.2. One of the four, Factors' daily without a cap, was taken back by Claude the same day on what the real numbers showed, and became Open 14.
 - [ ] **8. The notes** (§6.4): how many for Phase 3, and which numbers. Proposal: every number that a daily of the first year hides and that has a story, and no fewer than fifty.
 - [ ] **9. Slide's Problems and Game of the day**: where a tile enters in a problem; the day's game's length; whether the classic has an undo. Proposals after the prototype; no undo.
 - [ ] **10. The Lattice's second sign and the boxes** (§4.11).
 - [ ] **11. Hard in Digits and Numerals** (§4.4): offered only if the test finds no dead end.
 - [ ] **12. A daily reminder**, as the twin's. Proposal: none.
 - [x] **13. What is a contract, and from when.** Closed by the owner (§15, 18 Dec 2026, «The versions from 1.0»), who took the proposals and then moved the versions: the version is bumped at every phase, and a tag is pushed only when the owner asks, as an ordinary release (`release.yml` unchanged); the database is a contract from 1.0.0, every change with its migration and its test, so that a phone that follows the versions never loses a game; the daily's orders, the grids and the problems may still change until 1.90.0, where they are pinned for good, a version that changes one saying so in its `CHANGELOG.md` section, and a game already played keeps its number because the number is stored with it.
-- [ ] **14. Factors' daily below 100 000** (§4.9, §6.1). The owner took "without the cap" with Open 7's other proposals; writing the real order showed what it hides (3 637 933 on the first day, up to 6 436 343). Proposal: the hidden number below 100 000, 803 numbers, the attempts still free to be any five primes. The plan and the reference are written on the proposal; the owner's word closes it, and a no changes one line of the reference and the values pinned from it.
+- [x] **14. Factors' daily below 100 000** (§4.9, §6.1). Closed by the owner (§15, 18 Dec 2026, «The cap confirmed»): the hidden number below 100 000, 803 numbers, the attempts still free to be any five primes. It takes the place of "without the cap", which the owner had taken with Open 7's other proposals before the real order showed what it hides (3 637 933 on the first day, up to 6 436 343).
 
 ### Log since 18 Dec 2026
 
@@ -600,3 +600,8 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - **`tools/reference/daily.py`** follows §4.6 in Python and prints the values the Kotlin tests pin. The generator's first outputs from seed 0 are the published ones for SplitMix64.
 - **Changed against a proposal the owner had taken**: Factors' daily without a cap. The real order put 3 637 933 on the first day. Measured again (§4.9): below 100 000 there are 803 numbers at 3.0 attempts on average. Written on the new proposal and left open for the owner's word (Open 14).
 - **The multiples of 13**, Saturday's family, were not in the first measure: 693 numbers, 3.3 attempts.
+
+### 18 Dec 2026 — The cap confirmed (owner: "Confermo il tetto")
+
+- **Open 14 closed**: Factors' daily hides a number below 100 000. The plan and `tools/reference/daily.py` were written on it already, so no value changes.
+- **Nothing of the first phase waits for an answer now.** What is open (4, 6, 8 to 12) belongs to later phases or to the first tag, and is asked by the planning session of the phase that needs it.

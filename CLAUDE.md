@@ -32,9 +32,9 @@ part of PLANNING §4 to §7 to the detail Phase 1 has; the building sessions fol
 Phase 1 is planned (five steps, PLANNING §11); Phases 2 to 9 are not yet. What a session needs and
 does not find here is asked, not guessed.
 
-Still open (PLANNING §15): whether Factors' daily stays below 100 000 (Open 14, the plan is written
-on the proposal), the launcher mark and the app's colour (both placeholders), the name's check on the
-registers before the first tag. What was decided before the plan is in `docs/adr/`.
+Nothing of Phase 1 waits for an answer. Still open (PLANNING §15), each for the phase that needs it:
+the launcher mark and the app's colour (both placeholders), the notes on the cards, the name's check
+on the registers before the first tag. What was decided before the plan is in `docs/adr/`.
 
 The names of other people's games (VISION §13) appear only in that section: never in a string, in
 the code, in the README or in a release note. A figure quoted in the plan comes from a script in
