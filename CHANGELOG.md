@@ -15,3 +15,6 @@ All notable changes to That's The Number are documented here. The format follows
 - The rules of today's number, with no page to play them on yet: one hidden number a day in each of
   the three scripts (Factors, Digits, Numerals), worked out on the phone from the date alone, the
   same for everyone, with nothing downloaded.
+- The tile and its three marks, said by colour and by shape together: a square in ink blue for a
+  symbol in its place, a circle in amber for one that is elsewhere in the number, a tile sunk into
+  the page for one the number does not have. No page shows them yet.

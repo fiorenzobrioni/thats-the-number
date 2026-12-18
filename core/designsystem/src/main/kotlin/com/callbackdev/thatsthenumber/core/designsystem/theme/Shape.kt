@@ -22,3 +22,9 @@ val SectionBottom = 4.dp
 
 /** The screen margin. */
 val ScreenMargin = 16.dp
+
+/**
+ * A tile's corner, as a share of its side (PLANNING.md §7.2): a tile is square with a soft corner at
+ * every size, and round only when its mark says so.
+ */
+const val TILE_CORNER_PERCENT = 22

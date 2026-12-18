@@ -37,7 +37,7 @@ class TypographyTest {
     fun `the game's own roles are in the chosen family, the hero tabular`() {
         for (font in AppFont.entries) {
             val type = thatsTheNumberType(font)
-            for (style in listOf(type.wordmark, type.eyebrow, type.heroNumber)) {
+            for (style in listOf(type.wordmark, type.eyebrow, type.tileSymbol, type.heroNumber)) {
                 assertThat(style.fontFamily).isEqualTo(familyFor(font))
             }
             assertThat(type.heroNumber.fontFeatureSettings).isEqualTo("tnum")

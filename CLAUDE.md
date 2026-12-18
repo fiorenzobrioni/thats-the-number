@@ -14,9 +14,10 @@ visual language.
 
 **State (18 Dec 2026): the foundations, the plan and the daily's engine; nothing of the game is on a
 page yet.** The build, the design system, CI, the signing, a placeholder start page, and Phase 1's
-first step of five: `:core:domain`, with the three scripts, the marks, a game, the seeded generator,
-the daily's pools and orders, tested on the JVM. Next is step 2, the board, which stops for the
-owner's choice. **`VISION.md` and `PLANNING.md` are the
+first two steps of five: `:core:domain`, with the three scripts, the marks, a game, the seeded
+generator, the daily's pools and orders, tested on the JVM; and the tile with its marks (`GameTile`,
+`FeedbackColors`), chosen by the owner on a board (PLANNING §7.2). Next is step 3, the data.
+**`VISION.md` and `PLANNING.md` are the
 source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
 in three scripts, Factors, Digits and Numerals; then Slide, the Lattice and the smaller games), the
 plan has the engines' rules (§4), the phases (§11), what is open and the log of
@@ -83,7 +84,7 @@ not match it.
 |---|---|---|
 | `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums; `Script`, `Family`, `Mark`, `GameSetup`, `GameState`, `Refusal` |
 | `:core:domain` | pure Kotlin/JVM | the engine (PLANNING §4): `script/` (`NumberScript` and its three, `Roman`, the families' arithmetic), `game/` (`Feedback`, `Game`), `daily/` (`SeededRandom`, `Pools`, `Dailies`, `DailyCalendar`, the one class that reads the clock) |
-| `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `heroNumber`), shapes, motion, page gutter (`PageWidth.kt`) |
+| `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `tileSymbol`, `heroNumber`), shapes, motion, page gutter (`PageWidth.kt`); the game's tile (`components/GameTile.kt`) and its marks' colours and shapes (`theme/Feedback.kt`) |
 | `:core:testing` | Android library, test-only | `assertAccessible()` (labels, 48dp touch targets, no text cut), `walkPage()` and `writeScreenshot()`, shared as `testImplementation` |
 | `:app` | application | `Application`, `MainActivity`, the shell with the placeholder page, DI entry points |
 
@@ -131,6 +132,11 @@ The family's visual language (`docs/adr/0002-design-language.md`), held as roles
 in `:core:designsystem`, never as hexes inside a composable; `theme/Scheme.kt` is generated, never
 hand-edited. Every animation collapses to a fade under reduced motion and never gates information.
 Nothing is said by colour alone. No dead tab, and no button drawn before it does something.
+
+**The marks** (PLANNING §7.2) are the game's own and follow no dress: `FeedbackColors`, drawn through
+`markStyle()` and `GameTile`, square for the right place, round for elsewhere, sunk for absent. A
+tile's shape is a share of its side, never pixels, and `GameTileTest` reads the shapes and the
+colours off the drawing: a change to the tile is looked at in its pictures and in that test.
 
 **Accessibility and foldables**, from the start: a screen's tests call `assertAccessible()` on what
 they draw, and walk the page at twice the text size and on an open foldable (`walkPage()`, which also
