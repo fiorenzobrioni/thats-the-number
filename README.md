@@ -17,10 +17,11 @@ at all.
 
 </div>
 
-> **Status: planned, not built.** The foundations are laid (the build, the design system, CI, the
-> signing) and the games are written down: [VISION.md](VISION.md) says what the app will be,
-> [PLANNING.md](PLANNING.md) how it will be made. There is nothing to play or to install yet, and
-> this page is a placeholder until there is.
+> **Status: planned, and the first engine built.** The foundations are laid (the build, the design
+> system, CI, the signing) and the games are written down: [VISION.md](VISION.md) says what the app
+> will be, [PLANNING.md](PLANNING.md) how it will be made. The rules of the daily (a hidden number
+> a day in three scripts) are written and tested, with no page to play them on yet. There is
+> nothing to play or to install, and this page is a placeholder until there is.
 
 ## Principles
 
@@ -78,6 +79,7 @@ thats-the-number/
 ├── app/                    # Application, MainActivity, the shell, DI
 ├── core/
 │   ├── model/              # pure Kotlin data classes
+│   ├── domain/             # pure Kotlin: the game engine, every rule tested on the JVM
 │   ├── designsystem/       # theme, type, shapes, motion
 │   └── testing/            # shared UI test helpers (accessibility, page walks)
 ├── build-logic/            # convention plugins, the forbidden-permission check
@@ -85,8 +87,8 @@ thats-the-number/
 └── keystore/               # the shared debug key (deliberately committed)
 ```
 
-Each module joins the build with its first code. `:core:model` is pure Kotlin: a class in it that
-needs a `Context` is in the wrong module.
+Each module joins the build with its first code. `:core:model` and `:core:domain` are pure Kotlin: a
+class in them that needs a `Context` is in the wrong module.
 
 ## Project documentation
 

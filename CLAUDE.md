@@ -12,8 +12,11 @@ permission at all. It belongs to a small family of single-purpose apps by callba
 **Saldo** (finance) and That's The Word: same developer identity, same build and release setup, same
 visual language.
 
-**State (18 Dec 2026): the foundations and the plan; nothing of the game is built.** The build, the
-design system, CI, the signing and a placeholder start page. **`VISION.md` and `PLANNING.md` are the
+**State (18 Dec 2026): the foundations, the plan and the daily's engine; nothing of the game is on a
+page yet.** The build, the design system, CI, the signing, a placeholder start page, and Phase 1's
+first step of five: `:core:domain`, with the three scripts, the marks, a game, the seeded generator,
+the daily's pools and orders, tested on the JVM. Next is step 2, the board, which stops for the
+owner's choice. **`VISION.md` and `PLANNING.md` are the
 source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
 in three scripts, Factors, Digits and Numerals; then Slide, the Lattice and the smaller games), the
 plan has the engines' rules (§4), the phases (§11), what is open and the log of
@@ -67,8 +70,8 @@ Package/applicationId: `com.callbackdev.thatsthenumber`. minSdk 34, compile/targ
 **Convention plugins** (`build-logic/convention`): `thatsthenumber.android.application`,
 `.android.library`, `.android.compose`, `.android.feature`, `.android.hilt`, `.android.room`,
 `.jvm.library`. SDK levels and the Java version live in `ThatsTheNumber.kt`; a module's own build file
-only says what is specific to it. The feature plugin expects `:core:domain` and `:core:data`, which
-join the build before the first feature.
+only says what is specific to it. The feature plugin expects `:core:domain` and `:core:data`: the
+second joins the build before the first feature.
 
 **Version**: `thatsthenumber.versionName` in `gradle.properties` is the only place it is written;
 `versionCode` is derived (major * 10000 + minor * 100 + patch). `release.yml` refuses a tag that does
@@ -78,14 +81,21 @@ not match it.
 
 | Module | Kind | Holds |
 |---|---|---|
-| `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums |
+| `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums; `Script`, `Family`, `Mark`, `GameSetup`, `GameState`, `Refusal` |
+| `:core:domain` | pure Kotlin/JVM | the engine (PLANNING §4): `script/` (`NumberScript` and its three, `Roman`, the families' arithmetic), `game/` (`Feedback`, `Game`), `daily/` (`SeededRandom`, `Pools`, `Dailies`, `DailyCalendar`, the one class that reads the clock) |
 | `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `heroNumber`), shapes, motion, page gutter (`PageWidth.kt`) |
 | `:core:testing` | Android library, test-only | `assertAccessible()` (labels, 48dp touch targets, no text cut), `walkPage()` and `writeScreenshot()`, shared as `testImplementation` |
 | `:app` | application | `Application`, `MainActivity`, the shell with the placeholder page, DI entry points |
 
-To come with their first code, as in the family: `:core:domain` (pure Kotlin, all the game logic, with
-its tests), `:core:data` (Room, DataStore, repositories), `:feature:*`. Pure modules stay pure: a class
-there that needs a `Context` is in the wrong module. Features depend on `core:*`, never on each other.
+To come with their first code, as in the family: `:core:data` (Room, DataStore, repositories),
+`:feature:*`. Pure modules stay pure: a class there that needs a `Context` is in the wrong module.
+Features depend on `core:*`, never on each other.
+
+In the engine a tile is an `Int`, a row a `List<Int>`, a number a `Long`. A value its tests pin against
+`tools/reference/daily.py` is in `Reference.kt` (test sources): when the two disagree the plan is read
+again, and neither is corrected to agree with the other. A wrong fact about a number is the worst
+fault this app can have, so the engine's arithmetic is exact or throws, and its tests walk whole
+pools and whole ranges, not samples.
 
 ## Invariants (non-negotiable)
 

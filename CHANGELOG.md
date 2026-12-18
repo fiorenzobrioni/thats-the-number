@@ -9,3 +9,9 @@ All notable changes to That's The Number are documented here. The format follows
 **before** its tag, and kept to what somebody arriving at that page wants to read.
 
 ## [Unreleased]
+
+### Added
+
+- The rules of today's number, with no page to play them on yet: one hidden number a day in each of
+  the three scripts (Factors, Digits, Numerals), worked out on the phone from the date alone, the
+  same for everyone, with nothing downloaded.
