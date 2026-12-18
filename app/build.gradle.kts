@@ -99,6 +99,8 @@ android {
 
 dependencies {
     implementation(project(":core:model"))
+    // The engine, ahead of the page that plays it: `:app:lintDebug` reads a module only through here.
+    implementation(project(":core:domain"))
     implementation(project(":core:designsystem"))
 
     implementation(libs.androidx.core.ktx)

@@ -19,8 +19,9 @@
 
 - **Released**: nothing yet.
 - **Done**: Phase 0, the foundations (17 Dec 2026, ADR 0001 and 0002): the build, the design system, CI, the debug key and the release key (pinned), a placeholder start page in three languages.
-- **Planned**: the vision and this plan (18 Dec 2026), from the proposal the owner approved whole, with Slide's summit and the Lattice confirmed the same day. Everything in the vision is planned, a phase and a version at a time, from 1.0.0 to 1.90.0 (§11); nothing of the game is built. The version is 0.1.0.
-- **Next**: Phase 1, a daily played (1.0.0), planned to the detail (§11): its first step is the engine, when the owner asks for it. Phases 2 to 9 open with their planning session.
+- **Planned**: the vision and this plan (18 Dec 2026), from the proposal the owner approved whole, with Slide's summit and the Lattice confirmed the same day. Everything in the vision is planned, a phase and a version at a time, from 1.0.0 to 1.90.0 (§11). The version is 0.1.0.
+- **Under way**: Phase 1, a daily played (1.0.0). Step 1 of five is done (18 Dec 2026): the engine, `:core:domain`, with nothing of it on a page yet.
+- **Next**: Phase 1's step 2, the board (§11), which stops for the owner's choice. Phases 2 to 9 open with their planning session.
 
 ---
 
@@ -94,7 +95,7 @@ Everything in this section is `:core:domain`, pure Kotlin, and every rule is nam
 
 ### 4.1 A script
 
-A script says how a number is written as a row of tiles. `Script` (`FACTORS`, `DIGITS`, `NUMERALS`, in `:core:model`) names it; `NumberScript` (`:core:domain`) is what it does: its `keys`, a number's spelling (`spell(number): List<Int>`), a row's value (`value(row): Long`), and whether a row is well written (`check(row, setup): Refusal?`). A tile is an `Int`: the prime itself, the digit, or the letter's place among I V X L C D M (0 to 6).
+A script says how a number is written as a row of tiles. `Script` (`FACTORS`, `DIGITS`, `NUMERALS`, in `:core:model`) names it; `NumberScript` (`:core:domain`) is what it does: its `keys`, a number's spelling (`spell(number): List<Int>`), a row's value (`value(row): Long`), and whether a row is well written (`check(row, setup): Refusal?`). A tile is an `Int`: the prime itself, the digit, or the letter's place among I V X L C D M (0 to 6). A number is a `Long`. A row being typed is its keys in the order they were pressed: `type(typed, key, setup)` adds a key, or leaves them as they were when the key is quiet, and `arrange(typed)` is the row they make.
 
 | | Factors | Digits | Numerals |
 |---|---|---|---|
@@ -104,11 +105,11 @@ A script says how a number is written as a row of tiles. `Script` (`FACTORS`, `D
 | Well written when | The row is full. Nothing else is asked | The row is full, does not start with 0 and belongs to the game's family | The row is full and is the standard numeral of a number from 1 to 3999 |
 | A refusal says | Nothing is refused | The nearest members of the family below and above | The standard numeral of what was meant |
 
-In every script Enter does nothing until the row is full, and Delete takes away the key typed last.
+In every script Enter does nothing until the row is full, and Delete takes away the key typed last. The engine answers a row that is not full with `Refusal.Incomplete`, and a row played on a game that is over with `Refusal.Finished`: neither is ever written on the page.
 
 **Factors.** The row is kept ascending while it is typed: a key enters at its place among the tiles already there, so 7, 2, 3 reads 2 · 3 · 7. The page remembers the order of typing for Delete; the engine sees only the sorted row, and two orders of typing are one row. The value is the product, a `Long` (23⁵ is 6 436 343; the largest level's 47⁶ fits too). The hidden number of the daily is below 100 000 (the owner, §15, 18 Dec 2026, Open 14), and the page says so; an attempt may be any five primes.
 
-**Digits.** `Family` (`MULTIPLES_OF_9`, `MULTIPLES_OF_11`, `MULTIPLES_OF_7`, `TRIANGULAR`, `SQUARES`, `MULTIPLES_OF_13`, `PRIMES`) has `contains(number)` and `nearest(number, digits)`, the members with that count of digits just below and just above (either may be missing at an end: below 1024 there is no four-digit square). The 0 key is quiet while the row is empty. A row outside the family is refused with `Refusal.NotInFamily(below, above)`, and the page writes each neighbour so that it shows why it belongs: a multiple as its product (3003 = 11 × 273), a square as its root (3025 = 55²), a triangular number as its sum (3003 = 1 + 2 + … + 77), a prime alone.
+**Digits.** `Family` (`MULTIPLES_OF_9`, `MULTIPLES_OF_11`, `MULTIPLES_OF_7`, `TRIANGULAR`, `SQUARES`, `MULTIPLES_OF_13`, `PRIMES`) has `contains(number)` and `nearest(number, digits)`, the members with that count of digits just below and just above (either may be missing at an end: below 1024 there is no four-digit square). The 0 key is quiet while the row is empty, so the page never has a row that starts with 0; the engine, given one, answers `Refusal.LeadingZero`. A row outside the family is refused with `Refusal.NotInFamily(below, above)`, and the page writes each neighbour so that it shows why it belongs (`Family.membership(number)`): a multiple as its product (3003 = 11 × 273), a square as its root (3025 = 55²), a triangular number as its sum (3003 = 1 + 2 + … + 77), a prime alone. The families' arithmetic is in whole numbers and exact: where a `Long` could not hold it, it throws and never answers.
 
 **Numerals.** `Roman.write(number)` gives the standard numeral of 1 to 3999 and `Roman.read(letters)` reads any row leniently: left to right, a letter smaller than the one after it is taken away, every other is added (IIII is 4, IC is 99, VX is 5). A row is well written when `write(read(row))` is the row itself. Otherwise it is refused with `Refusal.NotStandard(written)`, the standard numeral of what was read ("IIII is written IV"), or with `Refusal.OutOfRange` when what was read is above 3999 (MMMM). A well-written full row always has the hidden numeral's length, because the row has that many places.
 
@@ -122,9 +123,9 @@ A key takes its symbol's best mark over the rows played (`RIGHT` over `ELSEWHERE
 
 - `GameSetup`: the script, the mode (`DAILY` in Phase 1; the archive's and free play's come with Phase 2), the date and the daily's number for a daily, the hidden number, the count of tiles, the count of attempts, the family in Digits.
 - `GameState`: the setup, the rows played in order, the status (`PLAYING`, `WON`, `LOST`).
-- `Game.play(state, row)` is pure: it answers a `Refusal`, or the next state. A game is won when a row's marks are all `RIGHT`, lost when the attempts end. A refused row costs nothing.
+- `Game.play(state, row)` is pure: it answers a `Refusal`, or the next state with the row's marks (`Play.Refused`, `Play.Accepted`). A game is won when a row's marks are all `RIGHT`, lost when the attempts end. A refused row costs nothing. `Game.start(setup)` is the game not yet played.
 - **Six attempts in Factors and Digits, four in Numerals** (the owner, §15, 18 Dec 2026, Open 7, from §4.9's measure).
-- The marks are never stored: they follow from the hidden number and the rows. A game taken up again is its rows played anew.
+- The marks are never stored: they follow from the hidden number and the rows. A game taken up again is its rows played anew (`Game.resume(setup, rows)`). A saved row is not asked again whether it is well written: it was when it was played, and it stays played if a family or a pool changes before 1.90.0.
 
 ### 4.4 The Hard option (Phase 2)
 
@@ -141,7 +142,8 @@ Each takes one attempt, drawn in the row it spends (VISION §9): greater or smal
 - **The seeded generator** (`SeededRandom`) is SplitMix64: the state grows by `0x9E3779B97F4A7C15`, then `z = (z xor (z ushr 30)) * 0xBF58476D1CE4E5B9`, `z = (z xor (z ushr 27)) * 0x94D049BB133111EB`, and the output is `z xor (z ushr 31)`. `nextInt(bound)` is the output's high 32 bits times the bound, shifted down by 32. From seed 0 its first outputs are `0xE220A8397B1DCDAF`, `0x6E789E6AA1B965F4`, `0x06C45D188009454F`.
 - **A pool's order** is its Fisher–Yates shuffle with the pool's own seed (§6.1): for `i` from the last place down to 1, `j = nextInt(i + 1)`, and the two places are exchanged. It is computed when first asked for and kept; nothing is shipped.
 - **Factors and Numerals** hide the order's entry at `day` modulo the pool's size. **Digits** takes its family from the day of the week (§6.2) and hides that family's entry at `day / 7` modulo its size, so that each family moves on once a week.
-- `Dailies.on(date)` gives the three setups of a date. The day changes at local midnight; a game begun before midnight stays its own day's and can be finished.
+- `Dailies.on(date)` gives the three setups of a date, and `Dailies.of(script, date)` one of them; a date before the first daily has none. The day changes at local midnight; a game begun before midnight stays its own day's and can be finished.
+- `DailyCalendar` is the one class that reads the time, from an injected clock and its zone: today's date, today's three setups, how long until the next local midnight. The phone's clock is taken at its word: set back, it gives an earlier day's numbers again, the same as they were.
 - **The reference** is `tools/reference/daily.py`, which follows this section in Python and prints what the Kotlin tests pin: the generator's first outputs, each pool's count, the first five numbers and the checksum of each order (`h = h * 31 + value` from 17, as a wrapping `Long`), and the three numbers of twelve dates. The first three days:
 
 | Date | # | Factors | Digits | Numerals |
@@ -427,7 +429,7 @@ Each phase ends with a merged PR, green CI, its acceptance met and something new
 
 Planned to the detail a session builds from (§15, 18 Dec 2026, «Phase 1 in detail»): §4.1 to §4.3 and §4.6, §5, §6.1 to §6.3, §7.2 to §7.9. Five steps, each a session and a PR, in this order; step 2 stops for the owner's choice.
 
-- [ ] **Step 1, the engine.** `:core:model` and `:core:domain` join the build. The three scripts with `Roman` and `Family` (§4.1), the feedback (§4.2), `Game` (§4.3), `SeededRandom`, the pools, the orders and `Dailies` (§4.6, §6.1). Every value `tools/reference/daily.py` prints is pinned in a test; every case of §4.12 that is the daily's is named in one; every numeral from 1 to 3999 is written and read back; every member of every family is accepted and its two neighbours refused. No Android in either module.
+- [x] **Step 1, the engine** (18 Dec 2026, §15). `:core:model` and `:core:domain` join the build. The three scripts with `Roman` and `Family` (§4.1), the feedback (§4.2), `Game` (§4.3), `SeededRandom`, the pools, the orders and `Dailies` (§4.6, §6.1). Every value `tools/reference/daily.py` prints is pinned in a test; every case of §4.12 that is the daily's is named in one; every numeral from 1 to 3999 is written and read back; every member of every family is accepted and its two neighbours refused. No Android in either module.
 - [ ] **Step 2, the board.** The feedback, the tile and the row's value drawn (§7.2), as a page of pictures made from Compose previews of the real tiles, with the three proposals side by side. **The owner chooses**; the choice is recorded in §15, the colours enter `:core:designsystem` with `ContrastTest`'s pairs, and §7.2 is rewritten as what was chosen.
 - [ ] **Step 3, the data.** `:core:data` joins the build: `ThatsTheNumberDatabase` version 1 with its schema exported (§5), `GameRepository`, `SettingsRepository`, the injected clock and zone, the ticker that says when the day changes. Tested on Robolectric: a game saved row by row and read back, the unique index, a game taken up after the process is gone.
 - [ ] **Step 4, the page.** The shell on Navigation 3 with the provisional start page (§7.9); `:feature:game` (§7.3): the grid, the three keyboards with their marks, the hidden sentence, the row's value, the refusals' line, the first end card (§7.4); the strings of §7.8 in the three languages, read again in each. UI tests from states with `assertAccessible()` and `walkPage()`; the screenshots looked at.
@@ -435,7 +437,7 @@ Planned to the detail a session builds from (§15, 18 Dec 2026, «Phase 1 in det
 
 **Acceptance:**
 - [ ] Today's number of each script played from the start page, closed in the middle and taken up again (a test through the page's view model, Room and the real engine; then on a phone).
-- [ ] The same date gives the same three numbers in every test run, and they are the reference's.
+- [x] The same date gives the same three numbers in every test run, and they are the reference's (`DailiesTest`, step 1).
 - [ ] At twice the text size and on an open foldable nothing is cut; a seven-letter numeral's row is whole on a 320 dp phone.
 - [ ] On a phone: the reveal at the screen's refresh rate; TalkBack through a whole game.
 
@@ -605,3 +607,18 @@ What is still to decide, in one place, each with a proposal. A new question is w
 
 - **Open 14 closed**: Factors' daily hides a number below 100 000. The plan and `tools/reference/daily.py` were written on it already, so no value changes.
 - **Nothing of the first phase waits for an answer now.** What is open (4, 6, 8 to 12) belongs to later phases or to the first tag, and is asked by the planning session of the phase that needs it.
+
+### 18 Dec 2026 — Phase 1, step 1: the engine (owner: "Costruisci il passo 1 della Fase 1. Implementazioni da app premium da playstore.")
+
+- **Built**: `:core:domain` joins the build, and `:core:model` has the game's types. `script/`: `NumberScript` and its three (`FactorsScript`, `DigitsScript`, `NumeralsScript`), `Roman`, the families' arithmetic. `game/`: `Feedback`, `Game`. `daily/`: `SeededRandom`, `Pool` and `Pools`, `Dailies`, `DailyCalendar`. No Android in either module. Nothing of it is on a page: the app is as it was.
+- **Tested**: 152 tests, all on the JVM. Every value `tools/reference/daily.py` prints is pinned (`Reference.kt`, in the test sources): the generator's first outputs and draws, the nine pools' counts, ends, first five numbers and checksums, the three numbers of the twelve dates. Whole ranges and not samples: every numeral from 1 to 3999 written and read back; every row of five, six and seven letters (957 999 of them) asked whether it is well written, and the ones that are found to be the pool's numerals and no other; every family checked against members made without the engine, from 1 to 99 999; every four-digit number either accepted or refused with the two neighbours it should have; every number of every pool found by its own row; every daily of the first five years started and found. Each case of §4.12 that is the daily's is a test, named as the plan names it.
+- **Nothing recorded was changed.** What follows the plan left to the step that builds, and is written here so that the next steps find it:
+  - **A number is a `Long`**, in a setup, a script and a pool: §4.1 gives a row's value as one (47⁶ is past an `Int`), and one type for "a number" needs no conversion where a hidden number meets a row's value. A tile, a count and a daily's number are an `Int`.
+  - **Three refusals the plan had no name for**, none of them ever written on the page: `Incomplete` (Enter before the row is full), `LeadingZero` (a row the quiet 0 key never lets the page make), `Finished` (a row on a game that is over). A row that could not have been typed at all (a tile that is not a key, more tiles than places) is an error, not a refusal.
+  - **Typing is the engine's** (§4.1's rules, each with its test): `type` and `arrange` on a script. The page keeps the keys in the order they were pressed, for Delete, and draws `arrange` of them; `Game.play` arranges the row it is given, so two orders of typing are one row whoever plays them.
+  - **`Family` is an enum in `:core:model`** and its arithmetic is in `:core:domain` (`membership`, `contains`, `nearest`, `members`), in whole numbers and exact; where a `Long` could not hold it (a triangular number beyond 10¹⁸) it throws. `Family.membership` says why a number belongs, for the refusal's sentence.
+  - **`Game.resume` does not ask a saved row again whether it is well written**: what was played stays played. It refuses only rows that cannot be a game at all (another length, a tile that is not a key, a row after the game was over).
+  - **`DailyCalendar` is in `:core:domain`**, with the clock injected: the daily's cases of §4.12 (midnight with a game open, a time zone crossed, the clock set back) are tested here. Step 3 gives it the phone's clock and zone and builds its ticker on `untilNextDay()`. The phone's clock is taken at its word and checked against nothing.
+  - **The marks are declared in order of strength** (`ABSENT`, `ELSEWHERE`, `RIGHT`), so a key's best mark is the greatest. Each pool's seed is written out beside its family, not derived from the family's place in a list.
+  - **`:app` depends on `:core:domain` already**: `:app:lintDebug` reads a module only through the app's dependencies, and the engine is linted from today.
+- **Still to come in Phase 1, as planned**: the measures of §4.9 taken again on these pools (step 5). The first three days' numbers in §4.6's table are the engine's too.
