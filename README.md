@@ -17,8 +17,9 @@ at all.
 
 </div>
 
-> **Status: just started.** The foundations are laid (the build, the design system, CI, the
-> signing); the games are still being thought out. There is nothing to play or to install yet, and
+> **Status: planned, not built.** The foundations are laid (the build, the design system, CI, the
+> signing) and the games are written down: [VISION.md](VISION.md) says what the app will be,
+> [PLANNING.md](PLANNING.md) how it will be made. There is nothing to play or to install yet, and
 > this page is a placeholder until there is.
 
 ## Principles

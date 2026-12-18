@@ -12,15 +12,27 @@ permission at all. It belongs to a small family of single-purpose apps by callba
 **Saldo** (finance) and That's The Word: same developer identity, same build and release setup, same
 visual language.
 
-**State (17 Dec 2026): the foundations only.** The build, the design system, CI, the signing and a
-placeholder start page. **The games are not decided**: there is no `VISION.md` and no `PLANNING.md`
-yet, the owner is still working on the idea. Never invent a game, a rule or an answer the owner has
-not given. When the two documents come they are the source of truth, kept as the family's (the vision
-says what the product is, the plan has the phases and the log of decisions): update this file then.
+**State (18 Dec 2026): the foundations and the plan; nothing of the game is built.** The build, the
+design system, CI, the signing and a placeholder start page. **`VISION.md` and `PLANNING.md` are the
+source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
+in three scripts, Factors, Digits and Numerals; then Slide, the Lattice and the smaller games), the
+plan has the engines' rules (§4), the phases (§11), what is open and the log of
+decisions (§15). Never invent a game, a rule, a number's fact or an answer the owner has not given: a
+doubt is a question in PLANNING §15's Open, with a proposal.
 
-Until then, what has been decided is in `docs/adr/`. Still open: the games themselves, the launcher
-mark and the app's colour (both placeholders), whether Spanish stays among the interface's languages
-(ADR 0001).
+**Everything in the vision is planned, in ten phases, one game at a time, and each phase closes a
+version**: 1.0.0 the first, then 1.10.0, 1.20.0, to 1.90.0, the app whole (PLANNING §11). The phase's
+last PR bumps `thatsthenumber.versionName` and writes the version's `CHANGELOG.md` section; a tag is
+pushed only when the owner asks, and `release.yml` stays as it is. The database is a contract from
+1.0.0; the daily's orders, the grids and the problems are pinned for good at 1.90.0.
+
+Still open (PLANNING §15): the games' names in the three languages, the launcher mark and the app's
+colour (both placeholders), whether Spanish stays among the interface's languages (ADR 0001). What
+was decided before the plan is in `docs/adr/`.
+
+The names of other people's games (VISION §13) appear only in that section: never in a string, in
+the code, in the README or in a release note. A figure quoted in the plan comes from a script in
+`tools/measure/` (Python, run by hand; not part of the build).
 
 ## Build and commands
 
