@@ -12,12 +12,16 @@ permission at all. It belongs to a small family of single-purpose apps by callba
 **Saldo** (finance) and That's The Word: same developer identity, same build and release setup, same
 visual language.
 
-**State (18 Dec 2026): the foundations, the plan, the daily's engine and its data; nothing of the game
-is on a page yet.** The build, the design system, CI, the signing, a placeholder start page, and Phase 1's
-first three steps of five: `:core:domain`, with the three scripts, the marks, a game, the seeded
-generator, the daily's pools and orders, tested on the JVM; and the tile with its marks (`GameTile`,
-`FeedbackColors`), chosen by the owner on a board (PLANNING §7.2); and `:core:data`, where a game is kept row by row and
-taken up, with the settings and the day's ticker (PLANNING §5). Next is step 4, the page.
+**State (18 Dec 2026): Phase 1 is built, version 1.0.0: today's number played in its three scripts.
+It waits for the owner's trial on a phone, and no tag is pushed until the owner asks.** The build, the
+design system, CI, the signing, and Phase 1's five steps: `:core:domain`, with the three scripts, the marks, a game, the seeded generator,
+the daily's pools and orders, tested on the JVM; the tile with its marks (`GameTile`,
+`FeedbackColors`), chosen by the owner on a board (PLANNING §7.2); `:core:data`, where a game is kept
+row by row and taken up, with the settings and the day's ticker (PLANNING §5); and `:feature:game`,
+the page with its keyboards and its first end card, reached from a provisional start page in the
+shell (PLANNING §7.3, §7.4, §7.9), with its motion, its haptics and what TalkBack is told as things
+happen (PLANNING §7.5 to §7.7). Seven of the hand's tests are switched off in `GameHandTest` (`@Ignore`, PLANNING §15) and are owed
+before the tag: the next session starts there. Then Phase 2's planning session.
 **`VISION.md` and `PLANNING.md` are the
 source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
 in three scripts, Factors, Digits and Numerals; then Slide, the Lattice and the smaller games), the
@@ -34,7 +38,7 @@ pushed only when the owner asks, and `release.yml` stays as it is. The database 
 **A phase is planned before it is built.** Each phase is built in its own sessions, and a session
 knows only what this repository says. A phase opens with a session that builds nothing and brings its
 part of PLANNING §4 to §7 to the detail Phase 1 has; the building sessions follow, one step each.
-Phase 1 is planned (five steps, PLANNING §11); Phases 2 to 9 are not yet. What a session needs and
+Phase 1 is planned and built (five steps, PLANNING §11); Phases 2 to 9 are not planned yet. What a session needs and
 does not find here is asked, not guessed.
 
 Nothing of Phase 1 waits for an answer. Still open (PLANNING §15), each for the phase that needs it:
@@ -50,8 +54,8 @@ run by hand; not part of the build).
 
 Stack: Kotlin 2.4 (compiled by AGP 9's built-in Kotlin), Compose Material 3, Hilt; Gradle 9.9 /
 AGP 9.5, version catalog in `gradle/libs.versions.toml`, convention plugins in `build-logic/`. Room
-(KSP) and DataStore are `:core:data`'s; Navigation 3 and kotlinx.serialization are in the catalog, not
-used yet.
+(KSP) and DataStore are `:core:data`'s; Navigation 3 is the shell's, and kotlinx.serialization saves its
+places.
 Package/applicationId: `com.callbackdev.thatsthenumber`. minSdk 34, compile/targetSdk 37. Java 21.
 
 - Build debug APK: `./gradlew :app:assembleDebug` (output: `app/build/outputs/apk/debug/app-debug.apk`)
@@ -88,12 +92,25 @@ not match it.
 | `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums and `UserSettings`; `Script`, `Family`, `Mark`, `GameSetup`, `GameState`, `Refusal` |
 | `:core:domain` | pure Kotlin/JVM | the engine (PLANNING §4): `script/` (`NumberScript` and its three, `Roman`, the families' arithmetic), `game/` (`Feedback`, `Game`), `daily/` (`SeededRandom`, `Pools`, `Dailies`, `DailyCalendar`, the one class that reads the clock) |
 | `:core:data` | Android library | what is kept (PLANNING §5): Room in `db/` (`ThatsTheNumberDatabase`, the entities, `GameDao`), `GameRepository`, `SettingsRepository` on DataStore, `DayTicker`, `Stored` (the names things have on disk), the Hilt module with the phone's clock (`di/`) |
-| `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `tileSymbol`, `heroNumber`), shapes, motion, page gutter (`PageWidth.kt`); the game's tile (`components/GameTile.kt`) and its marks' colours and shapes (`theme/Feedback.kt`) |
+| `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `tileSymbol`, `heroNumber`), shapes, motion, page gutter (`PageWidth.kt`); the game's tile (`components/GameTile.kt`), its keys (`GameKey.kt`), a mark's sample, the marks' colours and shapes (`theme/Feedback.kt`), and the few icons the game draws (`icons/GameIcons.kt`) |
 | `:core:testing` | Android library, test-only | `assertAccessible()` (labels, 48dp touch targets, no text cut), `walkPage()` and `writeScreenshot()`, shared as `testImplementation` |
-| `:app` | application | `Application`, `MainActivity`, the shell with the placeholder page, DI entry points |
+| `:feature:game` | Android feature | the game page (PLANNING §7.3, §7.4): `GameUiState` (the whole page from one game), `GameViewModel`, `GameScreen` with the grid, `Keyboard`, `EndCard`, `Texts` (the sentences and the games' names) |
+| `:app` | application | `Application`, `MainActivity` (the settings to the theme), the shell on Navigation 3 (`shell/`: `ThatsTheNumberRoot`, the provisional `StartPage` and `StartViewModel`), DI entry points |
 
-To come with their first code, as in the family: `:feature:*`. Pure modules stay pure: a class there that needs a `Context` is in the wrong module.
+To come with their first code, as in the family: the other `:feature:*`. Pure modules stay pure: a class there that needs a `Context` is in the wrong module.
 Features depend on `core:*`, never on each other.
+
+A page is drawn from one immutable state (`GameUiState.of(game, typed, refusal)`), so a test draws
+any moment of a game without a database; its view model keeps the keys typed in `SavedStateHandle`, in
+the order they were pressed, and saves each row as it is played, one after the other. A script decides what a
+key types, how a row is arranged and what it reads as: a page never does a script's arithmetic.
+
+The page's hand (PLANNING §7.5 to §7.7): a page replays nothing, so what it sees when it is drawn is
+at rest and only what happens on it moves; a tile of the row being typed is followed by what it is,
+not by where it stands; a refusal has a number (`refusalId`), so the same row refused twice shakes
+twice. Haptics are the view's constants, and TalkBack is told through polite live regions on nodes
+that stay. `GameHandTest` stops the clock and reads each moment off the drawing; `MeasuresTest`
+(`:core:domain`) plays every number of every pool and pins PLANNING §4.9's table.
 
 In the engine a tile is an `Int`, a row a `List<Int>`, a number a `Long`. A value its tests pin against
 `tools/reference/daily.py` is in `Reference.kt` (test sources): when the two disagree the plan is read
@@ -148,7 +165,8 @@ Nothing is said by colour alone. No dead tab, and no button drawn before it does
 **The marks** (PLANNING §7.2) are the game's own and follow no dress: `FeedbackColors`, drawn through
 `markStyle()` and `GameTile`, square for the right place, round for elsewhere, sunk for absent. A
 tile's shape is a share of its side, never pixels, and `GameTileTest` reads the shapes and the
-colours off the drawing: a change to the tile is looked at in its pictures and in that test.
+colours off the drawing: a change to the tile is looked at in its pictures and in that test. A key is drawn the same way (`GameKey`, read by `GameKeyTest`): its symbol's best mark by colour and by a small square or dot in its corner.
+On the game page a colour is a mark's: nothing there wears the dress's primary. A row's value and a tile's symbol are sized by the grid, never by the text size, and a row's room is counted in whole pixels.
 
 **Accessibility and foldables**, from the start: a screen's tests call `assertAccessible()` on what
 they draw, and walk the page at twice the text size and on an open foldable (`walkPage()`, which also

@@ -53,6 +53,9 @@ object ThatsTheNumberMotion {
     fun <T> playful(reduced: Boolean = false): FiniteAnimationSpec<T> =
         if (reduced) fade() else spring(dampingRatio = 0.55f, stiffness = 420f)
 
+    /** A row revealed: how long after a tile the next one takes its mark. */
+    const val TILE_STAGGER_MILLIS = 70L
+
     /** A section opening: reduced motion keeps the fade and drops the measure. */
     fun enter(reduced: Boolean): EnterTransition =
         if (reduced) fadeIn(fade()) else fadeIn(spatial()) + expandVertically(spatial())

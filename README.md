@@ -17,12 +17,11 @@ at all.
 
 </div>
 
-> **Status: planned, and the first engine built.** The foundations are laid (the build, the design
-> system, CI, the signing) and the games are written down: [VISION.md](VISION.md) says what the app
-> will be, [PLANNING.md](PLANNING.md) how it will be made. The rules of the daily (a hidden number
-> a day in three scripts) are written and tested, the tile with its three marks is drawn, and a game
-> is saved row by row on the phone, with no page to play them on yet. There is
-> nothing to play or to install, and this page is a placeholder until there is.
+> **Status: version 1.0.0 is built and not yet released.** It is the first of ten: today's number, a
+> hidden number a day in three scripts (Factors, Digits and Numerals), with its page, its keyboards,
+> its motion and the card a game ends on, saved row by row on the phone.
+> [VISION.md](VISION.md) says what the app will be, [PLANNING.md](PLANNING.md) how it is made, one
+> game at a time. There is no release to install yet: this page is a placeholder until there is.
 
 ## Principles
 
@@ -69,8 +68,8 @@ then publishes the signed APK, its checksum and the R8 mapping, with the matchin
 
 - **Kotlin** 2.4, **Jetpack Compose** with Material 3, Gradle 9.9 and AGP 9.5, minSdk **34**
   (Android 14), target and compile SDK **37**
-- **Hilt**, **Coroutines** and **Flow**; **Room**, **DataStore** and **Navigation 3** ready in the
-  version catalog for the code that will need them
+- **Hilt**, **Coroutines** and **Flow**; **Room** and **DataStore** for what is kept;
+  **Navigation 3** for the pages
 - Compose UI tests with Robolectric, accessibility checks included
 
 ## Project structure
@@ -82,8 +81,10 @@ thats-the-number/
 │   ├── model/              # pure Kotlin data classes
 │   ├── domain/             # pure Kotlin: the game engine, every rule tested on the JVM
 │   ├── data/               # Room and DataStore: the games kept, the settings, the clock
-│   ├── designsystem/       # theme, type, shapes, motion
+│   ├── designsystem/       # theme, type, shapes, motion; the game's tiles and keys
 │   └── testing/            # shared UI test helpers (accessibility, page walks)
+├── feature/
+│   └── game/               # the daily's page in its three scripts, the end card
 ├── build-logic/            # convention plugins, the forbidden-permission check
 ├── docs/adr/               # the architecture decision records
 └── keystore/               # the shared debug key (deliberately committed)

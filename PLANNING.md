@@ -20,8 +20,8 @@
 - **Released**: nothing yet.
 - **Done**: Phase 0, the foundations (17 Dec 2026, ADR 0001 and 0002): the build, the design system, CI, the debug key and the release key (pinned), a placeholder start page in three languages.
 - **Planned**: the vision and this plan (18 Dec 2026), from the proposal the owner approved whole, with Slide's summit and the Lattice confirmed the same day. Everything in the vision is planned, a phase and a version at a time, from 1.0.0 to 1.90.0 (§11). The version is 0.1.0.
-- **Under way**: Phase 1, a daily played (1.0.0). Steps 1, 2 and 3 of five are done (18 Dec 2026): the engine, `:core:domain`; the tile with its marks, chosen by the owner on the board (§7.2); the data, `:core:data`, where a game is kept row by row and taken up (§5). Nothing of them is on a page yet.
-- **Next**: Phase 1's step 4, the page (§11). Phases 2 to 9 open with their planning session.
+- **Built, to be tried on a phone**: Phase 1, a daily played, version 1.0.0 (18 Dec 2026). Its five steps are done: the engine, `:core:domain`; the tile with its marks, chosen by the owner on the board (§7.2); the data, `:core:data`, where a game is kept row by row and taken up (§5); the page, `:feature:game`, reached from a provisional start page in the shell (§7.3, §7.4, §7.9); the hand, the page's motion, haptics and what TalkBack is told (§7.5 to §7.7). The owner tries it on CI's APK; no tag is pushed until the owner asks. **Owed before the tag**: seven of the hand's tests, switched off in `GameHandTest` (§15), and the name's check.
+- **Next**: Phase 2's planning session (§11). Phases 2 to 9 open with their planning session.
 
 ---
 
@@ -187,6 +187,18 @@ What follows from it:
 - Palindromes are left out (the feedback says too little), and so are the cubes (twelve numbers).
 - Five tiles under 10 000 are 315 numbers, less than a year of dailies; without a cap they are 1287, up to 6 436 343, and with the real order in hand the first daily would have been 3 637 933 = 13 · 23 · 23 · 23 · 23: no longer a number anyone reads. Below 100 000 they are 803, more than two years, none longer than five digits, and no harder (Open 14).
 
+**Taken again on the engine** (18 Dec 2026, step 5, `MeasuresTest` in `:core:domain`): every number of every pool of the daily hidden in turn and found by a greedy solver that plays through the engine's own marks, nothing sampled. The solver plays rows of the pool only, which no game refuses.
+
+| Pool | Numbers | Attempts, on average | The most a number took | Given |
+|---|---|---|---|---|
+| Factors | 803 | 3.01 | 4 | 6 |
+| Digits: multiples of 9 / 11 / 7 / 13 | 1000 / 819 / 1286 / 693 | 3.48 / 3.34 / 3.44 / 3.21 | 5 / 4 / 4 / 4 | 6 |
+| Digits: primes | 1061 | 3.43 | 5 | 6 |
+| Digits: squares / triangular numbers | 68 / 96 | 2.50 / 2.66 | 3 / 4 | 6 |
+| Numerals: five / six / seven letters | 389 / 573 / 691 | 2.67 / 2.51 / 2.34 | 3 / 3 / 3 | 4 |
+
+The first measures stand: no pool moved by more than a tenth, and no number of any pool is out of reach of the attempts given. The test pins the counts, the averages and the reach, so a rule that changed one would say so.
+
 ### 4.10 Slide (Phase 5)
 
 - **Classic.** A board of four by four; two tiles to begin; a move slides every tile as far as it goes; two equal tiles that meet merge into their sum, and a tile made by a merge does not merge again in the same move (2 2 2 2 becomes 4 4); after a move that changed the board a new tile enters an empty cell, a 2 nine times in ten, otherwise a 4; the game ends when no move changes the board. The score is the sum of the tiles made.
@@ -327,15 +339,15 @@ Top to bottom, in the page's column (`pageGutter()` on each side):
 - **The top bar**: back, and the game's line in the `eyebrow` role, "Factors · #12".
 - **What is hidden**, one sentence under it: in Factors "Five primes. A number below 100 000."; in Digits the family, "A multiple of 11"; in Numerals "A numeral of six letters".
 - **The grid**: the tiles across, the attempts down, the tiles as large as their room allows and 56 dp at the most. Across, a row is always whole: seven letters with their value are about 34 dp a tile on a 360 dp phone. Down, never under 44 dp: where the rows have too little room (a large text, a short window) the page scrolls.
-- **A row's value**, in digits with the language's own separators: at the row's end, in tabular figures, quiet until the row is revealed. In Factors it is the product and changes with every key; in Numerals it is the number the letters read as; in Digits the row is the value and nothing is repeated. Its place and its column's width are §7.2's, confirmed on the board.
+- **A row's value**, in digits with the language's own separators: at the row's end, in tabular figures, quiet until the row is revealed. In Factors it is the product and changes with every key; in Numerals it is the number the letters read as; in Digits the row is the value and nothing is repeated. Its place is §7.2's, confirmed on the board. It is written at the grid's size (16 dp), not the text's, in a column as wide as the largest value a row of the game can have, so the tiles never move; a row's room is counted in whole pixels.
 - **The key of the marks** under the grid while a game is played: each mark's tile in small with its words, quiet, wrapping at a large text size.
-- **The refusal's line** above the keyboard, never a toast: the sentence of §4.1's refusal, and the row shakes.
-- **The keyboard**: two rows of symbols and a third with Delete and Enter, every key at least 48 dp each way, each key in its symbol's best mark by colour and by a small mark of its shape. Factors: 2 3 5 7 11, then 13 17 19 23. Digits: 1 2 3 4 5, then 6 7 8 9 0. Numerals: I V X L, then C D M. A hardware keyboard types digits and letters; the phone's own keyboard is never used.
+- **The refusal's line** above the keyboard, never a toast: the sentence of §4.1's refusal, and the row shakes. It stays while the row is put right and goes when a row is played or refused anew. It is outside what scrolls, and keeps the room of two lines whether it speaks or not; Factors, where nothing is refused, has none.
+- **The keyboard**: two rows of symbols and a third with Enter at its start and Delete at its end, every key at least 48 dp each way, each key in its symbol's best mark by colour and by a small mark of its shape. Factors: 2 3 5 7 11, then 13 17 19 23. Digits: 1 2 3 4 5, then 6 7 8 9 0. Numerals: I V X L, then C D M. A key that would do nothing is quiet, takes no touch and says so to TalkBack: Enter until the row is full and Delete on an empty row, both dimmed; a symbol when the row is full and the 0 on an empty row, drawn as they are. A hardware keyboard types digits and letters (in Factors, the primes of one digit); the phone's own keyboard is never used.
 - **A game that is over** shows its rows, the rows not played closed, and the end card in the keyboard's place.
 
 ### 7.4 The end card, in its first form (Phase 1)
 
-The line the name stands for when the number is found (§7.8), or what it was when it is not; **the number large**, in the `heroNumber` role, on one line; under it its three scripts, each with its name (the factors, the digits, the numeral when the number is below 4000); under a hairline how the game went ("Found in 3 attempts"). The facts, the note, the share and the notebook's mark join it in Phase 3.
+The line the name stands for when the number is found (§7.8), or what it was when it is not; **the number large**, in the `heroNumber` role, on one line; under it its three scripts, each with its name (the factors, the digits, the numeral when the number is below 4000); under a hairline how the game went ("Found in 3 attempts", or "All 6 attempts used"). The factors are the number's own, whatever the script it was hidden in (`primeFactors`, §4.7). The facts, the note, the share and the notebook's mark join it in Phase 3.
 
 ### 7.5 Motion
 
@@ -343,21 +355,24 @@ Every moment has its movement, every movement collapses to a fade under reduced 
 
 | Moment | Movement |
 |---|---|
-| A key pressed | as the twin's key |
+| A key pressed | as the twin's key: it goes down on its edge under the finger |
 | A tile typed | the tile pops with the game's spring (`playful`); in Factors the tiles already there make room for it at its place, and the product turns to its new value |
-| A row revealed | tile by tile, the mark's colour fills while the tile takes its shape; then the row's value settles |
+| A row revealed | tile by tile, 70 ms apart, the mark's colour fills while the tile takes its shape; then the row's value settles, from quiet to ink |
 | A row refused | the row shakes sideways on a spring, and the line above the keyboard says why |
 | A number found | the row's tiles lift one by one in a wave, the victory line arrives, the rows not played close, the end card rises with the number |
 
+A page replays nothing: what it sees when it is drawn is at rest (a game taken up, a page the phone turned, a game opened when it is over), and only what happens on it moves. The tiles keep their size when the keyboard leaves.
+
 ### 7.6 Haptics and sound
 
-Phase 1: the view's haptic constants on a key, a refusal and a win, no `VIBRATE`. The sounds come with Phase 4.
+Phase 1: the view's haptic constants on a key, a refusal and a win, no `VIBRATE`: the keyboard's tap, a rejection, a confirmation once the row found is revealed. The phone's own setting is followed; the app's switch and the sounds come with Phase 4.
 
 ### 7.7 Accessibility
 
 - A tile is not a target; a key is, at 48 dp, with its symbol and its mark as its label ("7, elsewhere").
 - TalkBack reads a revealed row as one sentence, the value last: "2, right place. 2, not in the number. 3, right place. 5, not in the number. 7, elsewhere. 420." A numeral's row reads its letters one by one, then its value.
-- The row being typed is read back as it changes, with its value.
+- The row being typed is read back as it changes, with its value, from where the player stands: "Row 3 of 6", then "Row 3 of 6, typing: 2. 7. 14."
+- TalkBack is told, in polite live regions: the row played once it is revealed, every refusal, and how the game ended. The row is there to be read from the moment it is played.
 - Every page's tests call `assertAccessible()` and `walkPage()` at twice the text size and on an open foldable.
 
 ### 7.8 The words
@@ -386,18 +401,21 @@ Phase 1: the view's haptic constants on a key, a refusal and a win, no `VIBRATE`
 | How it went | Found in one attempt / in %d attempts | Trovato in un tentativo / in %d tentativi | Encontrado en un intento / en %d intentos |
 | The marks | right place, elsewhere, not in the number | al posto giusto, altrove, non nel numero | en su sitio, en otro sitio, no está en el número |
 | Hidden, Factors | Five primes. A number below %s. | Cinque primi. Un numero sotto %s. | Cinco primos. Un número por debajo de %s. |
+| How it went, missed | All %d attempts used | Finiti i %d tentativi | Se acabaron los %d intentos |
 | Hidden, Numerals | A numeral of %d letters | Un numero romano di %d lettere | Un número romano de %d letras |
 | The families | A multiple of %d · A triangular number · A square · A prime | Un multiplo di %d · Un numero triangolare · Un quadrato · Un numero primo | Un múltiplo de %d · Un número triangular · Un cuadrado · Un número primo |
 | Not in the family | %1$s is not a square. The nearest: %2$s and %3$s. | %1$s non è un quadrato. I più vicini: %2$s e %3$s. | %1$s no es un cuadrado. Los más cercanos: %2$s y %3$s. |
 | Not standard | %1$s is written %2$s. | %1$s si scrive %2$s. | %1$s se escribe %2$s. |
-| Out of range | Numerals stop here at MMMCMXCIX, 3999. | Qui i numeri romani si fermano a MMMCMXCIX, 3999. | Aquí los números romanos llegan hasta MMMCMXCIX, 3999. |
+| Out of range | Numerals stop here at %1$s, %2$s. (MMMCMXCIX, 3,999) | Qui i numeri romani si fermano a %1$s, %2$s. | Aquí los números romanos llegan hasta %1$s, %2$s. |
+| The keys | Enter · Delete · Back | Invio · Cancella · Indietro | Enviar · Borrar · Atrás |
+| The row being typed | Row %1$d of %2$d · Row %1$d of %2$d, typing: %3$s | Riga %1$d di %2$d · Riga %1$d di %2$d, in scrittura: %3$s | Fila %1$d de %2$d · Fila %1$d de %2$d, escribiendo: %3$s |
 | A daily's state | To play · Under way · Found in %d · Missed | Da giocare · In corso · Trovato in %d · Mancato | Por jugar · En curso · Encontrado en %d · Fallado |
 
-A refusal with one neighbour only has its own sentence ("The nearest: %2$s."), and each family has its own "is not" sentence: a string per family, never a sentence assembled from pieces.
+A refusal with one neighbour only has its own sentence ("The nearest: %2$s.", "Il più vicino: %2$s.", "El más cercano: %2$s."), and each family has its own "is not" sentence: a string per family, never a sentence assembled from pieces (the multiples share one, with the divisor in it). A neighbour's formula ("3,025 = 55²") is the same in every language and never breaks at a line's end. As written in step 4 (§15): the sentences are in `:feature:game`'s resources, a daily's state in `:app`'s.
 
 ### 7.9 The provisional start page (Phase 1)
 
-In `:app`'s shell until Phase 2's `:feature:home` takes its place: the name, today's date, and one row per script with its name, the daily's number and its state (to play, under way, found in n, missed). A touch opens the script's game of today. It is a page to reach the game from, with its heading and its tests, and nothing more is drawn on it.
+In `:app`'s shell until Phase 2's `:feature:home` takes its place: the name, today's date, and one row per script with its name, the daily's number and its state (to play, under way, found in n, missed). A touch opens the script's game of today. A game opened with no row played is still to play; a date before the first daily has no rows. It is a page to reach the game from, with its heading and its tests, and nothing more is drawn on it.
 
 ### 7.10 Later phases
 
@@ -454,14 +472,14 @@ Planned to the detail a session builds from (§15, 18 Dec 2026, «Phase 1 in det
 - [x] **Step 1, the engine** (18 Dec 2026, §15). `:core:model` and `:core:domain` join the build. The three scripts with `Roman` and `Family` (§4.1), the feedback (§4.2), `Game` (§4.3), `SeededRandom`, the pools, the orders and `Dailies` (§4.6, §6.1). Every value `tools/reference/daily.py` prints is pinned in a test; every case of §4.12 that is the daily's is named in one; every numeral from 1 to 3999 is written and read back; every member of every family is accepted and its two neighbours refused. No Android in either module.
 - [x] **Step 2, the board** (18 Dec 2026, §15). The feedback, the tile and the row's value drawn (§7.2), as a page of pictures made from Compose previews of the real tiles, with the three proposals side by side. **The owner chooses**; the choice is recorded in §15, the colours enter `:core:designsystem` with `ContrastTest`'s pairs, and §7.2 is rewritten as what was chosen.
 - [x] **Step 3, the data** (18 Dec 2026, §15). `:core:data` joins the build: `ThatsTheNumberDatabase` version 1 with its schema exported (§5), `GameRepository`, `SettingsRepository`, the injected clock and zone, the ticker that says when the day changes. Tested on Robolectric: a game saved row by row and read back, the unique index, a game taken up after the process is gone.
-- [ ] **Step 4, the page.** The shell on Navigation 3 with the provisional start page (§7.9); `:feature:game` (§7.3): the grid, the three keyboards with their marks, the hidden sentence, the row's value, the refusals' line, the first end card (§7.4); the strings of §7.8 in the three languages, read again in each. UI tests from states with `assertAccessible()` and `walkPage()`; the screenshots looked at.
-- [ ] **Step 5, the hand.** The motion of §7.5 with the reduced motion's fades, the haptics of §7.6, TalkBack's sentences of §7.7 with their tests. The measures of §4.9 taken again on the engine's own pools. `thatsthenumber.versionName` to 1.0.0 and the version's `CHANGELOG.md` section.
+- [x] **Step 4, the page** (18 Dec 2026, §15). The shell on Navigation 3 with the provisional start page (§7.9); `:feature:game` (§7.3): the grid, the three keyboards with their marks, the hidden sentence, the row's value, the refusals' line, the first end card (§7.4); the strings of §7.8 in the three languages, read again in each. UI tests from states with `assertAccessible()` and `walkPage()`; the screenshots looked at.
+- [ ] **Step 5, the hand** (built 18 Dec 2026, §15; seven of its tests are switched off and owed before the tag). The motion of §7.5 with the reduced motion's fades, the haptics of §7.6, TalkBack's sentences of §7.7 with their tests. The measures of §4.9 taken again on the engine's own pools. `thatsthenumber.versionName` to 1.0.0 and the version's `CHANGELOG.md` section.
 
 **Acceptance:**
-- [ ] Today's number of each script played from the start page, closed in the middle and taken up again (a test through the page's view model, Room and the real engine; then on a phone).
+- [ ] Today's number of each script played from the start page, closed in the middle and taken up again (a test through the page's view model, Room and the real engine; then on a phone). The test is step 4's (`StartViewModelTest`, `GameViewModelTest`); the phone remains.
 - [x] The same date gives the same three numbers in every test run, and they are the reference's (`DailiesTest`, step 1).
-- [ ] At twice the text size and on an open foldable nothing is cut; a seven-letter numeral's row is whole on a 320 dp phone.
-- [ ] On a phone: the reveal at the screen's refresh rate; TalkBack through a whole game.
+- [x] At twice the text size and on an open foldable nothing is cut; a seven-letter numeral's row is whole on a 320 dp phone (`GameScreenTest`, `StartPageTest`, and their pictures, step 4).
+- [ ] On a phone: the reveal at the screen's refresh rate; TalkBack through a whole game. The owner's, on CI's APK of 1.0.0.
 
 ### Phase 2 — Start, the archive and free play (1.10.0)
 
@@ -671,3 +689,41 @@ What is still to decide, in one place, each with a proposal. A new question is w
   - **Room's helper asked for a database by name fails on Windows** (it takes the name from the path by its `/`): it is given the file and a driver instead, the same framework SQLite. The twin's schema test, written by name, fails the same way on the owner's machine and passes in CI; told to the owner, the twin's to correct in its own repository.
 - **Left to step 4**, noted here so that it is found: the shell gives `SettingsRepository`'s settings to the theme (nothing in Phase 1 writes them, so the app looks as it does); the start page collects `DayTicker` and `GameRepository.dailies(date)` in its lifecycle; Hilt has checked `DataModule`'s own bindings, and the repositories' are checked the day a view model asks for one.
 - **Left for a phone**: the backup's allowlist tried with `bmgr`, now that the two files exist.
+
+### 18 Dec 2026 — Phase 1, step 4: the page (owner: "Ho mergiato la PR, procedi con il passo 4")
+
+- **Built**: `:feature:game` joins the build, and `:app` depends on it. The game page (§7.3) drawn from one state, `GameUiState`, made from a game by the real engine: the top bar, what is hidden, the grid with a row's value at its end, the key of the marks, the refusal's line, the three keyboards, and the first end card (§7.4). `GameViewModel` plays the rows through `Game.play` and saves each one accepted through `GameRepository`; the keys typed and not yet played are in the page's saved state, in the order they were pressed. In `:core:designsystem`: `GameKey` and `GameActionKey` (a key in its symbol's best mark, by colour and by a small square or dot in its corner; raised on its edge, down under the finger), `MarkSample` for the key of the marks, `GameIcons` (Enter, Delete, Back, and a row's chevron, drawn here and not taken from a library). In `:core:domain`: `primeFactors`, the first of §4.7's facts, for the end card's line of a number that is not Factors' own. In `:app`: the shell on Navigation 3 (`StartKey`, `GameKey`), the provisional start page (§7.9) with `StartViewModel` on `DayTicker` and `GameRepository.dailies`, and `MainActivity` gives the settings to the theme. The words of §7.8 in the three languages, read again in each.
+- **Tested**, 294 tests in all, none failing: 56 in `:feature:game` (the state from a game, the view model on Room with the real engine, the page drawn from its states in the three scripts and the three languages, dark, on a 320 dp and a 360 dp phone, at twice the text size and on an open foldable, each with `assertAccessible()`), 19 in `:app` (the start page from its states, and each script's number opened from its row, played, left in the middle and taken up again, the row saying each time how the game stands), 5 more in `:core:designsystem` (`GameKeyTest` reads a key's colour, its edge and the mark in its corner off the drawing), 5 more in `:core:domain` (every number below 100 000 factorised and checked against a sieve, every number of Factors' pool against its own spelling). Lint has no error; the forbidden-permission check passes; the debug build and the minified release build.
+- **Nothing recorded was changed.** What the plan left to the step that builds, written here so that step 5 and Phase 2 find it:
+  - **This step draws the page at rest; step 5 moves it.** A row's marks are on its tiles the moment it is played, and in its sentence for TalkBack. The reveal one tile after the other, the shake of a refused row, the value settling, the end card rising, the haptics, and what TalkBack is *told* as things happen (a refusal, a row revealed, the row typed read back as it changes) are step 5's, with their tests. A key already goes down under the finger: the key came whole, as the tile did.
+  - **A row's value is written at the grid's size, not the text's** (step 2's note, settled): 16 dp, as a tile's symbol is a share of its tile. Its column is as wide as the largest value a row of the game can have (23 five times in Factors, seven M in Numerals), measured in the language's figures, so the tiles never move as a row is typed. At twice the text size the tiles keep their room; TalkBack reads the value with its row, and the end card writes the number large.
+  - **A row's room is counted in whole pixels**, as the row is laid out: seven tiles each a fraction of a pixel too wide would push the value off the row's end. Seven letters with their value are 28 dp a tile on a 320 dp phone and 34 dp on a 360 dp one.
+  - **The refusal's line stays while the row is put right**, and goes when a row is played or refused anew: the nearest squares are read while the next is typed. It stands above the keys and **outside what scrolls**, so that where the page is longer than its room (a large text, a short window) it is still in sight; it keeps the room of two lines whether it speaks or not. **Factors has no line**: nothing is refused there (§4.1), and its six rows take the room.
+  - **A formula in a refusal never breaks**: "3,025 = 55²" has no-break spaces, so a line never ends in the middle of one. The formulas are the same in every language and are not translated.
+  - **The keyboard's third row has Enter at the start and Delete at the end**, as the family's other game has them. A key that would do nothing is quiet: Enter until the row is full, Delete on an empty row (both drawn dimmed), a symbol's key when the row is full, the 0 while the row is empty (drawn as they are, their marks still to be read). A quiet key takes no touch and says so to TalkBack.
+  - **A hardware keyboard** types digits and a numeral's letters in either case, Enter and Backspace. In Factors it types the primes of one digit; the others have no key of their own on it.
+  - **The words** (§7.8, updated): what is hidden in Numerals is a plural; the three families of multiples share one sentence with the divisor in it, and the other families have their own, each in two forms (two neighbours, one); where numerals stop is said with the numeral and the number given by the engine, the number written with the language's separators as every other number on the page is ("3,999"). A game missed says under its hairline "All 6 attempts used", the family's words, which §7.8 did not have. TalkBack's sentences are resources too: a key and its mark, a row's tile, a line of the end card ("Factors: 2, 5, 7, 17, 17", a numeral letter by letter).
+  - **The games' names live in `:feature:game`'s words**, with `scriptName()` for the provisional start page in `:app`. Where the words shared by several pages live is Phase 2's to say, with `:feature:home`.
+  - **The provisional start page** (§7.9): a game opened and with no row played is still "to play"; a date before the first daily has the name and the date alone, and no words were invented for it; a touch opens the game of the date the page shows, so a touch a moment after midnight opens what was touched. `DailyState` is the shell's own, until Phase 2 plans the start page proper.
+  - **Dates and numbers are asked of the platform** (`DateTimeFormatter.ofLocalizedDate(FULL)`, `NumberFormat`), and the tests ask it too where the answer is the system's own business: the JDK the tests run on writes "Friday, 18 December 2026" and "3.000" in Spanish, a phone may write "Friday 18 December 2026" and "3000".
+- **Left to step 5**: §7.5's motion, §7.6's haptics, §7.7's sentences as TalkBack is told them; the measures of §4.9 on the engine's own pools; the version.
+- **Left for a phone** (none was at hand): a whole game by hand in each script, the keyboard under a thumb, predictive back from the game, the minified build's first run (the shell's places are serialised, and R8's breakage shows nowhere else), TalkBack through a game.
+
+### 18 Dec 2026 — Phase 1, step 5: the hand, and version 1.0.0 (owner: "Chiudi la fase su questo ramo con il punto 5 e poi pusha e apri la PR")
+
+- **The owner confirmed step 4's choices** ("Confermo le tue scelte"): the refusal's line that stays while the row is put right, a row's value at the grid's size, Enter at the start and Delete at the end, the quiet keys, "3,999" written with the language's separators, "All 6 attempts used", the start page's "to play" and its page before the first daily.
+- **Built**: the page's motion (§7.5), its haptics (§7.6) and what TalkBack is told as things happen (§7.7), in `:feature:game`'s `GameScreen`; `GameTile` takes `setDown`, and the motion has `TILE_STAGGER_MILLIS`; a refusal is numbered (`GameUiState.refusalId`), so the same row refused twice is a new refusal; `MeasuresTest` in `:core:domain` (§4.9). `thatsthenumber.versionName` is 1.0.0, and `CHANGELOG.md` has its section.
+- **Tested**: the last whole run of the gates is step 4's (294 tests, none failing). Since then, on this machine: `MeasuresTest`, 3 tests, pass; `:feature:game`, 72 tests, 65 pass and 7 fail, the seven below. `:core:designsystem`, `:app`, lint, the forbidden-permission check and the builds were not run again after the hand was built: they are CI's, on the pull request.
+- **Nothing recorded was changed.** What the plan left to the step, written here:
+  - **A page replays nothing.** What the page sees when it is drawn is at rest: a game taken up, a page the phone turned, a game opened when it is over. Only what happens on the page moves: the rows played after it was drawn are revealed, the keys typed on it are set down, a refusal said on it shakes the row.
+  - **A row revealed**: a tile every 70 ms, each mark's colour filling its tile from its centre while the tile takes its shape; the row's value goes from quiet to ink, with a small swell from its own end, as the last tile's colour arrives. Seven tiles are revealed in 840 ms.
+  - **In Factors a tile is followed by what it is**, not by where it stands (its symbol, and which of the row's tiles with that symbol it is): when a smaller prime is typed the tiles after it slide to their new places and the new one is set down in its own. The page follows the row its state gives it and never arranges one. The value of the row being typed turns as a counter does, upwards as it grows, downwards when a key is taken back.
+  - **A number found**: its row's tiles lift one after the other when the row is revealed, 650 ms of wave; then the rows not played close, the key of the marks and the keyboard leave, the grid goes up under the page's line, the end's line arrives and the card rises behind it. A number missed has no wave: its card comes when its last row is revealed. Under reduced motion the wave's wait is not kept.
+  - **The tiles keep their size when the game ends, and when it is opened again**: the keyboard's room is counted in the grid's sums whether the keyboard is there or not. Before, a game opened when it was over could have larger tiles than it was played with.
+  - **Haptics are the three of §7.6 and no more**: the keyboard's tap on a key of the page (a hardware keyboard's keys are felt already, a quiet key is not felt), a rejection on a refusal, a confirmation when a number found is revealed. The family's other game also ticks each tile as it is revealed: not taken here, the plan lists three. The phone's own setting for touch feedback is followed; the app's own switch is Phase 4's, with the settings.
+  - **What TalkBack is told**: the row played, as §7.7 writes it, once it is revealed (the page's own voice, a polite live region; the row itself is there to be read from the moment it is played); every refusal, by its line; how the game ended, by the end's line; and the row being typed as it changes. That row also says where the player stands, which nothing else on the page told a player who cannot see the empty rows: "Row 3 of 6", then "Row 3 of 6, typing: 2. 7. 14." (the family's words; §7.8).
+  - **Reduced motion**: every movement is a fade or nothing, at the same moment: the tiles' colours fade in at their turns, a refused row keeps its place (the line and the haptic say it), tiles are in their new places at once, the keyboard and the card fade.
+- **Seven tests are owed.** `GameHandTest` has sixteen; on their one run seven failed and nine passed, and the seven are switched off with `@Ignore` so that CI builds the APK the owner tries: the reveal tile by tile, the row told when it is revealed (two), the shake, the row read back as it is typed, the tiles making room, the wave and the end. What failed reads as the tests' own fault and not the page's (a state written with the clock stopped is not on the page a frame later, so a moment is looked at before it has come; the tests that step the clock twice pass, the end of a game missed and the reduced motion's among them), but that is a reading, not a finding: nothing was run again. The next session reads each, makes it step the clock as the page needs, and takes the `@Ignore` away, before any tag. Step 5 is not ticked until then.
+- **The owner asked for the PR without the last run of the gates on this machine** ("Non compilare qui alla fine dell'implementazione, devo spegnere il PC"): the gates are CI's on the pull request. The pictures of the moments in between (`hand-*.png` in `feature/game/build/screenshots`) were not looked at here.
+- **Left for a phone**, on CI's APK (the owner): a whole game by hand in each script, the reveal at the screen's refresh rate, the keyboard under a thumb, the haptics, predictive back from the game, the minified build's first run, TalkBack through a whole game. Phase 1's two acceptance lines that ask for a phone stay open until then.
+- **Before the first tag**: the name's check on the registers (Open, §15). The launcher mark and the app's colour are still placeholders (Phase 4).

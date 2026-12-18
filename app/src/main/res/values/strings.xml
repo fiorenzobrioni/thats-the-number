@@ -3,6 +3,14 @@
     <!-- The name stays in English in every language of the interface. -->
     <string name="app_name" translatable="false">That’s The Number</string>
 
-    <!-- The placeholder start page. Written in sentence case: the page draws the capitals. -->
-    <string name="start_status">In the making</string>
+    <!-- The provisional start page (PLANNING.md §7.9, §7.8): how a daily stands, under its game's
+         name, after its number: "#12 · Found in 3". Sentence case: the page draws its capitals. -->
+    <string name="daily_to_play">To play</string>
+    <string name="daily_under_way">Under way</string>
+    <plurals name="daily_found_in">
+        <item quantity="one">Found in %d</item>
+        <item quantity="other">Found in %d</item>
+    </plurals>
+    <string name="daily_missed">Missed</string>
+    <string name="daily_line">#%1$d · %2$s</string>
 </resources>
