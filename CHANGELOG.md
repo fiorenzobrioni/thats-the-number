@@ -18,3 +18,6 @@ All notable changes to That's The Number are documented here. The format follows
 - The tile and its three marks, said by colour and by shape together: a square in ink blue for a
   symbol in its place, a circle in amber for one that is elsewhere in the number, a tile sunk into
   the page for one the number does not have. No page shows them yet.
+- A game is kept as it is played: every row is saved the moment it is entered, so a game closed in
+  the middle is found where it was left, and each script has one game a day. It is kept on the
+  phone and nowhere else. No page shows it yet.

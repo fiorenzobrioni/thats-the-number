@@ -26,6 +26,13 @@ class DailyCalendarTest {
     private fun numerals(calendar: DailyCalendar) = calendar.dailies().single { it.script == Script.NUMERALS }
 
     @Test
+    fun `now is the clock's instant, the same in every zone`() {
+        val time = at("2026-12-18T23:30")
+        assertThat(calendarAt(time).now()).isEqualTo(time.toInstant())
+        assertThat(calendarAt(time.withZoneSameInstant(tokyo)).now()).isEqualTo(time.toInstant())
+    }
+
+    @Test
     fun `today is the clock's local date, and its dailies are that date's`() {
         val calendar = calendarAt(at("2026-12-20T09:30"))
         assertThat(calendar.today()).isEqualTo(LocalDate.of(2026, 12, 20))

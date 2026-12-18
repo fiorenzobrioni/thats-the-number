@@ -12,11 +12,12 @@ permission at all. It belongs to a small family of single-purpose apps by callba
 **Saldo** (finance) and That's The Word: same developer identity, same build and release setup, same
 visual language.
 
-**State (18 Dec 2026): the foundations, the plan and the daily's engine; nothing of the game is on a
-page yet.** The build, the design system, CI, the signing, a placeholder start page, and Phase 1's
-first two steps of five: `:core:domain`, with the three scripts, the marks, a game, the seeded
+**State (18 Dec 2026): the foundations, the plan, the daily's engine and its data; nothing of the game
+is on a page yet.** The build, the design system, CI, the signing, a placeholder start page, and Phase 1's
+first three steps of five: `:core:domain`, with the three scripts, the marks, a game, the seeded
 generator, the daily's pools and orders, tested on the JVM; and the tile with its marks (`GameTile`,
-`FeedbackColors`), chosen by the owner on a board (PLANNING §7.2). Next is step 3, the data.
+`FeedbackColors`), chosen by the owner on a board (PLANNING §7.2); and `:core:data`, where a game is kept row by row and
+taken up, with the settings and the day's ticker (PLANNING §5). Next is step 4, the page.
 **`VISION.md` and `PLANNING.md` are the
 source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
 in three scripts, Factors, Digits and Numerals; then Slide, the Lattice and the smaller games), the
@@ -49,7 +50,8 @@ run by hand; not part of the build).
 
 Stack: Kotlin 2.4 (compiled by AGP 9's built-in Kotlin), Compose Material 3, Hilt; Gradle 9.9 /
 AGP 9.5, version catalog in `gradle/libs.versions.toml`, convention plugins in `build-logic/`. Room
-(KSP), DataStore, Navigation 3 and kotlinx.serialization are in the catalog, not used yet.
+(KSP) and DataStore are `:core:data`'s; Navigation 3 and kotlinx.serialization are in the catalog, not
+used yet.
 Package/applicationId: `com.callbackdev.thatsthenumber`. minSdk 34, compile/targetSdk 37. Java 21.
 
 - Build debug APK: `./gradlew :app:assembleDebug` (output: `app/build/outputs/apk/debug/app-debug.apk`)
@@ -71,8 +73,9 @@ Package/applicationId: `com.callbackdev.thatsthenumber`. minSdk 34, compile/targ
 **Convention plugins** (`build-logic/convention`): `thatsthenumber.android.application`,
 `.android.library`, `.android.compose`, `.android.feature`, `.android.hilt`, `.android.room`,
 `.jvm.library`. SDK levels and the Java version live in `ThatsTheNumber.kt`; a module's own build file
-only says what is specific to it. The feature plugin expects `:core:domain` and `:core:data`: the
-second joins the build before the first feature.
+only says what is specific to it. The feature plugin expects `:core:domain` and `:core:data`. The Room
+plugin exports the schemas to `<module>/schemas`, hands them to the unit tests as assets, and puts
+their copy before the tests' assets are put together.
 
 **Version**: `thatsthenumber.versionName` in `gradle.properties` is the only place it is written;
 `versionCode` is derived (major * 10000 + minor * 100 + patch). `release.yml` refuses a tag that does
@@ -82,14 +85,14 @@ not match it.
 
 | Module | Kind | Holds |
 |---|---|---|
-| `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums; `Script`, `Family`, `Mark`, `GameSetup`, `GameState`, `Refusal` |
+| `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums and `UserSettings`; `Script`, `Family`, `Mark`, `GameSetup`, `GameState`, `Refusal` |
 | `:core:domain` | pure Kotlin/JVM | the engine (PLANNING §4): `script/` (`NumberScript` and its three, `Roman`, the families' arithmetic), `game/` (`Feedback`, `Game`), `daily/` (`SeededRandom`, `Pools`, `Dailies`, `DailyCalendar`, the one class that reads the clock) |
+| `:core:data` | Android library | what is kept (PLANNING §5): Room in `db/` (`ThatsTheNumberDatabase`, the entities, `GameDao`), `GameRepository`, `SettingsRepository` on DataStore, `DayTicker`, `Stored` (the names things have on disk), the Hilt module with the phone's clock (`di/`) |
 | `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `tileSymbol`, `heroNumber`), shapes, motion, page gutter (`PageWidth.kt`); the game's tile (`components/GameTile.kt`) and its marks' colours and shapes (`theme/Feedback.kt`) |
 | `:core:testing` | Android library, test-only | `assertAccessible()` (labels, 48dp touch targets, no text cut), `walkPage()` and `writeScreenshot()`, shared as `testImplementation` |
 | `:app` | application | `Application`, `MainActivity`, the shell with the placeholder page, DI entry points |
 
-To come with their first code, as in the family: `:core:data` (Room, DataStore, repositories),
-`:feature:*`. Pure modules stay pure: a class there that needs a `Context` is in the wrong module.
+To come with their first code, as in the family: `:feature:*`. Pure modules stay pure: a class there that needs a `Context` is in the wrong module.
 Features depend on `core:*`, never on each other.
 
 In the engine a tile is an `Int`, a row a `List<Int>`, a number a `Long`. A value its tests pin against
@@ -97,6 +100,15 @@ In the engine a tile is an `Int`, a row a `List<Int>`, a number a `Long`. A valu
 again, and neither is corrected to agree with the other. A wrong fact about a number is the worst
 fault this app can have, so the engine's arithmetic is exact or throws, and its tests walk whole
 pools and whole ranges, not samples.
+
+What is on disk is a contract with the schema: a script, a mode, a status, a family and a setting are
+stored under names written out in `Stored`, never an enum's own, and `StoredTest` pins each (a test
+that fails there is not corrected to pass). The marks and a game's state are never stored: a game is
+its rows, played again by `Game.resume`. `SchemaTest` holds every version's identity hash in
+`COMMITTED`, asks the code for its own and opens the first release's file with the app's builder: a
+new version adds its hash, its migration and a test that takes a file with something in it through
+it. `BackupRulesTest` (`:app`) holds the backup's allowlist to the names the code gives its files.
+The time is read through `Provider<DailyCalendar>`, anew at every call, never from a clock kept.
 
 ## Invariants (non-negotiable)
 

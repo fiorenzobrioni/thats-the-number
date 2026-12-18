@@ -26,3 +26,14 @@ enum class AppFont {
     INTER,
     SYSTEM,
 }
+
+/**
+ * What the player chose (PLANNING.md §5), and what a new player finds, which is written here only:
+ * the phone's light or dark, the vivid dress, Google Sans. The levels, Hard, sound, touch, motion
+ * and the lens join it with their phases.
+ */
+data class UserSettings(
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val palette: AppPalette = AppPalette.VIVID,
+    val font: AppFont = AppFont.GOOGLE_SANS,
+)

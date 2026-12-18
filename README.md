@@ -20,8 +20,8 @@ at all.
 > **Status: planned, and the first engine built.** The foundations are laid (the build, the design
 > system, CI, the signing) and the games are written down: [VISION.md](VISION.md) says what the app
 > will be, [PLANNING.md](PLANNING.md) how it will be made. The rules of the daily (a hidden number
-> a day in three scripts) are written and tested, and the tile with its three marks is drawn, with
-> no page to play them on yet. There is
+> a day in three scripts) are written and tested, the tile with its three marks is drawn, and a game
+> is saved row by row on the phone, with no page to play them on yet. There is
 > nothing to play or to install, and this page is a placeholder until there is.
 
 ## Principles
@@ -81,6 +81,7 @@ thats-the-number/
 ├── core/
 │   ├── model/              # pure Kotlin data classes
 │   ├── domain/             # pure Kotlin: the game engine, every rule tested on the JVM
+│   ├── data/               # Room and DataStore: the games kept, the settings, the clock
 │   ├── designsystem/       # theme, type, shapes, motion
 │   └── testing/            # shared UI test helpers (accessibility, page walks)
 ├── build-logic/            # convention plugins, the forbidden-permission check

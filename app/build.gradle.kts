@@ -101,6 +101,9 @@ dependencies {
     implementation(project(":core:model"))
     // The engine, ahead of the page that plays it: `:app:lintDebug` reads a module only through here.
     implementation(project(":core:domain"))
+    // What is kept, ahead of the page that keeps it: its Hilt module joins the app's graph, and
+    // `:app:lintDebug` reads it, from today.
+    implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
 
     implementation(libs.androidx.core.ktx)
