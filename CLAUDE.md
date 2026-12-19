@@ -47,7 +47,7 @@ part of PLANNING §4 to §7 to the detail Phase 1 has; the building sessions fol
 Phase 1 is planned and built (five steps, PLANNING §11); Phase 2 is planned; Phases 3 to 9 are not planned yet. What a session needs and
 does not find here is asked, not guessed.
 
-Nothing of Phase 1 or Phase 2 waits for an answer but Open 23 (Factors' advanced grid scrolls on a short page; proposal: keep it, look at it on the owner's phone). Still open (PLANNING §15), each for the phase that needs it: the notes, Slide's
+Nothing of Phase 1 or Phase 2 waits for an answer (Open 23, Factors' advanced grid on a short page, closed by the owner: §7.3's rule kept, the page scrolls; PLANNING §15, 19 Dec 2026). Still open (PLANNING §15), each for the phase that needs it: the notes, Slide's
 problems, the Lattice's second sign, a daily reminder. The launcher mark
 and the app's colour were chosen by the owner on a board (PLANNING §7.10, 19 Dec 2026): the product,
 2 and 3 with the 6 they make, on the viola; they are not yet seen on a phone. The name and the
