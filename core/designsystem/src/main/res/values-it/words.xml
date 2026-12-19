@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="script_factors">Fattori</string>
+    <string name="script_digits">Cifre</string>
+    <string name="script_numerals">Romani</string>
+
+    <string name="level_base">Base</string>
+    <string name="level_intermediate">Intermedio</string>
+    <string name="level_advanced">Avanzato</string>
+
+    <string name="hidden_factors_base">Quattro primi.</string>
+    <string name="hidden_factors">Cinque primi. Un numero sotto %1$s.</string>
+    <string name="hidden_factors_advanced">Sei primi. Un numero sotto %1$s.</string>
+    <plurals name="hidden_numerals">
+        <item quantity="one">Un numero romano di %d lettera</item>
+        <item quantity="many">Un numero romano di %d lettere</item>
+        <item quantity="other">Un numero romano di %d lettere</item>
+    </plurals>
+    <string name="hidden_multiple">Un multiplo di %1$d</string>
+    <string name="hidden_triangular">Un numero triangolare</string>
+    <string name="hidden_square">Un quadrato</string>
+    <string name="hidden_prime">Un numero primo</string>
+</resources>

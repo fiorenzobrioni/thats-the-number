@@ -1,22 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="script_factors">Factores</string>
-    <string name="script_digits">Cifras</string>
-    <string name="script_numerals">Romanos</string>
-
     <string name="game_daily_eyebrow">%1$s · #%2$d</string>
     <string name="game_back">Atrás</string>
-
-    <string name="hidden_factors">Cinco primos. Un número por debajo de %1$s.</string>
-    <plurals name="hidden_numerals">
-        <item quantity="one">Un número romano de %d letra</item>
-        <item quantity="many">Un número romano de %d letras</item>
-        <item quantity="other">Un número romano de %d letras</item>
-    </plurals>
-    <string name="hidden_multiple">Un múltiplo de %1$d</string>
-    <string name="hidden_triangular">Un número triangular</string>
-    <string name="hidden_square">Un cuadrado</string>
-    <string name="hidden_prime">Un número primo</string>
 
     <string name="key_enter">Enviar</string>
     <string name="key_delete">Borrar</string>
@@ -54,4 +39,74 @@
         <item quantity="other">Se acabaron los %d intentos</item>
     </plurals>
     <string name="end_script_line">%1$s: %2$s</string>
+
+    <string name="game_line_free">%1$s · %2$s</string>
+    <string name="game_line_practice">%1$s · #%2$d · práctica</string>
+    <string name="game_line_hard">%1$s · difícil</string>
+
+    <string-array name="ordinals_factor">
+        <item>primer</item>
+        <item>segundo</item>
+        <item>tercer</item>
+        <item>cuarto</item>
+        <item>quinto</item>
+        <item>sexto</item>
+        <item>séptimo</item>
+        <item>octavo</item>
+        <item>noveno</item>
+    </string-array>
+    <string-array name="ordinals_digit">
+        <item>primera</item>
+        <item>segunda</item>
+        <item>tercera</item>
+        <item>cuarta</item>
+        <item>quinta</item>
+        <item>sexta</item>
+        <item>séptima</item>
+        <item>octava</item>
+        <item>novena</item>
+    </string-array>
+    <string-array name="ordinals_letter">
+        <item>primera</item>
+        <item>segunda</item>
+        <item>tercera</item>
+        <item>cuarta</item>
+        <item>quinta</item>
+        <item>sexta</item>
+        <item>séptima</item>
+        <item>octava</item>
+        <item>novena</item>
+    </string-array>
+    <string name="refusal_place_factor">El %1$s factor debe ser %2$s.</string>
+    <string name="refusal_place_digit">La %1$s cifra debe ser %2$s.</string>
+    <string name="refusal_place_letter">La %1$s letra debe ser %2$s.</string>
+    <plurals name="refusal_hold_factor">
+        <item quantity="one">Falta el factor %2$s.</item>
+        <item quantity="many">El factor %2$s va %1$d veces.</item>
+        <item quantity="other">El factor %2$s va %1$d veces.</item>
+    </plurals>
+    <plurals name="refusal_hold_digit">
+        <item quantity="one">Falta la cifra %2$s.</item>
+        <item quantity="many">La cifra %2$s va %1$d veces.</item>
+        <item quantity="other">La cifra %2$s va %1$d veces.</item>
+    </plurals>
+    <plurals name="refusal_hold_letter">
+        <item quantity="one">Falta la letra %2$s.</item>
+        <item quantity="many">La letra %2$s va %1$d veces.</item>
+        <item quantity="other">La letra %2$s va %1$d veces.</item>
+    </plurals>
+
+    <string name="leave_title">¿Dejar este número?</string>
+    <string name="leave_text">Cuenta como fallado. Verás cuál era, y uno nuevo estará a un toque.</string>
+    <string name="leave_yes">Déjalo</string>
+    <string name="leave_no">Sigue jugando</string>
+    <plurals name="end_left_after">
+        <item quantity="one">Dejado tras %1$d intento de %2$d</item>
+        <item quantity="many">Dejado tras %1$d intentos de %2$d</item>
+        <item quantity="other">Dejado tras %1$d intentos de %2$d</item>
+    </plurals>
+
+    <string name="next_practice">Juégalo otra vez, de práctica</string>
+    <string name="next_another">Otro número</string>
+    <string name="end_practice">Práctica: el día conserva su primer resultado.</string>
 </resources>

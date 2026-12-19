@@ -1,14 +1,18 @@
 package com.callbackdev.thatsthenumber.feature.game
 
 import androidx.compose.ui.unit.dp
+import com.callbackdev.thatsthenumber.core.domain.game.Game
 import com.callbackdev.thatsthenumber.core.domain.script.Membership
 import com.callbackdev.thatsthenumber.core.model.Family
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Mark
 import com.callbackdev.thatsthenumber.core.model.Refusal
 import com.callbackdev.thatsthenumber.core.model.Script
 import com.callbackdev.thatsthenumber.feature.game.Games.daily
 import com.callbackdev.thatsthenumber.feature.game.Games.digits
+import com.callbackdev.thatsthenumber.feature.game.Games.free
+import com.callbackdev.thatsthenumber.feature.game.Games.hardDaily
 import com.callbackdev.thatsthenumber.feature.game.Games.numeral
 import com.callbackdev.thatsthenumber.feature.game.Games.page
 import com.callbackdev.thatsthenumber.feature.game.Games.played
@@ -113,7 +117,7 @@ class GameUiStateTest {
 
     @Test
     fun `what is hidden is said by each script`() {
-        assertThat(page(daily(Script.FACTORS)).hidden).isEqualTo(HiddenUi.Factors(100_000))
+        assertThat(page(daily(Script.FACTORS)).hidden).isEqualTo(HiddenUi.Factors(Level.INTERMEDIATE, 100_000))
         assertThat(page(daily(Script.DIGITS)).hidden).isEqualTo(HiddenUi.Digits(Family.SQUARES))
         assertThat(page(daily(Script.NUMERALS)).hidden).isEqualTo(HiddenUi.Numerals(7))
         assertThat(page(daily(Script.FACTORS)).dailyNumber).isEqualTo(1)
@@ -209,5 +213,144 @@ class GameUiStateTest {
         assertThat(tileSize(across = 70.dp, height = 316.dp, attempts = 6)).isEqualTo(45.dp)
         // With less room than that the rows keep 44dp, and the page scrolls.
         assertThat(tileSize(across = 70.dp, height = 200.dp, attempts = 6)).isEqualTo(44.dp)
+    }
+
+    // Phase 2's page (PLANNING.md §4.13, §7.14): free games at each level, Hard, a number left, what
+    // comes next. The numbers are chosen from their levels' pools: 210 = 2 · 3 · 5 · 7, 30 030 =
+    // 2 · 3 · 5 · 7 · 11 · 13, 351 = 9 · 39, 2023 = 7 · 289, XIII and CLXXXVIII.
+
+    private val factorsBase = free(Script.FACTORS, Level.BASE, 210, 4)
+    private val factorsAdvanced = free(Script.FACTORS, Level.ADVANCED, 30_030, 6)
+    private val digitsBase = free(Script.DIGITS, Level.BASE, 351, 3, Family.MULTIPLES_OF_9)
+    private val digitsAdvanced = free(Script.DIGITS, Level.ADVANCED, 2023, 4, Family.MULTIPLES_OF_7)
+    private val numeralsBase = free(Script.NUMERALS, Level.BASE, 13, 4)
+    private val numeralsAdvanced = free(Script.NUMERALS, Level.ADVANCED, 188, 9)
+
+    @Test
+    fun `Factors has a row of keys at the base level, and three at the advanced`() {
+        assertThat(page(factorsBase).symbols()).containsExactly(listOf("2", "3", "5", "7", "11"))
+        assertThat(page(factorsAdvanced).symbols()).containsExactly(
+            listOf("2", "3", "5", "7", "11"),
+            listOf("13", "17", "19", "23", "29"),
+            listOf("31", "37", "41", "43", "47"),
+        ).inOrder()
+        // Digits and Numerals keep their keyboards at every level.
+        for (game in listOf(
+            digitsBase,
+            digitsAdvanced,
+        )) {
+            assertThat(page(game).symbols()).isEqualTo(page(daily(Script.DIGITS)).symbols())
+        }
+        for (game in listOf(numeralsBase, numeralsAdvanced)) {
+            assertThat(page(game).symbols()).isEqualTo(page(daily(Script.NUMERALS)).symbols())
+        }
+    }
+
+    @Test
+    fun `what is hidden is said by level`() {
+        assertThat(page(factorsBase).hidden).isEqualTo(HiddenUi.Factors(Level.BASE, null))
+        assertThat(page(factorsAdvanced).hidden).isEqualTo(HiddenUi.Factors(Level.ADVANCED, 100_000))
+        assertThat(page(digitsBase).hidden).isEqualTo(HiddenUi.Digits(Family.MULTIPLES_OF_9))
+        assertThat(page(digitsAdvanced).hidden).isEqualTo(HiddenUi.Digits(Family.MULTIPLES_OF_7))
+        assertThat(page(numeralsBase).hidden).isEqualTo(HiddenUi.Numerals(4))
+        assertThat(page(numeralsAdvanced).hidden).isEqualTo(HiddenUi.Numerals(9))
+        // A free game says its level, never a daily's number; nothing is practice, nothing is Hard.
+        for (game in listOf(factorsBase, digitsAdvanced, numeralsAdvanced)) {
+            val state = page(game)
+            assertThat(state.free).isTrue()
+            assertThat(state.dailyNumber).isNull()
+            assertThat(state.practice).isFalse()
+            assertThat(state.hard).isFalse()
+        }
+        assertThat(page(factorsAdvanced).level).isEqualTo(Level.ADVANCED)
+        assertThat(page(factorsAdvanced).attempts).isEqualTo(8)
+        assertThat(page(numeralsBase).attempts).isEqualTo(5)
+    }
+
+    @Test
+    fun `the values' column at each level is as wide as its largest row`() {
+        // 11 four times; below 100 000 at the advanced level (Open 19), not 47 six times.
+        assertThat(page(factorsBase).widestValue).isEqualTo(14_641)
+        assertThat(page(factorsAdvanced).widestValue).isEqualTo(99_999)
+        // Nine M.
+        assertThat(page(numeralsAdvanced).widestValue).isEqualTo(9_000)
+        assertThat(page(digitsBase).showsValue).isFalse()
+    }
+
+    @Test
+    fun `at the advanced level a prime that would carry the row past 100 000 is quiet`() {
+        // 47 · 47 = 2209: with the four places left at 2 at the least, 2209 · 7 · 16 is past the bound.
+        val state = page(factorsAdvanced, typed = listOf(47, 47))
+        assertThat(state.typing.value).isEqualTo(2209)
+        assertThat(
+            state.keyboard.flatten().filterNot {
+                it.quiet
+            }.map { it.symbol },
+        ).containsExactly("2", "3", "5").inOrder()
+    }
+
+    @Test
+    fun `in Hard a row that drops a clue is refused, a place first, then a symbol`() {
+        // 2 · 2 · 3 · 5 · 7 against 2 · 5 · 7 · 17 · 17: the 2 right first, the 5 and the 7 elsewhere.
+        val factors = hardDaily(Script.FACTORS).played(listOf(2, 2, 3, 5, 7))
+        assertThat(page(factors).hard).isTrue()
+        assertThat(page(factors).refuses).isTrue()
+        assertThat(page(factors, refused = listOf(3, 5, 7, 11, 13)).refusal)
+            .isEqualTo(RefusalUi.MustBeAt(Script.FACTORS, 0, "2"))
+        assertThat(page(factors, refused = listOf(2, 3, 3, 7, 7)).refusal)
+            .isEqualTo(RefusalUi.MustHold(Script.FACTORS, "5", 1))
+
+        // DCCLXXX against DCCXVII: D, C, C in their places, an X elsewhere.
+        val numerals = hardDaily(Script.NUMERALS).played(numeral("DCCLXXX"))
+        assertThat(page(numerals, refused = numeral("CCCXVII")).refusal)
+            .isEqualTo(RefusalUi.MustBeAt(Script.NUMERALS, 0, "D"))
+
+        // 3025 against 3969: the 3 in its place.
+        val digits = hardDaily(Script.DIGITS).played(digits("3025"))
+        assertThat(page(digits, refused = digits("1024")).refusal).isEqualTo(RefusalUi.MustBeAt(Script.DIGITS, 0, "3"))
+    }
+
+    @Test
+    fun `a game over offers what comes next`() {
+        assertThat(page(daily(Script.FACTORS)).next).isNull()
+        assertThat(page(daily(Script.NUMERALS).played(numeral("DCCXVII"))).next).isEqualTo(NextUi.PRACTICE)
+        assertThat(page(numeralsBase.played(numeral("XIII"))).next).isEqualTo(NextUi.ANOTHER)
+        val practice = GameUiState.of(
+            daily(Script.NUMERALS).played(numeral("DCCXVII")),
+            emptyList(),
+            null,
+            practice = true,
+        )
+        assertThat(practice.practice).isTrue()
+        assertThat(practice.next).isEqualTo(NextUi.PRACTICE)
+    }
+
+    @Test
+    fun `only a free number under way with a row is asked about`() {
+        fun asked(game: com.callbackdev.thatsthenumber.core.model.GameState) =
+            GameUiState.of(game, emptyList(), null, asking = true).asking
+        assertThat(asked(factorsBase.played(listOf(2, 3, 5, 11)))).isTrue()
+        assertThat(asked(factorsBase)).isFalse()
+        assertThat(asked(daily(Script.FACTORS).played(listOf(2, 2, 3, 5, 7)))).isFalse()
+        assertThat(asked(factorsBase.played(listOf(2, 3, 5, 7)))).isFalse()
+    }
+
+    @Test
+    fun `a free number left is over, with attempts still to play`() {
+        val left = page(Game.leave(factorsBase.played(listOf(2, 3, 5, 11), listOf(2, 3, 7, 11))))
+        assertThat(left.status).isEqualTo(GameStatus.LOST)
+        assertThat(left.left).isTrue()
+        assertThat(left.attemptsUsed).isEqualTo(2)
+        assertThat(left.end?.number).isEqualTo(210)
+        assertThat(left.next).isEqualTo(NextUi.ANOTHER)
+        // A number missed with every attempt used was not left.
+        assertThat(
+            page(
+                daily(
+                    Script.NUMERALS,
+                ).played(*listOf("DCCLXXX", "DCCXXII", "DCCXIII", "DCCCXII").map(::numeral).toTypedArray()),
+            ).left,
+        )
+            .isFalse()
     }
 }

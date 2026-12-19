@@ -4,7 +4,9 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import com.callbackdev.thatsthenumber.core.designsystem.theme.AccentColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.FeedbackColors
+import com.callbackdev.thatsthenumber.core.designsystem.theme.accentOn
 import com.callbackdev.thatsthenumber.core.designsystem.theme.schemeFor
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.google.common.truth.Truth.assertWithMessage
@@ -87,6 +89,42 @@ class ContrastTest {
                 it.scheme.surface.luminance() < 0.2f
             },
         ).isEqualTo(2)
+    }
+
+    /**
+     * The viola inside the app (PLANNING.md §7.16): its words on a button's ground, a line in its ink
+     * on every ground of the page it is set on, and on a dark page the button 3:1 from the card it
+     * lies on, so it reads as a button and not as a hole.
+     */
+    @Test
+    fun `the accent reads on every page it is spent on`() {
+        for (dress in dresses) {
+            val s = dress.scheme
+            val accent = accentOn(s.surface)
+            expect(dress, "the accent button's words", accent.onGround, accent.ground)
+            val grounds = listOf(
+                "surface" to s.surface,
+                "surfaceContainerLow" to s.surfaceContainerLow,
+                "surfaceContainer" to s.surfaceContainer,
+                "surfaceContainerHigh" to s.surfaceContainerHigh,
+                "surfaceContainerHighest" to s.surfaceContainerHighest,
+            )
+            for ((ground, color) in grounds) expect(dress, "the accent's ink on $ground", accent.ink, color)
+            if (s.surface.luminance() < 0.2f) {
+                expect(
+                    dress.name,
+                    "the accent button against its card",
+                    accent.ground,
+                    s.surfaceContainer,
+                    SHAPE_CONTRAST,
+                )
+                assertWithMessage(
+                    "${dress.name}: the dark tones",
+                ).that(accent.ground).isEqualTo(AccentColors.ViolaBright)
+            } else {
+                assertWithMessage("${dress.name}: the light tone").that(accent.ink).isEqualTo(AccentColors.Viola)
+            }
+        }
     }
 
     private fun expect(dress: Dress, what: String, ink: Color, ground: Color) = expect(dress.name, what, ink, ground)

@@ -4,26 +4,9 @@
          exclamation marks. Sentence case: the page draws its capitals. A number enters a sentence
          already written with the language's own separators. -->
 
-    <!-- The games' names, each written in its language and never translated word for word. -->
-    <string name="script_factors">Factors</string>
-    <string name="script_digits">Digits</string>
-    <string name="script_numerals">Numerals</string>
-
     <!-- The page's line: the game and the daily's number, "Factors · #12". -->
     <string name="game_daily_eyebrow">%1$s · #%2$d</string>
     <string name="game_back">Back</string>
-
-    <!-- What is hidden, one sentence under the page's line. -->
-    <string name="hidden_factors">Five primes. A number below %1$s.</string>
-    <plurals name="hidden_numerals">
-        <item quantity="one">A numeral of %d letter</item>
-        <item quantity="other">A numeral of %d letters</item>
-    </plurals>
-    <!-- The families of Digits. -->
-    <string name="hidden_multiple">A multiple of %1$d</string>
-    <string name="hidden_triangular">A triangular number</string>
-    <string name="hidden_square">A square</string>
-    <string name="hidden_prime">A prime</string>
 
     <!-- The keys, as TalkBack reads them. -->
     <string name="key_enter">Enter</string>
@@ -77,4 +60,77 @@
     </plurals>
     <!-- The number in one of its scripts, as TalkBack reads the line: "Factors: 2, 5, 7". -->
     <string name="end_script_line">%1$s: %2$s</string>
+
+    <!-- Phase 2's page (PLANNING.md §7.14, §7.15). The page's line: a free game's script and level,
+         "Factors · Advanced"; a practice replay, "Factors · #12 · practice"; in Hard, "· Hard" at its end. -->
+    <string name="game_line_free">%1$s · %2$s</string>
+    <string name="game_line_practice">%1$s · #%2$d · practice</string>
+    <string name="game_line_hard">%1$s · Hard</string>
+
+    <!-- Hard's refusals: a place, said with an ordinal word (a list a tile's word, for the languages
+         where the word's gender changes the ordinal), and a symbol held too few times. "Factor" is
+         Factors' tile here, so that a prime is never "the first prime". -->
+    <string-array name="ordinals_factor">
+        <item>first</item>
+        <item>second</item>
+        <item>third</item>
+        <item>fourth</item>
+        <item>fifth</item>
+        <item>sixth</item>
+        <item>seventh</item>
+        <item>eighth</item>
+        <item>ninth</item>
+    </string-array>
+    <string-array name="ordinals_digit">
+        <item>first</item>
+        <item>second</item>
+        <item>third</item>
+        <item>fourth</item>
+        <item>fifth</item>
+        <item>sixth</item>
+        <item>seventh</item>
+        <item>eighth</item>
+        <item>ninth</item>
+    </string-array>
+    <string-array name="ordinals_letter">
+        <item>first</item>
+        <item>second</item>
+        <item>third</item>
+        <item>fourth</item>
+        <item>fifth</item>
+        <item>sixth</item>
+        <item>seventh</item>
+        <item>eighth</item>
+        <item>ninth</item>
+    </string-array>
+    <string name="refusal_place_factor">The %1$s factor must be %2$s.</string>
+    <string name="refusal_place_digit">The %1$s digit must be %2$s.</string>
+    <string name="refusal_place_letter">The %1$s letter must be %2$s.</string>
+    <plurals name="refusal_hold_factor">
+        <item quantity="one">The factor %2$s is missing.</item>
+        <item quantity="other">The factor %2$s is needed %1$d times.</item>
+    </plurals>
+    <plurals name="refusal_hold_digit">
+        <item quantity="one">The digit %2$s is missing.</item>
+        <item quantity="other">The digit %2$s is needed %1$d times.</item>
+    </plurals>
+    <plurals name="refusal_hold_letter">
+        <item quantity="one">The letter %2$s is missing.</item>
+        <item quantity="other">The letter %2$s is needed %1$d times.</item>
+    </plurals>
+
+    <!-- A free number with a row, asked about when a new one is wanted, in the keyboard's place. -->
+    <string name="leave_title">Leave this number?</string>
+    <string name="leave_text">It counts as missed. You will see what it was, and a new number is one touch away.</string>
+    <string name="leave_yes">Leave it</string>
+    <string name="leave_no">Keep playing</string>
+    <plurals name="end_left_after">
+        <item quantity="one">Left after %1$d attempt of %2$d</item>
+        <item quantity="other">Left after %1$d attempts of %2$d</item>
+    </plurals>
+
+    <!-- What comes next, on the end card under its hairline. -->
+    <string name="next_practice">Play it again, as practice</string>
+    <string name="next_another">Another number</string>
+    <string name="end_practice">Practice: the day keeps its first result.</string>
 </resources>

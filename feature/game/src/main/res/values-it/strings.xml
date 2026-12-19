@@ -1,22 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="script_factors">Fattori</string>
-    <string name="script_digits">Cifre</string>
-    <string name="script_numerals">Romani</string>
-
     <string name="game_daily_eyebrow">%1$s · #%2$d</string>
     <string name="game_back">Indietro</string>
-
-    <string name="hidden_factors">Cinque primi. Un numero sotto %1$s.</string>
-    <plurals name="hidden_numerals">
-        <item quantity="one">Un numero romano di %d lettera</item>
-        <item quantity="many">Un numero romano di %d lettere</item>
-        <item quantity="other">Un numero romano di %d lettere</item>
-    </plurals>
-    <string name="hidden_multiple">Un multiplo di %1$d</string>
-    <string name="hidden_triangular">Un numero triangolare</string>
-    <string name="hidden_square">Un quadrato</string>
-    <string name="hidden_prime">Un numero primo</string>
 
     <string name="key_enter">Invio</string>
     <string name="key_delete">Cancella</string>
@@ -54,4 +39,74 @@
         <item quantity="other">Finiti i %d tentativi</item>
     </plurals>
     <string name="end_script_line">%1$s: %2$s</string>
+
+    <string name="game_line_free">%1$s · %2$s</string>
+    <string name="game_line_practice">%1$s · #%2$d · esercizio</string>
+    <string name="game_line_hard">%1$s · difficile</string>
+
+    <string-array name="ordinals_factor">
+        <item>primo</item>
+        <item>secondo</item>
+        <item>terzo</item>
+        <item>quarto</item>
+        <item>quinto</item>
+        <item>sesto</item>
+        <item>settimo</item>
+        <item>ottavo</item>
+        <item>nono</item>
+    </string-array>
+    <string-array name="ordinals_digit">
+        <item>prima</item>
+        <item>seconda</item>
+        <item>terza</item>
+        <item>quarta</item>
+        <item>quinta</item>
+        <item>sesta</item>
+        <item>settima</item>
+        <item>ottava</item>
+        <item>nona</item>
+    </string-array>
+    <string-array name="ordinals_letter">
+        <item>prima</item>
+        <item>seconda</item>
+        <item>terza</item>
+        <item>quarta</item>
+        <item>quinta</item>
+        <item>sesta</item>
+        <item>settima</item>
+        <item>ottava</item>
+        <item>nona</item>
+    </string-array>
+    <string name="refusal_place_factor">Il %1$s fattore dev’essere %2$s.</string>
+    <string name="refusal_place_digit">La %1$s cifra dev’essere %2$s.</string>
+    <string name="refusal_place_letter">La %1$s lettera dev’essere %2$s.</string>
+    <plurals name="refusal_hold_factor">
+        <item quantity="one">Manca il fattore %2$s.</item>
+        <item quantity="many">Il fattore %2$s serve %1$d volte.</item>
+        <item quantity="other">Il fattore %2$s serve %1$d volte.</item>
+    </plurals>
+    <plurals name="refusal_hold_digit">
+        <item quantity="one">Manca la cifra %2$s.</item>
+        <item quantity="many">La cifra %2$s serve %1$d volte.</item>
+        <item quantity="other">La cifra %2$s serve %1$d volte.</item>
+    </plurals>
+    <plurals name="refusal_hold_letter">
+        <item quantity="one">Manca la lettera %2$s.</item>
+        <item quantity="many">La lettera %2$s serve %1$d volte.</item>
+        <item quantity="other">La lettera %2$s serve %1$d volte.</item>
+    </plurals>
+
+    <string name="leave_title">Lasciare questo numero?</string>
+    <string name="leave_text">Conta come mancato. Vedrai qual era, e un nuovo numero sarà a un tocco.</string>
+    <string name="leave_yes">Lascialo</string>
+    <string name="leave_no">Continua a giocare</string>
+    <plurals name="end_left_after">
+        <item quantity="one">Lasciato dopo %1$d tentativo su %2$d</item>
+        <item quantity="many">Lasciato dopo %1$d tentativi su %2$d</item>
+        <item quantity="other">Lasciato dopo %1$d tentativi su %2$d</item>
+    </plurals>
+
+    <string name="next_practice">Rigiocalo, per esercizio</string>
+    <string name="next_another">Un altro numero</string>
+    <string name="end_practice">Esercizio: il giorno tiene il suo primo risultato.</string>
 </resources>

@@ -21,6 +21,8 @@ import com.callbackdev.thatsthenumber.core.domain.game.Game
 import com.callbackdev.thatsthenumber.core.model.Family
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameSetup
+import com.callbackdev.thatsthenumber.core.model.GameState
+import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Script
 import com.callbackdev.thatsthenumber.core.testing.assertAccessible
 import com.callbackdev.thatsthenumber.core.testing.walkPage
@@ -28,6 +30,8 @@ import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
 import com.callbackdev.thatsthenumber.feature.game.Games.daily
 import com.callbackdev.thatsthenumber.feature.game.Games.digits
 import com.callbackdev.thatsthenumber.feature.game.Games.digitsOf
+import com.callbackdev.thatsthenumber.feature.game.Games.free
+import com.callbackdev.thatsthenumber.feature.game.Games.hardDaily
 import com.callbackdev.thatsthenumber.feature.game.Games.numeral
 import com.callbackdev.thatsthenumber.feature.game.Games.page
 import com.callbackdev.thatsthenumber.feature.game.Games.played
@@ -39,8 +43,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The game page drawn from its states (PLANNING.md §7.3, §7.4, §12): each script being played, a
- * row refused, a number found, a number missed; in the three languages, dark, on a small phone, at
+ * The game page drawn from its states (PLANNING.md §7.3, §7.4, §7.14, §12): each script being
+ * played, a row refused, a number found, a number missed; the levels, Hard, a free number asked
+ * about and left, a practice, what comes next; in the three languages, dark, on a small phone, at
  * twice the text size and on an open foldable; each checked for TalkBack's labels and a finger's
  * targets.
  */
@@ -54,6 +59,9 @@ class GameScreenTest {
     private var entered = 0
     private var deleted = 0
     private var back = 0
+    private var left = 0
+    private var kept = 0
+    private var nexts = 0
 
     private fun draw(state: GameUiState, dark: Boolean = false) {
         compose.setContent {
@@ -64,6 +72,9 @@ class GameScreenTest {
                     onKey = { typed += it },
                     onDelete = { deleted++ },
                     onEnter = { entered++ },
+                    onLeave = { left++ },
+                    onKeep = { kept++ },
+                    onNext = { nexts++ },
                 )
             }
         }
@@ -436,5 +447,321 @@ class GameScreenTest {
     fun `a number found, on an open foldable`() {
         draw(factorsFound())
         compose.walkPage(hasTestTag(GameTags.PAGE), "game-found-foldable")
+    }
+
+    // Phase 2's page (PLANNING.md §7.14). The free numbers are their levels' own: 210 = 2 · 3 · 5 · 7,
+    // 30 030 = 2 · 3 · 5 · 7 · 11 · 13, 188 = CLXXXVIII.
+
+    private val factorsBase = free(Script.FACTORS, Level.BASE, 210, 4)
+    private val factorsAdvanced = free(Script.FACTORS, Level.ADVANCED, 30_030, 6)
+    private val numeralsAdvanced = free(Script.NUMERALS, Level.ADVANCED, 188, 9)
+
+    /** The advanced level of Factors under way: two rows played, 47 · 47 typed. */
+    private fun factorsAdvancedUnderWay() = page(
+        factorsAdvanced.played(listOf(2, 2, 3, 3, 5, 7), listOf(2, 3, 5, 7, 11, 17)),
+        typed = listOf(47, 47),
+    )
+
+    /** Nine letters under way: CCLXXXVII played against CLXXXVIII, and CLXXXVIII typed. */
+    private fun numeralsAdvancedUnderWay() = page(
+        numeralsAdvanced.played(numeral("CCLXXXVII")),
+        typed = numeral("CLXXXVIII"),
+    )
+
+    /** A free number of Factors with a row, its page asking whether to leave it. */
+    private fun asking(): GameUiState =
+        GameUiState.of(factorsBase.played(listOf(2, 3, 5, 11)), listOf(7), null, asking = true)
+
+    private fun leftAfterOne(): GameUiState = page(Game.leave(factorsBase.played(listOf(2, 3, 5, 11))))
+
+    private fun practiceFound(): GameUiState = GameUiState.of(
+        daily(Script.NUMERALS).played(numeral("DCCLXXX"), numeral("DCCXVII")),
+        emptyList(),
+        null,
+        practice = true,
+    )
+
+    /**
+     * A tile's side in dp, from the grid's height: its rows and their gaps (its padding is outside
+     * the node). A row is as tall as its tiles wherever they are taller than its value's line.
+     */
+    private fun tileSide(state: GameUiState): Float {
+        val grid = compose.onNodeWithTag(GameTags.GRID).fetchSemanticsNode().size.height
+        val density = compose.onRoot().fetchSemanticsNode().layoutInfo.density.density
+        return (grid / density - 6f * (state.attempts - 1)) / state.attempts
+    }
+
+    /** The grid is no wider than the page: a row with its value is whole. */
+    private fun assertGridWhole() {
+        val page = compose.onRoot().fetchSemanticsNode().size.width
+        val grid = compose.onNodeWithTag(GameTags.GRID).fetchSemanticsNode().boundsInRoot
+        assertThat(grid.left).isAtLeast(0f)
+        assertThat(grid.right).isAtMost(page.toFloat())
+    }
+
+    @Test
+    fun `Factors at the base level has one row of keys`() {
+        val state = page(factorsBase.played(listOf(2, 3, 5, 11)), typed = listOf(7))
+        draw(state)
+        compose.onNodeWithContentDescription("Factors · Base").assertIsDisplayed()
+        compose.onNodeWithText("Four primes.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Row 2 of 6, typing: 7. 7.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("11, not in the number").assertIsDisplayed()
+        compose.onNodeWithContentDescription("7").assertIsDisplayed()
+        compose.onNodeWithContentDescription("13").assertDoesNotExist()
+        refusalLine().assertDoesNotExist()
+        compose.assertAccessible()
+        compose.writeScreenshot("free-factors-base")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h640dp-xhdpi")
+    fun `Factors at the advanced level on a 360dp phone`() {
+        val state = factorsAdvancedUnderWay()
+        draw(state)
+        compose.onNodeWithContentDescription("Factors · Advanced").assertIsDisplayed()
+        compose.onNodeWithText("Six primes. A number below 100,000.").assertIsDisplayed()
+        assertGridWhole()
+        val side = tileSide(state)
+        // PLANNING.md §7.14 estimated 39dp.
+        println("Factors, advanced level, 360dp: a tile is $side dp")
+        assertThat(side).isAtLeast(38f)
+        compose.assertAccessible()
+        compose.writeScreenshot("free-factors-advanced-360")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w320dp-h568dp-xhdpi")
+    fun `a row of Factors' advanced level is whole on a 320dp phone`() {
+        val state = factorsAdvancedUnderWay()
+        draw(state)
+        compose.onNodeWithContentDescription("Row 3 of 8, typing: 47. 47. 2,209.").assertExists()
+        assertGridWhole()
+        val side = tileSide(state)
+        // PLANNING.md §7.14 estimated 33dp.
+        println("Factors, advanced level, 320dp: a tile is $side dp")
+        assertThat(side).isAtLeast(32f)
+        // A prime that would carry the row past 100 000 is quiet, as a full row's keys are.
+        compose.onNodeWithContentDescription("47").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("7, right place").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("5, right place").assertIsEnabled()
+        // Every key keeps a finger's 48dp, fifteen of them on the narrowest phone.
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "free-factors-advanced-320")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w320dp-h568dp-xhdpi")
+    fun `a nine-letter numeral's row is whole on a 320dp phone`() {
+        val state = numeralsAdvancedUnderWay()
+        draw(state)
+        compose.onNodeWithContentDescription("Numerals · Advanced").assertIsDisplayed()
+        compose.onNodeWithText("A numeral of 9 letters").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Row 2 of 4, typing: C. L. X. X. X. V. I. I. I. 188.").assertIsDisplayed()
+        assertGridWhole()
+        // PLANNING.md §4.13 estimated 21dp.
+        val side = tileSide(state)
+        println("Numerals, nine letters, 320dp: a tile is $side dp")
+        assertThat(side).isAtLeast(21f)
+        compose.assertAccessible()
+        compose.writeScreenshot("free-numerals-advanced-320")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h640dp-xhdpi")
+    fun `a nine-letter numeral on a 360dp phone`() {
+        val state = numeralsAdvancedUnderWay()
+        draw(state)
+        assertGridWhole()
+        // PLANNING.md §4.13 estimated 25dp.
+        val side = tileSide(state)
+        println("Numerals, nine letters, 360dp: a tile is $side dp")
+        assertThat(side).isAtLeast(24f)
+        compose.writeScreenshot("free-numerals-advanced-360")
+    }
+
+    @Test
+    fun `in Hard, Factors says why a row is refused`() {
+        draw(page(hardDaily(Script.FACTORS).played(listOf(2, 2, 3, 5, 7)), refused = listOf(3, 5, 7, 11, 13)))
+        compose.onNodeWithContentDescription("Factors · #1 · Hard").assertIsDisplayed()
+        assertThat(refusal()).isEqualTo("The first factor must be 2.")
+        compose.assertAccessible()
+        compose.writeScreenshot("hard-factors-refused")
+    }
+
+    @Test
+    fun `in Hard a symbol held too few times is said`() {
+        draw(page(hardDaily(Script.FACTORS).played(listOf(2, 2, 3, 5, 7)), refused = listOf(2, 3, 3, 7, 7)))
+        assertThat(refusal()).isEqualTo("The factor 5 is missing.")
+    }
+
+    @Test
+    fun `in Hard Numerals and Digits name their letter and their digit`() {
+        draw(page(hardDaily(Script.NUMERALS).played(numeral("DCCLXXX")), refused = numeral("CCCXVII")))
+        assertThat(refusal()).isEqualTo("The first letter must be D.")
+    }
+
+    @Test
+    fun `a free number with a row asks whether to leave it, in the keyboard's place`() {
+        draw(asking())
+        compose.onNodeWithText("Leave this number?").assertIsDisplayed()
+        compose.onNodeWithText("It counts as missed. You will see what it was, and a new number is one touch away.")
+            .assertIsDisplayed()
+        compose.onNodeWithTag(GameTags.KEYBOARD).assertDoesNotExist()
+        // Over its rows: the game is still there to be seen.
+        compose.onNodeWithContentDescription(
+            "2, right place. 3, right place. 5, right place. 11, not in the number. 330.",
+        ).assertIsDisplayed()
+        compose.assertAccessible()
+        compose.writeScreenshot("free-leave-asked")
+        compose.onNodeWithText("Keep playing").performClick()
+        compose.onNodeWithText("Leave it").performClick()
+        assertThat(kept).isEqualTo(1)
+        assertThat(left).isEqualTo(1)
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h640dp-xhdpi", fontScale = 2f)
+    fun `the question, at twice the text size`() {
+        draw(asking())
+        compose.onNodeWithText("Leave it").assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "free-leave-asked-large-text")
+    }
+
+    @Test
+    fun `a number left says so, and another is one touch away`() {
+        draw(leftAfterOne())
+        compose.onNodeWithText("It was 210.").assertIsDisplayed()
+        compose.onNodeWithText("Left after 1 attempt of 6").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Another number").performScrollTo().assertIsDisplayed().performClick()
+        assertThat(nexts).isEqualTo(1)
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "free-left")
+    }
+
+    @Test
+    fun `a day's game over is offered again as practice`() {
+        draw(factorsFound())
+        compose.onNodeWithText("Play it again, as practice").performScrollTo().assertIsDisplayed().performClick()
+        assertThat(nexts).isEqualTo(1)
+        compose.onNodeWithText("Practice: the day keeps its first result.").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a practice says so on its line and its card`() {
+        draw(practiceFound())
+        compose.onNodeWithContentDescription("Numerals · #1 · practice").assertIsDisplayed()
+        compose.onNodeWithText("Practice: the day keeps its first result.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Play it again, as practice").performScrollTo().assertIsDisplayed()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "practice-found")
+    }
+
+    @Test
+    fun `a practice found, dark`() {
+        draw(practiceFound(), dark = true)
+        compose.writeScreenshot("practice-found-dark")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `in Italian, the new modes`() {
+        draw(page(hardDaily(Script.FACTORS).played(listOf(2, 2, 3, 5, 7)), refused = listOf(3, 5, 7, 11, 13)))
+        compose.onNodeWithContentDescription("Fattori · #1 · difficile").assertIsDisplayed()
+        assertThat(refusal()).isEqualTo("Il primo fattore dev’essere 2.")
+        compose.writeScreenshot("hard-factors-refused-it")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `in Italian, a digit's place and a factor needed twice`() {
+        draw(page(hardDaily(Script.DIGITS).played(Games.digits("3025")), refused = Games.digits("1024")))
+        assertThat(refusal()).isEqualTo("La prima cifra dev’essere 3.")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `in Italian, the question and a number left`() {
+        draw(asking())
+        compose.onNodeWithText("Lasciare questo numero?").assertIsDisplayed()
+        compose.onNodeWithText("Continua a giocare").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Fattori · Base").assertIsDisplayed()
+        compose.onNodeWithText("Quattro primi.").assertIsDisplayed()
+        compose.assertAccessible()
+        compose.writeScreenshot("free-leave-asked-it")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `in Italian, a number left`() {
+        draw(leftAfterOne())
+        compose.onNodeWithText("Lasciato dopo 1 tentativo su 6").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Un altro numero").performScrollTo().assertIsDisplayed()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "free-left-it")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `in Italian, a practice`() {
+        draw(practiceFound())
+        compose.onNodeWithContentDescription("Romani · #1 · esercizio").assertIsDisplayed()
+        compose.onNodeWithText(
+            "Esercizio: il giorno tiene il suo primo risultato.",
+        ).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Rigiocalo, per esercizio").performScrollTo().assertIsDisplayed()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "practice-found-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
+    fun `in Spanish, the new modes`() {
+        draw(page(hardDaily(Script.NUMERALS).played(numeral("DCCLXXX")), refused = numeral("CCCXVII")))
+        compose.onNodeWithContentDescription("Romanos · #1 · difícil").assertIsDisplayed()
+        assertThat(refusal()).isEqualTo("La primera letra debe ser D.")
+        compose.writeScreenshot("hard-numerals-refused-es")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
+    fun `in Spanish, a factor's place and one missing`() {
+        draw(page(hardDaily(Script.FACTORS).played(listOf(2, 2, 3, 5, 7)), refused = listOf(3, 5, 7, 11, 13)))
+        assertThat(refusal()).isEqualTo("El primer factor debe ser 2.")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
+    fun `in Spanish, the question, a number left and a practice`() {
+        draw(asking())
+        compose.onNodeWithText("¿Dejar este número?").assertIsDisplayed()
+        compose.onNodeWithText("Sigue jugando").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Factores · Básico").assertIsDisplayed()
+        compose.assertAccessible()
+        compose.writeScreenshot("free-leave-asked-es")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
+    fun `in Spanish, a number left`() {
+        draw(leftAfterOne())
+        compose.onNodeWithText("Dejado tras 1 intento de 6").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Otro número").performScrollTo().assertIsDisplayed()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "free-left-es")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
+    fun `in Spanish, a practice`() {
+        draw(practiceFound())
+        compose.onNodeWithContentDescription("Romanos · #1 · práctica").assertIsDisplayed()
+        compose.onNodeWithText("Práctica: el día conserva su primer resultado.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Juégalo otra vez, de práctica").performScrollTo().assertIsDisplayed()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "practice-found-es")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w841dp-h701dp-xxhdpi")
+    fun `Factors' advanced level on an open foldable`() {
+        draw(factorsAdvancedUnderWay())
+        compose.walkPage(hasTestTag(GameTags.PAGE), "free-factors-advanced-foldable")
     }
 }

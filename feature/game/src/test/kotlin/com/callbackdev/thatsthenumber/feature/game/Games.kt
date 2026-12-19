@@ -3,10 +3,14 @@ package com.callbackdev.thatsthenumber.feature.game
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.game.Game
 import com.callbackdev.thatsthenumber.core.domain.game.Play
+import com.callbackdev.thatsthenumber.core.domain.level.Levels
 import com.callbackdev.thatsthenumber.core.domain.script.NumberScript
 import com.callbackdev.thatsthenumber.core.domain.script.Roman
 import com.callbackdev.thatsthenumber.core.model.Family
+import com.callbackdev.thatsthenumber.core.model.GameMode
+import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.GameState
+import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Script
 import java.time.LocalDate
 
@@ -49,4 +53,39 @@ internal object Games {
 
     /** A row of Numerals: "DCCXVII". */
     fun numeral(text: String): List<Int> = text.map { Roman.LETTERS.indexOf(it).also { tile -> check(tile >= 0) } }
+
+    /** A row of Factors: [number]'s primes, ascending. */
+    fun factorsOf(number: Long): List<Int> = Levels.of(Script.FACTORS, Level.ADVANCED).numberScript.spell(number)
+
+    /**
+     * A free game of [script] at [level] hiding [hidden], not yet played: its tiles and attempts the
+     * level's, in Digits of [family].
+     */
+    fun free(
+        script: Script,
+        level: Level,
+        hidden: Long,
+        tiles: Int,
+        family: Family? = null,
+        hard: Boolean = false,
+    ): GameState = Game.start(
+        GameSetup(
+            script = script,
+            mode = GameMode.FREE,
+            date = null,
+            dailyNumber = null,
+            hidden = hidden,
+            tiles = tiles,
+            attempts = Levels.of(script, level).attempts,
+            family = family,
+            level = level,
+            hard = hard,
+        ),
+    )
+
+    /** A daily of [script] on [date] played in Hard. */
+    fun hardDaily(script: Script, date: LocalDate = FIRST): GameState {
+        val setup = checkNotNull(Dailies.of(script, date)) { "no daily on $date" }
+        return Game.start(setup.copy(hard = true))
+    }
 }
