@@ -225,7 +225,7 @@ Note: these are informed assessments, not legal advice.
 - **The daily.** Two web games are near: *Primle* (a product of five distinct primes, with feedback on the factors shared) and *Primel* (a five-digit prime, with feedback on the digits). Factors differs in the keyboard of primes, the places and the repeated factors; Digits in the families. Neither name is used. No game like Numerals was found.
 - **The Lattice.** "Sudoku" is a registered mark of Nikoli in Japan, and Nikoli has warned apps that use the name; "KenKen" is a mark of Nextoy. Neither name is used, here or in the store. Puzzles with signs of divisibility between cells exist (*Divisidoku*, 2019); a grid whose symbols are the divisors of a number was not found, in one search.
 - **Count** is the arithmetic of the numbers round of a French television game, whose title is a registered mark: the arithmetic only, with the app's own name. **Rule** belongs to a family of games of induction played with cards and pieces (Eleusis, Zendo): their names are not used.
-- **What was searched and what was not**: every claim above comes from a web search of 18 December 2026, not from the registers. "Nothing was found" is not "there is nothing".
+- **What was searched and what was not**: every claim above comes from a web search of 18 December 2026, not from the registers. "Nothing was found" is not "there is nothing". On 19 December 2026 the owner looked by hand and confirmed them (The owner's answers, 7).
 - **Consequences for this project**: the names above never present or describe the app (not in the interface, not in the README, not in the release notes, not in the code); this note is the only place where they appear.
 - **The code's licence**: GPL-3.0-or-later. The app's name and logo are not covered by the licence.
 - **Dependencies**: no proprietary library (no advertising, analytics or Google Play services).
@@ -250,11 +250,11 @@ Note: these are informed assessments, not legal advice.
 
 ## 16. Open questions
 
-1. **The name's availability.** The stores and the trademark registers must be checked by hand before the first release, and the marks of §13 confirmed on the registers.
+1. **The name's availability.** The stores and the trademark registers must be checked by hand before the first release, and the marks of §13 confirmed on the registers. Answered on 19 December 2026 (The owner's answers, 7): the name stays.
 2. **The mark and the app's colour**, both placeholders.
 3. **The notes on the cards**: how many, and which numbers.
 
-## The owner's answers (18 Dec 2026)
+## The owner's answers (18 and 19 Dec 2026)
 
 1. **The proposal**: approved whole ("Approvo tutto quello che hai scritto"): the three scripts as the daily, the number's card and the Notebook, Slide with its own name, Rule, Count, Line, Bridge, and the order of the versions.
 2. **Two questions asked with the approval**: whether 1024 would suit the app better than 2048, with its rights and its difficulty, the choice left to Claude; and whether a game of the nine-by-nine grid's family, with levels, is a good choice or noise, with an original variant if it is. The answers: 2048 as Slide's summit with every power a milestone, and the Lattice.
@@ -262,6 +262,7 @@ Note: these are informed assessments, not legal advice.
 4. **The versions, changed the same day** ("partirei con 1.0 al posto di 0.10 e poi lasciamo gli incrementi 1.10, 1.20, ecc."): the first phase closes 1.0 and the last 1.90, so that the release workflow stays as it is and as the twin's. A tag is pushed only when the owner asks; the database is a contract from 1.0, the frozen orders are pinned at 1.90 (PLANNING.md §15, Open 13).
 5. **The proposals still open, taken** ("Ok a tutto con le tue proposte"): the games' names (§5), Spanish, the attempts of each script, the daily numerals' lengths and the week of Digits (§6); and the rule that every phase is planned in a session of its own before it is built (PLANNING.md, How it is made).
 6. **Factors' daily below 100 000** ("Confermo il tetto"), proposed when the real numbers showed that without a limit the daily could hide 3 637 933.
+7. **The name and the marks, 19 Dec 2026** (§16, question 1): no app of this name in the Android store, no game of this name, only names like it, and no registered mark with it ("in store android non esiste e neanche in generale come nome di un gioco (ho trovato simili ma non uguali in quest'ultimo caso). Non ho trovato marchi registrati con questo nome"); the marks of §13 confirmed as written ("Sui marchi confermo le tue verifiche"). The name stays *That's The Number* (PLANNING.md §15, Open 4).
 
 ## References
 

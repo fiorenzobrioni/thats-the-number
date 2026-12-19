@@ -21,7 +21,7 @@ row by row and taken up, with the settings and the day's ticker (PLANNING §5); 
 the page with its keyboards and its first end card, reached from a provisional start page in the
 shell (PLANNING §7.3, §7.4, §7.9), with its motion, its haptics and what TalkBack is told as things
 happen (PLANNING §7.5 to §7.7). Its five steps are ticked and nothing of it is owed in the code; what
-remains is the owner's, on a phone and on the registers (PLANNING §11, §15). The next session is
+remains is the owner's trial on a phone (PLANNING §11). The next session is
 Phase 2's planning session.
 **`VISION.md` and `PLANNING.md` are the
 source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
@@ -43,8 +43,9 @@ Phase 1 is planned and built (five steps, PLANNING §11); Phases 2 to 9 are not 
 does not find here is asked, not guessed.
 
 Nothing of Phase 1 waits for an answer. Still open (PLANNING §15), each for the phase that needs it:
-the launcher mark and the app's colour (both placeholders), the notes on the cards, the name's check
-on the registers before the first tag. What was decided before the plan is in `docs/adr/`.
+the launcher mark and the app's colour (both placeholders), the notes on the cards. The name and the
+marks were looked at by the owner on the stores and the registers, and the name stays (PLANNING §15,
+Open 4, 19 Dec 2026). What was decided before the plan is in `docs/adr/`.
 
 The names of other people's games (VISION §13) appear only in that section: never in a string, in
 the code, in the README or in a release note. A figure quoted in the plan comes from a script in
