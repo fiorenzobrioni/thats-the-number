@@ -19,12 +19,13 @@ no ads, no tracking, and no permission to use the internet at all.
 
 </div>
 
-> **Status: version 1.0.0 is built and not yet released.** It is the first of ten: today's
+> **Status: versions 1.0.0 and 1.10.0 are built and not yet released.** The first is today's
 > number, a hidden number a day in each of three scripts (Factors, Digits and Numerals), with its
 > page, its keyboards, its motion and the card a game ends on, saved row by row on the phone. The
-> app's mark and its colour are chosen. What it still waits for is to be tried on a phone, before
-> its tag. The nine versions after it are planned, one game at a time. There is nothing to
-> install yet: see [Roadmap](#roadmap).
+> second brings the start page with its streaks, the calendar of every day with its archive and
+> practice, free play at three levels, and Hard. The app's mark and its colour are chosen. What
+> they still wait for is to be tried on a phone, before their tags. The eight versions after them
+> are planned, one game at a time. There is nothing to install yet: see [Roadmap](#roadmap).
 
 ## What That's The Number is
 
@@ -65,14 +66,13 @@ Around the daily a small set of number games is planned, each in its own version
   <tr>
     <td align="center"><img src="docs/screenshots/number-found.png" width="250" alt="A number found in two attempts: the rows 2 2 3 5 7, worth 420, and 2 5 7 17 17, worth 20,230, every tile of the second an ink square; under them the line That's the number.; the card with 20,230 written large, its factors 2 · 5 · 7 · 17 · 17, its digits, and Found in 2 attempts"><br><sub><b>That's the number.</b> Written large, and in its scripts</sub></td>
     <td align="center"><img src="docs/screenshots/dark.png" width="250" alt="The same number found, in the dark theme: the ink squares of the right place rimmed in light blue so that they stand off the dark page, the amber discs as they were, the card with 20,230 and its factors on a dark ground"><br><sub><b>Light and dark</b>: the marks keep their colours</sub></td>
-    <td align="center"><img src="docs/screenshots/start.png" width="250" alt="The start page on Friday 18 December 2026: the name in wide capitals, the date, and the day's three games, each with its number: Factors, to play; Digits, under way; Numerals, found in 3"><br><sub><b>The start page</b>: the day's three games</sub></td>
+    <td align="center"><img src="docs/screenshots/start.png" width="250" alt="The start page on Wednesday 23 December 2026: the name in wide capitals, the subtitle One number a day. Three ways to write it., the date, and the card of today's number, #6: Factors, five primes below 100,000, found in 3, its five small tiles ink squares; Digits, a multiple of 7, 2 of 6, its four small tiles empty; Numerals, 7 letters, to play; the viola button Take up Digits; and the streaks, 6 for Factors, 3 for Digits, 0 for Numerals, with Find today's numbers to keep them going."><br><sub><b>The start page</b>: today's three numbers, and the streaks</sub></td>
   </tr>
 </table>
 
-Drawn by the app's own screens in its tests, from sample games on Friday 18 December 2026, in
-English (the app also speaks Italian and Spanish). The phone's status bar is not in the pictures.
-The start page is the first one, plain on purpose: its own version is the next. `./gradlew test`
-draws these again, with many more, into each module's `build/screenshots`.
+Drawn by the app's own screens in its tests, from sample games of the first days, in English (the
+app also speaks Italian and Spanish). The phone's status bar is not in the pictures.
+`./gradlew test` draws these again, with many more, into each module's `build/screenshots`.
 
 ## Features
 
@@ -97,8 +97,18 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   factors, its digits, its numeral when it has one), with how the game went.
 - 💾 **A game is kept as it is played**: every row is saved the moment it is entered, so a game
   closed in the middle is found where it was left. It is kept on the phone and nowhere else.
-- 🏠 **A start page** with the day's three games and how each stands: to play, under way, found
-  or missed.
+- 🏠 **A start page** with today's three numbers, each with what it hides in short, its tiles in
+  small and how it stands; one button for the thing to do today; and the streaks, the days in a row
+  each script's number was found on its own day.
+- 📆 **The calendar**: every day since the first number, three small marks a day, one a script, as
+  the game draws its marks. A day touched opens with its three games, to play from the archive, to
+  take up or to see. A day caught up later is its day's result, and no streak's.
+- 🔁 **Play it again, as practice**: a day's number over can be played again from its end card; the
+  day keeps its first result.
+- 🎲 **Free play, at three levels**: as many numbers as you like, in the script you choose. Factors
+  from four primes to six, Digits from three digits to the primes of four, Numerals from four
+  letters to nine. A number with rows asks before it is left for a new one.
+- 🧗 **Hard**: every clue found must be used in the rows that follow, in every script.
 - ✨ **Made to feel good**: tiles and keys with a thickness, a symbol set down on its tile, the
   primes sliding aside for a smaller one, a row revealed tile by tile, a refused row that shakes,
   a wave through the row of a number found before its card rises; discreet haptics.
@@ -154,7 +164,7 @@ with every decision and its reason, is in [PLANNING.md](./PLANNING.md):
 - **Phase 1** (1.0.0), today's number in the three scripts: the engine, the tile and its marks,
   the data, the page, its motion. *Built; to be tried on a phone before its tag.*
 - **Phase 2** (1.10.0), the start page, the archive of the dailies and free play with its
-  levels. *To come.*
+  levels. *Built; to be tried on a phone before its tag.*
 - **Phase 3** (1.20.0), what a game leaves: the hints, the number's card, the Notebook, your
   progress, your data. *To come.*
 - **Phase 4** (1.30.0), the daily whole: a guided first game, settings, sound. *To come; its
@@ -230,7 +240,8 @@ thats-the-number/
 │   ├── designsystem/       # theme, type, shapes, motion; the game's tiles and keys
 │   └── testing/            # shared UI test helpers (accessibility, page walks)
 ├── feature/
-│   └── game/               # the daily's page in its three scripts, the end card
+│   ├── game/               # a game's page in its three scripts at their levels, the end card
+│   └── home/               # the start page: today's numbers, the streaks, the calendar, free play
 ├── build-logic/            # convention plugins, the forbidden-permission check
 ├── tools/                  # the launcher icon, the plan's measures, the daily's reference
 ├── docs/                   # the architecture decision records, this page's pictures

@@ -9,11 +9,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -23,10 +19,10 @@ import androidx.navigation3.ui.NavDisplay
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatsthenumber.feature.game.GameRoute
-import kotlinx.coroutines.launch
+import com.callbackdev.thatsthenumber.feature.home.HomeRoute
 import kotlinx.serialization.Serializable
 
-/** Where the shell can go: the start page, and a game by its id. Saved with the activity's state. */
+/** Where the shell can go: the start page (`:feature:home`), and a game by its id. Saved with the activity's state. */
 @Serializable
 data object StartKey : NavKey
 
@@ -60,7 +56,13 @@ fun ThatsTheNumberRoot() {
                 entry<StartKey> {
                     // One game page at a time: a second touch before the first has opened its game
                     // finds the start page no longer on top, and opens nothing.
-                    StartRoute(onOpenGame = { if (backStack.lastOrNull() == StartKey) backStack.add(GameKey(it)) })
+                    fun open(key: GameKey) {
+                        if (backStack.lastOrNull() == StartKey) backStack.add(key)
+                    }
+                    HomeRoute(
+                        onOpenGame = { open(GameKey(it)) },
+                        onAskToLeave = { open(GameKey(it, askToLeave = true)) },
+                    )
                 }
                 entry<GameKey> { key ->
                     GameRoute(
@@ -94,17 +96,3 @@ private fun pageTransition(reduced: Boolean, forward: Boolean): ContentTransform
 
 /** A page slides by this share of its width as it arrives or leaves. */
 private const val PAGE_SLIDE = 6
-
-/** The start page from its view model: nothing is drawn until the day's games are read. */
-@Composable
-private fun StartRoute(onOpenGame: (Long) -> Unit) {
-    val viewModel = hiltViewModel<StartViewModel>()
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val scope = rememberCoroutineScope()
-    val current = state ?: return
-    StartPage(
-        state = current,
-        // The game of the date the page shows: a touch a moment after midnight opens what was touched.
-        onOpen = { script -> scope.launch { onOpenGame(viewModel.open(script, current.date)) } },
-    )
-}

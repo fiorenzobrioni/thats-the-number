@@ -10,11 +10,27 @@ All notable changes to That's The Number are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-19
+
+The start page, the archive of the dailies, and free play at three levels.
+
 ### Added
 
+- **A start page of its own.** Today's number in its three scripts, each row with what is hidden
+  in short, the number's tiles in small and how it stands; one button for the thing to do today;
+  and under them the streaks, the days in a row each script's number was found on its own day.
+- **The calendar.** Every day since the first number, each with three small marks, one a script,
+  drawn as the game draws its marks. A day touched opens under the month with its three games, to
+  play, to take up or to see. A game played from the archive is the day's result, and no streak's.
 - **Play it again, as practice.** A day's number over can be played again from its end card, as
   many times as you like; the day keeps its first result.
+- **Free play, at three levels.** As many numbers as you like, in the script you choose: Factors
+  from four primes to six, Digits from three digits to the primes of four, Numerals from four
+  letters to nine. A number under way is taken up; a new one asks before the one with rows is left.
+- **Hard.** Every clue found must be used in the rows that follow, in every script; it holds for
+  every number not yet begun, and is said on the game's line.
 - **A number found is greeted in the app's viola.**
+- The change of day is seen with the page open: at midnight it is the new day's.
 
 ## [1.0.0] - 2026-12-18
 

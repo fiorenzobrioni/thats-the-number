@@ -12,22 +12,23 @@ permission at all. It belongs to a small family of single-purpose apps by callba
 **Saldo** (finance) and That's The Word: same developer identity, same build and release setup, same
 visual language.
 
-**State (19 Dec 2026): Phase 1 is built, version 1.0.0: today's number played in its three scripts.
-It waits for the owner's trial on a phone, and no tag is pushed until the owner asks.** The build, the
+**State (19 Dec 2026): Phases 1 and 2 are built, versions 1.0.0 (today's number played in its three
+scripts) and 1.10.0 (the start page, the archive and its calendar, free play at three levels, Hard, the
+streak). They wait for the owner's trial on a phone, and no tag is pushed until the owner asks.** The build, the
 design system, CI, the signing, and Phase 1's five steps: `:core:domain`, with the three scripts, the marks, a game, the seeded generator,
 the daily's pools and orders, tested on the JVM; the tile with its marks (`GameTile`,
 `FeedbackColors`), chosen by the owner on a board (PLANNING §7.2); `:core:data`, where a game is kept
 row by row and taken up, with the settings and the day's ticker (PLANNING §5); and `:feature:game`,
 the page with its keyboards and its first end card, reached from a provisional start page in the
-shell (PLANNING §7.3, §7.4, §7.9), with its motion, its haptics and what TalkBack is told as things
+shell (PLANNING §7.3, §7.4, §7.9; that page is gone since Phase 2's step 5), with its motion, its haptics and what TalkBack is told as things
 happen (PLANNING §7.5 to §7.7). Its five steps are ticked and nothing of it is owed in the code; what
-remains is the owner's trial on a phone (PLANNING §11). **Phase 2 is planned** (19 Dec 2026: the
+remains is the owner's trial on a phone (PLANNING §11). **Phase 2 is built** (planned 19 Dec 2026: the
 levels, free play, the archive and its calendar, Hard, the streak, the start page; five steps, PLANNING
 §11), and its questions are answered: the owner took every proposal of Open 11 and 16 to 21 (PLANNING
 §15, 19 Dec 2026). Its step 1, the domain, is built (the levels, free play, Hard, a free number
 left, the streak, the archive's month), and its step 2, the data (free games, practice replays, a
 month's results, Hard taken up, the settings' levels and Hard, on the same schema); PLANNING §15,
-19 Dec 2026. Step 3's board was seen by the owner: calendar A (three marks a day), the accent kept (its tones in `theme/Accent.kt`), today's small tiles under the script's name (PLANNING §7.12, §7.13, §7.16, §15, 19 Dec 2026). Step 4, the game page of the new modes, is built (the levels' keyboards and grids, Hard's refusals, a free number left, what comes next, the shared words in `:core:designsystem`'s `words/`; PLANNING §7.14, §7.15, §15, 19 Dec 2026). Step 5, the start page, is next.
+19 Dec 2026. Step 3's board was seen by the owner: calendar A (three marks a day), the accent kept (its tones in `theme/Accent.kt`), today's small tiles under the script's name (PLANNING §7.12, §7.13, §7.16, §15, 19 Dec 2026). Step 4, the game page of the new modes, is built (the levels' keyboards and grids, Hard's refusals, a free number left, what comes next, the shared words in `:core:designsystem`'s `words/`; PLANNING §7.14, §7.15, §15, 19 Dec 2026). Step 5, the start page, is built: `:feature:home` in the provisional page's place, today's card with its rows and its one viola button, the streaks, calendar A with a day opened under the month, free play's scripts and levels, Hard; and the version is 1.10.0 (PLANNING §7.12, §7.13, §15, 19 Dec 2026). Its acceptance's tests pass; the lines that ask for a phone wait for the owner. Next: the owner's trial, then Phase 3's planning session when the owner asks.
 **`VISION.md` and `PLANNING.md` are the
 source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
 in three scripts, Factors, Digits and Numerals; then Slide, the Lattice and the smaller games), the
@@ -102,12 +103,13 @@ not match it.
 | `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums and `UserSettings` (with the levels and Hard); `Script`, `Family`, `Mark`, `Level`, `GameMode`, `GameSetup` (with its level and Hard), `GameState`, `Refusal` (Hard's `MustBeAt`, `MustHold` too) |
 | `:core:domain` | pure Kotlin/JVM | the engine (PLANNING §4): `script/` (`NumberScript` and its three, `Roman`, the families' arithmetic), `game/` (`Feedback`, `Game` with `leave`, `Hard`), `daily/` (`SeededRandom`, `Pools`, `Dailies`, `DailyCalendar`, the one class that reads the clock; `CountedGame`, `Streaks`, `ArchiveMonth`), `level/` (`Levels`, a script at a level, its keys, pools and attempts; `FreePlay`, the n-th free game) |
 | `:core:data` | Android library | what is kept (PLANNING §5): Room in `db/` (`ThatsTheNumberDatabase`, the entities, `GameDao`), `GameRepository` (dailies, free games, practice replays, a month's counted games, Hard taken up), `SettingsRepository` on DataStore (the look, free play's levels, Hard), `DayTicker`, `Stored` (the names things have on disk), the Hilt module with the phone's clock (`di/`) |
-| `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `tileSymbol`, `heroNumber`), the accent and the ink button (`theme/Accent.kt`), the words two pages say (`words/`: `scriptName()`, `levelName()`, what is hidden, `numberFormat()`), shapes, motion, page gutter (`PageWidth.kt`); the game's tile (`components/GameTile.kt`), its keys (`GameKey.kt`), a mark's sample, the marks' colours and shapes (`theme/Feedback.kt`), and the few icons the game draws (`icons/GameIcons.kt`) |
+| `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `tileSymbol`, `heroNumber`), the accent and the ink button (`theme/Accent.kt`), the words two pages say (`words/`: `scriptName()`, `levelName()`, what is hidden, `numberFormat()`), shapes, motion, page gutter (`PageWidth.kt`); a choice among a few (`components/ChoiceSegments.kt`: `ChoiceSegments`, `ChoiceRow`); the game's tile (`components/GameTile.kt`), its keys (`GameKey.kt`), a mark's sample, the marks' colours and shapes (`theme/Feedback.kt`), and the few icons the game draws (`icons/GameIcons.kt`) |
 | `:core:testing` | Android library, test-only | `assertAccessible()` (labels, 48dp touch targets, no text cut), `walkPage()` and `writeScreenshot()`, shared as `testImplementation` |
 | `:feature:game` | Android feature | the game page (PLANNING §7.3, §7.4, §7.14): `GameUiState` (the whole page from one game, at its level, in Hard or not, asked about or left), `GameViewModel` (Hard taken up, leaving, what comes next), `GameScreen` with the grid and the question of a number left, `Keyboard`, `EndCard`, `Texts` (the page's sentences) |
-| `:app` | application | `Application`, `MainActivity` (the settings to the theme), the shell on Navigation 3 (`shell/`: `GameKey(gameId, askToLeave)`, the next game in the finished one's place; `ThatsTheNumberRoot`, the provisional `StartPage` and `StartViewModel`), DI entry points |
+| `:feature:home` | Android feature | the start page (PLANNING §7.12, §7.13): `HomeUiState.of(date, counted, settings, freeUnderWay, latestFree, month, opened)` (the whole page from what is kept), `HomeViewModel` (the ticker's date, a daily opened, a free number drawn, taken up or asked over, the month and the day opened in the saved state), `HomeScreen` (today's card with its `DayRow`s and the streaks, free play, Hard), `Calendar` (the month, its days' three marks, a day opened), `Texts` (the page's sentences) |
+| `:app` | application | `Application`, `MainActivity` (the settings to the theme), the shell on Navigation 3 (`shell/`: `GameKey(gameId, askToLeave)`, the next game in the finished one's place; `ThatsTheNumberRoot`, the start page's `HomeRoute` at its root), DI entry points |
 
-To come with their first code, as in the family: the other `:feature:*`. Pure modules stay pure: a class there that needs a `Context` is in the wrong module.
+To come with their first code, as in the family: the other `:feature:*` (progress, settings, and the rest of PLANNING §2). Pure modules stay pure: a class there that needs a `Context` is in the wrong module.
 Features depend on `core:*`, never on each other.
 
 A page is drawn from one immutable state (`GameUiState.of(game, typed, refusal)`), so a test draws

@@ -101,12 +101,12 @@ android {
 
 dependencies {
     implementation(project(":core:model"))
-    // The start page asks the engine for the day's numbers and what is kept for how each stands;
     // `:core:data`'s Hilt module joins the app's graph here.
     implementation(project(":core:domain"))
     implementation(project(":core:data"))
     implementation(project(":core:designsystem"))
     implementation(project(":feature:game"))
+    implementation(project(":feature:home"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -120,8 +120,4 @@ dependencies {
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.androidx.junit)
-    // The start page's view model is tested on a real database.
-    testImplementation(libs.androidx.room.runtime)
-    // The game page's model reads the settings: a real store, in a file of the test's own.
-    testImplementation(libs.androidx.datastore.preferences)
 }

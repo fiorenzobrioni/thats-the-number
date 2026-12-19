@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_subtitle">Un numero al giorno. Tre modi di scriverlo.</string>
+
+    <string name="home_with_hard">%1$s · difficile</string>
+
+    <string name="home_today">Il numero di oggi · #%1$d</string>
+    <string name="home_hidden_factors">Cinque primi, sotto %1$s</string>
+    <plurals name="home_hidden_letters">
+        <item quantity="one">%d lettera</item>
+        <item quantity="many">%d lettere</item>
+        <item quantity="other">%d lettere</item>
+    </plurals>
+    <string name="home_row_to_play">Da giocare</string>
+    <string name="home_row_not_played">Non giocato</string>
+    <plurals name="home_row_found_in">
+        <item quantity="one">Trovato in %d</item>
+        <item quantity="many">Trovato in %d</item>
+        <item quantity="other">Trovato in %d</item>
+    </plurals>
+    <string name="home_row_found_later">Trovato dopo</string>
+    <string name="home_row_missed">Mancato</string>
+    <string name="home_row_missed_later">Mancato, dopo</string>
+    <string name="home_row_of">%1$d di %2$d</string>
+    <string name="home_row_said">%1$s. %2$s. %3$s.</string>
+    <string name="home_row_said_action">%1$s. %2$s. %3$s. %4$s.</string>
+    <plurals name="home_row_said_found_in">
+        <item quantity="one">Trovato in %d tentativo</item>
+        <item quantity="many">Trovato in %d tentativi</item>
+        <item quantity="other">Trovato in %d tentativi</item>
+    </plurals>
+    <plurals name="home_row_said_of">
+        <item quantity="one">%1$d tentativo su %2$d</item>
+        <item quantity="many">%1$d tentativi su %2$d</item>
+        <item quantity="other">%1$d tentativi su %2$d</item>
+    </plurals>
+    <string name="home_row_said_found_later">Trovato dopo, dall’archivio</string>
+    <string name="home_row_said_missed_later">Mancato dopo, dall’archivio</string>
+    <string name="home_play_script">Gioca a %1$s</string>
+    <string name="home_take_up_script">Torna a %1$s</string>
+    <string name="home_day_over">I tre di oggi sono giocati. Domani ne arrivano altri tre.</string>
+
+    <string name="home_streaks">Giorni di fila, ciascuno trovato nel suo giorno</string>
+    <string name="home_streaks_keep">Trova i numeri di oggi per tenerle vive.</string>
+    <string name="home_streaks_none">Nessuna serie in corso. Trova un numero nel suo giorno, e comincia.</string>
+    <plurals name="home_streak_said">
+        <item quantity="one">%1$s: %2$d giorno</item>
+        <item quantity="many">%1$s: %2$d giorni</item>
+        <item quantity="other">%1$s: %2$d giorni</item>
+    </plurals>
+
+    <string name="home_calendar">Il calendario</string>
+    <string name="home_month_previous">Mese precedente</string>
+    <string name="home_month_next">Mese successivo</string>
+    <plurals name="home_month_found">
+        <item quantity="one">%d trovato</item>
+        <item quantity="many">%d trovati</item>
+        <item quantity="other">%d trovati</item>
+    </plurals>
+    <plurals name="home_month_missed">
+        <item quantity="one">%d mancato</item>
+        <item quantity="many">%d mancati</item>
+        <item quantity="other">%d mancati</item>
+    </plurals>
+    <string name="home_month_counts">%1$s, %2$s.</string>
+    <plurals name="home_month_caught_up">
+        <item quantity="one">%d recuperato dopo.</item>
+        <item quantity="many">%d recuperati dopo.</item>
+        <item quantity="other">%d recuperati dopo.</item>
+    </plurals>
+    <string name="home_month_none">Nessun numero giocato, questo mese.</string>
+    <string name="home_day_said">%1$s: %2$s</string>
+    <string name="home_day_script">%1$s %2$s</string>
+    <string name="home_result_found">trovato</string>
+    <string name="home_result_found_later">trovato dopo, dall’archivio</string>
+    <string name="home_result_missed">mancato</string>
+    <string name="home_result_missed_later">mancato dopo, dall’archivio</string>
+    <string name="home_result_under_way">in corso</string>
+    <string name="home_result_not_played">non giocato</string>
+    <string name="home_result_not_yet">non ancora</string>
+    <string name="home_result_before_first">prima del primo numero</string>
+    <string name="home_key_found">Trovato</string>
+    <string name="home_key_missed">Mancato</string>
+    <string name="home_key_under_way">In corso</string>
+    <string name="home_key_not_played">Non giocato</string>
+    <string name="home_key_later">Recuperato dopo</string>
+    <string name="home_opened">%1$s · #%2$d</string>
+    <string name="home_action_play">Gioca</string>
+    <string name="home_action_take_up">Riprendi</string>
+    <string name="home_action_see">Guarda</string>
+
+    <string name="home_free">Gioco libero</string>
+    <string name="home_free_line">Tutti i numeri che vuoi, nella scrittura e al livello che scegli.</string>
+    <plurals name="home_free_under_way">
+        <item quantity="one">Un numero è in corso, livello %1$s: %2$d tentativo su %3$d.</item>
+        <item quantity="many">Un numero è in corso, livello %1$s: %2$d tentativi su %3$d.</item>
+        <item quantity="other">Un numero è in corso, livello %1$s: %2$d tentativi su %3$d.</item>
+    </plurals>
+    <string name="home_free_play">Gioca un numero</string>
+    <string name="home_free_take_up">Riprendi il tuo numero</string>
+    <string name="home_free_new">Un nuovo numero, livello %1$s</string>
+    <string name="home_level_factors_base">Quattro primi, da 2 a 11.</string>
+    <string name="home_level_factors_intermediate">Cinque primi, da 2 a 23, come il numero di oggi.</string>
+    <string name="home_level_factors_advanced">Sei primi, da 2 a 47.</string>
+    <string name="home_level_digits_base">Tre cifre: multipli di 9, 11, 7 e 13.</string>
+    <string name="home_level_digits_intermediate">Quattro cifre: le sette famiglie della settimana.</string>
+    <string name="home_level_digits_advanced">Quattro cifre: multipli di 7 e di 13, e primi.</string>
+    <string name="home_level_numerals_base">Quattro lettere, in cinque tentativi.</string>
+    <string name="home_level_numerals_intermediate">Da cinque a sette lettere, come il numero di oggi.</string>
+    <string name="home_level_numerals_advanced">Otto e nove lettere.</string>
+
+    <string name="home_hard">Difficile</string>
+    <string name="home_hard_line">Ogni indizio trovato va usato nelle righe seguenti. Vale per ogni numero non ancora iniziato.</string>
+</resources>
