@@ -1,19 +1,19 @@
 package com.callbackdev.thatsthenumber.core.data
 
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.callbackdev.thatsthenumber.core.model.UserSettings
-import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,8 +28,8 @@ import javax.inject.Inject
 
 /**
  * What the player chose (PLANNING.md §5), in the `settings` file: the look, the phone's light or
- * dark, the dress and the typeface; from Phase 2 free play's level, a script each, and Hard. What
- * was never chosen reads as its default, and the defaults are [UserSettings]'s own.
+ * dark, the dress and the typeface; and the player's level, one a game (Open 37). What was never
+ * chosen reads as its default, and the defaults are [UserSettings]'s own.
  *
  * A setting is never a reason to stop: a name this version does not know reads as its default, and
  * so does a file that cannot be read.
@@ -48,10 +48,9 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
             themeMode = preferences.text(THEME)?.let(Stored::themeMode) ?: defaults.themeMode,
             palette = preferences.text(PALETTE)?.let(Stored::palette) ?: defaults.palette,
             font = preferences.text(FONT)?.let(Stored::font) ?: defaults.font,
-            levels = Script.entries.associateWith { script ->
-                preferences.text(LEVELS.getValue(script))?.let(Stored::levelSetting) ?: defaults.level(script)
+            levels = GameKind.entries.associateWith { kind ->
+                preferences.text(LEVELS.getValue(kind))?.let(Stored::levelSetting) ?: defaults.level(kind)
             },
-            hard = preferences.asMap()[HARD] as? Boolean ?: defaults.hard,
         )
     }
 
@@ -73,14 +72,9 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         store.edit { it[FONT] = Stored.of(font) }
     }
 
-    /** The level free play of [script] is played at from now on; the daily ignores it. */
-    suspend fun setLevel(script: Script, level: Level) {
-        store.edit { it[LEVELS.getValue(script)] = Stored.setting(level) }
-    }
-
-    /** Hard for every game not yet begun, in every script and mode (PLANNING.md §4.4). */
-    suspend fun setHard(hard: Boolean) {
-        store.edit { it[HARD] = hard }
+    /** The player's level at [kind] from now on: today's game opens at it, and free play is played at it. */
+    suspend fun setLevel(kind: GameKind, level: Level) {
+        store.edit { it[LEVELS.getValue(kind)] = Stored.setting(level) }
     }
 
     private companion object {
@@ -88,9 +82,29 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         val THEME = stringPreferencesKey("theme")
         val PALETTE = stringPreferencesKey("palette")
         val FONT = stringPreferencesKey("font")
-        val LEVELS = Script.entries.associateWith { stringPreferencesKey(Stored.levelKey(it)) }
-        val HARD = booleanPreferencesKey("hard")
+        val LEVELS = GameKind.entries.associateWith { stringPreferencesKey(Stored.levelKey(it)) }
     }
+}
+
+/**
+ * The first plan's keys (PLANNING.md §5), a level a script and Hard, written by trial builds that
+ * were never released: no longer read, and taken out of a file that has them the first time it is
+ * opened, so the file holds only what this version reads.
+ */
+internal val RETIRED_SETTINGS = listOf("level_factors", "level_digits", "level_numerals", "hard")
+
+/** The migration that takes [RETIRED_SETTINGS] out of a file, once. */
+internal object RetiredSettings : DataMigration<Preferences> {
+    override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+        currentData.asMap().keys.any { it.name in RETIRED_SETTINGS }
+
+    override suspend fun migrate(currentData: Preferences): Preferences {
+        val kept = currentData.toMutablePreferences()
+        for (key in currentData.asMap().keys) if (key.name in RETIRED_SETTINGS) kept.remove(key)
+        return kept.toPreferences()
+    }
+
+    override suspend fun cleanUp() = Unit
 }
 
 /** The settings file's name: `files/datastore/settings.preferences_pb`, the one the backup's allowlist carries. */
@@ -106,6 +120,7 @@ internal fun settingsStore(
     file: () -> File,
 ): DataStore<Preferences> = PreferenceDataStoreFactory.create(
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+    migrations = listOf(RetiredSettings),
     scope = scope,
     produceFile = file,
 )

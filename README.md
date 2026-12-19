@@ -197,8 +197,8 @@ A few Python scripts stand beside the build, run by hand, with nothing to instal
 
 ```bash
 python tools/draw_launcher_icon.py     # the launcher mark: the script is the drawing
-python tools/reference/daily.py        # the values the daily's tests are pinned against
-python tools/measure/daily_attempts.py # one of the measures behind the plan's figures
+python tools/reference/games.py        # the values the daily's tests are pinned against
+python tools/measure/daily_games.py    # the measures behind the plan's figures
 ```
 
 For an installable minified build to test with:

@@ -18,24 +18,19 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
-import com.callbackdev.thatsthenumber.feature.game.GameRoute
-import com.callbackdev.thatsthenumber.feature.home.HomeRoute
 import kotlinx.serialization.Serializable
 
-/** Where the shell can go: the start page (`:feature:home`), and a game by its id. Saved with the activity's state. */
+/**
+ * Where the shell can go, saved with the activity's state: for now the provisional start page alone
+ * (PLANNING.md §15, Open 41). The game pages join it with Phase 1's steps 4 and 5, and the start
+ * page of the two games takes its place with step 6.
+ */
 @Serializable
 data object StartKey : NavKey
 
 /**
- * A game by its id; [askToLeave] when its page opens asking whether to leave it (PLANNING.md §7.14):
- * "A new number" touched over a free game with a row.
- */
-@Serializable
-data class GameKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
-
-/**
- * The app's pages (Navigation 3): the start page, and the game page above it. Each page's view
- * models live as long as its entry on the back stack; predictive back pops it.
+ * The app's pages (Navigation 3). Each page's view models live as long as its entry on the back
+ * stack; predictive back pops it.
  */
 @Composable
 fun ThatsTheNumberRoot() {
@@ -53,31 +48,7 @@ fun ThatsTheNumberRoot() {
             popTransitionSpec = { pageTransition(reduced, forward = false) },
             predictivePopTransitionSpec = { pageTransition(reduced, forward = false) },
             entryProvider = entryProvider {
-                entry<StartKey> {
-                    // One game page at a time: a second touch before the first has opened its game
-                    // finds the start page no longer on top, and opens nothing.
-                    fun open(key: GameKey) {
-                        if (backStack.lastOrNull() == StartKey) backStack.add(key)
-                    }
-                    HomeRoute(
-                        onOpenGame = { open(GameKey(it)) },
-                        onAskToLeave = { open(GameKey(it, askToLeave = true)) },
-                    )
-                }
-                entry<GameKey> { key ->
-                    GameRoute(
-                        gameId = key.gameId,
-                        askToLeave = key.askToLeave,
-                        // Back from the game is back to the start page, never out of the app.
-                        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
-                        // The game begun from the end card takes the finished one's place, so Back
-                        // lands where the finished one was opened from (PLANNING.md §7.14).
-                        onNext = { id, ask ->
-                            val at = backStack.lastIndexOf(key)
-                            if (at >= 0) backStack[at] = GameKey(id, ask)
-                        },
-                    )
-                }
+                entry<StartKey> { StartPage() }
             },
         )
     }

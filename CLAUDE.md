@@ -19,24 +19,26 @@ a few others with the four operations) and **Riddle** (a number found with a clu
 every attempt), each at three levels, six puzzles a day. **VISION and PLANNING are rewritten for
 them** (PLANNING §15, «The new daily planned»), and the owner approved the vision and took every
 proposal of Open 35 to 40 (PLANNING §15, «The vision approved, Open 35 to 40 closed»). Step 1 asked
-Open 41 (what the app is between step 2 and step 6), to be answered before step 2.
+Open 41 (what the app is between step 2 and step 6); the owner took its proposal before step 2.
 
 **State (19 Dec 2026): the new daily is planned as Phase 1, version 1.0.0, in six steps (PLANNING
 §11): the domain, the data, a board the owner looks at, Target's page, Riddle's page, the start page.
-Step 1, the domain, is built** (`:core:model`'s and `:core:domain`'s Target and Riddle, every value of
-the reference and every figure of PLANNING §4.9 pinned in a test).
+Steps 1 and 2, the domain and the data, are built** (`:core:model`'s and `:core:domain`'s Target and
+Riddle, every value of the reference and every figure of PLANNING §4.9 pinned in a test; version 1 of
+the database written anew for the two games, `GameRepository`, the settings with a level a game).
 The first plan, its phases and its log are archived in `docs/planning/01-2026-12-18-to-19.md`
-(frozen; `docs/planning/README.md` indexes it, written by `tools/planning_index.py`). **The code still
-holds the three scripts**, moved aside under `scripts` packages (`core.domain.scripts`,
-`core.model.scripts`) by step 1: `:core:data`, `:feature:game`'s keyboards and grid, `:feature:home`
-and the README run on them until the steps that take away their last users (PLANNING §15, Open 41,
-asked of the owner); their comments cite the archived plan's sections. New code never imports them.
+(frozen; `docs/planning/README.md` indexes it, written by `tools/planning_index.py`). **What is left
+of the three scripts** (Open 41, the owner's): `Script`, `Family` and `Mark` in `core.model.scripts`,
+for the design system's marks and words until step 4; `:feature:game` and `:feature:home`, out of the
+build (`settings.gradle.kts`) with their sources kept in `feature/` for steps 4 and 6 to change in
+place and bring back; the README, until step 6. Meanwhile the app opens on a provisional page
+(`shell/StartPage.kt`, «The new daily is being built»). New code never imports the scripts.
 What the first plan built and the new one keeps is changed in place, never written anew: the build, CI, the signing, the design
 system (the tile and the key as pieces, the accent, `ChoiceSegments`), the shell, `SeededRandom`,
 `DailyCalendar`, `DayTicker`, the settings, the start page's and the calendar's frame. The database's
 version 1 is rewritten in place by step 2 (never released; Open 28), and the version stays 1.10.0
-until step 6 sets 1.0.0. No tag is pushed until the owner asks. Next: Phase 1's step 2, the data,
-once Open 41 is answered.
+until step 6 sets 1.0.0. No tag is pushed until the owner asks. Next: Phase 1's step 3, the board
+the owner looks at.
 
 **`VISION.md` and `PLANNING.md` are the source of truth**, kept as the family's: the vision says what
 the product is (Target and Riddle a day; then Slide, the Lattice, Rule and Line), the plan has the
@@ -67,8 +69,7 @@ What was decided before the plan is in `docs/adr/`.
 The names of other people's games (VISION §13) appear only in that section: never in a string, in
 the code, in the README or in a release note. A figure quoted in the plan comes from a script in
 `tools/measure/` (the new daily's: `daily_games.py`), and `tools/reference/games.py` prints the
-values the new daily's tests pin (Python, run by hand; not part of the build). `daily.py`, `free.py`
-and their measures are the three scripts', and leave with the scripts' code (Open 41).
+values the new daily's tests pin (Python, run by hand; not part of the build).
 
 ## Build and commands
 
@@ -110,14 +111,14 @@ not match it.
 
 | Module | Kind | Holds |
 |---|---|---|
-| `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums and `UserSettings` (still the first plan's, until step 2); `GameKind`, `GameMode`, `Level`, `GameStatus`, `Puzzle`, `GameSetup`, `GameState` (`Game.kt`); Target's `Operation`, `TargetPuzzle`, `TargetStep`, `Equation`, `TargetState`, `TargetRefusal` (`Target.kt`); the Riddle's `Direction`, `Clue`, `RiddlePuzzle`, `RiddleState`, `RiddleRefusal` (`Riddle.kt`); the scripts' types aside in `scripts/` |
-| `:core:domain` | pure Kotlin/JVM | the engines (PLANNING §4): `target/` (`TargetLevel`, `Solver`, the shortest way written so two implementations agree; `TargetPool`, the base level's 6334 and their orders; `TargetGenerator`; `Target`, a game's steps, refusals, undo, help, leave and resume), `riddle/` (`RiddleLevel`, `Clues`, the catalog with its ids and groups; `RiddleGenerator`; `Riddle`, attempts, directions, bounds, clues shown), `facts/` (`Factorisation`, `Classes.kt`: what a number is), `daily/` (`SeededRandom`, `Seeds`, `Puzzles`, `Dailies`, six puzzles a date; `DailyCalendar`, the one class that reads the clock; `CountedGame`, `GameDay`, `Streaks`, `ArchiveMonth`), `level/FreePlay` (the n-th free game), `game/Games` (start, leave); the three scripts' engine aside in `scripts/` |
-| `:core:data` | Android library | what is kept (PLANNING §5): Room in `db/` (`ThatsTheNumberDatabase`, the entities, `GameDao`), `GameRepository` (dailies, free games, practice replays, a month's counted games, Hard taken up), `SettingsRepository` on DataStore (the look, free play's levels, Hard), `DayTicker`, `Stored` (the names things have on disk), the Hilt module with the phone's clock (`di/`) |
+| `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums and `UserSettings` (the look, and a level a game); `GameKind`, `GameMode`, `Level`, `GameStatus`, `Puzzle`, `GameSetup`, `GameState` (`Game.kt`); Target's `Operation`, `TargetPuzzle`, `TargetStep`, `Equation`, `TargetState`, `TargetRefusal` (`Target.kt`); the Riddle's `Direction`, `Clue`, `RiddlePuzzle`, `RiddleState`, `RiddleRefusal` (`Riddle.kt`); `Script`, `Family` and `Mark` aside in `scripts/`, for the design system until step 4 |
+| `:core:domain` | pure Kotlin/JVM | the engines (PLANNING §4): `target/` (`TargetLevel`, `Solver`, the shortest way written so two implementations agree; `TargetPool`, the base level's 6334 and their orders; `TargetGenerator`; `Target`, a game's steps, refusals, undo, help, leave and resume), `riddle/` (`RiddleLevel`, `Clues`, the catalog with its ids and groups; `RiddleGenerator`; `Riddle`, attempts, directions, bounds, clues shown), `facts/` (`Factorisation`, `Classes.kt`: what a number is), `daily/` (`SeededRandom`, `Seeds`, `Puzzles`, `Dailies`, six puzzles a date; `DailyCalendar`, the one class that reads the clock; `CountedGame`, `GameDay`, `Streaks`, `ArchiveMonth`), `level/FreePlay` (the n-th free game), `game/Games` (start, leave) |
+| `:core:data` | Android library | what is kept (PLANNING §5): Room in `db/` (`ThatsTheNumberDatabase`: `games`, `steps`, `attempts`; `GameDao`), `GameRepository` (a day's counted games at three levels, free games, practice replays, a month's counted games, `save(id, state)` for a move, an undo, a start again and a help), `SettingsRepository` on DataStore (the look, a level a game, the first plan's keys removed by `RetiredSettings`), `DayTicker`, `Stored` (the names things have on disk), the Hilt module with the phone's clock (`di/`) |
 | `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `tileSymbol`, `heroNumber`), the accent and the ink button (`theme/Accent.kt`), the words two pages say (`words/`: `scriptName()`, `levelName()`, what is hidden, `numberFormat()`), shapes, motion, page gutter (`PageWidth.kt`); a choice among a few (`components/ChoiceSegments.kt`: `ChoiceSegments`, `ChoiceRow`); the game's tile (`components/GameTile.kt`), its keys (`GameKey.kt`), a mark's sample, the marks' colours and shapes (`theme/Feedback.kt`), and the few icons the game draws (`icons/GameIcons.kt`) |
 | `:core:testing` | Android library, test-only | `assertAccessible()` (labels, 48dp touch targets, no text cut), `walkPage()` and `writeScreenshot()`, shared as `testImplementation` |
-| `:feature:game` | Android feature | the game page (PLANNING §7.3, §7.4, §7.14): `GameUiState` (the whole page from one game, at its level, in Hard or not, asked about or left), `GameViewModel` (Hard taken up, leaving, what comes next), `GameScreen` with the grid and the question of a number left, `Keyboard`, `EndCard`, `Texts` (the page's sentences) |
-| `:feature:home` | Android feature | the start page (PLANNING §7.12, §7.13): `HomeUiState.of(date, counted, settings, freeUnderWay, latestFree, month, opened)` (the whole page from what is kept), `HomeViewModel` (the ticker's date, a daily opened, a free number drawn, taken up or asked over, the month and the day opened in the saved state), `HomeScreen` (today's card with its `DayRow`s and the streaks, free play, Hard), `Calendar` (the month, its days' three marks, a day opened), `Texts` (the page's sentences) |
-| `:app` | application | `Application`, `MainActivity` (the settings to the theme), the shell on Navigation 3 (`shell/`: `GameKey(gameId, askToLeave)`, the next game in the finished one's place; `ThatsTheNumberRoot`, the start page's `HomeRoute` at its root), DI entry points |
+| `:feature:game` | Android feature, **out of the build until step 4** | the scripts' game page (PLANNING §7.3, §7.4, §7.14): `GameUiState` (the whole page from one game, at its level, in Hard or not, asked about or left), `GameViewModel` (Hard taken up, leaving, what comes next), `GameScreen` with the grid and the question of a number left, `Keyboard`, `EndCard`, `Texts` (the page's sentences) |
+| `:feature:home` | Android feature, **out of the build until step 6** | the scripts' start page (PLANNING §7.12, §7.13): `HomeUiState.of(date, counted, settings, freeUnderWay, latestFree, month, opened)` (the whole page from what is kept), `HomeViewModel` (the ticker's date, a daily opened, a free number drawn, taken up or asked over, the month and the day opened in the saved state), `HomeScreen` (today's card with its `DayRow`s and the streaks, free play, Hard), `Calendar` (the month, its days' three marks, a day opened), `Texts` (the page's sentences) |
+| `:app` | application | `Application`, `MainActivity` (the settings to the theme), the shell on Navigation 3 (`shell/`: `ThatsTheNumberRoot` with one route, `StartKey`, to the provisional `StartPage` until steps 4 to 6 bring the games' pages and the start page back), DI entry points |
 
 To come with their first code, as in the family: the other `:feature:*` (progress, settings, and the rest of PLANNING §2). Pure modules stay pure: a class there that needs a `Context` is in the wrong module.
 Features depend on `core:*`, never on each other.
@@ -138,19 +139,19 @@ stopped nothing tells the page that its state was written, so the test does (`gi
 after draws it, and a moment is counted from there. `GameViewModelTest` has the database answer on
 the thread that asks, so a state is read on the thread that made it. `MeasuresTest`
 (`:core:domain`, `daily/`) makes ten years of days at every level of both games and pins PLANNING
-§4.9's tables (the scripts' own, under `scripts/daily/`, until they leave).
+§4.9's tables.
 
 In the engine a number is an `Int`, a product checked (`Math.multiplyExact`), never trusted. A value its tests pin against
-`tools/reference/games.py` is in `Reference.kt` (test sources; the scripts' against `daily.py` and `free.py`,
-in `scripts/Reference.kt`): when the two disagree the plan is read
+`tools/reference/games.py` is in `Reference.kt` (test sources): when the two disagree the plan is read
 again, and neither is corrected to agree with the other. A wrong fact about a number is the worst
 fault this app can have, so the engine's arithmetic is exact or throws, and its tests walk whole
 pools and whole ranges, not samples.
 
-What is on disk is a contract with the schema: a script, a mode, a status, a family and a setting are
+What is on disk is a contract with the schema: a kind, a mode, a level, a status, an operation, a clue and a setting are
 stored under names written out in `Stored`, never an enum's own, and `StoredTest` pins each (a test
-that fails there is not corrected to pass). The marks and a game's state are never stored: a game is
-its rows, played again by `Game.resume`. `SchemaTest` holds every version's identity hash in
+that fails there is not corrected to pass). A game's state is never stored: a game is its puzzle
+and its moves (Target's steps and helps, the Riddle's attempts), played again by `Target.resume` and
+`Riddle.resume`; `GameRepository.save` keeps what the stored game and the new state share. `SchemaTest` holds every version's identity hash in
 `COMMITTED`, asks the code for its own and opens the first release's file with the app's builder: a
 new version adds its hash, its migration and a test that takes a file with something in it through
 it. `BackupRulesTest` (`:app`) holds the backup's allowlist to the names the code gives its files.

@@ -12,12 +12,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
-import com.callbackdev.thatsthenumber.core.domain.scripts.daily.DayResult
-import com.callbackdev.thatsthenumber.core.domain.scripts.game.Game
-import com.callbackdev.thatsthenumber.core.domain.scripts.game.Play
-import com.callbackdev.thatsthenumber.core.domain.scripts.script.NumeralsScript
+import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Operation
+import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import kotlinx.coroutines.flow.first
@@ -38,7 +38,8 @@ import java.time.YearMonth
  *
  * Room's helper checks a file against the schemas' own files, never against the code, and Room
  * writes the current version's file anew at every build: so the code is asked here for its own
- * hash, and the first release's file is opened by the builder the app uses.
+ * hash, and a file of version 1 is opened by the builder the app uses. Version 1 was written anew
+ * for the two games before any release (PLANNING.md §5, Open 28): its hash is the only one.
  *
  * The helper is given the database's file and a driver: asked for it by name, it compares the
  * file's path with the name by its `/`, which is no separator on every machine that builds this.
@@ -99,39 +100,45 @@ class SchemaTest {
     }
 
     @Test
-    fun `today's code opens the first release's file, and takes up a game kept in it, and plays it on`() = runTest {
+    fun `today's code opens a file of version 1, takes up a game kept in it, and plays it on`() = runTest {
         helper.createDatabase(1).use { db ->
-            // 18 December 2026 is epoch day 20805: Numerals' first daily, DCCXVII, with MMMDXIX played.
+            // 18 December 2026 is epoch day 20805: the base Target of #1, 3 6 7 7 → 55, with 7 × 7 played.
             db.execSQL(
-                "INSERT INTO games (id, script, mode, daily_date, level, family, hidden, tiles, attempts, hard, " +
-                    "status, started_at, started_on, finished_at, practice) VALUES (1, 'numerals', 'daily', 20805, " +
-                    "NULL, NULL, 717, 7, 4, 0, 'playing', 1797625800000, 20805, NULL, 0)",
+                "INSERT INTO games (id, kind, mode, level, daily_date, numbers, number, clues, helps, status, " +
+                    "started_at, started_on, finished_at, `left`, practice) VALUES (1, 'target', 'daily', 1, 20805, " +
+                    "'3 6 7 7', 55, NULL, 1, 'playing', 1797625800000, 20805, NULL, 0, 0)",
             )
-            db.execSQL("INSERT INTO `rows` (game_id, position, kind, tiles) VALUES (1, 0, 'attempt', '6 6 6 5 2 0 2')")
+            db.execSQL("INSERT INTO steps (game_id, position, first, operation, second) VALUES (1, 0, 2, '*', 3)")
+            // And its base riddle, hiding 33, with 50 tried.
+            db.execSQL(
+                "INSERT INTO games (id, kind, mode, level, daily_date, numbers, number, clues, helps, status, " +
+                    "started_at, started_on, finished_at, `left`, practice) VALUES (2, 'riddle', 'daily', 1, 20805, " +
+                    "NULL, 33, 'below:40 digits:2 tens:3 odd multiple:3 sum:6', 0, 'playing', 1797625800000, 20805, " +
+                    "NULL, 0, 0)",
+            )
+            db.execSQL("INSERT INTO attempts (game_id, position, value) VALUES (2, 0, 50)")
         }
         val database = opened()
         try {
-            val kept = checkNotNull(GameRepository(database) { DailyCalendar(Clock.systemUTC()) }.load(1))
-            assertThat(kept.state.setup.hidden).isEqualTo(717L)
-            assertThat(kept.state.setup.dailyNumber).isEqualTo(1)
-            assertThat(kept.state.rows).containsExactly(listOf(6, 6, 6, 5, 2, 0, 2))
-            assertThat(kept.state.status).isEqualTo(GameStatus.PLAYING)
-            // A daily of 1.0.0 keeps no level and no Hard: it is the intermediate level, without Hard.
-            assertThat(kept.state.setup.level).isEqualTo(Level.INTERMEDIATE)
-            assertThat(kept.state.setup.hard).isFalse()
-            assertThat(kept.practice).isEqualTo(0)
-
-            // Version 1.10.0 plays it on, on the same schema: DCCXVII found at the second attempt.
             val repository = GameRepository(database) { DailyCalendar(Clock.systemUTC()) }
-            val won = Game.play(kept.state, NumeralsScript.spell(717)) as Play.Accepted
-            repository.save(1, won.state)
-            val ended = checkNotNull(repository.load(1))
-            assertThat(ended.state.status).isEqualTo(GameStatus.WON)
-            assertThat(ended.state.rows).hasSize(2)
+            val target = checkNotNull(repository.load(1)).state as TargetState
+            assertThat(target.setup.dailyNumber).isEqualTo(1)
+            assertThat(target.setup.level).isEqualTo(Level.BASE)
+            assertThat(target.table).containsExactly(3, 6, 49).inOrder()
+            assertThat(target.helps).isEqualTo(1)
+            assertThat(target.status).isEqualTo(GameStatus.PLAYING)
+
+            // Played on: 49 + 6 = 55.
+            repository.save(1, target.step(1, Operation.PLUS, 2))
+            assertThat(checkNotNull(repository.load(1)).state.status).isEqualTo(GameStatus.WON)
+            val riddle = checkNotNull(repository.load(2)).state
+            assertThat(riddle.moves).isEqualTo(1)
             // And it is the day's result in the calendar and the streak's first day.
-            val month = repository.month(YearMonth.of(2026, 12)).first().single()
-            assertThat(month.result).isEqualTo(DayResult.FOUND)
-            assertThat(month.counts).isTrue()
+            val month = repository.month(YearMonth.of(2026, 12)).first()
+            assertThat(month.map { it.kind to it.result })
+                .containsExactly(GameKind.TARGET to DayResult.WON, GameKind.RIDDLE to DayResult.UNDER_WAY)
+                .inOrder()
+            assertThat(month.first().counts).isTrue()
             assertThat(database.openHelper.readableDatabase.version).isEqualTo(1)
         } finally {
             database.close()
@@ -139,41 +146,49 @@ class SchemaTest {
     }
 
     @Test
-    fun `the tables are the plan's - their columns, the unique index, the rows that go with their game`() {
+    fun `the tables are the plan's - their columns, the unique index, the moves that go with their game`() {
         helper.createDatabase(1).use { db ->
             assertThat(db.list("PRAGMA table_info(`games`)", ::column)).containsExactly(
                 "id INTEGER",
-                "script TEXT",
+                "kind TEXT",
                 "mode TEXT",
+                "level INTEGER",
                 "daily_date INTEGER?",
-                "level INTEGER?",
-                "family TEXT?",
-                "hidden INTEGER",
-                "tiles INTEGER",
-                "attempts INTEGER",
-                "hard INTEGER",
+                "numbers TEXT?",
+                "number INTEGER",
+                "clues TEXT?",
+                "helps INTEGER",
                 "status TEXT",
                 "started_at INTEGER",
                 "started_on INTEGER",
                 "finished_at INTEGER?",
+                "left INTEGER",
                 "practice INTEGER",
             ).inOrder()
-            assertThat(db.list("PRAGMA table_info(`rows`)", ::column)).containsExactly(
+            assertThat(db.list("PRAGMA table_info(`steps`)", ::column)).containsExactly(
                 "game_id INTEGER",
                 "position INTEGER",
-                "kind TEXT",
-                "tiles TEXT",
+                "first INTEGER",
+                "operation TEXT",
+                "second INTEGER",
+            ).inOrder()
+            assertThat(db.list("PRAGMA table_info(`attempts`)", ::column)).containsExactly(
+                "game_id INTEGER",
+                "position INTEGER",
+                "value INTEGER",
             ).inOrder()
 
             val index = db.list("PRAGMA index_list(`games`)") { "${it.text("name")} unique=${it.long("unique")}" }
-            assertThat(index).containsExactly("index_games_script_daily_date_practice unique=1")
-            assertThat(db.list("PRAGMA index_info(`index_games_script_daily_date_practice`)") { it.text("name") })
-                .containsExactly("script", "daily_date", "practice")
+            assertThat(index).containsExactly("index_games_kind_level_daily_date_practice unique=1")
+            assertThat(db.list("PRAGMA index_info(`index_games_kind_level_daily_date_practice`)") { it.text("name") })
+                .containsExactly("kind", "level", "daily_date", "practice")
                 .inOrder()
-            val key = db.list("PRAGMA foreign_key_list(`rows`)") {
-                "${it.text("from")} -> ${it.text("table")}.${it.text("to")}, on delete ${it.text("on_delete")}"
+            for (table in listOf("steps", "attempts")) {
+                val key = db.list("PRAGMA foreign_key_list(`$table`)") {
+                    "${it.text("from")} -> ${it.text("table")}.${it.text("to")}, on delete ${it.text("on_delete")}"
+                }
+                assertThat(key).containsExactly("game_id -> games.id, on delete CASCADE")
             }
-            assertThat(key).containsExactly("game_id -> games.id, on delete CASCADE")
         }
     }
 
@@ -201,6 +216,6 @@ class SchemaTest {
         const val NAME = "schema-test.db"
 
         /** Every version's identity hash, as Room wrote it in the schema that was committed. */
-        val COMMITTED = mapOf(1 to "3245bc1896c20d2148c21d5da8af02fc")
+        val COMMITTED = mapOf(1 to "2329b90d88e06c6a5fbfafd181e15c03")
     }
 }

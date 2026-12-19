@@ -14,6 +14,13 @@ All notable changes to That's The Number are documented here. The format follows
 
 - **Target and Riddle, their rules.** The two new games of the day, each at three levels, with
   six puzzles a day the same on every phone: not yet on a page you can play.
+- **Your games kept, for the two new games.** A game of the day at each level, a free game and a
+  replay are saved at every move and taken up where you left them.
+
+### Changed
+
+- **The three scripts are gone.** Until the new games have their pages, the app opens on a page
+  that says the new daily is being built.
 
 ## [1.10.0] - 2026-12-19
 

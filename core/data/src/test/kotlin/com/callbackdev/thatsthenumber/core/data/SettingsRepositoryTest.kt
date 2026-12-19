@@ -4,14 +4,15 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.callbackdev.thatsthenumber.core.model.UserSettings
-import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -118,39 +119,26 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun `free play is at the intermediate level in every script, and Hard is off, until chosen`() = runTest {
+    fun `each game is at the intermediate level until chosen`() = runTest {
         opened { settings, _ ->
-            val current = settings.current()
-            for (script in Script.entries) assertThat(current.level(script)).isEqualTo(Level.INTERMEDIATE)
-            assertThat(current.hard).isFalse()
+            for (kind in GameKind.entries) assertThat(settings.current().level(kind)).isEqualTo(Level.INTERMEDIATE)
         }
     }
 
     @Test
-    fun `a script's level and Hard are kept, each under its own key`() = runTest {
+    fun `a game's level is kept under its own key`() = runTest {
         opened { settings, store ->
-            settings.setLevel(Script.FACTORS, Level.ADVANCED)
-            settings.setLevel(Script.NUMERALS, Level.BASE)
-            settings.setHard(true)
-            assertThat(store.data.first().asMap().mapKeys { it.key.name }).containsExactly(
-                "level_factors",
-                "advanced",
-                "level_numerals",
-                "base",
-                "hard",
-                true,
-            )
+            settings.setLevel(GameKind.TARGET, Level.ADVANCED)
+            settings.setLevel(GameKind.RIDDLE, Level.BASE)
+            assertThat(store.data.first().asMap().mapKeys { it.key.name })
+                .containsExactly("level_target", "advanced", "level_riddle", "base")
         }
         opened { settings, _ ->
-            val current = settings.current()
-            assertThat(current.level(Script.FACTORS)).isEqualTo(Level.ADVANCED)
-            assertThat(current.level(Script.DIGITS)).isEqualTo(Level.INTERMEDIATE)
-            assertThat(current.level(Script.NUMERALS)).isEqualTo(Level.BASE)
-            assertThat(current.hard).isTrue()
-            settings.setHard(false)
-            settings.setLevel(Script.FACTORS, Level.INTERMEDIATE)
-            assertThat(settings.current().hard).isFalse()
-            assertThat(settings.current().level(Script.FACTORS)).isEqualTo(Level.INTERMEDIATE)
+            assertThat(settings.current().level(GameKind.TARGET)).isEqualTo(Level.ADVANCED)
+            assertThat(settings.current().level(GameKind.RIDDLE)).isEqualTo(Level.BASE)
+            settings.setLevel(GameKind.TARGET, Level.INTERMEDIATE)
+            assertThat(settings.current().level(GameKind.TARGET)).isEqualTo(Level.INTERMEDIATE)
+            assertThat(settings.current().level(GameKind.RIDDLE)).isEqualTo(Level.BASE)
         }
     }
 
@@ -158,16 +146,33 @@ class SettingsRepositoryTest {
     fun `a level this version does not know, or a value of another kind, is nothing chosen`() = runTest {
         opened { settings, store ->
             store.edit {
-                it[stringPreferencesKey("level_digits")] = "expert"
-                it[stringPreferencesKey("level_numerals")] = "advanced"
-                it[stringPreferencesKey("hard")] = "yes"
+                it[stringPreferencesKey("level_target")] = "expert"
+                it[intPreferencesKey("level_riddle")] = 3
                 it[booleanPreferencesKey("theme")] = true
             }
             val current = settings.current()
-            assertThat(current.level(Script.DIGITS)).isEqualTo(Level.INTERMEDIATE)
-            assertThat(current.level(Script.NUMERALS)).isEqualTo(Level.ADVANCED)
-            assertThat(current.hard).isFalse()
+            assertThat(current.level(GameKind.TARGET)).isEqualTo(Level.INTERMEDIATE)
+            assertThat(current.level(GameKind.RIDDLE)).isEqualTo(Level.INTERMEDIATE)
             assertThat(current.themeMode).isEqualTo(ThemeMode.SYSTEM)
         }
+    }
+
+    @Test
+    fun `the first plan's keys are taken out of a file that has them, and the rest is kept`() = runTest {
+        // A file written by a trial build of the three scripts, before this version.
+        opened { _, store ->
+            store.edit {
+                it[stringPreferencesKey("theme")] = "dark"
+                it[stringPreferencesKey("level_factors")] = "advanced"
+                it[stringPreferencesKey("level_digits")] = "base"
+                it[stringPreferencesKey("level_numerals")] = "base"
+                it[booleanPreferencesKey("hard")] = true
+            }
+        }
+        opened { settings, store ->
+            assertThat(settings.current()).isEqualTo(UserSettings(themeMode = ThemeMode.DARK))
+            assertThat(store.data.first().asMap().mapKeys { it.key.name }).containsExactly("theme", "dark")
+        }
+        assertThat(RETIRED_SETTINGS).containsExactly("level_factors", "level_digits", "level_numerals", "hard")
     }
 }
