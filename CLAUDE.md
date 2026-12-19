@@ -17,8 +17,9 @@ built as 1.0.0 and 1.10.0, never released), the owner found it too hard and not 
 on a prototype (`tools/prototype/index.html`) two games in its place: **Target** (a number built from
 a few others with the four operations) and **Riddle** (a number found with a clue and a direction at
 every attempt), each at three levels, six puzzles a day. **VISION and PLANNING are rewritten for
-them** (PLANNING §15, «The new daily planned»): the vision waits for the owner's approval, and
-PLANNING §15's Open 35 to 40 for the owner's answers; nothing is built before both.
+them** (PLANNING §15, «The new daily planned»), and the owner approved the vision and took every
+proposal of Open 35 to 40 (PLANNING §15, «The vision approved, Open 35 to 40 closed»): nothing of
+Phase 1 waits for an answer.
 
 **State (19 Dec 2026): the new daily is planned as Phase 1, version 1.0.0, in six steps (PLANNING
 §11): the domain, the data, a board the owner looks at, Target's page, Riddle's page, the start page.**
@@ -31,7 +32,7 @@ the new one keeps is changed in place, never written anew: the build, CI, the si
 system (the tile and the key as pieces, the accent, `ChoiceSegments`), the shell, `SeededRandom`,
 `DailyCalendar`, `DayTicker`, the settings, the start page's and the calendar's frame. The database's
 version 1 is rewritten in place by step 2 (never released; Open 28), and the version stays 1.10.0
-until step 6 sets 1.0.0. No tag is pushed until the owner asks. Next: the owner's answers, then step 1.
+until step 6 sets 1.0.0. No tag is pushed until the owner asks. Next: Phase 1's step 1, the domain.
 
 **`VISION.md` and `PLANNING.md` are the source of truth**, kept as the family's: the vision says what
 the product is (Target and Riddle a day; then Slide, the Lattice, Rule and Line), the plan has the
