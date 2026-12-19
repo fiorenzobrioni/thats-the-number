@@ -37,8 +37,8 @@ What the first plan built and the new one keeps is changed in place, never writt
 system (the tile and the key as pieces, the accent, `ChoiceSegments`), the shell, `SeededRandom`,
 `DailyCalendar`, `DayTicker`, the settings, the start page's and the calendar's frame. The database's
 version 1 is rewritten in place by step 2 (never released; Open 28), and the version stays 1.10.0
-until step 6 sets 1.0.0. No tag is pushed until the owner asks. Next: Phase 1's step 3, the board
-the owner looks at.
+until step 6 sets 1.0.0. No tag is pushed until the owner asks. Step 3's board was seen and its four
+questions answered (PLANNING §15, Open 42 to 45). Next: Phase 1's step 4, Target's page.
 
 **`VISION.md` and `PLANNING.md` are the source of truth**, kept as the family's: the vision says what
 the product is (Target and Riddle a day; then Slide, the Lattice, Rule and Line), the plan has the
