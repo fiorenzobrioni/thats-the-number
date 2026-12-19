@@ -1,6 +1,6 @@
 package com.callbackdev.thatsthenumber.core.data
 
-import com.callbackdev.thatsthenumber.core.model.GameState
+import com.callbackdev.thatsthenumber.core.model.scripts.GameState
 import java.time.LocalDate
 
 /**

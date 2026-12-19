@@ -49,7 +49,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberThem
 import com.callbackdev.thatsthenumber.core.designsystem.theme.lip
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.rightRim
-import com.callbackdev.thatsthenumber.core.model.Mark
+import com.callbackdev.thatsthenumber.core.model.scripts.Mark
 
 /**
  * A key of the game's keyboard (PLANNING.md §7.3), in its symbol's best mark so far: the mark's

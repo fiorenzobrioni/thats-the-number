@@ -1,14 +1,14 @@
 package com.callbackdev.thatsthenumber.feature.home
 
-import com.callbackdev.thatsthenumber.core.domain.daily.CountedGame
-import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
-import com.callbackdev.thatsthenumber.core.domain.game.Game
-import com.callbackdev.thatsthenumber.core.domain.level.FreePlay
-import com.callbackdev.thatsthenumber.core.model.GameState
+import com.callbackdev.thatsthenumber.core.domain.scripts.daily.CountedGame
+import com.callbackdev.thatsthenumber.core.domain.scripts.daily.Dailies
+import com.callbackdev.thatsthenumber.core.domain.scripts.game.Game
+import com.callbackdev.thatsthenumber.core.domain.scripts.level.FreePlay
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Script
 import com.callbackdev.thatsthenumber.core.model.UserSettings
+import com.callbackdev.thatsthenumber.core.model.scripts.GameState
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import java.time.LocalDate
 import java.time.YearMonth
 

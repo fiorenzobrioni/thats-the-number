@@ -67,10 +67,10 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
 import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
 import com.callbackdev.thatsthenumber.core.designsystem.words.scriptName
-import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
+import com.callbackdev.thatsthenumber.core.domain.scripts.daily.DayResult
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Mark
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.scripts.Mark
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import java.time.LocalDate
 import java.time.YearMonth
 

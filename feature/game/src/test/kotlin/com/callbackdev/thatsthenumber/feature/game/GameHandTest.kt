@@ -30,7 +30,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.designsystem.theme.FeedbackColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import com.callbackdev.thatsthenumber.core.testing.assertAccessible
 import com.callbackdev.thatsthenumber.feature.game.Games.daily
 import com.callbackdev.thatsthenumber.feature.game.Games.digits

@@ -1,14 +1,14 @@
 package com.callbackdev.thatsthenumber.feature.game
 
 import androidx.compose.ui.unit.dp
-import com.callbackdev.thatsthenumber.core.domain.game.Game
-import com.callbackdev.thatsthenumber.core.domain.script.Membership
-import com.callbackdev.thatsthenumber.core.model.Family
+import com.callbackdev.thatsthenumber.core.domain.scripts.game.Game
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.Membership
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Mark
-import com.callbackdev.thatsthenumber.core.model.Refusal
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.scripts.Family
+import com.callbackdev.thatsthenumber.core.model.scripts.Mark
+import com.callbackdev.thatsthenumber.core.model.scripts.Refusal
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import com.callbackdev.thatsthenumber.feature.game.Games.daily
 import com.callbackdev.thatsthenumber.feature.game.Games.digits
 import com.callbackdev.thatsthenumber.feature.game.Games.free
@@ -327,7 +327,7 @@ class GameUiStateTest {
 
     @Test
     fun `only a free number under way with a row is asked about`() {
-        fun asked(game: com.callbackdev.thatsthenumber.core.model.GameState) =
+        fun asked(game: com.callbackdev.thatsthenumber.core.model.scripts.GameState) =
             GameUiState.of(game, emptyList(), null, asking = true).asking
         assertThat(asked(factorsBase.played(listOf(2, 3, 5, 11)))).isTrue()
         assertThat(asked(factorsBase)).isFalse()

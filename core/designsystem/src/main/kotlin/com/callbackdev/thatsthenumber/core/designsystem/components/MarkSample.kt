@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.designsystem.theme.markGround
 import com.callbackdev.thatsthenumber.core.designsystem.theme.markStyle
-import com.callbackdev.thatsthenumber.core.model.Mark
+import com.callbackdev.thatsthenumber.core.model.scripts.Mark
 
 /**
  * A mark's tile in small, with nothing on it (PLANNING.md §7.3): what the key of the marks sets

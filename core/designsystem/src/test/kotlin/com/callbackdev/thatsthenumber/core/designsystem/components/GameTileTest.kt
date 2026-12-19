@@ -27,7 +27,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.FeedbackColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.designsystem.theme.dressScheme
 import com.callbackdev.thatsthenumber.core.model.AppPalette
-import com.callbackdev.thatsthenumber.core.model.Mark
+import com.callbackdev.thatsthenumber.core.model.scripts.Mark
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Rule
 import org.junit.Test

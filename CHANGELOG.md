@@ -10,6 +10,11 @@ All notable changes to That's The Number are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Target and Riddle, their rules.** The two new games of the day, each at three levels, with
+  six puzzles a day the same on every phone: not yet on a page you can play.
+
 ## [1.10.0] - 2026-12-19
 
 The start page, the archive of the dailies, and free play at three levels.

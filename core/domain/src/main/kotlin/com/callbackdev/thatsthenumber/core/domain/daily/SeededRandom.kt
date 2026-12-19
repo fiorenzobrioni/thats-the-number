@@ -1,9 +1,9 @@
 package com.callbackdev.thatsthenumber.core.domain.daily
 
 /**
- * The game's own seeded generator (PLANNING.md §4.6): SplitMix64, written out here so that its
+ * The game's own seeded generator (PLANNING.md §4.5): SplitMix64, written out here so that its
  * sequence is a contract. The same seed gives the same numbers on every phone and in every version,
- * which a library's generator does not promise; the daily's orders stand on it.
+ * which a library's generator does not promise; the daily's puzzles stand on it.
  *
  * It is a cursor over one sequence: every call moves it on, so one is made for one use and not
  * shared.

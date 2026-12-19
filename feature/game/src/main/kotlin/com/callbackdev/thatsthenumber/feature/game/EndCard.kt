@@ -37,7 +37,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
 import com.callbackdev.thatsthenumber.core.designsystem.words.scriptName
 import com.callbackdev.thatsthenumber.core.model.GameStatus
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 
 /**
  * The end of a game (PLANNING.md §7.4, §7.14): the line the name stands for, or what the number

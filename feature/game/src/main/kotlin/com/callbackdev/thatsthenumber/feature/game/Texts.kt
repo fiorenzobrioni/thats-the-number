@@ -12,10 +12,10 @@ import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
 import com.callbackdev.thatsthenumber.core.designsystem.words.numeralHidden
 import com.callbackdev.thatsthenumber.core.designsystem.words.scriptName
-import com.callbackdev.thatsthenumber.core.domain.script.Membership
-import com.callbackdev.thatsthenumber.core.model.Family
-import com.callbackdev.thatsthenumber.core.model.Mark
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.Membership
+import com.callbackdev.thatsthenumber.core.model.scripts.Family
+import com.callbackdev.thatsthenumber.core.model.scripts.Mark
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 
 @StringRes
 internal fun markName(mark: Mark): Int = when (mark) {

@@ -2,12 +2,12 @@ package com.callbackdev.thatsthenumber.core.data
 
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
-import com.callbackdev.thatsthenumber.core.model.Family
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Script
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
+import com.callbackdev.thatsthenumber.core.model.scripts.Family
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import com.google.common.truth.Truth.assertThat
 import org.junit.Assert.assertThrows
 import org.junit.Test

@@ -1,10 +1,10 @@
 package com.callbackdev.thatsthenumber.feature.home
 
-import com.callbackdev.thatsthenumber.core.domain.daily.DayPlace
-import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
+import com.callbackdev.thatsthenumber.core.domain.scripts.daily.DayPlace
+import com.callbackdev.thatsthenumber.core.domain.scripts.daily.DayResult
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Script
 import com.callbackdev.thatsthenumber.core.model.UserSettings
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import com.callbackdev.thatsthenumber.feature.home.Scenes.FIRST
 import com.callbackdev.thatsthenumber.feature.home.Scenes.TODAY
 import com.callbackdev.thatsthenumber.feature.home.Scenes.found

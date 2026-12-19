@@ -1,7 +1,7 @@
 package com.callbackdev.thatsthenumber.core.domain.facts
 
-import com.callbackdev.thatsthenumber.core.domain.daily.Pools
-import com.callbackdev.thatsthenumber.core.domain.script.FactorsScript
+import com.callbackdev.thatsthenumber.core.domain.scripts.daily.Pools
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.FactorsScript
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Assert.assertThrows

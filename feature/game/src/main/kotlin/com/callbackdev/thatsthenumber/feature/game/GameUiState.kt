@@ -1,25 +1,25 @@
 package com.callbackdev.thatsthenumber.feature.game
 
 import androidx.compose.runtime.Immutable
-import com.callbackdev.thatsthenumber.core.domain.daily.Pools
 import com.callbackdev.thatsthenumber.core.domain.facts.primeFactors
-import com.callbackdev.thatsthenumber.core.domain.game.Game
-import com.callbackdev.thatsthenumber.core.domain.level.Levels
-import com.callbackdev.thatsthenumber.core.domain.script.DigitsScript
-import com.callbackdev.thatsthenumber.core.domain.script.FactorsScript
-import com.callbackdev.thatsthenumber.core.domain.script.Membership
-import com.callbackdev.thatsthenumber.core.domain.script.NumberScript
-import com.callbackdev.thatsthenumber.core.domain.script.Roman
-import com.callbackdev.thatsthenumber.core.domain.script.membership
-import com.callbackdev.thatsthenumber.core.model.Family
+import com.callbackdev.thatsthenumber.core.domain.scripts.daily.Pools
+import com.callbackdev.thatsthenumber.core.domain.scripts.game.Game
+import com.callbackdev.thatsthenumber.core.domain.scripts.level.Levels
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.DigitsScript
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.FactorsScript
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.Membership
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.NumberScript
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.Roman
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.membership
 import com.callbackdev.thatsthenumber.core.model.GameMode
-import com.callbackdev.thatsthenumber.core.model.GameSetup
-import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Mark
-import com.callbackdev.thatsthenumber.core.model.Refusal
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.scripts.Family
+import com.callbackdev.thatsthenumber.core.model.scripts.GameSetup
+import com.callbackdev.thatsthenumber.core.model.scripts.GameState
+import com.callbackdev.thatsthenumber.core.model.scripts.Mark
+import com.callbackdev.thatsthenumber.core.model.scripts.Refusal
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 
 /** A row played, as the grid draws it: its symbols, their marks, and the number it reads as. */
 @Immutable

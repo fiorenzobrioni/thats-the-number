@@ -7,9 +7,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.callbackdev.thatsthenumber.core.designsystem.R
-import com.callbackdev.thatsthenumber.core.model.Family
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.scripts.Family
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import java.text.NumberFormat
 
 /*

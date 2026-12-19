@@ -11,11 +11,11 @@ import com.callbackdev.thatsthenumber.core.data.NewFree
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
-import com.callbackdev.thatsthenumber.core.domain.script.members
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.members
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Mark
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.scripts.Mark
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import com.callbackdev.thatsthenumber.feature.game.Games.FIRST
 import com.callbackdev.thatsthenumber.feature.game.Games.digits
 import com.callbackdev.thatsthenumber.feature.game.Games.numeral

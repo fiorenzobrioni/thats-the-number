@@ -43,7 +43,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMoti
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.designsystem.theme.markStyle
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
-import com.callbackdev.thatsthenumber.core.model.Mark
+import com.callbackdev.thatsthenumber.core.model.scripts.Mark
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.hypot

@@ -12,10 +12,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
-import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
-import com.callbackdev.thatsthenumber.core.domain.game.Game
-import com.callbackdev.thatsthenumber.core.domain.game.Play
-import com.callbackdev.thatsthenumber.core.domain.script.NumeralsScript
+import com.callbackdev.thatsthenumber.core.domain.scripts.daily.DayResult
+import com.callbackdev.thatsthenumber.core.domain.scripts.game.Game
+import com.callbackdev.thatsthenumber.core.domain.scripts.game.Play
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.NumeralsScript
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.google.common.truth.Truth.assertThat

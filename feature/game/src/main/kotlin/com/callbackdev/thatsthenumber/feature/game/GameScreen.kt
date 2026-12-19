@@ -102,7 +102,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
 import com.callbackdev.thatsthenumber.core.model.GameStatus
-import com.callbackdev.thatsthenumber.core.model.Mark
+import com.callbackdev.thatsthenumber.core.model.scripts.Mark
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

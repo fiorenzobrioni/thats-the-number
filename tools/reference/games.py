@@ -211,6 +211,21 @@ def _target(level, mode, index):
     return target_puzzle(level, seed("target", mode, level, index))
 
 
+def pool_checksum(pool):
+    """The sum over the pool of (place + 1) times the puzzle written as one number, its four digits
+    then its target: what a test pins so that the whole pool, in its order, is checked."""
+    total = 0
+    for i, (numbers, target) in enumerate(pool):
+        a, b, c, d = numbers
+        total += (i + 1) * ((((a * 10 + b) * 10 + c) * 10 + d) * 100 + target)
+    return total
+
+
+def order_checksum(order):
+    """The sum over an order of (place + 1) times what stands there."""
+    return sum((i + 1) * v for i, v in enumerate(order))
+
+
 def way_text(way):
     signs = {PLUS: "+", MINUS: "-", TIMES: "x", DIVIDED: "/"}
     return "; ".join(f"{a} {signs[op]} {b} = {r}" for a, op, b, r in way)
@@ -402,6 +417,10 @@ def main():
     print("SeededRandom(0), first outputs:", ", ".join(hex(rnd.next()) for _ in range(3)))
     pool = target_base_pool()
     print(f"Target's base pool: {len(pool)} puzzles, from {pool[0]} to {pool[-1]}")
+    print(f"  its checksum: {pool_checksum(pool)}")
+    for mode in ("daily", "free"):
+        order = SeededRandom(SEEDS[("target", mode)]["base"]).shuffle(range(len(pool)))
+        print(f"  its {mode} order: {order[:5]}..., its checksum: {order_checksum(order)}")
     for date in DATES:
         day = (date - FIRST_DAILY).days
         print(f"\n{date.isoformat()} #{day + 1}")

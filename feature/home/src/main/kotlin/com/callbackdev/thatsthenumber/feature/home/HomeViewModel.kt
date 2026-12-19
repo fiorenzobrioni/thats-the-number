@@ -7,9 +7,9 @@ import com.callbackdev.thatsthenumber.core.data.DayTicker
 import com.callbackdev.thatsthenumber.core.data.GameRepository
 import com.callbackdev.thatsthenumber.core.data.NewFree
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
-import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
+import com.callbackdev.thatsthenumber.core.domain.scripts.daily.Dailies
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job

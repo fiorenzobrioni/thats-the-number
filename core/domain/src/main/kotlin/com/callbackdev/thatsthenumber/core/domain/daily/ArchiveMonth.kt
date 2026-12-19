@@ -1,12 +1,12 @@
 package com.callbackdev.thatsthenumber.core.domain.daily
 
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import java.time.LocalDate
 import java.time.YearMonth
 
-/** Where a day stands in the archive (PLANNING.md §4.15, §7.13). */
+/** Where a day stands in the archive (PLANNING.md §4.13, §7.12). */
 enum class DayPlace {
-    /** Before the first daily: it has no number. */
+    /** Before the first daily: it has no puzzles. */
     BEFORE_FIRST,
 
     /** A day gone by since the first daily: playable from the archive. */
@@ -22,27 +22,23 @@ enum class DayPlace {
     val playable: Boolean get() = this == PAST || this == TODAY
 }
 
-/** One script's result on a day, and whether its game was caught up later, from the archive. */
-data class ScriptDay(val script: Script, val result: DayResult, val caughtUp: Boolean)
-
 /**
  * A day of the calendar.
  *
  * @property number the daily's number (#n) on a day that has one; null before the first daily.
- * @property scripts the three scripts' results, Factors, Digits and Numerals in this order, on a
- *   playable day; empty on any other.
+ * @property games the two games' results, Target then the Riddle, on a playable day; empty on any other.
  */
-data class ArchiveDay(val date: LocalDate, val place: DayPlace, val number: Int?, val scripts: List<ScriptDay>) {
+data class ArchiveDay(val date: LocalDate, val place: DayPlace, val number: Int?, val games: List<GameDay>) {
     val playable: Boolean get() = place.playable
 
-    /** Whether a game of the day was caught up later: the small dot beside its date. */
-    val caughtUp: Boolean get() = scripts.any { it.caughtUp }
+    /** Whether a game of the day was caught up later: the small dot beside its mark. */
+    val caughtUp: Boolean get() = games.any { it.caughtUp }
 }
 
 /**
- * A month of the dailies (PLANNING.md §4.15): every day with its three results, and the counts its
- * sentence says. The months run from the first daily's to today's; which day a week starts on is
- * the page's, from the locale.
+ * A month of the dailies (PLANNING.md §4.13): every day with its two games' results, and the counts
+ * its sentence says, the two games together. The months run from the first daily's to today's;
+ * which day a week starts on is the page's, from the locale.
  *
  * @property previous the month before, or null at the first daily's month.
  * @property next the month after, or null at today's.
@@ -53,18 +49,18 @@ data class ArchiveMonth(
     val previous: YearMonth?,
     val next: YearMonth?,
 ) {
-    private val results: List<ScriptDay> get() = days.flatMap { it.scripts }
+    private val results: List<GameDay> get() = days.flatMap { it.games }
 
-    /** The numbers found this month, on their day or later. */
-    val found: Int get() = results.count { it.result == DayResult.FOUND }
+    /** The games won this month, on their day or later. */
+    val won: Int get() = results.count { it.result == DayResult.WON }
 
-    /** The numbers missed this month, on their day or later. */
-    val missed: Int get() = results.count { it.result == DayResult.MISSED }
+    /** The games lost this month, on their day or later. */
+    val lost: Int get() = results.count { it.result == DayResult.LOST }
 
-    /** The numbers under way. */
+    /** The games under way. */
     val underWay: Int get() = results.count { it.result == DayResult.UNDER_WAY }
 
-    /** Of the numbers found or missed, those caught up later, from the archive. */
+    /** Of the games won or lost, those caught up later, from the archive. */
     val caughtUp: Int get() = results.count { it.caughtUp && it.result != DayResult.UNDER_WAY }
 
     companion object {
@@ -80,17 +76,15 @@ data class ArchiveMonth(
 
         /**
          * The archive's page of [month], brought back to the nearest month of the archive when it is
-         * outside them, with the counted [results] of every script (those of other months are
-         * passed over) as they stand [today].
+         * outside them, with the counted [games] of both kinds and every level (those of other months
+         * are passed over) as they stand [today].
          *
-         * @throws IllegalArgumentException when a script has two counted games of one date.
+         * @throws IllegalArgumentException when a level of a date has two counted games.
          */
-        fun of(month: YearMonth, results: Collection<CountedGame>, today: LocalDate): ArchiveMonth {
+        fun of(month: YearMonth, games: Collection<CountedGame>, today: LocalDate): ArchiveMonth {
             val last = last(today)
             val shown = month.coerceIn(FIRST, last)
-            val inMonth = results.filter { YearMonth.from(it.date) == shown }
-            val byDay = inMonth.associateBy { it.script to it.date }
-            require(byDay.size == inMonth.size) { "a date has one counted game a script" }
+            val byDate = games.filter { YearMonth.from(it.date) == shown }.groupBy { it.date }
             val days = (1..shown.lengthOfMonth()).map { dayOfMonth ->
                 val date = shown.atDay(dayOfMonth)
                 val place = when {
@@ -99,15 +93,12 @@ data class ArchiveMonth(
                     date == today -> DayPlace.TODAY
                     else -> DayPlace.PAST
                 }
-                val scripts = if (!place.playable) {
-                    emptyList()
+                val results = if (place.playable) {
+                    GameKind.entries.map { GameDay.of(it, byDate[date].orEmpty()) }
                 } else {
-                    Script.entries.map { script ->
-                        val game = byDay[script to date]
-                        ScriptDay(script, game?.result ?: DayResult.NOT_PLAYED, game?.caughtUp ?: false)
-                    }
+                    emptyList()
                 }
-                ArchiveDay(date, place, if (Dailies.has(date)) Dailies.number(date) else null, scripts)
+                ArchiveDay(date, place, if (Dailies.has(date)) Dailies.number(date) else null, results)
             }
             return ArchiveMonth(
                 month = shown,

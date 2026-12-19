@@ -38,7 +38,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberThem
 import com.callbackdev.thatsthenumber.core.designsystem.theme.dressScheme
 import com.callbackdev.thatsthenumber.core.designsystem.theme.lip
 import com.callbackdev.thatsthenumber.core.model.AppPalette
-import com.callbackdev.thatsthenumber.core.model.Mark
+import com.callbackdev.thatsthenumber.core.model.scripts.Mark
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Rule

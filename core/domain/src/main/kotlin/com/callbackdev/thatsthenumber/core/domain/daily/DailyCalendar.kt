@@ -7,11 +7,11 @@ import java.time.Instant
 import java.time.LocalDate
 
 /**
- * Which day it is (PLANNING.md §3, §4.6): the one place that reads the time, from an injected
+ * Which day it is (PLANNING.md §3, §4.5): the one place that reads the time, from an injected
  * [clock] and its zone, so that a test sets the hour, the zone, the change of the clocks.
  *
  * The daily changes at local midnight. The phone's clock is taken at its word and checked against
- * nothing: nobody is competing. A clock set back gives an earlier day's numbers again, a clock set
+ * nothing: nobody is competing. A clock set back gives an earlier day's puzzles again, a clock set
  * before the first daily gives none, and a game already begun keeps the date it was begun for.
  */
 class DailyCalendar(private val clock: Clock) {
@@ -24,12 +24,15 @@ class DailyCalendar(private val clock: Clock) {
     /** The local date of an [instant], in the clock's zone. */
     fun dateOf(instant: Instant): LocalDate = instant.atZone(clock.zone).toLocalDate()
 
-    /** Today's three games, Factors, Digits and Numerals; none while the clock says a day before the first daily. */
+    /**
+     * Today's six games, Target's three levels then the Riddle's; none while the clock says a day
+     * before the first daily.
+     */
     fun dailies(): List<GameSetup> = Dailies.on(today())
 
     /**
      * How long until the next local date begins: what a page on screen waits for to show the new
-     * day's numbers. A day of a change of the clocks is 23 or 25 hours long, and a zone whose
+     * day's puzzles. A day of a change of the clocks is 23 or 25 hours long, and a zone whose
      * clocks change at midnight starts its day at 01:00: the zone's own start of the next day,
      * never now and 24 hours.
      */

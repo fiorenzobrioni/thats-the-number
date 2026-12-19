@@ -1,5 +1,7 @@
 package com.callbackdev.thatsthenumber.core.model
 
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
+
 /** Light, dark, or whatever the phone says: the player's choice, the phone's by default. */
 enum class ThemeMode {
     SYSTEM,

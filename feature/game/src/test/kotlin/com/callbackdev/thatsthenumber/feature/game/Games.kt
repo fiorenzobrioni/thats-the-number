@@ -1,17 +1,17 @@
 package com.callbackdev.thatsthenumber.feature.game
 
-import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
-import com.callbackdev.thatsthenumber.core.domain.game.Game
-import com.callbackdev.thatsthenumber.core.domain.game.Play
-import com.callbackdev.thatsthenumber.core.domain.level.Levels
-import com.callbackdev.thatsthenumber.core.domain.script.NumberScript
-import com.callbackdev.thatsthenumber.core.domain.script.Roman
-import com.callbackdev.thatsthenumber.core.model.Family
+import com.callbackdev.thatsthenumber.core.domain.scripts.daily.Dailies
+import com.callbackdev.thatsthenumber.core.domain.scripts.game.Game
+import com.callbackdev.thatsthenumber.core.domain.scripts.game.Play
+import com.callbackdev.thatsthenumber.core.domain.scripts.level.Levels
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.NumberScript
+import com.callbackdev.thatsthenumber.core.domain.scripts.script.Roman
 import com.callbackdev.thatsthenumber.core.model.GameMode
-import com.callbackdev.thatsthenumber.core.model.GameSetup
-import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.scripts.Family
+import com.callbackdev.thatsthenumber.core.model.scripts.GameSetup
+import com.callbackdev.thatsthenumber.core.model.scripts.GameState
+import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import java.time.LocalDate
 
 /**
