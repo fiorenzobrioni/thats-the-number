@@ -23,7 +23,8 @@ shell (PLANNING §7.3, §7.4, §7.9), with its motion, its haptics and what Talk
 happen (PLANNING §7.5 to §7.7). Its five steps are ticked and nothing of it is owed in the code; what
 remains is the owner's trial on a phone (PLANNING §11). **Phase 2 is planned** (19 Dec 2026: the
 levels, free play, the archive and its calendar, Hard, the streak, the start page; five steps, PLANNING
-§11) and waits for the owner's answers to Open 11 and 16 to 21 before its step 1 is built.
+§11), and its questions are answered: the owner took every proposal of Open 11 and 16 to 21 (PLANNING
+§15, 19 Dec 2026). Its step 1, the domain, is next; the calendar is chosen on step 3's board.
 **`VISION.md` and `PLANNING.md` are the
 source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
 in three scripts, Factors, Digits and Numerals; then Slide, the Lattice and the smaller games), the
@@ -43,9 +44,9 @@ part of PLANNING §4 to §7 to the detail Phase 1 has; the building sessions fol
 Phase 1 is planned and built (five steps, PLANNING §11); Phase 2 is planned; Phases 3 to 9 are not planned yet. What a session needs and
 does not find here is asked, not guessed.
 
-Nothing of Phase 1 waits for an answer. Still open (PLANNING §15), each for the phase that needs it:
-Phase 2's (Hard everywhere, Open 11; the viola's tones and places, Open 16; the levels, their attempts,
-Factors' advanced rows, free play's draw and Hard's switch, Open 17 to 21), the notes on the cards. The launcher mark
+Nothing of Phase 1 or Phase 2 waits for an answer (Phase 2's calendar, A or B, is the owner's on
+step 3's board). Still open (PLANNING §15), each for the phase that needs it: the notes, Slide's
+problems, the Lattice's second sign, a daily reminder. The launcher mark
 and the app's colour were chosen by the owner on a board (PLANNING §7.10, 19 Dec 2026): the product,
 2 and 3 with the 6 they make, on the viola; they are not yet seen on a phone. The name and the
 marks were looked at by the owner on the stores and the registers, and the name stays (PLANNING §15,
@@ -185,7 +186,7 @@ turned as if just set down, on the app's viola, `#853DC2`: the owner's choice, 1
 `tools/draw_launcher_icon.py`, in the family's series (the app's colour as the ground, a white symbol
 with one amber accent, within the 28-unit keyline): change the script and re-run it, never the XML.
 Its digits are Google Sans Bold's outlines, written into the script. Inside the app the viola is
-nowhere yet: no page wears it until Open 16 is answered.
+nowhere yet: Phase 2 spends it on three things and in the tones of PLANNING §7.16 (Open 16, taken).
 
 **Accessibility and foldables**, from the start: a screen's tests call `assertAccessible()` on what
 they draw, and walk the page at twice the text size and on an open foldable (`walkPage()`, which also
