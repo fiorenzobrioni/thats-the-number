@@ -33,8 +33,8 @@ import kotlin.math.roundToInt
  * edge of a scrolling list is measured when it is scrolled into view, as the Scanner does.
  *
  * Targets packed on purpose are exempt from the size, and only from it, marked with
- * [DENSE_TARGETS_TAG] (the Riddle's board, the calendar's days). Each is still its own labelled node, reached one by one by
- * swiping in TalkBack.
+ * [DENSE_TARGETS_TAG] (the Riddle's board, the calendar's days). Each is still its own labelled
+ * node, reached one by one by swiping in TalkBack.
  */
 fun SemanticsNodeInteractionsProvider.assertAccessible() {
     val problems = mutableListOf<String>()
