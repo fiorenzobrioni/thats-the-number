@@ -27,7 +27,7 @@ levels, free play, the archive and its calendar, Hard, the streak, the start pag
 §15, 19 Dec 2026). Its step 1, the domain, is built (the levels, free play, Hard, a free number
 left, the streak, the archive's month), and its step 2, the data (free games, practice replays, a
 month's results, Hard taken up, the settings' levels and Hard, on the same schema); PLANNING §15,
-19 Dec 2026. Step 3's board is drawn (a private page, not committed) and waits for the owner: the calendar, A or B, the accent, and Open 22, the small tiles of today's rows (PLANNING §15, 19 Dec 2026).
+19 Dec 2026. Step 3's board was seen by the owner: calendar A (three marks a day), the accent kept (its tones in `theme/Accent.kt`), today's small tiles under the script's name (PLANNING §7.12, §7.13, §7.16, §15, 19 Dec 2026). Step 4, the game page, is next.
 **`VISION.md` and `PLANNING.md` are the
 source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
 in three scripts, Factors, Digits and Numerals; then Slide, the Lattice and the smaller games), the
@@ -47,8 +47,7 @@ part of PLANNING §4 to §7 to the detail Phase 1 has; the building sessions fol
 Phase 1 is planned and built (five steps, PLANNING §11); Phase 2 is planned; Phases 3 to 9 are not planned yet. What a session needs and
 does not find here is asked, not guessed.
 
-Nothing of Phase 1 or Phase 2 waits for an answer (Phase 2's calendar, A or B, is the owner's on
-step 3's board). Still open (PLANNING §15), each for the phase that needs it: the notes, Slide's
+Nothing of Phase 1 or Phase 2 waits for an answer. Still open (PLANNING §15), each for the phase that needs it: the notes, Slide's
 problems, the Lattice's second sign, a daily reminder. The launcher mark
 and the app's colour were chosen by the owner on a board (PLANNING §7.10, 19 Dec 2026): the product,
 2 and 3 with the 6 they make, on the viola; they are not yet seen on a phone. The name and the
@@ -103,7 +102,7 @@ not match it.
 | `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums and `UserSettings` (with the levels and Hard); `Script`, `Family`, `Mark`, `Level`, `GameMode`, `GameSetup` (with its level and Hard), `GameState`, `Refusal` (Hard's `MustBeAt`, `MustHold` too) |
 | `:core:domain` | pure Kotlin/JVM | the engine (PLANNING §4): `script/` (`NumberScript` and its three, `Roman`, the families' arithmetic), `game/` (`Feedback`, `Game` with `leave`, `Hard`), `daily/` (`SeededRandom`, `Pools`, `Dailies`, `DailyCalendar`, the one class that reads the clock; `CountedGame`, `Streaks`, `ArchiveMonth`), `level/` (`Levels`, a script at a level, its keys, pools and attempts; `FreePlay`, the n-th free game) |
 | `:core:data` | Android library | what is kept (PLANNING §5): Room in `db/` (`ThatsTheNumberDatabase`, the entities, `GameDao`), `GameRepository` (dailies, free games, practice replays, a month's counted games, Hard taken up), `SettingsRepository` on DataStore (the look, free play's levels, Hard), `DayTicker`, `Stored` (the names things have on disk), the Hilt module with the phone's clock (`di/`) |
-| `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `tileSymbol`, `heroNumber`), shapes, motion, page gutter (`PageWidth.kt`); the game's tile (`components/GameTile.kt`), its keys (`GameKey.kt`), a mark's sample, the marks' colours and shapes (`theme/Feedback.kt`), and the few icons the game draws (`icons/GameIcons.kt`) |
+| `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `tileSymbol`, `heroNumber`), the accent (`theme/Accent.kt`), shapes, motion, page gutter (`PageWidth.kt`); the game's tile (`components/GameTile.kt`), its keys (`GameKey.kt`), a mark's sample, the marks' colours and shapes (`theme/Feedback.kt`), and the few icons the game draws (`icons/GameIcons.kt`) |
 | `:core:testing` | Android library, test-only | `assertAccessible()` (labels, 48dp touch targets, no text cut), `walkPage()` and `writeScreenshot()`, shared as `testImplementation` |
 | `:feature:game` | Android feature | the game page (PLANNING §7.3, §7.4): `GameUiState` (the whole page from one game), `GameViewModel`, `GameScreen` with the grid, `Keyboard`, `EndCard`, `Texts` (the sentences and the games' names) |
 | `:app` | application | `Application`, `MainActivity` (the settings to the theme), the shell on Navigation 3 (`shell/`: `ThatsTheNumberRoot`, the provisional `StartPage` and `StartViewModel`), DI entry points |
@@ -189,8 +188,8 @@ On the game page a colour is a mark's: nothing there wears the dress's primary. 
 turned as if just set down, on the app's viola, `#853DC2`: the owner's choice, 19 Dec 2026) is written by
 `tools/draw_launcher_icon.py`, in the family's series (the app's colour as the ground, a white symbol
 with one amber accent, within the 28-unit keyline): change the script and re-run it, never the XML.
-Its digits are Google Sans Bold's outlines, written into the script. Inside the app the viola is
-nowhere yet: Phase 2 spends it on three things and in the tones of PLANNING §7.16 (Open 16, taken).
+Its digits are Google Sans Bold's outlines, written into the script. Inside the app the viola is spent
+on three things only, in the tones of PLANNING §7.16 (`AccentColors`, `accent()`, `accentButtonColors()`, pinned by `ContrastTest`): the start page's one button, the line a number found is greeted with, a milestone.
 
 **Accessibility and foldables**, from the start: a screen's tests call `assertAccessible()` on what
 they draw, and walk the page at twice the text size and on an open foldable (`walkPage()`, which also
