@@ -12,7 +12,7 @@ permission at all. It belongs to a small family of single-purpose apps by callba
 **Saldo** (finance) and That's The Word: same developer identity, same build and release setup, same
 visual language.
 
-**State (18 Dec 2026): Phase 1 is built, version 1.0.0: today's number played in its three scripts.
+**State (19 Dec 2026): Phase 1 is built, version 1.0.0: today's number played in its three scripts.
 It waits for the owner's trial on a phone, and no tag is pushed until the owner asks.** The build, the
 design system, CI, the signing, and Phase 1's five steps: `:core:domain`, with the three scripts, the marks, a game, the seeded generator,
 the daily's pools and orders, tested on the JVM; the tile with its marks (`GameTile`,
@@ -20,8 +20,9 @@ the daily's pools and orders, tested on the JVM; the tile with its marks (`GameT
 row by row and taken up, with the settings and the day's ticker (PLANNING §5); and `:feature:game`,
 the page with its keyboards and its first end card, reached from a provisional start page in the
 shell (PLANNING §7.3, §7.4, §7.9), with its motion, its haptics and what TalkBack is told as things
-happen (PLANNING §7.5 to §7.7). Seven of the hand's tests are switched off in `GameHandTest` (`@Ignore`, PLANNING §15) and are owed
-before the tag: the next session starts there. Then Phase 2's planning session.
+happen (PLANNING §7.5 to §7.7). Its five steps are ticked and nothing of it is owed in the code; what
+remains is the owner's, on a phone and on the registers (PLANNING §11, §15). The next session is
+Phase 2's planning session.
 **`VISION.md` and `PLANNING.md` are the
 source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
 in three scripts, Factors, Digits and Numerals; then Slide, the Lattice and the smaller games), the
@@ -107,9 +108,14 @@ key types, how a row is arranged and what it reads as: a page never does a scrip
 
 The page's hand (PLANNING §7.5 to §7.7): a page replays nothing, so what it sees when it is drawn is
 at rest and only what happens on it moves; a tile of the row being typed is followed by what it is,
-not by where it stands; a refusal has a number (`refusalId`), so the same row refused twice shakes
+not by where it stands, which holds only while every tile of the row, the empty ones too, takes its
+`key` from one call (a `key` in each branch of an `if` makes the tile anew in its new place); a
+refusal has a number (`refusalId`), so the same row refused twice shakes
 twice. Haptics are the view's constants, and TalkBack is told through polite live regions on nodes
-that stay. `GameHandTest` stops the clock and reads each moment off the drawing; `MeasuresTest`
+that stay. `GameHandTest` stops the clock and reads each moment off the drawing: with the clock
+stopped nothing tells the page that its state was written, so the test does (`give`), the frame
+after draws it, and a moment is counted from there. `GameViewModelTest` has the database answer on
+the thread that asks, so a state is read on the thread that made it. `MeasuresTest`
 (`:core:domain`) plays every number of every pool and pins PLANNING §4.9's table.
 
 In the engine a tile is an `Int`, a row a `List<Int>`, a number a `Long`. A value its tests pin against

@@ -29,9 +29,10 @@ The first version: today's number.
 - **The marks**, said by colour and by shape together: a square in ink blue for a symbol in its
   place, a circle in amber for one that is elsewhere in the number, a tile sunk into the page for
   one the number does not have. The keys carry each symbol's best mark the same way.
-- **The page moves with the game**: a symbol is set down on its tile, a row is revealed tile by
-  tile, a row refused shakes, a number found lifts its row in a wave before its card rises. With
-  the phone's animations off, each of these is a fade at the same moment.
+- **The page moves with the game**: a symbol is set down on its tile, and in Factors the primes
+  already there slide aside for a smaller one; a row is revealed tile by tile, a row refused
+  shakes, a number found lifts its row in a wave before its card rises. With the phone's
+  animations off, each of these is a fade at the same moment.
 - **The end of a game**: the number written large, and in its three scripts (its prime factors, its
   digits, its numeral when it has one), with how the game went.
 - **A game is kept as it is played**: every row is saved the moment it is entered, so a game closed
