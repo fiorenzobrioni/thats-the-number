@@ -16,6 +16,10 @@ All notable changes to That's The Number are documented here. The format follows
   six puzzles a day the same on every phone: not yet on a page you can play.
 - **Your games kept, for the two new games.** A game of the day at each level, a free game and a
   replay are saved at every move and taken up where you left them.
+- **Target, to play.** Today's Target at each level opens from the first page: choose a number,
+  an operation and another number until the target is made, with undo, start again, a help and
+  give up. Every step is kept; the end shows the number's factors and, when there is one, a
+  shorter way.
 
 ### Changed
 

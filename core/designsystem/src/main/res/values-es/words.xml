@@ -1,23 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="script_factors">Factores</string>
-    <string name="script_digits">Cifras</string>
-    <string name="script_numerals">Romanos</string>
+    <string name="game_target">Diana</string>
+    <string name="game_riddle">Adivinanza</string>
 
     <string name="level_base">Básico</string>
     <string name="level_intermediate">Intermedio</string>
     <string name="level_advanced">Avanzado</string>
-
-    <string name="hidden_factors_base">Cuatro primos.</string>
-    <string name="hidden_factors">Cinco primos. Un número por debajo de %1$s.</string>
-    <string name="hidden_factors_advanced">Seis primos. Un número por debajo de %1$s.</string>
-    <plurals name="hidden_numerals">
-        <item quantity="one">Un número romano de %d letra</item>
-        <item quantity="many">Un número romano de %d letras</item>
-        <item quantity="other">Un número romano de %d letras</item>
-    </plurals>
-    <string name="hidden_multiple">Un múltiplo de %1$d</string>
-    <string name="hidden_triangular">Un número triangular</string>
-    <string name="hidden_square">Un cuadrado</string>
-    <string name="hidden_prime">Un número primo</string>
 </resources>

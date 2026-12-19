@@ -23,22 +23,23 @@ Open 41 (what the app is between step 2 and step 6); the owner took its proposal
 
 **State (19 Dec 2026): the new daily is planned as Phase 1, version 1.0.0, in six steps (PLANNING
 §11): the domain, the data, a board the owner looks at, Target's page, Riddle's page, the start page.
-Steps 1 and 2, the domain and the data, are built** (`:core:model`'s and `:core:domain`'s Target and
-Riddle, every value of the reference and every figure of PLANNING §4.9 pinned in a test; version 1 of
-the database written anew for the two games, `GameRepository`, the settings with a level a game).
+Steps 1, 2 and 4, the domain, the data and Target's page, are built** (`:core:model`'s and
+`:core:domain`'s Target and Riddle, every value of the reference and every figure of PLANNING §4.9
+pinned in a test; version 1 of the database written anew for the two games, `GameRepository`, the
+settings with a level a game; `:feature:game` back in the build with Target's page).
 The first plan, its phases and its log are archived in `docs/planning/01-2026-12-18-to-19.md`
 (frozen; `docs/planning/README.md` indexes it, written by `tools/planning_index.py`). **What is left
-of the three scripts** (Open 41, the owner's): `Script`, `Family` and `Mark` in `core.model.scripts`,
-for the design system's marks and words until step 4; `:feature:game` and `:feature:home`, out of the
-build (`settings.gradle.kts`) with their sources kept in `feature/` for steps 4 and 6 to change in
-place and bring back; the README, until step 6. Meanwhile the app opens on a provisional page
-(`shell/StartPage.kt`, «The new daily is being built»). New code never imports the scripts.
+of the three scripts** (Open 41, the owner's): `:feature:home`, out of the build
+(`settings.gradle.kts`) with its sources kept in `feature/` for step 6 to change in place and bring
+back; the README, until step 6. Meanwhile the app opens on a provisional page (`shell/StartPage.kt`,
+«The new daily is being built», with a way into today's Target at each level). New code never
+imports the scripts.
 What the first plan built and the new one keeps is changed in place, never written anew: the build, CI, the signing, the design
 system (the tile and the key as pieces, the accent, `ChoiceSegments`), the shell, `SeededRandom`,
 `DailyCalendar`, `DayTicker`, the settings, the start page's and the calendar's frame. The database's
 version 1 is rewritten in place by step 2 (never released; Open 28), and the version stays 1.10.0
 until step 6 sets 1.0.0. No tag is pushed until the owner asks. Step 3's board was seen and its four
-questions answered (PLANNING §15, Open 42 to 45). Next: Phase 1's step 4, Target's page.
+questions answered (PLANNING §15, Open 42 to 45). Next: Phase 1's step 5, the Riddle's page.
 
 **`VISION.md` and `PLANNING.md` are the source of truth**, kept as the family's: the vision says what
 the product is (Target and Riddle a day; then Slide, the Lattice, Rule and Line), the plan has the
@@ -111,32 +112,33 @@ not match it.
 
 | Module | Kind | Holds |
 |---|---|---|
-| `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums and `UserSettings` (the look, and a level a game); `GameKind`, `GameMode`, `Level`, `GameStatus`, `Puzzle`, `GameSetup`, `GameState` (`Game.kt`); Target's `Operation`, `TargetPuzzle`, `TargetStep`, `Equation`, `TargetState`, `TargetRefusal` (`Target.kt`); the Riddle's `Direction`, `Clue`, `RiddlePuzzle`, `RiddleState`, `RiddleRefusal` (`Riddle.kt`); `Script`, `Family` and `Mark` aside in `scripts/`, for the design system until step 4 |
+| `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums and `UserSettings` (the look, and a level a game); `GameKind`, `GameMode`, `Level`, `GameStatus`, `Puzzle`, `GameSetup`, `GameState` (`Game.kt`); Target's `Operation`, `TargetPuzzle`, `TargetStep`, `Equation`, `TargetState`, `TargetRefusal` (`Target.kt`); the Riddle's `Direction`, `Clue`, `RiddlePuzzle`, `RiddleState`, `RiddleRefusal` (`Riddle.kt`) |
 | `:core:domain` | pure Kotlin/JVM | the engines (PLANNING §4): `target/` (`TargetLevel`, `Solver`, the shortest way written so two implementations agree; `TargetPool`, the base level's 6334 and their orders; `TargetGenerator`; `Target`, a game's steps, refusals, undo, help, leave and resume), `riddle/` (`RiddleLevel`, `Clues`, the catalog with its ids and groups; `RiddleGenerator`; `Riddle`, attempts, directions, bounds, clues shown), `facts/` (`Factorisation`, `Classes.kt`: what a number is), `daily/` (`SeededRandom`, `Seeds`, `Puzzles`, `Dailies`, six puzzles a date; `DailyCalendar`, the one class that reads the clock; `CountedGame`, `GameDay`, `Streaks`, `ArchiveMonth`), `level/FreePlay` (the n-th free game), `game/Games` (start, leave) |
 | `:core:data` | Android library | what is kept (PLANNING §5): Room in `db/` (`ThatsTheNumberDatabase`: `games`, `steps`, `attempts`; `GameDao`), `GameRepository` (a day's counted games at three levels, free games, practice replays, a month's counted games, `save(id, state)` for a move, an undo, a start again and a help), `SettingsRepository` on DataStore (the look, a level a game, the first plan's keys removed by `RetiredSettings`), `DayTicker`, `Stored` (the names things have on disk), the Hilt module with the phone's clock (`di/`) |
-| `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `tileSymbol`, `heroNumber`), the accent and the ink button (`theme/Accent.kt`), the words two pages say (`words/`: `scriptName()`, `levelName()`, what is hidden, `numberFormat()`), shapes, motion, page gutter (`PageWidth.kt`); a choice among a few (`components/ChoiceSegments.kt`: `ChoiceSegments`, `ChoiceRow`); the game's tile (`components/GameTile.kt`), its keys (`GameKey.kt`), a mark's sample, the marks' colours and shapes (`theme/Feedback.kt`), and the few icons the game draws (`icons/GameIcons.kt`) |
+| `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `tileSymbol`, `heroNumber`), the accent and the ink button (`theme/Accent.kt`), the words two pages say (`words/`: `gameName()`, `levelName()`, `numberFormat()`), shapes, motion, page gutter (`PageWidth.kt`); a choice among a few (`components/ChoiceSegments.kt`: `ChoiceSegments`, a level's name whole in its segment; `ChoiceRow`); the game's tile (`components/GameTile.kt`: a number, a number chosen, the number found), its keys (`GameKey.kt`: an operation, neutral or held chosen), the pieces' colours and their edges (`theme/Pieces.kt`, `PieceColors`), and the few icons the game draws (`icons/GameIcons.kt`) |
 | `:core:testing` | Android library, test-only | `assertAccessible()` (labels, 48dp touch targets, no text cut), `walkPage()` and `writeScreenshot()`, shared as `testImplementation` |
-| `:feature:game` | Android feature, **out of the build until step 4** | the scripts' game page (PLANNING §7.3, §7.4, §7.14): `GameUiState` (the whole page from one game, at its level, in Hard or not, asked about or left), `GameViewModel` (Hard taken up, leaving, what comes next), `GameScreen` with the grid and the question of a number left, `Keyboard`, `EndCard`, `Texts` (the page's sentences) |
+| `:feature:game` | Android feature | the games' pages (PLANNING §7.3 to §7.8): what they share in `GamePage.kt` (the top bar, the day's levels, the question of a free game left, the quiet actions, the announcer, `GameTags`), `NextGame`; Target's in `target/`: `TargetUiState` (the whole page from one game: its tiles by key, the line, the end), `TargetViewModel` (the touches made into steps, undo, start again, help, give up, the day's levels, practice, another, leaving), `TargetScreen`, `Table` (the tiles followed by their keys, a step brought together, a refusal shaken), `TargetEndCard`, `TargetRoute`, `Texts`; the Riddle's comes with step 5 |
 | `:feature:home` | Android feature, **out of the build until step 6** | the scripts' start page (PLANNING §7.12, §7.13): `HomeUiState.of(date, counted, settings, freeUnderWay, latestFree, month, opened)` (the whole page from what is kept), `HomeViewModel` (the ticker's date, a daily opened, a free number drawn, taken up or asked over, the month and the day opened in the saved state), `HomeScreen` (today's card with its `DayRow`s and the streaks, free play, Hard), `Calendar` (the month, its days' three marks, a day opened), `Texts` (the page's sentences) |
-| `:app` | application | `Application`, `MainActivity` (the settings to the theme), the shell on Navigation 3 (`shell/`: `ThatsTheNumberRoot` with one route, `StartKey`, to the provisional `StartPage` until steps 4 to 6 bring the games' pages and the start page back), DI entry points |
+| `:app` | application | `Application`, `MainActivity` (the settings to the theme), the shell on Navigation 3 (`shell/`: `ThatsTheNumberRoot`, `StartKey` to the provisional `StartPage` with today's Target at each level through `StartViewModel`, `TargetKey` to Target's page; steps 5 and 6 bring the Riddle's page and the start page), DI entry points |
 
 To come with their first code, as in the family: the other `:feature:*` (progress, settings, and the rest of PLANNING §2). Pure modules stay pure: a class there that needs a `Context` is in the wrong module.
 Features depend on `core:*`, never on each other.
 
-A page is drawn from one immutable state (`GameUiState.of(game, typed, refusal)`), so a test draws
-any moment of a game without a database; its view model keeps the keys typed in `SavedStateHandle`, in
-the order they were pressed, and saves each row as it is played, one after the other. A script decides what a
-key types, how a row is arranged and what it reads as: a page never does a script's arithmetic.
+A page is drawn from one immutable state (`TargetUiState.of(game, chosen, operation, said, ...)`), so a
+test draws any moment of a game without a database; its view model keeps the number chosen and the
+operation held in `SavedStateHandle`, and saves each step, undo, start again and help as it is made,
+one after the other. The engine decides what a step makes and whether it is refused: a page never does
+the game's arithmetic.
 
 The page's hand (PLANNING §7.5 to §7.7): a page replays nothing, so what it sees when it is drawn is
-at rest and only what happens on it moves; a tile of the row being typed is followed by what it is,
-not by where it stands, which holds only while every tile of the row, the empty ones too, takes its
-`key` from one call (a `key` in each branch of an `if` makes the tile anew in its new place); a
-refusal has a number (`refusalId`), so the same row refused twice shakes
-twice. Haptics are the view's constants, and TalkBack is told through polite live regions on nodes
-that stay. `GameHandTest` stops the clock and reads each moment off the drawing: with the clock
+at rest and only what happens on it moves; a tile of the table is followed by what it is (its place
+in the puzzle, "n2", or the step that made it, "s1"), not by where it stands, which holds only while
+every tile takes its `key` from one call (a `key` in each branch of an `if` makes the tile anew in its
+new place); a moment the line speaks for has a number (`Said.id`), so the same step refused twice
+shakes twice. Haptics are the view's constants, and TalkBack is told through polite live regions on nodes
+that stay. `TargetHandTest` stops the clock and reads each moment off the drawing: with the clock
 stopped nothing tells the page that its state was written, so the test does (`give`), the frame
-after draws it, and a moment is counted from there. `GameViewModelTest` has the database answer on
+after draws it, and a moment is counted from there. `TargetViewModelTest` has the database answer on
 the thread that asks, so a state is read on the thread that made it. `MeasuresTest`
 (`:core:domain`, `daily/`) makes ten years of days at every level of both games and pins PLANNING
 §4.9's tables.
@@ -192,11 +194,13 @@ in `:core:designsystem`, never as hexes inside a composable; `theme/Scheme.kt` i
 hand-edited. Every animation collapses to a fade under reduced motion and never gates information.
 Nothing is said by colour alone. No dead tab, and no button drawn before it does something.
 
-**The marks** (PLANNING §7.2) are the game's own and follow no dress: `FeedbackColors`, drawn through
-`markStyle()` and `GameTile`, square for the right place, round for elsewhere, sunk for absent. A
-tile's shape is a share of its side, never pixels, and `GameTileTest` reads the shapes and the
-colours off the drawing: a change to the tile is looked at in its pictures and in that test. A key is drawn the same way (`GameKey`, read by `GameKeyTest`): its symbol's best mark by colour and by a small square or dot in its corner.
-On the game page a colour is a mark's: nothing there wears the dress's primary. A row's value and a tile's symbol are sized by the grid, never by the text size, and a row's room is counted in whole pixels.
+**The pieces** (PLANNING §7.2) are the game's own and follow no dress: `PieceColors`, drawn through
+`GameTile` (a number in ink blue, a number chosen in amber and lifted by its edge, the number found)
+and `GameKey` (an operation, neutral, or chosen in amber and held down), each standing on an edge of
+its ground's deeper colour. A tile's shape is a share of its side, never pixels, and `GameTileTest`
+and `GameKeyTest` read the shapes and the colours off the drawing: a change to a piece is looked at in
+its pictures and in its test. On the game page a colour is a piece's: nothing there wears the dress's
+primary. A tile's numeral is sized by the tile, never by the text size.
 
 **The launcher mark** (PLANNING §7.10: two white tiles, 2 and 3, and on them the 6 they make, amber and
 turned as if just set down, on the app's viola, `#853DC2`: the owner's choice, 19 Dec 2026) is written by

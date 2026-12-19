@@ -6,13 +6,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,25 +28,33 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.R
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
+import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
 import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
+import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
+import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
+import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.Level
 
 /**
- * The provisional start page (PLANNING.md §15, Open 41): the name and one line saying the new daily
- * is being built, while its pages are; the start page of the two games takes its place with Phase
- * 1's step 6. No button: one is drawn when it does something. The capitals are drawn, not written,
- * so TalkBack reads the lines as words and the strings stay in sentence case for the translators.
+ * The provisional start page (PLANNING.md §15, Open 41): the name, one line saying the new daily
+ * is being built, and a provisional way into today's Target at each level, while its pages are;
+ * the start page of the two games takes its place with Phase 1's step 6. The capitals are drawn,
+ * not written, so TalkBack reads the lines as words and the strings stay in sentence case for the
+ * translators.
  */
 @Composable
-internal fun StartPage(modifier: Modifier = Modifier) {
+internal fun StartPage(onTarget: (Level) -> Unit, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val name = stringResource(R.string.app_name)
     val status = stringResource(R.string.start_status)
+    val today = stringResource(R.string.start_today, stringResource(gameName(GameKind.TARGET)))
     Column(
         modifier
             .fillMaxSize()
@@ -71,10 +83,37 @@ internal fun StartPage(modifier: Modifier = Modifier) {
             textAlign = TextAlign.Center,
             modifier = Modifier.clearAndSetSemantics { contentDescription = status },
         )
+        Spacer(Modifier.height(40.dp))
+        Text(
+            text = today,
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
+        )
+        Spacer(Modifier.height(16.dp))
+        Column(
+            Modifier.widthIn(max = BUTTONS_WIDTH),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Level.entries.forEach { level ->
+                Button(
+                    onClick = { onTarget(level) },
+                    colors = inkButtonColors(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(ShellTags.target(level)),
+                ) {
+                    Text(stringResource(levelName(level)), textAlign = TextAlign.Center)
+                }
+            }
+        }
     }
 }
+
+/** The way in's buttons stand no wider than this, so an open foldable does not stretch them. */
+private val BUTTONS_WIDTH = 320.dp
 
 /** What the shell's tests find the page by. */
 internal object ShellTags {
     const val PAGE = "start_page"
+
+    fun target(level: Level) = "start_target_${level.name.lowercase()}"
 }

@@ -1,0 +1,250 @@
+package com.callbackdev.thatsthenumber.feature.game
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.callbackdev.thatsthenumber.core.designsystem.components.ChoiceSegments
+import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
+import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
+import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
+import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
+import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
+import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
+import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
+import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
+import com.callbackdev.thatsthenumber.core.model.GameMode
+import com.callbackdev.thatsthenumber.core.model.GameSetup
+import com.callbackdev.thatsthenumber.core.model.Level
+
+/*
+ * What the two games' pages share (PLANNING.md §7.3, §7.4, §7.5): the top bar with the game's line,
+ * the day's three levels, the question whether to leave a free game, and the page's voice.
+ */
+
+/** The game's line (PLANNING.md §7.9): "Target · #12", "Target · #12 · practice", "Target · Advanced". */
+@Composable
+internal fun gameLine(setup: GameSetup, practice: Boolean): String {
+    val name = stringResource(gameName(setup.kind))
+    val number = setup.dailyNumber
+    return when {
+        setup.mode == GameMode.FREE || number == null -> stringResource(
+            R.string.line_free,
+            name,
+            stringResource(levelName(setup.level)),
+        )
+
+        practice -> stringResource(R.string.line_practice, name, number)
+
+        else -> stringResource(R.string.line_daily, name, number)
+    }
+}
+
+/** The page's top: back, and the game's line in capitals, the page's heading. */
+@Composable
+internal fun TopBar(line: String, onBack: () -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(pageGutter(sideInsets = false))
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onBack, modifier = Modifier.testTag(GameTags.BACK)) {
+            Icon(GameIcons.Back, contentDescription = stringResource(R.string.game_back))
+        }
+        Text(
+            text = line.uppercase(locale),
+            style = ThatsTheNumberTheme.type.eyebrow,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .weight(1f)
+                .clearAndSetSemantics {
+                    contentDescription = line
+                    heading()
+                },
+        )
+        // The back button's width again, so the line stands in the middle of the page.
+        Spacer(Modifier.width(48.dp))
+    }
+}
+
+/**
+ * The day's three levels (PLANNING.md §7.3), the one played chosen: a touch opens the day's game at
+ * that level. A free game has none: its level is chosen on the start page.
+ */
+@Composable
+internal fun DayLevels(level: Level, onLevel: (Level) -> Unit, modifier: Modifier = Modifier) {
+    ChoiceSegments(
+        options = Level.entries,
+        selected = level,
+        label = { stringResource(levelName(it)) },
+        onSelect = onLevel,
+        tag = { GameTags.level(it) },
+        modifier = modifier,
+    )
+}
+
+/**
+ * Whether to leave this free game (PLANNING.md §4.6, §7.5), asked in the play's place. "Keep
+ * playing" puts the play back; "Leave it" ends the game as missed, and its end card says so.
+ * TalkBack is told the question as it arrives.
+ */
+@Composable
+internal fun LeaveQuestion(onLeave: () -> Unit, onKeep: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxWidth().testTag(GameTags.LEAVE),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+    ) {
+        Text(
+            text = stringResource(R.string.leave_title),
+            style = MaterialTheme.typography.titleLarge.balanced(),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics {
+                heading()
+                liveRegion = LiveRegionMode.Polite
+            },
+        )
+        Text(
+            text = stringResource(R.string.leave_text),
+            style = MaterialTheme.typography.bodyMedium.balanced(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Row(
+            Modifier.fillMaxWidth().padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedButton(
+                onClick = onKeep,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(GameTags.LEAVE_NO),
+            ) {
+                Text(
+                    stringResource(R.string.leave_no),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Button(
+                onClick = onLeave,
+                colors = inkButtonColors(),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(GameTags.LEAVE_YES),
+            ) {
+                Text(stringResource(R.string.leave_yes), textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+/**
+ * One of a row of quiet actions (PLANNING.md §7.3): on the keys' neutral ground and the page's
+ * ink, never ink-filled, so they weigh less than what is played with; 48dp high at the least, the
+ * words wrapping as they must. Quiet while it would do nothing: its words step back, and it takes
+ * no touch.
+ */
+@Composable
+internal fun QuietAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val colors = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .heightIn(min = 48.dp)
+            .clip(QuietShape)
+            .background(colors.surfaceContainerHighest)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium.balanced(),
+            color = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = QUIET_ALPHA),
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/** The page's own voice (PLANNING.md §7.8): a node that is always there, whose words change. */
+@Composable
+internal fun Announcer(words: String, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .size(1.dp)
+            .testTag(GameTags.ANNOUNCER)
+            .semantics {
+                liveRegion = LiveRegionMode.Polite
+                if (words.isNotEmpty()) contentDescription = words
+            },
+    )
+}
+
+/** What the tests find the pages' parts by. */
+object GameTags {
+    const val PAGE = "game_page"
+    const val BACK = "game_back"
+    const val TARGET = "game_target"
+    const val TABLE = "game_table"
+    const val OPERATIONS = "game_operations"
+    const val LINE = "game_line"
+    const val STEPS = "game_steps"
+    const val ACTIONS = "game_actions"
+    const val UNDO = "game_undo"
+    const val START_AGAIN = "game_start_again"
+    const val HELP = "game_help"
+    const val GIVE_UP = "game_give_up"
+    const val END_LINE = "game_end_line"
+    const val END_CARD = "game_end_card"
+    const val END_NUMBER = "game_end_number"
+    const val NEXT_LEVEL = "game_next_level"
+    const val NEXT_PRACTICE = "game_next_practice"
+    const val NEXT_ANOTHER = "game_next_another"
+    const val LEAVE = "game_leave"
+    const val LEAVE_YES = "game_leave_yes"
+    const val LEAVE_NO = "game_leave_no"
+    const val ANNOUNCER = "game_announcer"
+
+    fun level(level: Level) = "game_level_${level.name.lowercase()}"
+
+    fun tile(key: String) = "game_tile_$key"
+
+    fun operation(name: String) = "game_operation_${name.lowercase()}"
+}
+
+private val QuietShape = RoundedCornerShape(24.dp)
+
+/** Material's emphasis for what cannot be used now. */
+internal const val QUIET_ALPHA = 0.38f

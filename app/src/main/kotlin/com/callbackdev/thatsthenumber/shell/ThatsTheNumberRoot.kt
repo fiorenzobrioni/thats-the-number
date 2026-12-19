@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -18,15 +19,23 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
+import com.callbackdev.thatsthenumber.feature.game.target.TargetRoute
 import kotlinx.serialization.Serializable
 
 /**
- * Where the shell can go, saved with the activity's state: for now the provisional start page alone
- * (PLANNING.md §15, Open 41). The game pages join it with Phase 1's steps 4 and 5, and the start
- * page of the two games takes its place with step 6.
+ * Where the shell can go, saved with the activity's state: the provisional start page (PLANNING.md
+ * §15, Open 41) and Target's page above it. The Riddle's page joins them with Phase 1's step 5,
+ * and the start page of the two games takes the provisional one's place with step 6.
  */
 @Serializable
 data object StartKey : NavKey
+
+/**
+ * Target's game by its id; [askToLeave] when its page opens asking whether to leave it (PLANNING.md
+ * §7.5): "A new one" touched over a free game with a step.
+ */
+@Serializable
+data class TargetKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
 
 /**
  * The app's pages (Navigation 3). Each page's view models live as long as its entry on the back
@@ -48,7 +57,32 @@ fun ThatsTheNumberRoot() {
             popTransitionSpec = { pageTransition(reduced, forward = false) },
             predictivePopTransitionSpec = { pageTransition(reduced, forward = false) },
             entryProvider = entryProvider {
-                entry<StartKey> { StartPage() }
+                entry<StartKey> {
+                    val start = hiltViewModel<StartViewModel>()
+                    StartPage(
+                        onTarget = { level ->
+                            // One game page at a time: a touch that finds the start page no longer
+                            // on top opens nothing.
+                            start.openTarget(level) { id ->
+                                if (backStack.lastOrNull() == StartKey) backStack.add(TargetKey(id))
+                            }
+                        },
+                    )
+                }
+                entry<TargetKey> { key ->
+                    TargetRoute(
+                        gameId = key.gameId,
+                        askToLeave = key.askToLeave,
+                        // Back from a game is back to the start page, never out of the app.
+                        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                        // The game begun from the end card takes the finished one's place, so Back
+                        // lands where the finished one was opened from (PLANNING.md §7.5).
+                        onNext = { next ->
+                            val at = backStack.lastIndexOf(key)
+                            if (at >= 0) backStack[at] = TargetKey(next.id, next.askToLeave)
+                        },
+                    )
+                }
             },
         )
     }

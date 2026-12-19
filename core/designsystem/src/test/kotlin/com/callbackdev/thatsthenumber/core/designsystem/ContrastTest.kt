@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.callbackdev.thatsthenumber.core.designsystem.theme.AccentColors
-import com.callbackdev.thatsthenumber.core.designsystem.theme.FeedbackColors
+import com.callbackdev.thatsthenumber.core.designsystem.theme.PieceColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.accentOn
 import com.callbackdev.thatsthenumber.core.designsystem.theme.schemeFor
 import com.callbackdev.thatsthenumber.core.model.AppPalette
@@ -52,36 +52,35 @@ class ContrastTest {
         }
     }
 
-    /** The marks' colours are the game's own, the same on every dress (PLANNING.md §7.2). */
+    /** The pieces' colours are the game's own, the same on every dress (PLANNING.md §7.2). */
     @Test
-    fun `a mark's symbol reads on its ground`() {
-        expect("the marks", "onRight on right", FeedbackColors.OnRight, FeedbackColors.Right)
-        expect("the marks", "onElsewhere on elsewhere", FeedbackColors.OnElsewhere, FeedbackColors.Elsewhere)
+    fun `a piece's numeral reads on its ground`() {
+        expect("the pieces", "onNumber on number", PieceColors.OnNumber, PieceColors.Number)
+        expect("the pieces", "onChosen on chosen", PieceColors.OnChosen, PieceColors.Chosen)
         for (dress in dresses) {
             val s = dress.scheme
-            // An absent tile, a tile typed and not yet marked: the only grounds that follow the dress.
-            expect(dress.name, "an absent tile's ink", s.onSurfaceVariant, s.surfaceContainerHighest)
-            expect(dress.name, "a typed tile's ink", s.onSurface, s.surfaceContainerHigh)
+            // A key's symbol: the only piece's ground that follows the dress.
+            expect(dress.name, "a key's symbol", s.onSurface, s.surfaceContainerHighest)
         }
     }
 
     /**
-     * On a dark page the right place's ink blue is nearly as dark as what is around it, and its
-     * rim is what keeps the tile apart: 3:1, WCAG's threshold for a shape, from the page, from an
-     * empty tile, from a typed one and from an absent one.
+     * On a dark page the ink blue is nearly as dark as what is around it, and its rim is what keeps
+     * the tile apart: 3:1, WCAG's threshold for a shape, from the page, from the card it stands on
+     * and from a key's ground.
      */
     @Test
-    fun `the right place's rim stands apart from every dark ground`() {
+    fun `the ink blue's rim stands apart from every dark ground`() {
         for (dress in dresses.filter { it.scheme.surface.luminance() < 0.2f }) {
             val s = dress.scheme
             val grounds = listOf(
                 "the page" to s.surface,
-                "an empty tile" to s.surfaceContainerLow,
-                "a typed tile" to s.surfaceContainerHigh,
-                "an absent tile" to s.surfaceContainerHighest,
+                "a card" to s.surfaceContainer,
+                "a board's cell" to s.surfaceContainerHigh,
+                "a key" to s.surfaceContainerHighest,
             )
             for ((ground, color) in grounds) {
-                expect(dress.name, "the rim against $ground", FeedbackColors.RightRim, color, SHAPE_CONTRAST)
+                expect(dress.name, "the rim against $ground", PieceColors.NumberRim, color, SHAPE_CONTRAST)
             }
         }
         assertWithMessage("a dark dress to check").that(
@@ -92,7 +91,7 @@ class ContrastTest {
     }
 
     /**
-     * The viola inside the app (PLANNING.md §7.16): its words on a button's ground, a line in its ink
+     * The viola inside the app (PLANNING.md §7.13): its words on a button's ground, a line in its ink
      * on every ground of the page it is set on, and on a dark page the button 3:1 from the card it
      * lies on, so it reads as a button and not as a hole.
      */
