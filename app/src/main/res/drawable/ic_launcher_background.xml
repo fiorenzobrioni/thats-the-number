@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- PLACEHOLDER: the app's mark and its colour are still to be chosen. -->
+<!-- Written by tools/draw_launcher_icon.py: change the script and run it, never this file.
+     The badge's ground: the app's viola, lit from the upper left. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#FF007DB6"
-        android:pathData="M0,0h108v108h-108z" />
+<path android:pathData="M 0,0 H 108 V 108 H 0 Z">
+    <aapt:attr name="android:fillColor">
+        <gradient android:type="linear" android:startX="0.00" android:startY="0.00" android:endX="108.00" android:endY="108.00">
+            <item android:offset="0" android:color="#FFA064DB"/>
+            <item android:offset="1" android:color="#FF5E218F"/>
+        </gradient>
+    </aapt:attr>
+</path>
 </vector>

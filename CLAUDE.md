@@ -43,7 +43,9 @@ Phase 1 is planned and built (five steps, PLANNING §11); Phases 2 to 9 are not 
 does not find here is asked, not guessed.
 
 Nothing of Phase 1 waits for an answer. Still open (PLANNING §15), each for the phase that needs it:
-the launcher mark and the app's colour (both placeholders), the notes on the cards. The name and the
+where the app wears its colour inside its pages (Open 16), the notes on the cards. The launcher mark
+and the app's colour were chosen by the owner on a board (PLANNING §7.10, 19 Dec 2026): the product,
+2 and 3 with the 6 they make, on the viola; they are not yet seen on a phone. The name and the
 marks were looked at by the owner on the stores and the registers, and the name stays (PLANNING §15,
 Open 4, 19 Dec 2026). What was decided before the plan is in `docs/adr/`.
 
@@ -66,6 +68,7 @@ Package/applicationId: `com.callbackdev.thatsthenumber`. minSdk 34, compile/targ
 - Lint (every module, via `checkDependencies`): `./gradlew :app:lintDebug`
 - Format: `./gradlew spotlessApply` (CI runs `spotlessCheck`; rules in `.editorconfig`)
 - Forbidden-permission check on the merged manifests: `./gradlew :app:checkForbiddenPermissions`
+- Launcher icon: `python tools/draw_launcher_icon.py` (Python's standard library alone)
 - Installable minified build: `./gradlew :app:assembleRelease -PsignReleaseWithDebugKey`
 - **KSP runs one at a time** (`kspOneAtATime` in `build-logic`): two KSP2 runs side by side can write
   nothing for a class, with no error. After each run `KspOutputCheck` fails the build if a Hilt or
@@ -175,6 +178,13 @@ tile's shape is a share of its side, never pixels, and `GameTileTest` reads the 
 colours off the drawing: a change to the tile is looked at in its pictures and in that test. A key is drawn the same way (`GameKey`, read by `GameKeyTest`): its symbol's best mark by colour and by a small square or dot in its corner.
 On the game page a colour is a mark's: nothing there wears the dress's primary. A row's value and a tile's symbol are sized by the grid, never by the text size, and a row's room is counted in whole pixels.
 
+**The launcher mark** (PLANNING §7.10: two white tiles, 2 and 3, and on them the 6 they make, amber and
+turned as if just set down, on the app's viola, `#853DC2`: the owner's choice, 19 Dec 2026) is written by
+`tools/draw_launcher_icon.py`, in the family's series (the app's colour as the ground, a white symbol
+with one amber accent, within the 28-unit keyline): change the script and re-run it, never the XML.
+Its digits are Google Sans Bold's outlines, written into the script. Inside the app the viola is
+nowhere yet: no page wears it until Open 16 is answered.
+
 **Accessibility and foldables**, from the start: a screen's tests call `assertAccessible()` on what
 they draw, and walk the page at twice the text size and on an open foldable (`walkPage()`, which also
 wants a heading on the first screen); text inks are pinned at 4.5:1 by `ContrastTest`. A page leaves
@@ -213,3 +223,8 @@ this file): never in a string the app shows, and never in the code, comments and
 than swapping in a hyphen: use a colon when the clause explains, a full stop when the thoughts
 are separate, parentheses for an aside. Same house style as the family, deliberately scoped to
 that one file: every other file keeps normal punctuation.
+
+Its features are what is built, never what is planned: a game to come is a line of its roadmap. Its
+pictures (`docs/screenshots`) are copies of the pictures the tests draw, scaled to 786 by 1704: a
+page that changes has its picture copied again, until Phase 10 writes the test that draws them
+(PLANNING §15, 19 Dec 2026).
