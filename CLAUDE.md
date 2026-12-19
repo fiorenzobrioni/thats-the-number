@@ -12,6 +12,15 @@ permission at all. It belongs to a small family of single-purpose apps by callba
 **Saldo** (finance) and That's The Word: same developer identity, same build and release setup, same
 visual language.
 
+**Changing course (19 Dec 2026)**: trying 1.0.0 and 1.10.0, the owner found the daily too hard and
+not engaging, and chose on a prototype (`tools/prototype/index.html`, measured by
+`tools/measure/prototype.mjs`) two games in its place, **Target** (a number built from a few others
+with the four operations) and **Riddle** (a number found with a clue and a direction at every
+attempt); the three scripts leave the game (PLANNING §15, «The daily changes: Target and Riddle»).
+Nothing is built on it until PLANNING §15's Open 24 to 31 are answered and a planning session rewrites
+VISION and PLANNING (Open 31); until then the code, the README and what follows here still describe
+the three scripts, and the owner's trial of 1.0.0 and 1.10.0 is no longer owed.
+
 **State (19 Dec 2026): Phases 1 and 2 are built, versions 1.0.0 (today's number played in its three
 scripts) and 1.10.0 (the start page, the archive and its calendar, free play at three levels, Hard, the
 streak). They wait for the owner's trial on a phone, and no tag is pushed until the owner asks.** The build, the

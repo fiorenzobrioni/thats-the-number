@@ -1,6 +1,8 @@
 # That's The Number — Vision
 
 > Status: approved by the owner on 18 December 2026 («Approvo tutto quello che hai scritto»), from the proposal of the same day; the summit of Slide and the Lattice, Claude's answers to the two questions the owner asked next, confirmed by the owner the same day, with everything in §8 planned as one road of versions, from 1.0 to 1.90. The owner's answers are at the end. Written in English, as the family writes its documents.
+>
+> **Under revision (19 December 2026).** The owner tried 1.0.0 and 1.10.0 and found the daily too hard and not engaging; on a prototype the owner chose two games in its place, **Target** (a number built from a few others with the four operations) and **Riddle** (a number found with a clue and a direction at every attempt), and let the three scripts leave the game (PLANNING.md §15, «The daily changes: Target and Riddle»). What §1, §2, §5, §6, §8 and §9 say of the three scripts is no longer the plan; they are rewritten for the owner's approval once PLANNING.md §15's Open 24 to 31 are answered.
 
 ## 1. In one sentence
 

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipi del numero</title>
+<meta name="claude:search" content="Un prototipo giocabile di due giochi di numeri, in italiano, per provarne le regole sul telefono. Bersaglio: si combinano alcuni numeri con le quattro operazioni per raggiungere un numero dato. Indovinello: si cerca un numero nascosto su una tabella, con un indizio nuovo e la direzione a ogni tentativo. Tre livelli, una partita del giorno e partite libere, su fondo viola con tessere blu e ambra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf9fd,#14101a);--ink:light-dark(#1d1625,#f1ecf6);--soft:light-dark(#62566f,#b9adc6);--line:light-dark(#e4dbee,#30273a);--panel:light-dark(#f3edf9,#1e1727);--viola:#853dc2;--violaInk:light-dark(#6c2ca4,#cfa8f5);--band:light-dark(#853dc2,#4a2270);--tile:#233a7a;--tileLip:#16264f;--amber:#fdb528;--amberInk:#2b1b00;--amberLip:#c98500;--out:light-dark(#efe9f4,#1c1624);--outInk:light-dark(#b3a8bd,#574d61)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+header{background:var(--band);color:#fff;padding-block:22px 0}
+header p{margin:0;opacity:.85;font-size:14px}
+h1{font:700 clamp(30px,7vw,44px)/1.05 Outfit,system-ui,sans-serif;margin:6px 0 18px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+nav button{border:0;background:transparent;color:#fff;padding:12px 8px 14px;border-radius:16px 16px 0 0;font:600 18px Outfit,sans-serif;min-height:52px;opacity:.8}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+nav small{display:block;font:400 13px Inter,sans-serif;opacity:.8}
+main{padding-block:18px 32px}
+.rule{margin:0 0 14px;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.seg{display:inline-flex;background:var(--panel);border-radius:999px;padding:4px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:500;font-size:15px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg em{font-style:normal;font-size:12px;margin-left:4px}
+.ghost{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:500}
+.ghost:disabled{opacity:.4;cursor:default}
+.target{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--panel);border-radius:24px;padding:16px 20px;margin-bottom:20px}
+.target span{color:var(--soft);font-size:15px}
+.target b{font:700 clamp(52px,16vw,76px)/1 Outfit,sans-serif;color:var(--violaInk);letter-spacing:-.02em}
+.tiles{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;min-height:76px;margin-bottom:18px}
+.tile{border:0;min-width:68px;height:68px;padding:0 12px;border-radius:15px;background:var(--tile);color:#fff;font:600 28px Outfit,sans-serif;box-shadow:0 5px 0 var(--tileLip);transition:transform .15s}
+.tile.sel{background:var(--amber);color:var(--amberInk);box-shadow:0 5px 0 var(--amberLip);transform:translateY(-3px)}
+.tile.new{animation:pop .35s ease-out}
+.tile.hit{background:var(--viola);box-shadow:0 5px 0 #5a2588}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.ops{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:360px;margin:0 auto 10px}
+.op{border:2px solid var(--line);background:transparent;border-radius:16px;height:60px;font:600 30px Outfit,sans-serif}
+.op.on{border-color:var(--amber);background:var(--amber);color:var(--amberInk)}
+.op:disabled{opacity:.25;cursor:default}
+.msg{min-height:26px;text-align:center;color:var(--soft);margin:6px 0 10px;font-size:15px}
+.steps{list-style:none;padding:0;margin:0 auto 16px;max-width:360px;display:grid;gap:4px}
+.steps li{display:flex;justify-content:center;gap:.4em;font:500 18px Outfit,sans-serif;color:var(--soft)}
+.steps b{color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.clues{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.clues li{background:var(--panel);border-radius:14px;padding:10px 14px;display:flex;gap:10px;align-items:baseline}
+.clues li i{font:600 14px Outfit,sans-serif;font-style:normal;color:var(--violaInk);flex:none}
+.clues li.fresh{animation:pop .35s ease-out}
+.clues li.next{background:transparent;border:1px dashed var(--line);color:var(--soft)}
+.status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-size:15px;color:var(--soft)}
+.status b{color:var(--ink)}
+.board{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-bottom:14px}
+.cell{border:0;aspect-ratio:1;min-height:30px;border-radius:9px;background:var(--panel);font:600 clamp(13px,3.6vw,17px) Outfit,sans-serif;padding:0;position:relative}
+.cell.out{background:var(--out);color:var(--outInk)}
+.cell.x{color:var(--outInk);text-decoration:line-through}
+.cell.up,.cell.down{background:var(--tile);color:#fff}
+.cell.up::after,.cell.down::after{position:absolute;right:3px;top:0;font-size:11px;line-height:1.4}
+.cell.up::after{content:"↑"}.cell.down::after{content:"↓"}
+.cell.win{background:var(--viola);color:#fff;animation:pop .4s ease-out}
+.cell.was{outline:3px solid var(--amber);outline-offset:-3px}
+.range{display:flex;justify-content:center;align-items:baseline;gap:10px;margin:4px 0 8px;color:var(--soft)}
+.range b{font:700 30px Outfit,sans-serif;color:var(--ink)}
+.typed{text-align:center;font:700 56px/1.1 Outfit,sans-serif;letter-spacing:.12em;color:var(--violaInk);margin-bottom:12px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:330px;margin:0 auto 12px}
+.key{border:0;height:58px;border-radius:15px;background:var(--tile);color:#fff;font:600 26px Outfit,sans-serif;box-shadow:0 4px 0 var(--tileLip)}
+.key.go{background:var(--amber);color:var(--amberInk);box-shadow:0 4px 0 var(--amberLip);font-size:20px}
+.key:disabled{opacity:.4;cursor:default}
+.end{border-radius:24px;background:var(--panel);padding:20px;margin-top:22px}
+.end h2{font:700 30px/1.1 Outfit,sans-serif;margin:0 0 6px;color:var(--violaInk)}
+.end p{margin:0 0 10px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.card dt{color:var(--soft);font-size:15px}
+.card dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.card .big{grid-column:1/-1;font:700 44px/1 Outfit,sans-serif}
+.stat{margin-top:18px;font-size:14px;color:var(--soft);text-align:center}
+footer{border-top:1px solid var(--line);padding-block:18px 28px;color:var(--soft);font-size:14px}
+footer p{margin:0 0 8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p>That's The Number · prototipo da provare</p>
+    <h1>Due regole nuove per il numero di oggi</h1>
+    <nav role="tablist">
+      <button role="tab" id="tabB" data-act="tab" data-tab="B">Bersaglio<small>costruisci il numero</small></button>
+      <button role="tab" id="tabC" data-act="tab" data-tab="C">Indovinello<small>trova il numero</small></button>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="app"><p class="rule">Caricamento…</p></main>
+<footer>
+  <div class="wrap">
+    <p>Un prototipo per scegliere le regole: niente di questo è ancora nell'app.</p>
+    <p>La partita di oggi è la stessa per tutti e cambia a mezzanotte; la partita libera ne pesca sempre una nuova. Le partite e i conteggi restano solo in questo browser.</p>
+  </div>
+</footer>
+<script>
+{
+const app = document.getElementById('app');
+const LV = ['facile', 'medio', 'difficile'];
+const LN = {facile: 'Facile', medio: 'Medio', difficile: 'Difficile'};
+const SYM = {'+': '+', '-': '−', '*': '×', '/': '÷'};
+const OPN = {'+': 'più', '-': 'meno', '*': 'per', '/': 'diviso'};
+
+/* ---------- random ---------- */
+function hash(s) { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19 } h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^ h >>> 16) >>> 0 }
+function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+const ri = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+function shuffle(r, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
+
+/* ---------- numbers ---------- */
+const isPrime = x => { if (x < 2) return false; for (let p = 2; p * p <= x; p++) if (x % p === 0) return false; return true };
+const isSq = x => Number.isInteger(Math.sqrt(x));
+const isCube = x => { const c = Math.round(Math.cbrt(x)); return c * c * c === x };
+const isTri = x => isSq(8 * x + 1);
+const divs = x => { const d = []; for (let i = 1; i <= x; i++) if (x % i === 0) d.push(i); return d };
+const dsum = x => String(x).split('').reduce((s, c) => s + +c, 0);
+const isPal = x => x >= 10 && String(x) === String(x).split('').reverse().join('');
+const FIB = new Set([1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987]);
+const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function factors(n) { if (n < 2) return String(n); const f = []; let m = n; for (let p = 2; p * p <= m; p++) { let e = 0; while (m % p === 0) { m /= p; e++ } if (e) f.push(p + (e > 1 ? String(e).split('').map(d => SUP[d]).join('') : '')) } if (m > 1) f.push(String(m)); return f.join(' × ') }
+function roman(n) { const t = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, l] of t) while (n >= v) { s += l; n -= v } return s }
+function traits(n) {
+  const t = [n % 2 ? 'dispari' : 'pari'];
+  if (isPrime(n)) t.push('primo');
+  if (n > 1 && isSq(n)) t.push('un quadrato (' + Math.sqrt(n) + ' × ' + Math.sqrt(n) + ')');
+  if (n > 1 && isCube(n)) { const c = Math.round(Math.cbrt(n)); t.push('un cubo (' + c + ' × ' + c + ' × ' + c + ')') }
+  if (isTri(n)) { const k = (Math.sqrt(8 * n + 1) - 1) / 2; t.push('triangolare (1 + 2 + … + ' + k + ')') }
+  if (n > 1 && divs(n).reduce((a, b) => a + b, 0) - n === n) t.push('perfetto');
+  if (FIB.has(n)) t.push('di Fibonacci');
+  if (isPal(n)) t.push('palindromo');
+  return t;
+}
+function cardHtml(n) {
+  const d = divs(n);
+  return `<dl class="card"><dd class="big">${n}</dd>
+    <dt>Fattori</dt><dd>${factors(n)}</dd>
+    <dt>Divisori</dt><dd>${d.length}: ${d.join(', ')}</dd>
+    <dt>È</dt><dd>${traits(n).join(', ')}</dd>
+    <dt>In romano</dt><dd>${roman(n)}</dd>
+    <dt>In binario</dt><dd>${n.toString(2)}</dd></dl>`;
+}
+
+/* ---------- Bersaglio ---------- */
+const BC = {
+  facile: {n: 4, small: [1, 9], big: [], nb: 0, ops: ['+', '-', '*'], steps: [2, 2], range: [11, 60], minD: 2},
+  medio: {n: 5, small: [1, 10], big: [10, 15, 20, 25], nb: 1, ops: ['+', '-', '*', '/'], steps: [3, 3], range: [40, 200], minD: 3},
+  difficile: {n: 6, small: [1, 10], big: [25, 50, 75, 100], nb: 2, ops: ['+', '-', '*', '/'], steps: [3, 4], range: [101, 999], minD: 3}
+};
+function apply(a, op, b) {
+  if ((op === '-' || op === '/') && b > a) [a, b] = [b, a];
+  if (op === '+') return {a, b, r: a + b};
+  if (op === '-') return a > b ? {a, b, r: a - b} : null;
+  if (op === '*') return {a, b, r: a * b};
+  return b > 0 && a % b === 0 ? {a, b, r: a / b} : null;
+}
+function dfs(nums, t, d, ops, seen) {
+  const n = nums.length;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const rest = nums.filter((_, k) => k !== i && k !== j);
+    for (const op of ops) {
+      if ((op === '*' || op === '/') && Math.min(nums[i], nums[j]) === 1) continue;
+      const s = apply(nums[i], op, nums[j]);
+      if (!s) continue;
+      const step = {a: s.a, op, b: s.b, r: s.r};
+      if (s.r === t) return [step];
+      if (d > 1) {
+        const next = rest.concat(s.r);
+        const key = d + ':' + next.slice().sort((x, y) => x - y).join(',');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const sub = dfs(next, t, d - 1, ops, seen);
+        if (sub) return [step, ...sub];
+      }
+    }
+  }
+  return null;
+}
+function solve(nums, t, maxD, ops) {
+  if (nums.includes(t)) return [];
+  for (let d = 1; d <= Math.min(maxD, nums.length - 1); d++) { const r = dfs(nums, t, d, ops, new Set()); if (r) return r }
+  return null;
+}
+function genB(level, seed) {
+  const c = BC[level], r = rng(hash("B" + seed));
+  let last = null;
+  for (let k = 0; k < 3000; k++) {
+    const small = []; for (let i = 0; i < c.n - c.nb; i++) small.push(ri(r, c.small[0], c.small[1]));
+    const nums = small.sort((x, y) => x - y).concat(shuffle(r, c.big).slice(0, c.nb).sort((x, y) => x - y));
+    const pool = shuffle(r, nums), steps = ri(r, c.steps[0], c.steps[1]);
+    let acc = pool.pop(), ok = true;
+    for (let s = 0; s < steps && ok; s++) {
+      const y = pool.pop(), op = c.ops[Math.floor(r() * c.ops.length)];
+      if ((op === '*' || op === '/') && Math.min(acc, y) === 1) { ok = false; break }
+      const res = apply(acc, op, y);
+      if (!res || res.r < 2) ok = false; else acc = res.r;
+    }
+    if (!ok || acc < c.range[0] || acc > c.range[1] || nums.includes(acc)) continue;
+    last = {nums, target: acc};
+    if (solve(nums, acc, c.minD - 1, c.ops)) continue;
+    return {nums, target: acc, sol: solve(nums, acc, c.steps[1], c.ops)};
+  }
+  return {...last, sol: solve(last.nums, last.target, c.n - 1, c.ops)};
+}
+function newB(level, seed) {
+  const g = genB(level, seed);
+  return {kind: 'B', level, seed, nums: g.nums, target: g.target, sol: g.sol, tiles: g.nums.map((v, i) => ({id: i, v})), next: g.nums.length, sel: null, op: null, steps: [], status: 'playing', hints: 0, msg: '', fresh: null};
+}
+
+/* ---------- Indovinello ---------- */
+const CC = {
+  facile: {lo: 1, hi: 100, att: 6, start: 2, tier: 0, clues: 6},
+  medio: {lo: 1, hi: 200, att: 5, start: 1, tier: 1},
+  difficile: {lo: 100, hi: 999, att: 5, start: 1, tier: 2, pad: true}
+};
+function catalog(n, c) {
+  const L = [], add = (tier, g, t, f) => { if (tier <= c.tier && f(n)) L.push({g, t, f}) };
+  const len = x => String(x).length;
+  add(0, 'par', n % 2 ? 'È dispari.' : 'È pari.', x => x % 2 === n % 2);
+  for (const k of [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) add([3, 5, 10].includes(k) ? 0 : 1, 'mul', `È un multiplo di ${k}.`, x => x % k === 0);
+  for (const k of [3, 4, 5]) add(2, 'mul', `Non è un multiplo di ${k}.`, x => x % k !== 0);
+  add(0, 'len', ['', 'Ha una cifra sola.', 'Ha due cifre.', 'Ha tre cifre.'][len(n)], x => len(x) === len(n));
+  if (n >= 10) add(0, 'last', `Finisce con ${n % 10}.`, x => x >= 10 && x % 10 === n % 10);
+  else add(0, 'last', `È minore di 10.`, x => x < 10);
+  if (n >= 10) add(0, 'ten', `La cifra delle decine è ${Math.floor(n / 10) % 10}.`, x => x >= 10 && Math.floor(x / 10) % 10 === Math.floor(n / 10) % 10);
+  if (n >= 100) add(1, 'hun', `La cifra delle centinaia è ${Math.floor(n / 100)}.`, x => x >= 100 && Math.floor(x / 100) === Math.floor(n / 100));
+  if (n >= 10) add(0, 'sum', `La somma delle sue cifre fa ${dsum(n)}.`, x => x >= 10 && dsum(x) === dsum(n));
+  for (let b = c.lo + 9; b < c.hi; b += 10) { const v = Math.round(b / 10) * 10; if (n < v) add(0, 'bnd', `È minore di ${v}.`, x => x < v); else if (n > v) add(0, 'bnd', `È maggiore di ${v}.`, x => x > v) }
+  add(1, 'pri', isPrime(n) ? 'È un numero primo: si divide solo per 1 e per sé stesso.' : 'Non è un numero primo.', x => isPrime(x) === isPrime(n));
+  if (n > 1 && isSq(n)) add(1, 'sq', 'È un quadrato: un numero moltiplicato per sé stesso.', x => x > 1 && isSq(x));
+  if (n > 1 && isCube(n)) add(2, 'cub', 'È un cubo: un numero moltiplicato per sé stesso tre volte.', x => x > 1 && isCube(x));
+  add(2, 'div', `Ha esattamente ${divs(n).length} divisori.`, x => divs(x).length === divs(n).length);
+  if (isTri(n)) add(2, 'tri', 'È triangolare: la somma 1 + 2 + 3 + … fino a un certo numero.', isTri);
+  if (isPal(n)) add(1, 'pal', 'Si legge uguale da sinistra e da destra.', isPal);
+  if (n >= 10) { const s = String(n), dif = new Set(s).size === s.length; add(1, 'dif', dif ? 'Ha le cifre tutte diverse.' : 'Ha almeno due cifre uguali.', x => x >= 10 && (new Set(String(x)).size === String(x).length) === dif) }
+  return L;
+}
+function genC(level, seed) {
+  const c = CC[level], r = rng(hash("C" + seed)), L = c.clues || c.start + c.att - 1;
+  const all = []; for (let x = c.lo; x <= c.hi; x++) all.push(x);
+  for (let k = 0; k < 2000; k++) {
+    const n = ri(r, c.lo, c.hi), cat = catalog(n, c), used = new Set(), gc = {};
+    let cand = all, seq = [], ok = true;
+    for (let s = 0; s < L; s++) {
+      const lastSlot = s === L - 1;
+      const goal = Math.max(1, cand.length * Math.pow(1 / cand.length, 1 / (L - s)));
+      let opts = cat.filter(cl => !used.has(cl.t) && (gc[cl.g] || 0) < (cl.g === 'mul' ? 2 : 1))
+        .map(cl => ({cl, k: cand.filter(cl.f)})).filter(o => o.k.length < cand.length);
+      opts = opts.filter(o => lastSlot ? o.k.length === 1 : o.k.length >= 2 && o.k.length <= cand.length * 0.85);
+      if (!opts.length) { ok = false; break }
+      opts.sort((a, b) => Math.abs(Math.log(a.k.length / goal)) - Math.abs(Math.log(b.k.length / goal)));
+      const o = opts[Math.floor(r() * Math.min(3, opts.length))];
+      seq.push(o.cl.t); used.add(o.cl.t); gc[o.cl.g] = (gc[o.cl.g] || 0) + 1; cand = o.k;
+    }
+    if (ok) return {n, clues: seq};
+  }
+  return {n: c.lo, clues: ['È il primo della tabella.']};
+}
+function newC(level, seed) {
+  const g = genC(level, seed);
+  return {kind: 'C', level, seed, n: g.n, clues: g.clues, guesses: [], crossed: [], mark: false, typed: '', status: 'playing', msg: ''};
+}
+
+/* ---------- state ---------- */
+const KEY = 'ttn-prototipo-2';
+let S = {tab: 'B', level: 'facile', mode: 'oggi', games: {}, stats: {}};
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
+function gameKey(tab = S.tab, level = S.level, mode = S.mode) { return (mode === 'oggi' ? today() : 'libera') + '|' + tab + '|' + level }
+function current() {
+  const k = gameKey();
+  if (!S.games[k]) {
+    const seed = S.mode === 'oggi' ? hash(k) : Math.floor(Math.random() * 4294967296);
+    S.games[k] = S.tab === 'B' ? newB(S.level, seed) : newC(S.level, seed);
+  }
+  return S.games[k];
+}
+function finish(g, won) {
+  if (g.counted) return;
+  g.counted = true;
+  const k = g.kind + '|' + g.level;
+  const s = S.stats[k] || (S.stats[k] = {p: 0, w: 0});
+  s.p++; if (won) s.w++;
+}
+
+/* ---------- views ---------- */
+function bar() {
+  const t = today();
+  const lv = LV.map(l => {
+    const g = S.games[t + '|' + S.tab + '|' + l];
+    const done = S.mode === 'oggi' && g && g.status !== 'playing' ? `<em>${g.status === 'won' ? '✓' : '·'}</em>` : '';
+    return `<button data-act="level" data-level="${l}" aria-pressed="${S.level === l}">${LN[l]}${done}</button>`;
+  }).join('');
+  const day = new Date().toLocaleDateString('it-IT', {day: 'numeric', month: 'long'});
+  return `<div class="bar"><div class="seg" role="group" aria-label="Livello">${lv}</div>
+    <div class="seg" role="group" aria-label="Partita"><button data-act="mode" data-mode="oggi" aria-pressed="${S.mode === 'oggi'}">Oggi, ${day}</button><button data-act="mode" data-mode="libera" aria-pressed="${S.mode === 'libera'}">Libera</button></div>
+    ${S.mode === 'libera' ? '<button class="ghost" data-act="fresh">Nuova partita</button>' : ''}</div>`;
+}
+function stat(g) {
+  const s = S.stats[g.kind + '|' + g.level];
+  return s ? `<p class="stat">${LN[g.level]}: ${s.w} ${s.w === 1 ? 'vinta' : 'vinte'} su ${s.p} ${s.p === 1 ? 'partita' : 'partite'}, in questo browser.</p>` : '';
+}
+function viewB(g) {
+  const c = BC[g.level];
+  const opsText = c.ops.map(o => SYM[o]).join(' ');
+  const rule = `<p class="rule">Raggiungi il bersaglio combinando i numeri con ${opsText}. Ogni numero si usa una volta, e non serve usarli tutti. Tocca un numero, un'operazione e un altro numero.</p>`;
+  const tiles = g.tiles.map(t => `<button class="tile${g.sel === t.id ? ' sel' : ''}${g.fresh === t.id ? ' new' : ''}${t.v === g.target ? ' hit' : ''}" data-act="tile" data-id="${t.id}" aria-pressed="${g.sel === t.id}">${t.v}</button>`).join('');
+  const play = g.status === 'playing';
+  const ops = ['+', '-', '*', '/'].map(o => `<button class="op${g.op === o ? ' on' : ''}" data-act="op" data-op="${o}" aria-label="${OPN[o]}" aria-pressed="${g.op === o}" ${c.ops.includes(o) && play ? '' : 'disabled'}>${SYM[o]}</button>`).join('');
+  const steps = g.steps.length ? `<ol class="steps">${g.steps.map(s => `<li>${s.a} ${SYM[s.op]} ${s.b} = <b>${s.r}</b></li>`).join('')}</ol>` : '';
+  const acts = play ? `<div class="acts">
+      <button class="ghost" data-act="undo" ${g.steps.length ? '' : 'disabled'}>Annulla</button>
+      <button class="ghost" data-act="reset" ${g.steps.length ? '' : 'disabled'}>Ricomincia</button>
+      <button class="ghost" data-act="hint">Un aiuto</button>
+      <button class="ghost" data-act="give">Mi arrendo</button></div>` : '';
+  let end = '';
+  if (!play) {
+    const sol = g.sol ? g.sol.map(s => `${s.a} ${SYM[s.op]} ${s.b} = ${s.r}`).join(' · ') : '';
+    const head = g.status === 'won' ? 'Ecco il numero.' : 'Il bersaglio era ' + g.target + '.';
+    const line = g.status === 'won'
+      ? `${g.steps.length} ${g.steps.length === 1 ? 'passo' : 'passi'}${g.hints ? `, con ${g.hints} ${g.hints === 1 ? 'aiuto' : 'aiuti'}` : ''}.`
+      : 'Ci si arriva così:';
+    const short = g.status === 'won' && g.sol && g.sol.length < g.steps.length ? `<p>La via più corta ne fa ${g.sol.length}: ${sol}</p>` : g.status !== 'won' ? `<p>${sol}</p>` : '';
+    end = `<section class="end" aria-live="polite"><h2>${head}</h2><p>${line}</p>${short}${cardHtml(g.target)}</section>`;
+  }
+  return rule + bar() + `<div class="target"><span>Bersaglio</span><b>${g.target}</b></div>
+    <div class="tiles">${tiles}</div><div class="ops">${ops}</div>
+    <p class="msg" aria-live="polite">${g.msg}</p>${steps}${acts}${end}${stat(g)}`;
+}
+function viewC(g) {
+  const c = CC[g.level];
+  const wrong = g.guesses.filter(x => x.dir !== 'hit').length;
+  const shown = Math.min(g.clues.length, c.start + wrong);
+  const play = g.status === 'playing';
+  const rule = `<p class="rule">Il numero è tra ${c.lo} e ${c.hi}, e hai ${c.att} tentativi. Ogni tentativo sbagliato ti dice se è più alto o più basso, e svela un indizio nuovo. Con tutti gli indizi il numero è uno solo.</p>`;
+  const clues = g.clues.slice(0, play ? shown : g.clues.length).map((t, i) => `<li class="${play && i === shown - 1 && wrong ? 'fresh' : ''}"><i>${i + 1}</i><span>${t}</span></li>`).join('')
+    + (play && shown < g.clues.length ? `<li class="next"><i>${shown + 1}</i><span>Al prossimo tentativo sbagliato.</span></li>` : '');
+  let lo = c.lo, hi = c.hi;
+  for (const x of g.guesses) { if (x.dir === 'up') lo = Math.max(lo, x.g + 1); if (x.dir === 'down') hi = Math.min(hi, x.g - 1) }
+  const gm = {}; g.guesses.forEach(x => gm[x.g] = x.dir);
+  const last = g.guesses.length ? g.guesses[g.guesses.length - 1].g : null;
+  let cells = '';
+  for (let x = c.lo; x <= c.hi; x++) {
+    const d = gm[x], row = x - (x - c.lo) % 10;
+    if (play && (row + 9 < lo || row > hi)) continue;
+    let cls = d === 'hit' ? 'win' : d || (x < lo || x > hi ? 'out' : g.crossed.includes(x) ? 'x' : '');
+    if (!play && d !== 'hit' && x === g.n) cls = 'win was';
+    const lab = d === 'up' ? `${x}, più alto` : d === 'down' ? `${x}, più basso` : String(x);
+    cells += `<button class="cell ${cls}" data-act="cell" data-x="${x}" aria-label="${lab}">${x}</button>`;
+  }
+  const left = c.att - g.guesses.length;
+  const lastLine = g.guesses.length ? `<span>${g.guesses.map(q => `<b>${q.g}</b>${q.dir === 'up' ? '↑' : q.dir === 'down' ? '↓' : ''}`).join(' · ')}</span>` : '<span>Ancora nessun tentativo.</span>';
+  const status = `<div class="status" aria-live="polite">${lastLine}<span>Tentativi: <b>${left}</b> su ${c.att}</span></div>`;
+  const pad = c.pad && play ? `<div class="range"><span>Tra</span><b>${lo}</b><span>e</span><b>${hi}</b></div>
+    <div class="typed" aria-live="polite">${(g.typed || '').padEnd(3, '·')}</div>
+    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => `<button class="key" data-act="digit" data-k="${k}">${k}</button>`).join('')}<button class="key" data-act="del" aria-label="Cancella">⌫</button><button class="key" data-act="digit" data-k="0">0</button><button class="key go" data-act="enter" ${(g.typed || '').length === 3 ? '' : 'disabled'}>Prova</button></div>` : '';
+  const acts = play && !c.pad ? `<div class="acts"><button class="ghost" data-act="mark" aria-pressed="${g.mark}">${g.mark ? 'Sto escludendo: tocca per tornare a provare' : 'Escludi numeri a mano'}</button></div>` : '';
+  let end = '';
+  if (!play) {
+    const won = g.status === 'won';
+    end = `<section class="end" aria-live="polite"><h2>${won ? 'Ecco il numero.' : 'Era ' + g.n + '.'}</h2>
+      <p>${won ? `Trovato in ${g.guesses.length} ${g.guesses.length === 1 ? 'tentativo' : 'tentativi'}, con ${shown} ${shown === 1 ? 'indizio' : 'indizi'}.` : 'Gli indizi, tutti insieme, portavano solo lì.'}</p>${cardHtml(g.n)}</section>`;
+  }
+  return rule + bar() + `<ol class="clues">${clues}</ol>${status}<p class="msg" aria-live="polite">${g.msg}</p>
+    ${c.pad ? pad : `<div class="board" role="group" aria-label="Tabella dei numeri">${cells}</div>`}${acts}${end}${stat(g)}`;
+}
+function render() {
+  const g = current();
+  document.getElementById('tabB').setAttribute('aria-selected', S.tab === 'B');
+  document.getElementById('tabC').setAttribute('aria-selected', S.tab === 'C');
+  app.innerHTML = g.kind === 'B' ? viewB(g) : viewC(g);
+  save();
+}
+
+/* ---------- actions ---------- */
+function actB(g, act, el) {
+  g.fresh = null;
+  if (act === 'tile') {
+    if (g.status !== 'playing') return;
+    const id = +el.dataset.id;
+    g.msg = '';
+    if (g.sel === null || !g.op) { g.sel = g.sel === id ? null : id; return }
+    if (g.sel === id) { g.sel = null; g.op = null; return }
+    const A = g.tiles.find(t => t.id === g.sel), B = g.tiles.find(t => t.id === id);
+    const res = apply(A.v, g.op, B.v);
+    if (!res) {
+      g.msg = g.op === '-' ? 'Farebbe zero: scegli un altro numero.' : `${Math.max(A.v, B.v)} ÷ ${Math.min(A.v, B.v)} non dà un numero intero.`;
+      g.op = null; return;
+    }
+    const before = g.tiles.map(t => ({...t}));
+    const at = g.tiles.indexOf(B);
+    const nt = {id: g.next++, v: res.r};
+    g.tiles.splice(at, 1, nt);
+    g.tiles = g.tiles.filter(t => t.id !== A.id);
+    g.steps.push({a: res.a, op: g.op, b: res.b, r: res.r, before});
+    g.fresh = nt.id; g.op = null; g.sel = nt.id;
+    if (res.r === g.target) { g.status = 'won'; g.sel = null; finish(g, true) }
+    else if (g.tiles.length === 1) g.msg = 'Resta un numero solo: annulla un passo o ricomincia.';
+  } else if (act === 'op') {
+    if (g.sel === null) { g.msg = 'Scegli prima un numero.'; return }
+    g.op = g.op === el.dataset.op ? null : el.dataset.op; g.msg = '';
+  } else if (act === 'undo') {
+    const s = g.steps.pop(); if (!s) return;
+    g.tiles = s.before; g.sel = null; g.op = null; g.msg = '';
+  } else if (act === 'reset') {
+    g.tiles = g.nums.map((v, i) => ({id: i, v})); g.steps = []; g.sel = null; g.op = null; g.msg = '';
+  } else if (act === 'hint') {
+    const vals = g.tiles.map(t => t.v);
+    const s = solve(vals, g.target, vals.length - 1, BC[g.level].ops);
+    if (!s || !s.length) g.msg = 'Da qui il bersaglio non si raggiunge: annulla un passo.';
+    else { g.hints++; g.msg = `Prova: ${s[0].a} ${SYM[s[0].op]} ${s[0].b} = ${s[0].r}`; g.sel = null; g.op = null }
+  } else if (act === 'give') {
+    g.status = 'gave'; g.sel = null; g.op = null; g.msg = ''; finish(g, false);
+  }
+}
+function actC(g, act, el) {
+  const c = CC[g.level];
+  if (act === 'mark') { g.mark = !g.mark; g.msg = ''; return }
+  if (g.status !== 'playing') return;
+  if (act === 'digit') { if ((g.typed || '').length < 3 && !(g.typed === '' && el.dataset.k === '0')) g.typed = (g.typed || '') + el.dataset.k; g.msg = ''; return }
+  if (act === 'del') { g.typed = (g.typed || '').slice(0, -1); g.msg = ''; return }
+  if (act !== 'cell' && act !== 'enter') return;
+  const x = act === 'enter' ? +g.typed : +el.dataset.x;
+  if (act === 'enter') { if (g.typed.length < 3) return; g.typed = '' }
+  if (g.guesses.some(q => q.g === x)) { g.msg = `${x} l'hai già provato.`; return }
+  if (g.mark) { g.crossed = g.crossed.includes(x) ? g.crossed.filter(y => y !== x) : g.crossed.concat(x); g.msg = ''; return }
+  let lo = c.lo, hi = c.hi;
+  for (const q of g.guesses) { if (q.dir === 'up') lo = Math.max(lo, q.g + 1); if (q.dir === 'down') hi = Math.min(hi, q.g - 1) }
+  if (x < lo) { g.msg = `Sai già che è più alto di ${lo - 1}.`; return }
+  if (x > hi) { g.msg = `Sai già che è più basso di ${hi + 1}.`; return }
+  g.msg = '';
+  const dir = x === g.n ? 'hit' : g.n > x ? 'up' : 'down';
+  g.guesses.push({g: x, dir});
+  if (dir === 'hit') { g.status = 'won'; finish(g, true) }
+  else if (g.guesses.length >= c.att) { g.status = 'lost'; finish(g, false) }
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act;
+  if (act === 'tab') S.tab = el.dataset.tab;
+  else if (act === 'level') S.level = el.dataset.level;
+  else if (act === 'mode') S.mode = el.dataset.mode;
+  else if (act === 'fresh') delete S.games[gameKey()];
+  else { const g = current(); (g.kind === 'B' ? actB : actC)(g, act, el) }
+  render();
+});
+
+/* ---------- start ---------- */
+function start(hot) {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(KEY)) } catch (e) {}
+  const base = hot && hot.games ? hot : saved;
+  if (base && base.games) S = {...S, ...base};
+  const t = today();
+  for (const k of Object.keys(S.games)) if (!k.startsWith(t) && !k.startsWith('libera')) delete S.games[k];
+  render();
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
