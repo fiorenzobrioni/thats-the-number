@@ -27,7 +27,7 @@ levels, free play, the archive and its calendar, Hard, the streak, the start pag
 §15, 19 Dec 2026). Its step 1, the domain, is built (the levels, free play, Hard, a free number
 left, the streak, the archive's month), and its step 2, the data (free games, practice replays, a
 month's results, Hard taken up, the settings' levels and Hard, on the same schema); PLANNING §15,
-19 Dec 2026. Step 3, the board, is next: the owner chooses the calendar there.
+19 Dec 2026. Step 3's board is drawn (a private page, not committed) and waits for the owner: the calendar, A or B, the accent, and Open 22, the small tiles of today's rows (PLANNING §15, 19 Dec 2026).
 **`VISION.md` and `PLANNING.md` are the
 source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
 in three scripts, Factors, Digits and Numerals; then Slide, the Lattice and the smaller games), the
