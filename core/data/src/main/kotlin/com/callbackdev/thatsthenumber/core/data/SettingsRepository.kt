@@ -4,11 +4,14 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
+import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Script
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.callbackdev.thatsthenumber.core.model.UserSettings
 import kotlinx.coroutines.CoroutineScope
@@ -24,9 +27,9 @@ import java.io.IOException
 import javax.inject.Inject
 
 /**
- * What the player chose (PLANNING.md §5), in the `settings` file: in Phase 1 the look, the phone's
- * light or dark, the dress and the typeface. What was never chosen reads as its default, and the
- * defaults are [UserSettings]'s own.
+ * What the player chose (PLANNING.md §5), in the `settings` file: the look, the phone's light or
+ * dark, the dress and the typeface; from Phase 2 free play's level, a script each, and Hard. What
+ * was never chosen reads as its default, and the defaults are [UserSettings]'s own.
  *
  * A setting is never a reason to stop: a name this version does not know reads as its default, and
  * so does a file that cannot be read.
@@ -42,11 +45,21 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
     private fun settingsOf(preferences: Preferences): UserSettings {
         val defaults = UserSettings()
         return UserSettings(
-            themeMode = preferences[THEME]?.let(Stored::themeMode) ?: defaults.themeMode,
-            palette = preferences[PALETTE]?.let(Stored::palette) ?: defaults.palette,
-            font = preferences[FONT]?.let(Stored::font) ?: defaults.font,
+            themeMode = preferences.text(THEME)?.let(Stored::themeMode) ?: defaults.themeMode,
+            palette = preferences.text(PALETTE)?.let(Stored::palette) ?: defaults.palette,
+            font = preferences.text(FONT)?.let(Stored::font) ?: defaults.font,
+            levels = Script.entries.associateWith { script ->
+                preferences.text(LEVELS.getValue(script))?.let(Stored::levelSetting) ?: defaults.level(script)
+            },
+            hard = preferences.asMap()[HARD] as? Boolean ?: defaults.hard,
         )
     }
+
+    /**
+     * A key's text, read by its value's type: a key holding a value of another kind (a later
+     * version's, a file mended by hand) is nothing chosen, not a cast that stops the app.
+     */
+    private fun Preferences.text(key: Preferences.Key<String>): String? = asMap()[key] as? String
 
     suspend fun setThemeMode(mode: ThemeMode) {
         store.edit { it[THEME] = Stored.of(mode) }
@@ -60,11 +73,23 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         store.edit { it[FONT] = Stored.of(font) }
     }
 
+    /** The level free play of [script] is played at from now on; the daily ignores it. */
+    suspend fun setLevel(script: Script, level: Level) {
+        store.edit { it[LEVELS.getValue(script)] = Stored.setting(level) }
+    }
+
+    /** Hard for every game not yet begun, in every script and mode (PLANNING.md §4.4). */
+    suspend fun setHard(hard: Boolean) {
+        store.edit { it[HARD] = hard }
+    }
+
     private companion object {
         // The keys are the file's format, read back after an update and from a backup: never renamed.
         val THEME = stringPreferencesKey("theme")
         val PALETTE = stringPreferencesKey("palette")
         val FONT = stringPreferencesKey("font")
+        val LEVELS = Script.entries.associateWith { stringPreferencesKey(Stored.levelKey(it)) }
+        val HARD = booleanPreferencesKey("hard")
     }
 }
 
