@@ -1,94 +1,123 @@
 package com.callbackdev.thatsthenumber.feature.home
 
+import com.callbackdev.thatsthenumber.core.data.SavedGame
 import com.callbackdev.thatsthenumber.core.domain.daily.ArchiveMonth
 import com.callbackdev.thatsthenumber.core.domain.daily.CountedGame
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
 import com.callbackdev.thatsthenumber.core.domain.daily.Streaks
-import com.callbackdev.thatsthenumber.core.model.GameSetup
+import com.callbackdev.thatsthenumber.core.domain.riddle.RiddleLevel
+import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.core.model.UserSettings
 import java.time.LocalDate
 import java.time.YearMonth
 
 /**
- * A script's game of one day, as a row draws it (PLANNING.md §7.12, §7.13): today's card, or a day
- * opened under the calendar.
+ * A game of one day at the player's level, as a row draws it (PLANNING.md §7.11, §7.12): today's
+ * card, or a day opened under the calendar.
  *
- * @property setup the day's number as the daily gives it: its script, its tiles, its attempts and,
- *   in Digits, its family. What the row says of it is what the game page says before a row.
- * @property used the rows played.
- * @property caughtUp begun on a later date than its own, from the archive.
- * @property today a row of today, whose game not yet played is "to play"; another day's is "not
- *   played".
+ * @property result how the level stands: the day's counted game at [level], not the best of the
+ *   three, which is the calendar's mark.
+ * @property moves the moves played: Target's steps, the Riddle's attempts.
+ * @property attempts the Riddle's attempts at [level]; none for Target, which counts its steps.
+ * @property helped a Target asked for help at least once.
+ * @property caughtUp played, and begun on a later date than its own, from the archive.
+ * @property today a row of today's card; a day opened is another day, or today seen from the calendar.
  */
 data class DayRowUi(
-    val setup: GameSetup,
+    val kind: GameKind,
+    val level: Level,
     val result: DayResult,
-    val used: Int,
-    val caughtUp: Boolean,
-    val today: Boolean,
+    val moves: Int = 0,
+    val attempts: Int = 0,
+    val helped: Boolean = false,
+    val caughtUp: Boolean = false,
+    val today: Boolean = false,
 ) {
-    val script: Script get() = setup.script
-
     /** What a touch does to the day's game, in words: play it, take it up, or see how it went. */
     val action: DayAction
         get() = when (result) {
             DayResult.NOT_PLAYED -> DayAction.PLAY
             DayResult.UNDER_WAY -> DayAction.TAKE_UP
-            DayResult.FOUND, DayResult.MISSED -> DayAction.SEE
+            DayResult.WON, DayResult.LOST -> DayAction.SEE
         }
+
+    companion object {
+        /**
+         * [kind]'s row of [date] at [level], from its counted [game] of that date at that level, if
+         * one was begun. A game opened with no move is still to play, as a Target given up with no
+         * step is lost.
+         */
+        fun of(kind: GameKind, level: Level, date: LocalDate, game: SavedGame?, today: Boolean): DayRowUi {
+            val state = game?.state
+            val result = when {
+                state == null -> DayResult.NOT_PLAYED
+                state.status == GameStatus.WON -> DayResult.WON
+                state.status == GameStatus.LOST -> DayResult.LOST
+                state.moves > 0 -> DayResult.UNDER_WAY
+                else -> DayResult.NOT_PLAYED
+            }
+            return DayRowUi(
+                kind = kind,
+                level = level,
+                result = result,
+                moves = state?.moves ?: 0,
+                attempts = if (kind == GameKind.RIDDLE) RiddleLevel.of(level).attempts else 0,
+                helped = ((state as? TargetState)?.helps ?: 0) > 0,
+                caughtUp = result != DayResult.NOT_PLAYED && game != null && game.startedOn.isAfter(date),
+                today = today,
+            )
+        }
+    }
 }
 
-/** What a day's row opens (PLANNING.md §7.13): a game to play, one to take up, one over to see. */
+/** What a day's row opens (PLANNING.md §7.12): a game to play, one to take up, one over to see. */
 enum class DayAction { PLAY, TAKE_UP, SEE }
 
-/**
- * Today's card (PLANNING.md §7.12): the day's number (#n), its three rows, and whether Hard holds
- * for one of them ([hard]: the setting is on and a number of today is not yet begun).
- */
-data class TodayUi(val date: LocalDate, val number: Int, val rows: List<DayRowUi>, val hard: Boolean) {
+/** Today's card (PLANNING.md §7.11): the day's number (#n) and its two rows, Target then the Riddle. */
+data class TodayUi(val date: LocalDate, val number: Int, val rows: List<DayRowUi>) {
     /**
-     * The thing to do today, the card's one button: the first script in the rows' order with a
-     * game under way, else the first still to play; none once the three are over.
+     * The thing to do today, the card's one button: the first game in the rows' order under way at
+     * the player's level, else the first still to play there; none once both are over.
      */
     val next: DayRowUi?
         get() = rows.firstOrNull { it.result == DayResult.UNDER_WAY }
             ?: rows.firstOrNull { it.result == DayResult.NOT_PLAYED }
 }
 
-/** A day opened under the calendar (PLANNING.md §7.13): its date, its number and its three rows. */
+/** A day opened under the calendar (PLANNING.md §7.12): its date, its number and its two rows. */
 data class OpenedDayUi(val date: LocalDate, val number: Int, val rows: List<DayRowUi>)
 
-/** A free game of a script under way, with a row played (PLANNING.md §4.14): its level and how far it went. */
-data class FreeUnderWayUi(val level: Level, val used: Int, val attempts: Int)
+/**
+ * A free game of a kind under way, with a move played (PLANNING.md §4.6, §7.11): its level and how
+ * far it went, Target's steps made or the Riddle's attempts used of [attempts].
+ */
+data class FreeUnderWayUi(val level: Level, val moves: Int, val attempts: Int = 0)
 
 /**
- * Free play (PLANNING.md §7.12): each script's level as it is set, the free games under way with a
- * row, the script shown first, and whether Hard holds for the next number ([hard]).
+ * Free play (PLANNING.md §7.11): each game's level as it is set, the free games under way with a
+ * move, and the game shown first.
  *
- * A free game begun and never tried is not shown as under way: "Play a number" draws it again, the
- * same number at the same level ([com.callbackdev.thatsthenumber.core.data.GameRepository.newFreeGame]).
+ * A free game begun and never played is not shown as under way: "Play" draws it again, the same
+ * puzzle at the level chosen ([com.callbackdev.thatsthenumber.core.data.GameRepository.newFreeGame]).
  */
-data class FreeUi(
-    val levels: Map<Script, Level>,
-    val underWay: Map<Script, FreeUnderWayUi>,
-    val first: Script,
-    val hard: Boolean,
-) {
-    fun level(script: Script): Level = levels[script] ?: Level.INTERMEDIATE
+data class FreeUi(val levels: Map<GameKind, Level>, val underWay: Map<GameKind, FreeUnderWayUi>, val first: GameKind) {
+    fun level(kind: GameKind): Level = levels[kind] ?: Level.INTERMEDIATE
 }
 
 /**
- * The start page, from what is kept and the settings (PLANNING.md §7.12, §7.13): drawn from this one
+ * The start page, from what is kept and the settings (PLANNING.md §7.11, §7.12): drawn from this one
  * state, so a test draws any moment of it without a database.
  *
  * @property date today, as the phone says it.
  * @property today today's card; null on a date before the first daily, which has none.
- * @property streaks each script's streak (§4.8), Factors, Digits and Numerals in this order.
+ * @property streaks each game's streak (§4.8), Target then the Riddle.
+ * @property keepGoing a streak runs, and its game is not won today yet: the foot says to keep it going.
  * @property month the calendar's month.
  * @property opened the day opened under the month, if one is.
  */
@@ -96,76 +125,88 @@ data class HomeUiState(
     val date: LocalDate,
     val today: TodayUi?,
     val streaks: List<Int>,
+    val keepGoing: Boolean,
     val month: ArchiveMonth,
     val opened: OpenedDayUi?,
     val free: FreeUi,
-    val hard: Boolean,
 ) {
     /** Whether a streak runs. */
     val streakRunning: Boolean get() = streaks.any { it > 0 }
 
-    /** A streak runs and today's number of its script is not found yet: the foot says to keep it going. */
-    val keepGoing: Boolean
-        get() = Script.entries.indices.any { i ->
-            streaks[i] > 0 && today?.rows?.getOrNull(i)?.result != DayResult.FOUND
-        }
-
     companion object {
         /**
-         * The page on [date]: [counted] is every script's counted games from the first daily to
-         * [date] (the calendar's months and the streaks are read from it); [month] the month turned
-         * to, today's when null; [opened] the day opened, kept only when it is a playable day of the
-         * month shown; [freeUnderWay] the free games under way by their script.
+         * The page on [date].
+         *
+         * @param counted both games' counted games, at every level, from the first daily to [date]:
+         *   the calendar's months and the streaks are read from them.
+         * @param todays the counted games of [date] that were begun, which today's rows draw.
+         * @param freeUnderWay the free game under way of each kind.
+         * @param latestFree the kind of the free game begun last.
+         * @param month the month turned to; today's when null.
+         * @param opened the day opened, kept only when it is a playable day of the month shown, and
+         *   [openedGames] its counted games that were begun.
          */
         fun of(
             date: LocalDate,
             counted: Collection<CountedGame>,
+            todays: Collection<SavedGame>,
             settings: UserSettings,
-            freeUnderWay: Map<Script, GameState> = emptyMap(),
-            latestFree: Script? = null,
+            freeUnderWay: Map<GameKind, GameState> = emptyMap(),
+            latestFree: GameKind? = null,
             month: YearMonth? = null,
             opened: LocalDate? = null,
+            openedGames: Collection<SavedGame> = emptyList(),
         ): HomeUiState {
-            val byDay = counted.associateBy { it.script to it.date }
-            fun rowsOf(day: LocalDate): List<DayRowUi> = Dailies.on(day).map { setup ->
-                val game = byDay[setup.script to day]
-                DayRowUi(
-                    setup = setup,
-                    result = game?.result ?: DayResult.NOT_PLAYED,
-                    used = game?.attemptsUsed ?: 0,
-                    caughtUp = game?.caughtUp ?: false,
-                    today = day == date,
-                )
-            }
-            val today = if (Dailies.has(date)) {
-                val rows = rowsOf(date)
-                TodayUi(
-                    date = date,
-                    number = Dailies.number(date),
-                    rows = rows,
-                    hard = settings.hard && rows.any { it.result == DayResult.NOT_PLAYED },
-                )
-            } else {
-                null
-            }
+            fun rowsOf(day: LocalDate, games: Collection<SavedGame>, today: Boolean): List<DayRowUi> =
+                GameKind.entries.map { kind ->
+                    val level = settings.level(kind)
+                    val game = games.firstOrNull {
+                        val setup = it.state.setup
+                        setup.kind == kind && setup.level == level && setup.mode == GameMode.DAILY &&
+                            setup.date == day && it.practice == 0
+                    }
+                    DayRowUi.of(kind, level, day, game, today)
+                }
             val shown = ArchiveMonth.of(month ?: ArchiveMonth.last(date), counted, date)
             val openedDay = opened?.let { day -> shown.days.firstOrNull { it.date == day && it.playable } }
+            val streaks = GameKind.entries.map { Streaks.current(it, counted, date) }
+            val wonToday = GameKind.entries.map { kind ->
+                counted.any { it.kind == kind && it.date == date && it.counts }
+            }
             val underWay = freeUnderWay
-                .filterValues { it.status == GameStatus.PLAYING && it.rows.isNotEmpty() }
-                .mapValues { (_, game) -> FreeUnderWayUi(game.setup.level, game.attemptsUsed, game.setup.attempts) }
+                .filterValues { it.status == GameStatus.PLAYING && it.moves > 0 }
+                .mapValues { (kind, game) ->
+                    val level = game.setup.level
+                    FreeUnderWayUi(
+                        level,
+                        game.moves,
+                        if (kind ==
+                            GameKind.RIDDLE
+                        ) {
+                            RiddleLevel.of(level).attempts
+                        } else {
+                            0
+                        },
+                    )
+                }
             return HomeUiState(
                 date = date,
-                today = today,
-                streaks = Script.entries.map { Streaks.current(it, counted, date) },
+                today = if (Dailies.has(date)) {
+                    TodayUi(date, Dailies.number(date), rowsOf(date, todays, today = true))
+                } else {
+                    null
+                },
+                streaks = streaks,
+                keepGoing = streaks.indices.any { streaks[it] > 0 && !wonToday[it] },
                 month = shown,
-                opened = openedDay?.let { OpenedDayUi(it.date, checkNotNull(it.number), rowsOf(it.date)) },
+                opened = openedDay?.let {
+                    OpenedDayUi(it.date, checkNotNull(it.number), rowsOf(it.date, openedGames, today = false))
+                },
                 free = FreeUi(
                     levels = settings.levels,
                     underWay = underWay,
-                    first = Script.entries.firstOrNull { it in underWay } ?: latestFree ?: Script.FACTORS,
-                    hard = settings.hard,
+                    first = GameKind.entries.firstOrNull { it in underWay } ?: latestFree ?: GameKind.TARGET,
                 ),
-                hard = settings.hard,
             )
         }
     }

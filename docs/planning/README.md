@@ -1,0 +1,92 @@
+# PLANNING's archive
+
+The closed periods of That's The Number's plan, one per file, **frozen**: they are not edited. The living
+plan (the architecture, the phases still open, what is open, the log of the current period) is
+[`PLANNING.md`](../../PLANNING.md), which also says how to archive. A decision that changes one of
+these is written there, naming the one it changes.
+
+This index is written by `tools/planning_index.py`: it is not edited by hand. Every section
+(`##`) and subsection (`###`) heading of the archive with its line, and every dated entry of a log
+kept as a list, to look up a reference by name or by date and read from the right place. The log
+of the current period is not here: it is in `PLANNING.md`, short, and searched there.
+
+
+## [01-2026-12-18-to-19.md](01-2026-12-18-to-19.md): PLANNING's log, 18 to 19 December 2026: the three scripts, Phases 0 to 2
+
+- L5: 4. The game engines, as they stood (the three scripts)
+  - L9: 4.1 A script
+  - L29: 4.2 The feedback
+  - L35: 4.3 A game
+  - L44: 4.4 The Hard option (Phase 2)
+  - L54: 4.5 Hints (Phase 3)
+  - L58: 4.6 The daily
+  - L77: 4.7 The number's facts
+  - L81: 4.8 Streaks, statistics and milestones
+  - L91: 4.9 First measures (18 Dec 2026, `tools/measure/daily_attempts.py`)
+  - L148: 4.10 Slide (Phase 5)
+  - L157: 4.11 The Lattice (Phase 6; the owner, §15, 18 Dec 2026, Open 2)
+  - L176: 4.12 Edge cases (all need unit tests)
+  - L191: 4.13 The levels (Phase 2; VISION §9, made exact by Open 17 and 18, taken by the owner, §15, 19 Dec 2026, «Phase 2's open questions answered»)
+  - L207: 4.14 Free play (Phase 2; Open 20, taken by the owner, §15, 19 Dec 2026, «Phase 2's open questions answered»)
+  - L215: 4.15 The archive, the calendar and practice (Phase 2)
+- L225: 5. Data model, as it stood
+  - L227: `:core:model` (pure)
+  - L231: Room (`ThatsTheNumberDatabase`, file `thatsthenumber.db`, the name the backup's allowlist already carries; version 1 with Phase 1)
+  - L248: DataStore (Preferences), file `settings` (already in the allowlist)
+  - L252: Backup
+- L256: 6. The numbers, as they stood
+  - L258: 6.1 The daily's pools
+  - L276: 6.2 The families of Digits
+  - L280: 6.3 The orders
+  - L284: 6.4 The notes
+  - L288: 6.5 The grids and the problems
+  - L292: 6.6 The levels' pools and free orders (Phase 2, Open 17)
+- L310: 7. The look and feel of the game, as it stood
+  - L312: 7.1 The family's language, and where a game departs
+  - L316: 7.2 The feedback: colour and shape together (the owner's choice, §15, 18 Dec 2026)
+  - L340: 7.3 The game page (Phase 1)
+  - L353: 7.4 The end card, in its first form (Phase 1)
+  - L357: 7.5 Motion
+  - L371: 7.6 Haptics and sound
+  - L375: 7.7 Accessibility
+  - L383: 7.8 The words
+  - L421: 7.9 The provisional start page (Phase 1; taken away by Phase 2's step 5, §7.12)
+  - L425: 7.10 The mark and the app's colour (the owner's choice, §15, 19 Dec 2026)
+  - L435: 7.11 Later phases
+  - L440: 7.12 The start page (Phase 2)
+  - L457: 7.13 The calendar (Phase 2; A, three marks a day, the owner's choice on step 3's board, §15, 19 Dec 2026)
+  - L465: 7.14 The game page's new modes (Phase 2)
+  - L479: 7.15 Phase 2's words
+  - L514: 7.16 The accent: the viola inside the app (Open 16, taken by the owner, §15, 19 Dec 2026, «Phase 2's open questions answered»; tones measured 19 Dec 2026, `tools/measure/accent.py`; seen and kept by the owner on step 3's board, §15, 19 Dec 2026)
+- L525: 11. Delivery phases: the phases this period closed
+  - L549: Phase 0 — Foundations (0.1.0)
+  - L554: Phase 1 — A daily played (1.0.0)
+  - L570: Phase 2 — Start, the archive and free play (1.10.0)
+- L588: 15. Decisions log
+  - L590: Open: the questions this period closed
+  - L611: Log since 18 Dec 2026
+  - L613: 18 Dec 2026 — The proposal, the owner's approval and this plan (owner: "Approvo tutto quello che hai scritto. Ho solo queste due domande da farti prima che tu scriva il piano")
+  - L624: 18 Dec 2026 — Everything in 1.0 (owner: "Ti do la conferma per i due punti aperti. Vorrei però che il piano preveda tutto nella versione 1.0. Aumentiamo la versione di fase in fase fino ad arrivare ad 1.0 (0.10, 0.20, ecc.). Sei d'accordo?")
+  - L634: 18 Dec 2026 — The versions from 1.0 (owner: "Le tue proposte mi vanno bene ma ho cambiato idea sulle versioni. Dalla tabella che mi hai dato partirei con 1.0 al posto di 0.10 e poi lasciamo gli incrementi 1.10, 1.20, ecc. Così release.yml rimane così com'è senza nessuna modifica e rimane uguale all'app gemella.")
+  - L643: 18 Dec 2026 — Phase 1 in detail, and a phase planned before it is built (owner, asked whether the plan was enough for a phase to start in a new session, and told it was not: "Ok a tutto con le tue proposte.")
+  - L654: 18 Dec 2026 — The cap confirmed (owner: "Confermo il tetto")
+  - L659: 18 Dec 2026 — Phase 1, step 1: the engine (owner: "Costruisci il passo 1 della Fase 1. Implementazioni da app premium da playstore.")
+  - L674: 18 Dec 2026 — Phase 1, step 2: the board (owner: "Procedi con il passo successivo."; and, the board seen: "Accetto le tue raccomandazioni")
+  - L685: 18 Dec 2026 — Phase 1, step 3: the data (owner: "Ho mergiato le due PR, procedi con il passo 3")
+  - L700: 18 Dec 2026 — Phase 1, step 4: the page (owner: "Ho mergiato la PR, procedi con il passo 4")
+  - L719: 18 Dec 2026 — Phase 1, step 5: the hand, and version 1.0.0 (owner: "Chiudi la fase su questo ramo con il punto 5 e poi pusha e apri la PR")
+  - L738: 19 Dec 2026 — Phase 1 closed in the code: the hand's seven tests, and a tile that did not slide (owner: "A parte i test a carico mio sul telefono, sistema tutti gli altri punti per chiudere la fase 1.")
+  - L749: 19 Dec 2026 — Open 4 closed: the name and the marks, looked at by the owner (owner: "Riguardo il nome dell'app ho verificato che in store android non esiste e neanche in generale come nome di un gioco (ho trovato simili ma non uguali in quest'ultimo caso). Non ho trovato marchi registrati con questo nome. Sui marchi confermo le tue verifiche.")
+  - L755: 19 Dec 2026 — The mark and the app's colour: the product, on the viola (owner: "B su viola va benissimo.")
+  - L771: 19 Dec 2026 — The README and the repository's card, as the twin's (owner: "imposta la descrizione e i topics del repo"; "nello stesso stile di That's the word aggiorna il readme.md allo stato attuale dell'app")
+  - L783: 19 Dec 2026 — Phase 2 planned (owner: "Pianifica la Fase 2")
+  - L794: 19 Dec 2026 — Phase 2's open questions answered (owner: "Accetto le tue proposte")
+  - L802: 19 Dec 2026 — Phase 2, step 1: the domain (owner: "Costruisci il passo 1 della Fase 2")
+  - L815: 19 Dec 2026 — Phase 2, step 2: the data (owner: "Procedi con il passo 2")
+  - L827: 19 Dec 2026 — Phase 2, step 3: the board drawn (owner: "Costruisci il passo 3 della Fase 2")
+  - L835: 19 Dec 2026 — Phase 2, step 3: the board (owner, the board seen: "A, si, si")
+  - L843: 19 Dec 2026 — Phase 2, step 4: the game page (owner: "Procedi con il passo 4")
+  - L852: 19 Dec 2026 — Open 23 closed (owner: "Tengo la regola")
+  - L859: 19 Dec 2026 — Phase 2, step 5: the start page, and version 1.10.0 (owner: "Procedi con il passo 5")
+  - L873: 19 Dec 2026 — The daily changes: Target and Riddle (owner: "So provando il gioco ma vedo che è troppo difficile e non appassiona. Indovinare un numero non è entusiasmante. Inoltre sono numeri difficili e complessi da calcolare. Non sempre c'è un obiettivo, e quando c'è è complesso: es. Un multiplo di 13 in 4 numeri. Penso dobbiamo rivedere le regole del gioco. Gli obiettivi devono essere precisi ei livelli più semplici, altrimenti ci si annoia subito ed è anche un po' frustrante."; then, the prototype tried: "Ho provato un po' le tue proposte e sono ottime. 1. Tutti e due i giochi mi fanno venire voglia di giocare. 2. I livelli di Bersagli mi sembrano giusti. Quelli di Indovinello un po semplici. 3. Delle tre scrittura non mi manca niente, possono restare fuori dal gioco.")
+  - L884: 19 Dec 2026 — Open 24 to 31 closed, and the later games kept (owner: "Ok a tutte le tue proposte. In planning attuale sono previsti anche giochi tipo 1024, sudoku o altro? Se si quelli li vorrei tenere ma dammi la tua opinione.")

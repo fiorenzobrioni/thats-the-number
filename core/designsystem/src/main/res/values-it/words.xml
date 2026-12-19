@@ -1,23 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="script_factors">Fattori</string>
-    <string name="script_digits">Cifre</string>
-    <string name="script_numerals">Romani</string>
+    <string name="game_target">Bersaglio</string>
+    <string name="game_riddle">Indovinello</string>
 
     <string name="level_base">Base</string>
     <string name="level_intermediate">Intermedio</string>
     <string name="level_advanced">Avanzato</string>
 
-    <string name="hidden_factors_base">Quattro primi.</string>
-    <string name="hidden_factors">Cinque primi. Un numero sotto %1$s.</string>
-    <string name="hidden_factors_advanced">Sei primi. Un numero sotto %1$s.</string>
-    <plurals name="hidden_numerals">
-        <item quantity="one">Un numero romano di %d lettera</item>
-        <item quantity="many">Un numero romano di %d lettere</item>
-        <item quantity="other">Un numero romano di %d lettere</item>
+    <!-- Each level's line, by game (PLANNING.md §4.2, §4.3, §7.9): where a level is chosen. -->
+    <string name="level_line_target_base">Quattro numeri, + − ×, un bersaglio fino a 60.</string>
+    <string name="level_line_target_intermediate">Cinque numeri, le quattro operazioni, un bersaglio fino a 200.</string>
+    <string name="level_line_target_advanced">Sei numeri, un bersaglio fino a 999.</string>
+    <string name="level_line_riddle_base">Un numero da 1 a 100, in 6 tentativi.</string>
+    <string name="level_line_riddle_intermediate">Da 1 a 200, in 5 tentativi.</string>
+    <string name="level_line_riddle_advanced">Da 100 a 999, in 5 tentativi, da scrivere.</string>
+
+    <string name="clue_even">È pari.</string>
+    <string name="clue_odd">È dispari.</string>
+    <string name="clue_multiple">È un multiplo di %d.</string>
+    <string name="clue_not_multiple">Non è un multiplo di %d.</string>
+    <plurals name="clue_digits">
+        <item quantity="one">Ha una cifra sola.</item>
+        <item quantity="many">Ha %d cifre.</item>
+        <item quantity="other">Ha %d cifre.</item>
     </plurals>
-    <string name="hidden_multiple">Un multiplo di %1$d</string>
-    <string name="hidden_triangular">Un numero triangolare</string>
-    <string name="hidden_square">Un quadrato</string>
-    <string name="hidden_prime">Un numero primo</string>
+    <string name="clue_last">Finisce con %d.</string>
+    <string name="clue_tens">La cifra delle decine è %d.</string>
+    <string name="clue_hundreds">La cifra delle centinaia è %d.</string>
+    <string name="clue_sum">La somma delle sue cifre fa %d.</string>
+    <string name="clue_below">È minore di %s.</string>
+    <string name="clue_above">È maggiore di %s.</string>
+    <string name="clue_prime">È un numero primo: si divide solo per 1 e per sé stesso.</string>
+    <string name="clue_not_prime">Non è un numero primo.</string>
+    <string name="clue_square">È un quadrato: un numero per sé stesso.</string>
+    <string name="clue_cube">È un cubo: un numero per sé stesso, tre volte.</string>
+    <plurals name="clue_divisors">
+        <item quantity="one">Ha un divisore solo.</item>
+        <item quantity="many">Ha %d divisori.</item>
+        <item quantity="other">Ha %d divisori.</item>
+    </plurals>
+    <string name="clue_triangular">È triangolare: 1 + 2 + 3 + … fino a un certo numero.</string>
+    <string name="clue_palindrome">Si legge uguale nei due versi.</string>
+    <string name="clue_distinct">Ha le cifre tutte diverse.</string>
+    <string name="clue_repeated">Ha almeno due cifre uguali.</string>
 </resources>

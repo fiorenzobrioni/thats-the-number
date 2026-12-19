@@ -1,12 +1,14 @@
 package com.callbackdev.thatsthenumber.core.data
 
+import com.callbackdev.thatsthenumber.core.domain.riddle.Clues
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
-import com.callbackdev.thatsthenumber.core.model.Family
+import com.callbackdev.thatsthenumber.core.model.Clue
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 
 /**
@@ -16,13 +18,9 @@ import com.callbackdev.thatsthenumber.core.model.ThemeMode
  * a new value takes a new name, and a name once given is never given to another.
  */
 internal object Stored {
-    /** A row that is an attempt; a hint's kinds come with Phase 3. */
-    const val ATTEMPT = "attempt"
-
-    fun of(script: Script): String = when (script) {
-        Script.FACTORS -> "factors"
-        Script.DIGITS -> "digits"
-        Script.NUMERALS -> "numerals"
+    fun of(kind: GameKind): String = when (kind) {
+        GameKind.TARGET -> "target"
+        GameKind.RIDDLE -> "riddle"
     }
 
     fun of(mode: GameMode): String = when (mode) {
@@ -30,25 +28,22 @@ internal object Stored {
         GameMode.FREE -> "free"
     }
 
-    /**
-     * A game's level, as the database keeps it (PLANNING.md §5): a number written out, never the
-     * enum's place. A daily keeps none, and is read as the intermediate level.
-     */
+    /** A game's level, as the database keeps it (PLANNING.md §5): a number written out, never the enum's place. */
     fun of(level: Level): Int = when (level) {
         Level.BASE -> 1
         Level.INTERMEDIATE -> 2
         Level.ADVANCED -> 3
     }
 
-    /** A level as the settings file keeps it, one a script (PLANNING.md §5). */
+    /** A level as the settings file keeps it, one a game (PLANNING.md §5). */
     fun setting(level: Level): String = when (level) {
         Level.BASE -> "base"
         Level.INTERMEDIATE -> "intermediate"
         Level.ADVANCED -> "advanced"
     }
 
-    /** The settings file's key for [script]'s level in free play. */
-    fun levelKey(script: Script): String = "level_${of(script)}"
+    /** The settings file's key for the player's level at [kind]. */
+    fun levelKey(kind: GameKind): String = "level_${of(kind)}"
 
     fun of(status: GameStatus): String = when (status) {
         GameStatus.PLAYING -> "playing"
@@ -56,14 +51,11 @@ internal object Stored {
         GameStatus.LOST -> "lost"
     }
 
-    fun of(family: Family): String = when (family) {
-        Family.MULTIPLES_OF_9 -> "multiples_of_9"
-        Family.MULTIPLES_OF_11 -> "multiples_of_11"
-        Family.MULTIPLES_OF_7 -> "multiples_of_7"
-        Family.TRIANGULAR -> "triangular"
-        Family.SQUARES -> "squares"
-        Family.MULTIPLES_OF_13 -> "multiples_of_13"
-        Family.PRIMES -> "primes"
+    fun of(operation: Operation): String = when (operation) {
+        Operation.PLUS -> "+"
+        Operation.MINUS -> "-"
+        Operation.TIMES -> "*"
+        Operation.DIVIDED -> "/"
     }
 
     fun of(mode: ThemeMode): String = when (mode) {
@@ -83,7 +75,7 @@ internal object Stored {
         AppFont.SYSTEM -> "system"
     }
 
-    fun script(name: String): Script = Script.entries.firstOrNull { of(it) == name } ?: unknown("script", name)
+    fun kind(name: String): GameKind = GameKind.entries.firstOrNull { of(it) == name } ?: unknown("kind", name)
 
     fun mode(name: String): GameMode = GameMode.entries.firstOrNull { of(it) == name } ?: unknown("mode", name)
 
@@ -91,7 +83,8 @@ internal object Stored {
 
     fun level(number: Int): Level = Level.entries.firstOrNull { of(it) == number } ?: unknown("level", "$number")
 
-    fun family(name: String): Family = Family.entries.firstOrNull { of(it) == name } ?: unknown("family", name)
+    fun operation(sign: String): Operation =
+        Operation.entries.firstOrNull { of(it) == sign } ?: unknown("operation", sign)
 
     /** A setting read back: null when the file holds a name this version does not know. */
     fun themeMode(name: String): ThemeMode? = ThemeMode.entries.firstOrNull { of(it) == name }
@@ -102,11 +95,18 @@ internal object Stored {
 
     fun levelSetting(name: String): Level? = Level.entries.firstOrNull { setting(it) == name }
 
-    /** A row as it is kept: its tiles as numbers, a space between. */
-    fun tiles(row: List<Int>): String = row.joinToString(" ")
+    /** Target's numbers as they are kept: in the order shown, a space between. */
+    fun numbers(numbers: List<Int>): String = numbers.joinToString(" ")
 
-    fun row(tiles: String): List<Int> = tiles.split(' ').map { tile ->
-        tile.toIntOrNull() ?: error("a row was stored as «$tiles»")
+    fun numbers(text: String): List<Int> = text.split(' ').map { number ->
+        number.toIntOrNull() ?: unknown("list of numbers", text)
+    }
+
+    /** A riddle's clues as they are kept: their ids (PLANNING.md §4.3), in the order given, a space between. */
+    fun clues(clues: List<Clue>): String = clues.joinToString(" ") { Clues.id(it) }
+
+    fun clues(text: String): List<Clue> = text.split(' ').map { id ->
+        runCatching { Clues.parse(id) }.getOrNull() ?: unknown("clue", id)
     }
 
     // A game's own words are never guessed at: a database this version cannot read says so.

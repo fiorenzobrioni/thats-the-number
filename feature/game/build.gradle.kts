@@ -1,6 +1,5 @@
-// The game (PLANNING.md §2, §7.3, §7.4, §7.14): a game's page in its three scripts at their levels,
-// with the grid, the keyboards and their marks, the refusals' line, Hard, a free number left, and the
-// end card with what comes next.
+// The games' pages (PLANNING.md §2, §7.3 to §7.8): Target's, with its table, its operations, its
+// line, its actions and its end card; Riddle's joins it with Phase 1's step 5.
 plugins {
     alias(libs.plugins.thatsthenumber.android.feature)
 }

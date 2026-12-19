@@ -1,37 +1,52 @@
 package com.callbackdev.thatsthenumber.core.designsystem.words
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalResources
 import com.callbackdev.thatsthenumber.core.designsystem.R
-import com.callbackdev.thatsthenumber.core.model.Family
+import com.callbackdev.thatsthenumber.core.model.Clue
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Script
 import java.text.NumberFormat
 
 /*
- * The words two pages say (PLANNING.md §7.15): the games' names, the levels' names, and what is
- * hidden. They live here, in the one module every page reads, so the game page and the start page
- * never say the same thing in two ways.
+ * The words two pages say (PLANNING.md §7.9): the games' names, the levels' names and lines, and
+ * the clues' sentences. They live here, in the one module every page reads, so the game pages and
+ * the start page never say the same thing in two ways.
  */
 
-/** A game's name (PLANNING.md §7.8), for every page that names it. */
+/** A game's name (PLANNING.md §7.9), each written in its language: Target, Bersaglio, Diana. */
 @StringRes
-fun scriptName(script: Script): Int = when (script) {
-    Script.FACTORS -> R.string.script_factors
-    Script.DIGITS -> R.string.script_digits
-    Script.NUMERALS -> R.string.script_numerals
+fun gameName(kind: GameKind): Int = when (kind) {
+    GameKind.TARGET -> R.string.game_target
+    GameKind.RIDDLE -> R.string.game_riddle
 }
 
-/** A level's name (PLANNING.md §4.13): Base, Intermediate, Advanced. */
+/** A level's name (PLANNING.md §7.9): Base, Intermediate, Advanced. */
 @StringRes
 fun levelName(level: Level): Int = when (level) {
     Level.BASE -> R.string.level_base
     Level.INTERMEDIATE -> R.string.level_intermediate
     Level.ADVANCED -> R.string.level_advanced
+}
+
+/** A level's line, by game (PLANNING.md §7.9): "Five numbers, the four operations, a target up to 200." */
+@StringRes
+fun levelLine(kind: GameKind, level: Level): Int = when (kind) {
+    GameKind.TARGET -> when (level) {
+        Level.BASE -> R.string.level_line_target_base
+        Level.INTERMEDIATE -> R.string.level_line_target_intermediate
+        Level.ADVANCED -> R.string.level_line_target_advanced
+    }
+
+    GameKind.RIDDLE -> when (level) {
+        Level.BASE -> R.string.level_line_riddle_base
+        Level.INTERMEDIATE -> R.string.level_line_riddle_intermediate
+        Level.ADVANCED -> R.string.level_line_riddle_advanced
+    }
 }
 
 /** A whole number as the interface's language writes it: 20,230 in English, 20.230 in Italian. */
@@ -41,38 +56,33 @@ fun numberFormat(): NumberFormat {
     return remember(locale) { NumberFormat.getIntegerInstance(locale) }
 }
 
+/** A clue's sentence (PLANNING.md §7.9), in the interface's language: "It is a multiple of 4." */
+@Composable
+fun clueText(clue: Clue): String = clueSentence(LocalResources.current, clue, numberFormat())
+
 /**
- * What a number of Factors hides at [level] (PLANNING.md §7.14): the count of primes, and the bound
- * its number stays [below] where the level has one (the base level's largest is 14 641, and says none).
+ * A clue's sentence from [resources], one string a kind; a bound is written by [numbers], with
+ * the language's separators. Apart from the composable so a test reads it in every language.
  */
-@Composable
-fun factorsHidden(level: Level, below: Long?): String {
-    if (level == Level.BASE || below == null) return stringResource(R.string.hidden_factors_base)
-    val bound = numberFormat().format(below)
-    return when (level) {
-        Level.ADVANCED -> stringResource(R.string.hidden_factors_advanced, bound)
-        Level.BASE, Level.INTERMEDIATE -> stringResource(R.string.hidden_factors, bound)
-    }
-}
-
-/** What a numeral hides: how many letters it has. */
-@Composable
-fun numeralHidden(letters: Int): String = pluralStringResource(R.plurals.hidden_numerals, letters, letters)
-
-/** A family of Digits, as the sentence of what is hidden: "A multiple of 11", "A square". */
-@Composable
-fun familySentence(family: Family): String = when (family) {
-    Family.TRIANGULAR -> stringResource(R.string.hidden_triangular)
-
-    Family.SQUARES -> stringResource(R.string.hidden_square)
-
-    Family.PRIMES -> stringResource(R.string.hidden_prime)
-
-    Family.MULTIPLES_OF_9, Family.MULTIPLES_OF_11, Family.MULTIPLES_OF_7, Family.MULTIPLES_OF_13 ->
-        stringResource(
-            R.string.hidden_multiple,
-            checkNotNull(family.multipleOf) {
-                "$family is not a family of multiples"
-            },
-        )
+fun clueSentence(resources: Resources, clue: Clue, numbers: NumberFormat): String = when (clue) {
+    Clue.Even -> resources.getString(R.string.clue_even)
+    Clue.Odd -> resources.getString(R.string.clue_odd)
+    is Clue.MultipleOf -> resources.getString(R.string.clue_multiple, clue.k)
+    is Clue.NotMultipleOf -> resources.getString(R.string.clue_not_multiple, clue.k)
+    is Clue.DigitCount -> resources.getQuantityString(R.plurals.clue_digits, clue.count, clue.count)
+    is Clue.LastDigit -> resources.getString(R.string.clue_last, clue.digit)
+    is Clue.TensDigit -> resources.getString(R.string.clue_tens, clue.digit)
+    is Clue.HundredsDigit -> resources.getString(R.string.clue_hundreds, clue.digit)
+    is Clue.DigitSum -> resources.getString(R.string.clue_sum, clue.sum)
+    is Clue.Below -> resources.getString(R.string.clue_below, numbers.format(clue.bound))
+    is Clue.Above -> resources.getString(R.string.clue_above, numbers.format(clue.bound))
+    Clue.Prime -> resources.getString(R.string.clue_prime)
+    Clue.NotPrime -> resources.getString(R.string.clue_not_prime)
+    Clue.Square -> resources.getString(R.string.clue_square)
+    Clue.Cube -> resources.getString(R.string.clue_cube)
+    is Clue.DivisorCount -> resources.getQuantityString(R.plurals.clue_divisors, clue.count, clue.count)
+    Clue.Triangular -> resources.getString(R.string.clue_triangular)
+    Clue.Palindrome -> resources.getString(R.string.clue_palindrome)
+    Clue.DistinctDigits -> resources.getString(R.string.clue_distinct)
+    Clue.RepeatedDigit -> resources.getString(R.string.clue_repeated)
 }

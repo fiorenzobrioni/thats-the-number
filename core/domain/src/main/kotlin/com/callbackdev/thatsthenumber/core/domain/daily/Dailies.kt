@@ -1,28 +1,49 @@
 package com.callbackdev.thatsthenumber.core.domain.daily
 
-import com.callbackdev.thatsthenumber.core.domain.script.NumberScript
-import com.callbackdev.thatsthenumber.core.model.Family
+import com.callbackdev.thatsthenumber.core.domain.riddle.RiddleGenerator
+import com.callbackdev.thatsthenumber.core.domain.riddle.RiddleLevel
+import com.callbackdev.thatsthenumber.core.domain.target.TargetGenerator
+import com.callbackdev.thatsthenumber.core.domain.target.TargetLevel
+import com.callbackdev.thatsthenumber.core.domain.target.TargetPool
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameSetup
-import com.callbackdev.thatsthenumber.core.model.Script
-import java.time.DayOfWeek
+import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Puzzle
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 /**
- * Today's number (VISION §8, PLANNING.md §4.6): one hidden number a day for each script, the same
- * for everyone, from the date alone. No server, no file: a date's place in each pool's order.
+ * The puzzle of a kind at a level, for a day or a free game (PLANNING.md §4.5, §4.6, §6): Target's
+ * base level from its frozen pool's order, everything else from its generator with its seed.
+ */
+object Puzzles {
+    /** The puzzle of [kind] at [level] in [mode] whose day (a daily) or count (a free game) is [index]. */
+    fun of(kind: GameKind, level: Level, mode: GameMode, index: Long): Puzzle {
+        val seed = Seeds.puzzle(kind, mode, level, index)
+        return when (kind) {
+            GameKind.TARGET ->
+                if (level == Level.BASE) {
+                    TargetPool.at(mode, index)
+                } else {
+                    TargetGenerator.make(TargetLevel.of(level), seed).puzzle
+                }
+
+            GameKind.RIDDLE -> RiddleGenerator.make(RiddleLevel.of(level), seed).puzzle
+        }
+    }
+}
+
+/**
+ * The daily (VISION §8, PLANNING.md §4.5): six puzzles a day, each game at each level, the same for
+ * everyone, from the date alone. No server, no file.
  *
  * Everything here is a pure function of a local date. Which date is today is the calendar's to say
  * ([DailyCalendar]); a game keeps the date it was begun for.
  */
 object Dailies {
-    /** The first daily: the day the game was decided. It is #1, and no date before it can be played. */
+    /** The first daily (Open 36, the first plan's, kept): #1. No date before it can be played. */
     val FIRST: LocalDate = LocalDate.of(2026, 12, 18)
-
-    /** Six attempts in Factors and in Digits, four in Numerals, whose grammar says a great deal. */
-    const val ATTEMPTS: Int = 6
-    const val NUMERALS_ATTEMPTS: Int = 4
 
     /** Whether [date] has a daily: the first daily's date and every one after it. */
     fun has(date: LocalDate): Boolean = !date.isBefore(FIRST)
@@ -40,52 +61,20 @@ object Dailies {
         return Math.toIntExact(day(date) + 1)
     }
 
-    /**
-     * The family of Digits on a day of the week (PLANNING.md §6.2), the easy ones first and the
-     * hard at the weekend: Monday the multiples of 9, then of 11, of 7, the triangular numbers, the
-     * squares, the multiples of 13, and on Sunday the primes.
-     */
-    fun family(day: DayOfWeek): Family = when (day) {
-        DayOfWeek.MONDAY -> Family.MULTIPLES_OF_9
-        DayOfWeek.TUESDAY -> Family.MULTIPLES_OF_11
-        DayOfWeek.WEDNESDAY -> Family.MULTIPLES_OF_7
-        DayOfWeek.THURSDAY -> Family.TRIANGULAR
-        DayOfWeek.FRIDAY -> Family.SQUARES
-        DayOfWeek.SATURDAY -> Family.MULTIPLES_OF_13
-        DayOfWeek.SUNDAY -> Family.PRIMES
-    }
-
-    /**
-     * The game a [script] hides on [date], or null before the first daily.
-     *
-     * Factors and Numerals take their order's next number every day, and begin the order again when
-     * it ends. Digits takes its family from the day of the week and that family's next number every
-     * week, so each family moves on once in seven days.
-     */
-    fun of(script: Script, date: LocalDate): GameSetup? {
+    /** The daily of [kind] at [level] on [date], or null before the first daily. */
+    fun of(kind: GameKind, level: Level, date: LocalDate): GameSetup? {
         if (!has(date)) return null
-        val day = day(date)
-        val family = if (script == Script.DIGITS) family(date.dayOfWeek) else null
-        val hidden = when (script) {
-            Script.FACTORS -> Pools.factors.at(day)
-            Script.DIGITS -> Pools.digits(checkNotNull(family)).at(day / DAYS_IN_A_WEEK)
-            Script.NUMERALS -> Pools.numerals.at(day)
-        }
         return GameSetup(
-            script = script,
+            kind = kind,
             mode = GameMode.DAILY,
+            level = level,
             date = date,
             dailyNumber = number(date),
-            hidden = hidden,
-            // A numeral has its own length; the other two always have their pool's.
-            tiles = NumberScript.daily(script).spell(hidden).size,
-            attempts = if (script == Script.NUMERALS) NUMERALS_ATTEMPTS else ATTEMPTS,
-            family = family,
+            puzzle = Puzzles.of(kind, level, GameMode.DAILY, day(date)),
         )
     }
 
-    /** The three games of [date], Factors, Digits and Numerals in this order; none before the first daily. */
-    fun on(date: LocalDate): List<GameSetup> = Script.entries.mapNotNull { of(it, date) }
-
-    private const val DAYS_IN_A_WEEK = 7
+    /** The six dailies of [date], Target's three levels then the Riddle's; none before the first daily. */
+    fun on(date: LocalDate): List<GameSetup> =
+        GameKind.entries.flatMap { kind -> Level.entries.mapNotNull { level -> of(kind, level, date) } }
 }

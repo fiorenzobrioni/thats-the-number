@@ -1,8 +1,8 @@
 package com.callbackdev.thatsthenumber.core.designsystem.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,13 +21,16 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,17 +41,20 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 
 /**
- * A choice among two to four (the scripts of free play): a track with the chosen one's ink sliding
- * under it on the family's spring; in place under reduced motion. Each option is a tab for TalkBack,
- * at least 48dp high, its words wrapping at twice the text size. The chosen one is told by the ink,
- * never by a mark's colour, and by the tab's selected state.
+ * A choice among two to four (a daily's levels): a track with the chosen one's ink sliding under it
+ * on the family's spring; in place under reduced motion. Each option is a tab for TalkBack, at least
+ * 48dp high, its words wrapping between them at twice the text size and never inside one: a word too
+ * long for its segment ("Intermediate" on a 320dp phone) is drawn smaller until it fits whole. The
+ * chosen one is told by the ink, never by a mark's colour, and by the tab's selected state.
  */
 @Composable
 fun <T> ChoiceSegments(
@@ -65,11 +71,20 @@ fun <T> ChoiceSegments(
     var width by remember { mutableIntStateOf(0) }
     val segment = with(density) { (width / options.size.coerceAtLeast(1)).toDp() }
     val index = options.indexOf(selected).coerceAtLeast(0)
-    val offset by animateDpAsState(
-        targetValue = segment * index,
-        animationSpec = if (reduced) snap() else ThatsTheNumberMotion.spatial(),
-        label = "segment",
-    )
+    // The ink stands under the choice from the first measure: a page opened replays nothing, and
+    // only a choice made while it is on screen slides.
+    val offset = remember { Animatable(0.dp, Dp.VectorConverter) }
+    var placed by remember { mutableStateOf(false) }
+    LaunchedEffect(segment, index) {
+        if (segment <= 0.dp) return@LaunchedEffect
+        val target = segment * index
+        if (!placed || reduced) {
+            offset.snapTo(target)
+            placed = true
+        } else {
+            offset.animateTo(target, ThatsTheNumberMotion.spatial())
+        }
+    }
     Box(
         modifier
             .fillMaxWidth()
@@ -81,7 +96,7 @@ fun <T> ChoiceSegments(
         if (width > 0) {
             Box(
                 Modifier
-                    .offset { IntOffset(offset.roundToPx(), 0) }
+                    .offset { IntOffset(offset.value.roundToPx(), 0) }
                     .width(segment)
                     .fillMaxHeight()
                     .padding(4.dp)
@@ -108,14 +123,20 @@ fun <T> ChoiceSegments(
                         .clip(CircleShape)
                         .selectable(selected = chosen, onClick = { onSelect(option) }, role = Role.Tab)
                         .testTag(tag(option))
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                        .padding(horizontal = 8.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
+                    val text = label(option)
+                    val style = MaterialTheme.typography.titleSmall.balanced()
+                    // No more lines than words: a word broken in two would need one more, so the
+                    // size steps down until every word stands whole on a line of its own at most.
                     Text(
-                        text = label(option),
-                        style = MaterialTheme.typography.titleSmall.balanced(),
+                        text = text,
+                        style = style,
                         color = ink,
                         textAlign = TextAlign.Center,
+                        maxLines = text.split(' ').count { it.isNotEmpty() }.coerceAtLeast(1),
+                        autoSize = TextAutoSize.StepBased(minFontSize = SMALLEST, maxFontSize = style.fontSize),
                     )
                 }
             }
@@ -158,3 +179,6 @@ fun ChoiceRow(title: String, line: String, selected: Boolean, onClick: () -> Uni
         }
     }
 }
+
+/** A segment's words are drawn no smaller than this to fit whole. */
+private val SMALLEST = 6.sp

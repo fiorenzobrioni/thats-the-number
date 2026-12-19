@@ -12,91 +12,96 @@ interface GameDao {
     suspend fun insertGame(game: GameEntity): Long
 
     @Insert
-    suspend fun insertRow(row: RowEntity)
+    suspend fun insertSteps(steps: List<StepEntity>)
+
+    @Insert
+    suspend fun insertAttempts(attempts: List<AttemptEntity>)
 
     @Transaction
     @Query("SELECT * FROM games WHERE id = :id")
-    suspend fun game(id: Long): GameWithRows?
+    suspend fun game(id: Long): GameWithMoves?
 
     @Transaction
     @Query("SELECT * FROM games WHERE id = :id")
-    fun observeGame(id: Long): Flow<GameWithRows?>
+    fun observeGame(id: Long): Flow<GameWithMoves?>
 
-    /** The id of a script's counted game of a date, if it was started. */
-    @Query("SELECT id FROM games WHERE script = :script AND daily_date = :date AND practice = 0")
-    suspend fun countedDailyId(script: String, date: Long): Long?
+    /** A game's steps from [from] on, the undone ones. */
+    @Query("DELETE FROM steps WHERE game_id = :id AND position >= :from")
+    suspend fun deleteSteps(id: Long, from: Int)
 
-    @Transaction
-    @Query("SELECT * FROM games WHERE script = :script AND daily_date = :date AND practice = 0")
-    fun observeCountedDaily(script: String, date: Long): Flow<GameWithRows?>
+    @Query("UPDATE games SET helps = :helps WHERE id = :id")
+    suspend fun setHelps(id: Long, helps: Int)
 
-    /** A date's counted games, one a script at the most. */
-    @Transaction
-    @Query("SELECT * FROM games WHERE daily_date = :date AND practice = 0")
-    fun observeCountedDailies(date: Long): Flow<List<GameWithRows>>
-
-    @Query("UPDATE games SET status = :status, finished_at = :finishedAt WHERE id = :id")
-    suspend fun finish(id: Long, status: String, finishedAt: Long)
+    @Query("UPDATE games SET status = :status, finished_at = :finishedAt, `left` = :left WHERE id = :id")
+    suspend fun finish(id: Long, status: String, finishedAt: Long, left: Boolean)
 
     @Query("DELETE FROM games WHERE id = :id")
     suspend fun delete(id: Long)
 
-    @Query("SELECT COUNT(*) FROM `rows` WHERE game_id = :id")
-    suspend fun rowCount(id: Long): Int
-
-    /** A game with no row takes the Hard setting as it is now; one with a row keeps its own. */
-    @Query("UPDATE games SET hard = :hard WHERE id = :id AND NOT EXISTS (SELECT 1 FROM `rows` WHERE game_id = :id)")
-    suspend fun takeUp(id: Long, hard: Boolean): Int
-
-    /** A script's free game under way, if there is one: there is one at the most. */
+    /** How many moves a game has: its steps and its attempts, one of the two always none. */
     @Query(
-        "SELECT id FROM games WHERE script = :script AND mode = :free AND status = :playing ORDER BY id DESC LIMIT 1",
+        "SELECT (SELECT COUNT(*) FROM steps WHERE game_id = :id) + (SELECT COUNT(*) FROM attempts WHERE game_id = :id)",
     )
-    suspend fun freeUnderWayId(script: String, free: String, playing: String): Long?
+    suspend fun moveCount(id: Long): Int
 
-    /** How many free games of a script at a level are kept, begun or ended, left ones included. */
-    @Query("SELECT COUNT(*) FROM games WHERE script = :script AND mode = :free AND level = :level")
-    suspend fun freeCount(script: String, free: String, level: Int): Int
+    /** The id of a game's counted game of a level and a date, if it was begun. */
+    @Query("SELECT id FROM games WHERE kind = :kind AND level = :level AND daily_date = :date AND practice = 0")
+    suspend fun countedDailyId(kind: String, level: Int, date: Long): Long?
 
-    /** Every script's free game under way. */
+    /** A game's counted game of a level and a date, with its moves. */
+    @Transaction
+    @Query("SELECT * FROM games WHERE kind = :kind AND level = :level AND daily_date = :date AND practice = 0")
+    suspend fun countedDaily(kind: String, level: Int, date: Long): GameWithMoves?
+
+    /** A date's counted games, one a game and a level at the most. */
+    @Transaction
+    @Query("SELECT * FROM games WHERE daily_date = :date AND practice = 0")
+    fun observeCountedDailies(date: Long): Flow<List<GameWithMoves>>
+
+    /** A game's free game under way, whatever its level: there is one at the most. */
+    @Query("SELECT id FROM games WHERE kind = :kind AND mode = :free AND status = :playing ORDER BY id DESC LIMIT 1")
+    suspend fun freeUnderWayId(kind: String, free: String, playing: String): Long?
+
+    /** How many free games of a game at a level are kept, begun or ended, left ones included. */
+    @Query("SELECT COUNT(*) FROM games WHERE kind = :kind AND mode = :free AND level = :level")
+    suspend fun freeCount(kind: String, free: String, level: Int): Int
+
+    /** Every game's free game under way. */
     @Transaction
     @Query("SELECT * FROM games WHERE mode = :free AND status = :playing")
-    fun observeFreeUnderWay(free: String, playing: String): Flow<List<GameWithRows>>
+    fun observeFreeUnderWay(free: String, playing: String): Flow<List<GameWithMoves>>
 
-    /** The script of the free game begun last, whatever became of it; null before the first. */
-    @Query("SELECT script FROM games WHERE mode = :free ORDER BY started_at DESC, id DESC LIMIT 1")
-    fun observeLatestFreeScript(free: String): Flow<String?>
+    /** The kind of the free game begun last, whatever became of it; null before the first. */
+    @Query("SELECT kind FROM games WHERE mode = :free ORDER BY started_at DESC, id DESC LIMIT 1")
+    fun observeLatestFreeKind(free: String): Flow<String?>
 
-    /** A script's counted game of a date, with its rows. */
-    @Transaction
-    @Query("SELECT * FROM games WHERE script = :script AND daily_date = :date AND practice = 0")
-    suspend fun countedDaily(script: String, date: Long): GameWithRows?
+    /** The highest replay's number of a game's level and date; null when it has none. */
+    @Query("SELECT MAX(practice) FROM games WHERE kind = :kind AND level = :level AND daily_date = :date")
+    suspend fun lastPractice(kind: String, level: Int, date: Long): Int?
 
-    /** The highest replay's number of a script's date; null when it has none. */
-    @Query("SELECT MAX(practice) FROM games WHERE script = :script AND daily_date = :date")
-    suspend fun lastPractice(script: String, date: Long): Int?
-
-    /** A replay of a script's date still under way, the latest if ever there were two. */
+    /** A replay of a game's level and date still under way, the latest if ever there were two. */
     @Query(
-        "SELECT id FROM games WHERE script = :script AND daily_date = :date AND practice > 0 AND status = :playing " +
-            "ORDER BY practice DESC LIMIT 1",
+        "SELECT id FROM games WHERE kind = :kind AND level = :level AND daily_date = :date AND practice > 0 " +
+            "AND status = :playing ORDER BY practice DESC LIMIT 1",
     )
-    suspend fun practiceUnderWayId(script: String, date: Long, playing: String): Long?
+    suspend fun practiceUnderWayId(kind: String, level: Int, date: Long, playing: String): Long?
 
-    /** The counted games of the dates from [from] to [to], each with how many rows it has. */
+    /** The counted games of the dates from [from] to [to], each with how many moves it has. */
     @Query(
-        "SELECT script, daily_date AS dailyDate, started_on AS startedOn, status, " +
-            "(SELECT COUNT(*) FROM `rows` WHERE game_id = games.id) AS rowCount " +
+        "SELECT kind, level, daily_date AS dailyDate, started_on AS startedOn, status, " +
+            "(SELECT COUNT(*) FROM steps WHERE game_id = games.id) + " +
+            "(SELECT COUNT(*) FROM attempts WHERE game_id = games.id) AS moves " +
             "FROM games WHERE practice = 0 AND daily_date BETWEEN :from AND :to ORDER BY daily_date, id",
     )
     fun observeCounted(from: Long, to: Long): Flow<List<CountedRow>>
 }
 
-/** A counted game as the calendar and the streaks read it: no rows, only how many there are. */
+/** A counted game as the calendar and the streaks read it: no moves, only how many there are. */
 data class CountedRow(
-    val script: String,
+    val kind: String,
+    val level: Int,
     val dailyDate: Long,
     val startedOn: Long,
     val status: String,
-    val rowCount: Int,
+    val moves: Int,
 )

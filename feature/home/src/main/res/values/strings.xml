@@ -1,57 +1,56 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The start page (PLANNING.md §7.12, §7.13, §7.15). Sentence case: the page draws its
-         capitals. A number enters a sentence already written with the language's separators. -->
-
+    <!-- The start page (PLANNING.md §7.11, §7.12). Sentence case: the page draws its capitals. A
+         number enters a sentence already written with the language's separators. -->
     <!-- The name stays in English in every language of the interface. -->
     <string name="home_name" translatable="false">That’s The Number</string>
-    <string name="home_subtitle">One number a day. Three ways to write it.</string>
-
-    <!-- A line that ends with Hard while Hard holds: "Today’s number · #3 · Hard". -->
-    <string name="home_with_hard">%1$s · Hard</string>
+    <string name="home_subtitle">A number to build, a number to find.</string>
 
     <!-- Today's card. -->
-    <string name="home_today">Today’s number · #%1$d</string>
-    <!-- What is hidden, in short: Factors' and Numerals' (Digits says its family's sentence). -->
-    <string name="home_hidden_factors">Five primes, below %1$s</string>
-    <plurals name="home_hidden_letters">
-        <item quantity="one">%d letter</item>
-        <item quantity="other">%d letters</item>
-    </plurals>
-    <!-- How a day's game stands, at the row's end. -->
+    <string name="home_today">Today’s numbers · #%1$d</string>
+
+    <!-- How a day's game stands at the player's level, at its row's end (PLANNING.md §7.9, a daily's
+         state). -->
     <string name="home_row_to_play">To play</string>
     <string name="home_row_not_played">Not played</string>
-    <plurals name="home_row_found_in">
-        <item quantity="one">Found in %d</item>
-        <item quantity="other">Found in %d</item>
-    </plurals>
-    <string name="home_row_found_later">Found later</string>
+    <string name="home_row_found">Found</string>
+    <string name="home_row_found_help">Found with help</string>
     <string name="home_row_missed">Missed</string>
-    <string name="home_row_missed_later">Missed, later</string>
-    <!-- Under way: the attempts used of the attempts given, "2 of 6". -->
-    <string name="home_row_of">%1$d of %2$d</string>
-    <!-- The same, as TalkBack hears a row: "Factors. Five primes, below 100,000. Found in 3 attempts." -->
-    <string name="home_row_said">%1$s. %2$s. %3$s.</string>
-    <string name="home_row_said_action">%1$s. %2$s. %3$s. %4$s.</string>
-    <plurals name="home_row_said_found_in">
-        <item quantity="one">Found in %d attempt</item>
-        <item quantity="other">Found in %d attempts</item>
+
+    <!-- Under way, in short: Target's steps, "Under way · 3 steps"; the Riddle's attempts used of all,
+         "Under way · 2 of 5". -->
+    <plurals name="home_row_steps">
+        <item quantity="one">Under way · %d step</item>
+        <item quantity="other">Under way · %d steps</item>
+    </plurals>
+    <string name="home_row_of">Under way · %1$d of %2$d</string>
+
+    <!-- A game of a day opened, played from the archive later than its day: "Missed, later". -->
+    <string name="home_row_later">%1$s, later</string>
+
+    <!-- The same, as TalkBack hears a row, one sentence: "Target, Intermediate. Found with help." On a
+         day opened, what a touch does follows: "… Found. See." -->
+    <string name="home_row_said">%1$s, %2$s. %3$s.</string>
+    <string name="home_row_said_action">%1$s, %2$s. %3$s. %4$s.</string>
+    <plurals name="home_row_said_steps">
+        <item quantity="one">Under way, %d step made</item>
+        <item quantity="other">Under way, %d steps made</item>
     </plurals>
     <plurals name="home_row_said_of">
-        <item quantity="one">%1$d attempt of %2$d used</item>
-        <item quantity="other">%1$d attempts of %2$d used</item>
+        <item quantity="one">Under way, %1$d attempt of %2$d used</item>
+        <item quantity="other">Under way, %1$d attempts of %2$d used</item>
     </plurals>
-    <string name="home_row_said_found_later">Found later, from the archive</string>
-    <string name="home_row_said_missed_later">Missed later, from the archive</string>
-    <!-- The card's one button, the thing to do today. -->
-    <string name="home_play_script">Play %1$s</string>
-    <string name="home_take_up_script">Take up %1$s</string>
-    <string name="home_day_over">Today’s three are played. Tomorrow brings three more.</string>
+    <string name="home_row_said_later">%1$s later, from the archive</string>
+
+    <!-- The card's one button, the thing to do today; and the line in its place once both are over. -->
+    <string name="home_play_game">Play %1$s</string>
+    <string name="home_take_up_game">Take up %1$s</string>
+    <string name="home_day_over">Today’s two are played. Tomorrow brings two more.</string>
 
     <!-- The streaks, at the card's foot. -->
-    <string name="home_streaks">Days in a row, each found on its day</string>
-    <string name="home_streaks_keep">Find today’s numbers to keep them going.</string>
-    <string name="home_streaks_none">No streak running. Find a number on its own day, and one begins.</string>
+    <string name="home_streaks">Days in a row, each won on its day</string>
+    <string name="home_streaks_keep">Win today’s to keep them going.</string>
+    <string name="home_streaks_none">No streak running. Win a game on its own day, and one begins.</string>
     <plurals name="home_streak_said">
         <item quantity="one">%1$s: %2$d day</item>
         <item quantity="other">%1$s: %2$d days</item>
@@ -69,17 +68,20 @@
         <item quantity="one">%d missed</item>
         <item quantity="other">%d missed</item>
     </plurals>
-    <!-- "4 found, 1 missed." -->
+
+    <!-- "4 found, 1 missed." The two games together. -->
     <string name="home_month_counts">%1$s, %2$s.</string>
     <plurals name="home_month_caught_up">
         <item quantity="one">%d caught up later.</item>
         <item quantity="other">%d caught up later.</item>
     </plurals>
-    <string name="home_month_none">No number played this month yet.</string>
-    <!-- A day as TalkBack hears it: "Saturday 19 December: Factors found, Digits missed later,
-         from the archive, Numerals not played". -->
+    <string name="home_month_none">No game played this month yet.</string>
+
+    <!-- A day as TalkBack hears it: "Saturday 19 December: Target found, Riddle missed later, from the
+         archive". A game and its result, and what joins the two games. -->
     <string name="home_day_said">%1$s: %2$s</string>
-    <string name="home_day_script">%1$s %2$s</string>
+    <string name="home_day_game">%1$s %2$s</string>
+    <string name="home_day_join">", "</string>
     <string name="home_result_found">found</string>
     <string name="home_result_found_later">found later, from the archive</string>
     <string name="home_result_missed">missed</string>
@@ -87,13 +89,15 @@
     <string name="home_result_under_way">under way</string>
     <string name="home_result_not_played">not played</string>
     <string name="home_result_not_yet">not yet</string>
-    <string name="home_result_before_first">before the first number</string>
+    <string name="home_result_before_first">before the first numbers</string>
+
     <!-- The key of what a day shows. -->
     <string name="home_key_found">Found</string>
     <string name="home_key_missed">Missed</string>
     <string name="home_key_under_way">Under way</string>
     <string name="home_key_not_played">Not played</string>
     <string name="home_key_later">Caught up later</string>
+
     <!-- A day opened: its date and number, "Saturday 19 December · #2", and what its rows do. -->
     <string name="home_opened">%1$s · #%2$d</string>
     <string name="home_action_play">Play</string>
@@ -102,26 +106,18 @@
 
     <!-- Free play. -->
     <string name="home_free">Free play</string>
-    <string name="home_free_line">As many numbers as you like, in the script and at the level you choose.</string>
-    <plurals name="home_free_under_way">
-        <item quantity="one">A number is under way, at %1$s: %2$d attempt of %3$d used.</item>
-        <item quantity="other">A number is under way, at %1$s: %2$d attempts of %3$d used.</item>
-    </plurals>
-    <string name="home_free_play">Play a number</string>
-    <string name="home_free_take_up">Take up your number</string>
-    <string name="home_free_new">A new number, at %1$s</string>
-    <!-- Each level's line, by script (PLANNING.md §4.13). -->
-    <string name="home_level_factors_base">Four primes, from 2 to 11.</string>
-    <string name="home_level_factors_intermediate">Five primes, from 2 to 23, as today’s number.</string>
-    <string name="home_level_factors_advanced">Six primes, from 2 to 47.</string>
-    <string name="home_level_digits_base">Three digits: multiples of 9, 11, 7 and 13.</string>
-    <string name="home_level_digits_intermediate">Four digits: the seven families of the week.</string>
-    <string name="home_level_digits_advanced">Four digits: multiples of 7 and of 13, and primes.</string>
-    <string name="home_level_numerals_base">Four letters, in five attempts.</string>
-    <string name="home_level_numerals_intermediate">Five to seven letters, as today’s number.</string>
-    <string name="home_level_numerals_advanced">Eight and nine letters.</string>
+    <string name="home_free_line">As many as you like, at the level you choose.</string>
 
-    <!-- Hard, the page's last row. -->
-    <string name="home_hard">Hard</string>
-    <string name="home_hard_line">Every clue found must be used in the rows that follow. It holds for every number not yet begun.</string>
+    <!-- A free game under way, at its level: Target's steps made, the Riddle's attempts used. -->
+    <plurals name="home_free_under_way_target">
+        <item quantity="one">One is under way, at %1$s: %2$d step made.</item>
+        <item quantity="other">One is under way, at %1$s: %2$d steps made.</item>
+    </plurals>
+    <plurals name="home_free_under_way_riddle">
+        <item quantity="one">One is under way, at %1$s: %2$d of %3$d attempts used.</item>
+        <item quantity="other">One is under way, at %1$s: %2$d of %3$d attempts used.</item>
+    </plurals>
+    <string name="home_free_play">Play</string>
+    <string name="home_free_take_up">Take it up</string>
+    <string name="home_free_new">A new one, at %1$s</string>
 </resources>

@@ -5,8 +5,7 @@ package com.callbackdev.thatsthenumber.core.domain.facts
  * ascending, whatever primes they are. 20 230 is 2 · 5 · 7 · 17 · 17; 3969 is 3 · 3 · 3 · 3 · 7 · 7;
  * a prime is itself alone; 1 has none.
  *
- * Unlike a game of Factors, which writes a number with its level's keys or not at all, this
- * writes any number: it is what the end card says of a number hidden in another script.
+ * It writes any number: under the number an end card shows, its factors (PLANNING.md §7.5).
  *
  * Exact, by trial division in whole numbers: quick for every number a game hides, and never wrong
  * for one that is not.

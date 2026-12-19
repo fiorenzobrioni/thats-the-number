@@ -1,30 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The words two pages say (PLANNING.md §7.8, §7.15): the games' names, the levels' names,
-         and what is hidden, on the game page and on the start page. Sentence case: a page draws
-         its capitals. A number enters a sentence already written with the language's separators. -->
+    <!-- The words two pages say (PLANNING.md §7.9): the games' names and the levels' names, on the
+         game pages and on the start page. Sentence case: a page draws its capitals. -->
 
-    <!-- The games' names, each written in its language and never translated word for word. -->
-    <string name="script_factors">Factors</string>
-    <string name="script_digits">Digits</string>
-    <string name="script_numerals">Numerals</string>
+    <!-- The games' names (the owner, 18 and 19 Dec 2026), each written in its language and never
+         translated word for word. -->
+    <string name="game_target">Target</string>
+    <string name="game_riddle">Riddle</string>
 
-    <!-- The levels (PLANNING.md §4.13): free play's, in the order they are offered. -->
+    <!-- The levels, in the order they are offered. -->
     <string name="level_base">Base</string>
     <string name="level_intermediate">Intermediate</string>
     <string name="level_advanced">Advanced</string>
 
-    <!-- What is hidden, one sentence. Factors, by level: the count of primes, and the bound. -->
-    <string name="hidden_factors_base">Four primes.</string>
-    <string name="hidden_factors">Five primes. A number below %1$s.</string>
-    <string name="hidden_factors_advanced">Six primes. A number below %1$s.</string>
-    <plurals name="hidden_numerals">
-        <item quantity="one">A numeral of %d letter</item>
-        <item quantity="other">A numeral of %d letters</item>
+    <!-- Each level's line, by game (PLANNING.md §4.2, §4.3, §7.9): where a level is chosen. -->
+    <string name="level_line_target_base">Four numbers, + − ×, a target up to 60.</string>
+    <string name="level_line_target_intermediate">Five numbers, the four operations, a target up to 200.</string>
+    <string name="level_line_target_advanced">Six numbers, a target up to 999.</string>
+    <string name="level_line_riddle_base">A number from 1 to 100, in 6 attempts.</string>
+    <string name="level_line_riddle_intermediate">From 1 to 200, in 5 attempts.</string>
+    <string name="level_line_riddle_advanced">From 100 to 999, in 5 attempts, typed.</string>
+
+    <!-- The clues (PLANNING.md §4.3's catalog, §7.9's words): one sentence a kind, never put
+         together from pieces. A number written with %s comes already formatted. -->
+    <string name="clue_even">It is even.</string>
+    <string name="clue_odd">It is odd.</string>
+    <string name="clue_multiple">It is a multiple of %d.</string>
+    <string name="clue_not_multiple">It is not a multiple of %d.</string>
+    <plurals name="clue_digits">
+        <item quantity="one">It has one digit.</item>
+        <item quantity="other">It has %d digits.</item>
     </plurals>
-    <!-- The families of Digits. -->
-    <string name="hidden_multiple">A multiple of %1$d</string>
-    <string name="hidden_triangular">A triangular number</string>
-    <string name="hidden_square">A square</string>
-    <string name="hidden_prime">A prime</string>
+    <string name="clue_last">It ends in %d.</string>
+    <string name="clue_tens">Its tens digit is %d.</string>
+    <string name="clue_hundreds">Its hundreds digit is %d.</string>
+    <string name="clue_sum">Its digits add up to %d.</string>
+    <string name="clue_below">It is less than %s.</string>
+    <string name="clue_above">It is greater than %s.</string>
+    <string name="clue_prime">It is a prime: only 1 and itself divide it.</string>
+    <string name="clue_not_prime">It is not a prime.</string>
+    <string name="clue_square">It is a square: a number times itself.</string>
+    <string name="clue_cube">It is a cube: a number times itself, three times.</string>
+    <plurals name="clue_divisors">
+        <item quantity="one">It has one divisor.</item>
+        <item quantity="other">It has %d divisors.</item>
+    </plurals>
+    <string name="clue_triangular">It is triangular: 1 + 2 + 3 + … up to some number.</string>
+    <string name="clue_palindrome">It reads the same both ways.</string>
+    <string name="clue_distinct">Its digits are all different.</string>
+    <string name="clue_repeated">At least two of its digits are the same.</string>
 </resources>

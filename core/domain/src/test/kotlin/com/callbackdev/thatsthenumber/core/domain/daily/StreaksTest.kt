@@ -1,127 +1,134 @@
 package com.callbackdev.thatsthenumber.core.domain.daily
 
+import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.GameKind.RIDDLE
+import com.callbackdev.thatsthenumber.core.model.GameKind.TARGET
 import com.callbackdev.thatsthenumber.core.model.GameStatus
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.GameStatus.LOST
+import com.callbackdev.thatsthenumber.core.model.GameStatus.PLAYING
+import com.callbackdev.thatsthenumber.core.model.GameStatus.WON
+import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Level.ADVANCED
+import com.callbackdev.thatsthenumber.core.model.Level.BASE
+import com.callbackdev.thatsthenumber.core.model.Level.INTERMEDIATE
 import com.google.common.truth.Truth.assertThat
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.time.LocalDate
 
-/** The streak of PLANNING.md §4.8, and its edge cases of §4.12. */
 class StreaksTest {
-    private val today: LocalDate = LocalDate.of(2027, 1, 10)
+    private val today = LocalDate.of(2027, 2, 10)
 
-    /** A counted game of Factors on [date], begun on [startedOn]. */
     private fun game(
-        date: LocalDate,
-        status: GameStatus = GameStatus.WON,
-        startedOn: LocalDate = date,
-        attempts: Int = if (status == GameStatus.PLAYING) 0 else 3,
-        script: Script = Script.FACTORS,
-    ) = CountedGame(script, date, startedOn, status, attempts)
+        daysAgo: Long,
+        status: GameStatus,
+        level: Level = INTERMEDIATE,
+        kind: GameKind = TARGET,
+        lateBy: Long = 0,
+        moves: Int = 3,
+    ): CountedGame {
+        val date = today.minusDays(daysAgo)
+        return CountedGame(kind, level, date, date.plusDays(lateBy), status, moves)
+    }
 
-    /** Found on its own day, from [days] ago to [until] days ago. */
-    private fun run(days: Long, until: Long = 0): List<CountedGame> = (until..days).map { game(today.minusDays(it)) }
-
-    private fun streak(games: List<CountedGame>, script: Script = Script.FACTORS) =
-        Streaks.current(script, games, today)
+    private fun streak(vararg games: CountedGame, kind: GameKind = TARGET) =
+        Streaks.current(kind, games.toList(), today)
 
     @Test
-    fun `no game, no streak`() {
-        assertThat(streak(emptyList())).isEqualTo(0)
+    fun `a day won at any level counts, whichever level`() {
+        assertThat(streak(game(0, WON, BASE), game(1, WON, ADVANCED), game(2, WON))).isEqualTo(3)
     }
 
     @Test
-    fun `the days found on their own day, ending today`() {
-        assertThat(streak(run(4))).isEqualTo(5)
+    fun `a day with one level lost and another won counts`() {
+        assertThat(streak(game(1, LOST, BASE), game(1, WON, ADVANCED), game(2, WON))).isEqualTo(2)
     }
 
     @Test
-    fun `a day not played ends the run before it`() {
-        val games = run(1) + run(days = 6, until = 3)
-        assertThat(streak(games)).isEqualTo(2)
+    fun `today with every level lost ends the streak at once`() {
+        val run = arrayOf(game(1, WON), game(2, WON))
+        assertThat(streak(*run, game(0, LOST, BASE), game(0, LOST), game(0, LOST, ADVANCED))).isEqualTo(0)
     }
 
     @Test
-    fun `today to play, opened or under way keeps yesterday's run`() {
-        val yesterday = run(days = 3, until = 1)
-        assertThat(streak(yesterday)).isEqualTo(3)
-        assertThat(streak(yesterday + game(today, GameStatus.PLAYING, attempts = 0))).isEqualTo(3)
-        assertThat(streak(yesterday + game(today, GameStatus.PLAYING, attempts = 2))).isEqualTo(3)
+    fun `today with one level lost and two to play keeps yesterday's run, and so does today under way or to play`() {
+        val run = arrayOf(game(1, WON), game(2, WON))
+        assertThat(streak(*run, game(0, LOST, BASE))).isEqualTo(2)
+        assertThat(streak(*run, game(0, LOST, BASE), game(0, LOST))).isEqualTo(2)
+        assertThat(streak(*run, game(0, PLAYING))).isEqualTo(2)
+        assertThat(streak(*run, game(0, PLAYING, moves = 0))).isEqualTo(2)
+        assertThat(streak(*run)).isEqualTo(2)
     }
 
     @Test
-    fun `today missed ends the streak at once`() {
-        assertThat(streak(run(days = 3, until = 1) + game(today, GameStatus.LOST))).isEqualTo(0)
+    fun `today won adds to the run`() {
+        assertThat(streak(game(0, WON, ADVANCED), game(1, WON), game(2, WON))).isEqualTo(3)
     }
 
     @Test
-    fun `a day missed ends the run before it`() {
-        val games = run(1) + game(today.minusDays(2), GameStatus.LOST) + run(days = 5, until = 3)
-        assertThat(streak(games)).isEqualTo(2)
+    fun `a day missed in between breaks the run, and a day lost at every level played too`() {
+        assertThat(streak(game(1, WON), game(3, WON))).isEqualTo(1)
+        assertThat(streak(game(1, WON), game(2, LOST), game(3, WON))).isEqualTo(1)
+        assertThat(streak(game(2, WON))).isEqualTo(0)
     }
 
     @Test
     fun `a day caught up from the archive never counts, won or not`() {
-        val caughtUpWon = game(today.minusDays(1), startedOn = today)
-        assertThat(caughtUpWon.caughtUp).isTrue()
-        assertThat(caughtUpWon.counts).isFalse()
-        assertThat(streak(listOf(game(today), caughtUpWon) + run(days = 4, until = 2))).isEqualTo(1)
-        val caughtUpLost = game(today.minusDays(1), GameStatus.LOST, startedOn = today)
-        assertThat(streak(listOf(game(today), caughtUpLost) + run(days = 4, until = 2))).isEqualTo(1)
-        // The day before yesterday missed, yesterday caught up and found, today found: a streak of one.
-        val acceptance = listOf(
-            game(today.minusDays(2), GameStatus.LOST),
-            game(today.minusDays(1), startedOn = today),
-            game(today),
-        )
-        assertThat(streak(acceptance)).isEqualTo(1)
+        assertThat(streak(game(1, WON), game(2, WON, lateBy = 2), game(3, WON))).isEqualTo(1)
+        assertThat(streak(game(1, WON, lateBy = 1))).isEqualTo(0)
     }
 
     @Test
-    fun `a daily begun at 23 58 and found at 00 03 counts for its day`() {
-        // The game keeps its date and the date it was begun on; when it was found does not matter.
-        val lateFound = game(today.minusDays(1), startedOn = today.minusDays(1))
-        assertThat(lateFound.counts).isTrue()
-        assertThat(streak(listOf(lateFound))).isEqualTo(1)
-        assertThat(streak(listOf(lateFound, game(today, GameStatus.PLAYING)))).isEqualTo(1)
+    fun `a daily begun at 23-58 and won at 00-03 counts for its day`() {
+        // Begun on its date: the end's date is not kept, only the start's.
+        assertThat(streak(game(1, WON, lateBy = 0), game(0, PLAYING))).isEqualTo(1)
     }
 
     @Test
-    fun `a run ending the day before yesterday is over`() {
-        assertThat(streak(run(days = 5, until = 2))).isEqualTo(0)
+    fun `the other game's days are passed over - each game has its own`() {
+        val games = listOf(game(0, WON), game(1, WON), game(0, WON, kind = RIDDLE))
+        assertThat(Streaks.current(TARGET, games, today)).isEqualTo(2)
+        assertThat(Streaks.current(RIDDLE, games, today)).isEqualTo(1)
     }
 
     @Test
-    fun `the other scripts' games are passed over`() {
-        val digits = run(4).map { it.copy(script = Script.DIGITS) }
-        assertThat(streak(digits)).isEqualTo(0)
-        assertThat(streak(digits + run(1), Script.DIGITS)).isEqualTo(5)
-        assertThat(streak(digits + run(1))).isEqualTo(2)
-    }
-
-    @Test
-    fun `the first daily's date, and a run that reaches it`() {
+    fun `a run that reaches the first daily ends there`() {
         val first = Dailies.FIRST
-        assertThat(Streaks.current(Script.FACTORS, listOf(game(first)), first)).isEqualTo(1)
-        val all = generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(today) }.map { game(it) }.toList()
-        assertThat(all).hasSize(24)
-        assertThat(streak(all)).isEqualTo(24)
+        val games = (0L..3).map { CountedGame(TARGET, BASE, first.plusDays(it), first.plusDays(it), WON, 2) }
+        assertThat(Streaks.current(TARGET, games, first.plusDays(3))).isEqualTo(4)
+        assertThat(Streaks.current(TARGET, games.take(1), first)).isEqualTo(1)
     }
 
     @Test
-    fun `a script has one counted game a date`() {
-        assertThrows(IllegalArgumentException::class.java) { streak(listOf(game(today), game(today, GameStatus.LOST))) }
+    fun `a game won with help counts - a counted game holds no helps, only whether it was won`() {
+        // Target's helps are kept with its game and marked on its card (§4.8); the streak never reads them.
+        assertThat(streak(game(0, WON, moves = 4), game(1, WON))).isEqualTo(2)
     }
 
     @Test
-    fun `a day's result follows from its counted game`() {
-        assertThat(game(today).result).isEqualTo(DayResult.FOUND)
-        assertThat(game(today, GameStatus.LOST).result).isEqualTo(DayResult.MISSED)
-        assertThat(game(today, GameStatus.PLAYING, attempts = 1).result).isEqualTo(DayResult.UNDER_WAY)
-        assertThat(game(today, GameStatus.PLAYING, attempts = 0).result).isEqualTo(DayResult.NOT_PLAYED)
-        // Opened later with no row is not caught up: nothing was played.
-        assertThat(game(today.minusDays(3), GameStatus.PLAYING, startedOn = today).caughtUp).isFalse()
-        assertThrows(IllegalArgumentException::class.java) { game(today, GameStatus.WON, attempts = 0) }
+    fun `a practice replay won changes nothing - it is never counted, and a second game of a level is an error`() {
+        assertThrows(IllegalArgumentException::class.java) { streak(game(0, WON), game(0, LOST)) }
+    }
+
+    @Test
+    fun `a day's result is the best of its levels`() {
+        fun day(vararg games: CountedGame) = GameDay.of(TARGET, games.toList())
+        assertThat(day(game(0, LOST, BASE), game(0, WON)).result).isEqualTo(DayResult.WON)
+        assertThat(day(game(0, LOST, BASE), game(0, PLAYING)).result).isEqualTo(DayResult.UNDER_WAY)
+        assertThat(day(game(0, LOST, BASE), game(0, PLAYING, moves = 0)).result).isEqualTo(DayResult.LOST)
+        assertThat(day(game(0, PLAYING, moves = 0)).result).isEqualTo(DayResult.NOT_PLAYED)
+        assertThat(day().result).isEqualTo(DayResult.NOT_PLAYED)
+        // A Target given up with no step is lost all the same.
+        assertThat(day(game(0, LOST, moves = 0)).result).isEqualTo(DayResult.LOST)
+    }
+
+    @Test
+    fun `a day is caught up when its result came later, from the archive`() {
+        fun day(vararg games: CountedGame) = GameDay.of(TARGET, games.toList())
+        assertThat(day(game(5, WON, lateBy = 2)).caughtUp).isTrue()
+        assertThat(day(game(5, WON, BASE, lateBy = 2), game(5, WON)).caughtUp).isFalse()
+        assertThat(day(game(5, LOST, BASE, lateBy = 2), game(5, LOST, lateBy = 3)).caughtUp).isTrue()
+        assertThat(day(game(5, LOST, BASE, lateBy = 2), game(5, LOST)).caughtUp).isFalse()
+        assertThat(day(game(5, PLAYING, moves = 0, lateBy = 1)).caughtUp).isFalse()
     }
 }

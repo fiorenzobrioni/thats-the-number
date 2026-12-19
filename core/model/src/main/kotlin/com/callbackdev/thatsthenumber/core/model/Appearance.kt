@@ -29,21 +29,19 @@ enum class AppFont {
 
 /**
  * What the player chose (PLANNING.md §5), and what a new player finds, which is written here only:
- * the phone's light or dark, the vivid dress, Google Sans; free play at the intermediate level in
- * every script, and Hard off. Sound, touch, motion and the lens join it with their phases.
+ * the phone's light or dark, the vivid dress, Google Sans, and each game at the intermediate level.
+ * Sound, touch and motion join it with their phases.
  *
- * @property levels the level free play is played at, a script each (PLANNING.md §4.13); the daily
- *   ignores it. A script missing here is at the intermediate level.
- * @property hard whether a game not yet begun is played in Hard (PLANNING.md §4.4), in every script
- *   and mode.
+ * @property levels the player's level, one a game (Open 37): the level today's game opens at and
+ *   free play is played at, kept when it is chosen on the game page or in free play. A game missing
+ *   here is at the intermediate level.
  */
 data class UserSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val palette: AppPalette = AppPalette.VIVID,
     val font: AppFont = AppFont.GOOGLE_SANS,
-    val levels: Map<Script, Level> = Script.entries.associateWith { Level.INTERMEDIATE },
-    val hard: Boolean = false,
+    val levels: Map<GameKind, Level> = GameKind.entries.associateWith { Level.INTERMEDIATE },
 ) {
-    /** The level free play of [script] is played at. */
-    fun level(script: Script): Level = levels[script] ?: Level.INTERMEDIATE
+    /** The player's level at [kind]. */
+    fun level(kind: GameKind): Level = levels[kind] ?: Level.INTERMEDIATE
 }

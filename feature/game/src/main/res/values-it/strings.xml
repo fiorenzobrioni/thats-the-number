@@ -1,112 +1,112 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="game_daily_eyebrow">%1$s · #%2$d</string>
     <string name="game_back">Indietro</string>
 
-    <string name="key_enter">Invio</string>
-    <string name="key_delete">Cancella</string>
+    <string name="line_daily">%1$s · #%2$d</string>
+    <string name="line_practice">%1$s · #%2$d · esercizio</string>
+    <string name="line_free">%1$s · %2$s</string>
 
-    <string name="mark_right">al posto giusto</string>
-    <string name="mark_elsewhere">altrove</string>
-    <string name="mark_absent">non nel numero</string>
-    <string name="key_mark">%1$s, %2$s</string>
-    <string name="row_tile">%1$s, %2$s.</string>
-    <string name="row_item">%1$s.</string>
-    <string name="row_waiting">Riga %1$d di %2$d</string>
-    <string name="row_typing">Riga %1$d di %2$d, in scrittura: %3$s</string>
+    <string name="target_rule">Raggiungi il bersaglio. Ogni numero una volta; non serve usarli tutti.</string>
+    <string name="target_word">Bersaglio</string>
+    <string name="target_read">Bersaglio: %1$s</string>
 
-    <string name="refusal_multiple_both">%1$s non è un multiplo di %2$d. I più vicini: %3$s e %4$s.</string>
-    <string name="refusal_multiple_one">%1$s non è un multiplo di %2$d. Il più vicino: %3$s.</string>
-    <string name="refusal_triangular_both">%1$s non è un numero triangolare. I più vicini: %2$s e %3$s.</string>
-    <string name="refusal_triangular_one">%1$s non è un numero triangolare. Il più vicino: %2$s.</string>
-    <string name="refusal_square_both">%1$s non è un quadrato. I più vicini: %2$s e %3$s.</string>
-    <string name="refusal_square_one">%1$s non è un quadrato. Il più vicino: %2$s.</string>
-    <string name="refusal_prime_both">%1$s non è un numero primo. I più vicini: %2$s e %3$s.</string>
-    <string name="refusal_prime_one">%1$s non è un numero primo. Il più vicino: %2$s.</string>
-    <string name="refusal_not_standard">%1$s si scrive %2$s.</string>
-    <string name="refusal_out_of_range">Qui i numeri romani si fermano a %1$s, %2$s.</string>
+    <string name="operation_plus">più</string>
+    <string name="operation_minus">meno</string>
+    <string name="operation_times">per</string>
+    <string name="operation_divided">diviso</string>
+    <string name="tile_chosen">%1$s, scelto</string>
+    <string name="operation_chosen">%1$s, scelta</string>
+    <string name="step_read">%1$s %2$s %3$s fa %4$s</string>
 
-    <string name="end_found">Ecco il numero.</string>
-    <string name="end_missed">Era %1$s.</string>
-    <plurals name="end_found_in">
+    <string name="target_makes_zero">Farebbe zero.</string>
+    <string name="target_not_whole">%1$s ÷ %2$s non dà un numero intero.</string>
+    <string name="target_choose_first">Scegli prima un numero.</string>
+    <string name="target_one_left">Resta un numero solo. Annulla un passo, o ricomincia.</string>
+    <string name="target_help">Prova %1$s.</string>
+    <string name="target_unreachable">Da qui il bersaglio non si raggiunge. Annulla un passo.</string>
+
+    <string name="target_undo">Annulla</string>
+    <string name="target_start_again">Ricomincia</string>
+    <string name="target_help_action">Aiuto</string>
+    <string name="target_give_up">Mi arrendo</string>
+
+    <plurals name="riddle_rule">
+        <item quantity="one">Un numero da %1$s a %2$s, in un tentativo. Ogni tentativo sbagliato dice se è più alto o più basso, e porta un indizio nuovo.</item>
+        <item quantity="many">Un numero da %1$s a %2$s, in %3$d tentativi. Ogni tentativo sbagliato dice se è più alto o più basso, e porta un indizio nuovo.</item>
+        <item quantity="other">Un numero da %1$s a %2$s, in %3$d tentativi. Ogni tentativo sbagliato dice se è più alto o più basso, e porta un indizio nuovo.</item>
+    </plurals>
+    <string name="riddle_clues">Indizi</string>
+    <string name="riddle_next_clue">Al prossimo tentativo sbagliato.</string>
+    <string name="riddle_clue_read">Indizio %1$d: %2$s</string>
+
+    <plurals name="riddle_left">
+        <item quantity="one">Ne resta %1$d su %2$d</item>
+        <item quantity="many">Ne restano %1$d su %2$d</item>
+        <item quantity="other">Ne restano %1$d su %2$d</item>
+    </plurals>
+    <string name="riddle_no_attempt">Nessun tentativo, per ora</string>
+    <string name="riddle_read_higher">%1$s: il numero è più alto.</string>
+    <string name="riddle_read_lower">%1$s: il numero è più basso.</string>
+    <string name="riddle_new_clue">Nuovo indizio: %1$s</string>
+
+    <string name="riddle_above">Sai già che è più alto di %1$s.</string>
+    <string name="riddle_below">Sai già che è più basso di %1$s.</string>
+    <string name="riddle_tried">%1$s l\'hai già provato.</string>
+
+    <string name="cell_higher">%1$s, il numero è più alto</string>
+    <string name="cell_lower">%1$s, il numero è più basso</string>
+    <string name="cell_ruled_out">%1$s, impossibile</string>
+    <string name="cell_crossed">%1$s, escluso da te</string>
+    <string name="riddle_cross_out">Escludi</string>
+
+    <string name="keypad_between">Tra %1$s e %2$s</string>
+    <string name="keypad_typed">Scritto: %1$s</string>
+    <string name="keypad_nothing">Niente di scritto</string>
+    <string name="keypad_try">Prova</string>
+    <string name="keypad_delete">Cancella</string>
+
+    <string name="riddle_lost">Era %1$s.</string>
+    <plurals name="riddle_found_in">
         <item quantity="one">Trovato in un tentativo</item>
         <item quantity="many">Trovato in %d tentativi</item>
         <item quantity="other">Trovato in %d tentativi</item>
     </plurals>
-    <plurals name="end_missed_after">
-        <item quantity="one">Finito il tentativo</item>
-        <item quantity="many">Finiti i %d tentativi</item>
-        <item quantity="other">Finiti i %d tentativi</item>
+    <plurals name="riddle_with_clues">
+        <item quantity="one">, con un indizio</item>
+        <item quantity="many">, con %d indizi</item>
+        <item quantity="other">, con %d indizi</item>
     </plurals>
-    <string name="end_script_line">%1$s: %2$s</string>
+    <string name="riddle_how">%1$s%2$s.</string>
+    <string name="riddle_led_there">Tutti gli indizi insieme portavano solo lì.</string>
 
-    <string name="game_line_free">%1$s · %2$s</string>
-    <string name="game_line_practice">%1$s · #%2$d · esercizio</string>
-    <string name="game_line_hard">%1$s · difficile</string>
-
-    <string-array name="ordinals_factor">
-        <item>primo</item>
-        <item>secondo</item>
-        <item>terzo</item>
-        <item>quarto</item>
-        <item>quinto</item>
-        <item>sesto</item>
-        <item>settimo</item>
-        <item>ottavo</item>
-        <item>nono</item>
-    </string-array>
-    <string-array name="ordinals_digit">
-        <item>prima</item>
-        <item>seconda</item>
-        <item>terza</item>
-        <item>quarta</item>
-        <item>quinta</item>
-        <item>sesta</item>
-        <item>settima</item>
-        <item>ottava</item>
-        <item>nona</item>
-    </string-array>
-    <string-array name="ordinals_letter">
-        <item>prima</item>
-        <item>seconda</item>
-        <item>terza</item>
-        <item>quarta</item>
-        <item>quinta</item>
-        <item>sesta</item>
-        <item>settima</item>
-        <item>ottava</item>
-        <item>nona</item>
-    </string-array>
-    <string name="refusal_place_factor">Il %1$s fattore dev’essere %2$s.</string>
-    <string name="refusal_place_digit">La %1$s cifra dev’essere %2$s.</string>
-    <string name="refusal_place_letter">La %1$s lettera dev’essere %2$s.</string>
-    <plurals name="refusal_hold_factor">
-        <item quantity="one">Manca il fattore %2$s.</item>
-        <item quantity="many">Il fattore %2$s serve %1$d volte.</item>
-        <item quantity="other">Il fattore %2$s serve %1$d volte.</item>
+    <string name="end_found">Ecco il numero.</string>
+    <string name="target_lost">Il bersaglio era %1$s.</string>
+    <plurals name="target_built">
+        <item quantity="one">Costruito in un passo</item>
+        <item quantity="many">Costruito in %d passi</item>
+        <item quantity="other">Costruito in %d passi</item>
     </plurals>
-    <plurals name="refusal_hold_digit">
-        <item quantity="one">Manca la cifra %2$s.</item>
-        <item quantity="many">La cifra %2$s serve %1$d volte.</item>
-        <item quantity="other">La cifra %2$s serve %1$d volte.</item>
+    <plurals name="target_with_helps">
+        <item quantity="one">, con un aiuto</item>
+        <item quantity="many">, con %d aiuti</item>
+        <item quantity="other">, con %d aiuti</item>
     </plurals>
-    <plurals name="refusal_hold_letter">
-        <item quantity="one">Manca la lettera %2$s.</item>
-        <item quantity="many">La lettera %2$s serve %1$d volte.</item>
-        <item quantity="other">La lettera %2$s serve %1$d volte.</item>
+    <string name="target_how">%1$s%2$s.</string>
+    <plurals name="target_shortest">
+        <item quantity="one">La via più corta ne fa uno:</item>
+        <item quantity="many">La via più corta ne fa %d:</item>
+        <item quantity="other">La via più corta ne fa %d:</item>
     </plurals>
-
-    <string name="leave_title">Lasciare questo numero?</string>
-    <string name="leave_text">Conta come mancato. Vedrai qual era, e un nuovo numero sarà a un tocco.</string>
-    <string name="leave_yes">Lascialo</string>
-    <string name="leave_no">Continua a giocare</string>
-    <plurals name="end_left_after">
-        <item quantity="one">Lasciato dopo %1$d tentativo su %2$d</item>
-        <item quantity="many">Lasciato dopo %1$d tentativi su %2$d</item>
-        <item quantity="other">Lasciato dopo %1$d tentativi su %2$d</item>
-    </plurals>
+    <string name="target_one_way">Ci si arriva così:</string>
+    <string name="end_left">Lasciata</string>
+    <string name="end_practice">Esercizio: il giorno tiene il suo primo risultato.</string>
 
     <string name="next_practice">Rigiocalo, per esercizio</string>
-    <string name="next_another">Un altro numero</string>
-    <string name="end_practice">Esercizio: il giorno tiene il suo primo risultato.</string>
+    <string name="next_level">Gioca %1$s</string>
+    <string name="next_another">Un’altra</string>
+
+    <string name="leave_title">Lasciare questa partita?</string>
+    <string name="leave_text">Conta come mancata. Vedrai la risposta, e una nuova sarà a un tocco.</string>
+    <string name="leave_yes">Lasciala</string>
+    <string name="leave_no">Continua a giocare</string>
 </resources>

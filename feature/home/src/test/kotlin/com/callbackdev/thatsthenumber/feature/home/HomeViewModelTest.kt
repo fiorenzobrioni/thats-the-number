@@ -10,16 +10,22 @@ import com.callbackdev.thatsthenumber.core.data.DayTicker
 import com.callbackdev.thatsthenumber.core.data.GameRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
-import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
 import com.callbackdev.thatsthenumber.core.domain.daily.DayPlace
 import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
-import com.callbackdev.thatsthenumber.core.domain.game.Game
-import com.callbackdev.thatsthenumber.core.domain.game.Play
-import com.callbackdev.thatsthenumber.core.domain.script.Roman
+import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
+import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
+import com.callbackdev.thatsthenumber.core.domain.target.Solver
+import com.callbackdev.thatsthenumber.core.domain.target.Target
+import com.callbackdev.thatsthenumber.core.domain.target.TargetPlay
+import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.GameMode
+import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.RiddleState
+import com.callbackdev.thatsthenumber.core.model.TargetState
+import com.callbackdev.thatsthenumber.core.model.TargetStep
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -47,15 +53,15 @@ import java.time.YearMonth
 import java.time.ZoneId
 
 /**
- * The start page's model through the real engine, Room and the settings' file (PLANNING.md §7.12,
- * §7.13, §11 Phase 2 step 5): today's three rows as their games are played, the streaks, the
- * calendar turned and a day opened, free play, Hard, and midnight passing with the page open.
+ * The start page's model through the real engines, Room and the settings' file (PLANNING.md §7.11,
+ * §7.12, §11 Phase 1 step 6): today's two rows as their games are played, the streaks, the calendar
+ * turned and a day opened, free play, and midnight passing with the page open.
  *
- * Phase 1's acceptance from the start page lives here too: today's number of each script opened
- * from its row, played, left in the middle and taken up again, the row saying each time how the
- * game stands. The game page's part is played through the engine and the repository, as the page's
- * model plays it (`:feature:game` tests that model). On the first daily's date: 20 230 =
- * 2 · 5 · 7 · 17 · 17, 3969 and 717 = DCCXVII (`tools/reference/daily.py`).
+ * Phase 1's acceptance from the start page lives here too: today's Target and Riddle at each level
+ * opened from the start page, played, left in the middle and taken up again; a missed day caught up
+ * without mending the streak; a day won at one level and lost at another counting; a free game of
+ * each kind at each level played to its end. The game pages' part is played through the engines and
+ * the repository, as their models play it (`:feature:game` tests those models).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -104,122 +110,151 @@ class HomeViewModelTest {
     private fun HomeViewModel.await(until: (HomeUiState) -> Boolean = { true }): HomeUiState =
         runBlocking { withTimeout(10_000) { state.filterNotNull().first(until) } }
 
-    /** What a touch opened, once the repository has answered. */
-    private fun opened(touch: ((Long) -> Unit) -> Unit): Long = runBlocking {
+    private fun HomeUiState.row(kind: GameKind): DayRowUi = checkNotNull(today).rows.single { it.kind == kind }
+
+    /** What a touch opened, once the repository has answered: its kind and its id. */
+    private fun opened(touch: ((GameKind, Long) -> Unit) -> Unit): Long = runBlocking {
         val id = CompletableDeferred<Long>()
-        touch { id.complete(it) }
+        touch { _, it -> id.complete(it) }
         withTimeout(10_000) { id.await() }
     }
 
-    /** Game [id] played on by [rows], as the game page plays and saves it, row after row. */
-    private fun play(id: Long, vararg rows: List<Int>) = runBlocking {
-        for (row in rows) {
-            val kept = checkNotNull(games.load(id)).state
-            val played = Game.play(kept, row)
-            check(played is Play.Accepted) { "$row was refused: $played" }
-            games.save(id, played.state)
+    private fun HomeViewModel.daily(kind: GameKind, level: Level, date: LocalDate = first): Long =
+        opened { openDaily(kind, level, date, it) }
+
+    private fun state(id: Long): GameState = checkNotNull(runBlocking { games.load(id) }).state
+
+    /** Game [id] played on by [move] once, as its page plays and saves it. */
+    private fun move(id: Long, move: (GameState) -> GameState) = runBlocking { games.save(id, move(state(id))) }
+
+    /** Target's next step along a shortest way from the table as it stands. */
+    private fun step(state: GameState): GameState {
+        val target = state as TargetState
+        val way = checkNotNull(
+            Solver.shortest(
+                target.table,
+                target.puzzle.target,
+                target.table.size - 1,
+                Target.rules(target.setup).operations,
+            ),
+        )
+        val next = way.first()
+        val larger = target.table.indexOf(next.larger)
+        val smaller = target.table.indices.first { it != larger && target.table[it] == next.smaller }
+        return (Target.play(target, TargetStep(larger, next.operation, smaller)) as TargetPlay.Accepted).state
+    }
+
+    /** A Riddle's number missed: the first still standing that is not the one hidden. */
+    private fun miss(state: GameState): GameState {
+        val riddle = state as RiddleState
+        val x = Riddle.bounds(riddle).first { it != riddle.puzzle.number && it !in riddle.attempts }
+        return (Riddle.play(riddle, x) as RiddlePlay.Accepted).state
+    }
+
+    /** One move of [id] that does not end it: a step, or a number missed. */
+    private fun oneMove(id: Long) = move(id) { if (it is TargetState) step(it) else miss(it) }
+
+    /** Game [id] played on to its win. */
+    private fun win(id: Long) {
+        while (state(id).status == GameStatus.PLAYING) {
+            move(id) {
+                when (it) {
+                    is TargetState -> step(it)
+                    is RiddleState -> (Riddle.play(it, it.puzzle.number) as RiddlePlay.Accepted).state
+                }
+            }
         }
     }
 
-    private fun found(script: Script, date: LocalDate): List<Int> = Game.hidden(checkNotNull(Dailies.of(script, date)))
-
-    private fun numeral(text: String) = text.map(Roman.LETTERS::indexOf)
-
-    private fun HomeUiState.row(script: Script): DayRowUi = checkNotNull(today).rows.single { it.script == script }
+    /** Game [id] played on to its loss: Target given up, the Riddle's attempts spent. */
+    private fun lose(id: Long) {
+        while (state(id).status == GameStatus.PLAYING) {
+            move(id) { if (it is TargetState) Target.giveUp(it) else miss(it) }
+        }
+    }
 
     @Test
-    fun `the first daily's date has its three numbers to play`() {
+    fun `the first daily's date has its two games to play`() {
         val page = page().await()
         assertThat(page.date).isEqualTo(first)
         val today = checkNotNull(page.today)
         assertThat(today.number).isEqualTo(1)
-        assertThat(
-            today.rows.map {
-                it.script
-            },
-        ).containsExactly(Script.FACTORS, Script.DIGITS, Script.NUMERALS).inOrder()
+        assertThat(today.rows.map { it.kind }).containsExactly(GameKind.TARGET, GameKind.RIDDLE).inOrder()
+        assertThat(today.rows.map { it.level }.distinct()).containsExactly(Level.INTERMEDIATE)
         assertThat(today.rows.map { it.result }.distinct()).containsExactly(DayResult.NOT_PLAYED)
-        assertThat(today.next?.script).isEqualTo(Script.FACTORS)
-        assertThat(today.hard).isFalse()
-        assertThat(page.streaks).containsExactly(0, 0, 0)
+        assertThat(today.next?.kind).isEqualTo(GameKind.TARGET)
+        assertThat(page.streaks).containsExactly(0, 0)
         assertThat(page.month.month).isEqualTo(YearMonth.of(2026, 12))
-        assertThat(page.free.first).isEqualTo(Script.FACTORS)
+        assertThat(page.free.first).isEqualTo(GameKind.TARGET)
         assertThat(page.free.underWay).isEmpty()
     }
 
     @Test
-    fun `the day before the first daily has no card`() {
+    fun `the day before the first daily has no card, and a later day has its own number`() {
         clock = at("2026-12-17T12:00")
-        val page = page().await()
-        assertThat(page.today).isNull()
-        assertThat(page.month.month).isEqualTo(YearMonth.of(2026, 12))
-        assertThat(page.month.days.none { it.playable }).isTrue()
-    }
-
-    @Test
-    fun `a later day has its own number`() {
+        val before = page().await()
+        assertThat(before.today).isNull()
+        assertThat(before.month.days.none { it.playable }).isTrue()
         clock = at("2026-12-20T08:00")
         assertThat(page().await().today?.number).isEqualTo(3)
     }
 
     @Test
-    fun `each script's number played from its row, left in the middle and taken up again`() {
+    fun `each game at each level played from the start page, left in the middle and taken up again`() {
+        // Phase 1's acceptance (PLANNING.md §11): six games through the model, Room and the engines.
         val start = page()
         start.await()
-
-        // Factors: opened, a row played, left; the row says it is under way, 1 of 6.
-        val factors = opened { start.openDaily(Script.FACTORS, first, it) }
-        play(factors, listOf(2, 2, 3, 5, 7))
-        start.await { it.row(Script.FACTORS).result == DayResult.UNDER_WAY }.let {
-            assertThat(it.row(Script.FACTORS).used).isEqualTo(1)
-            // The thing to do today is to take it up.
-            assertThat(it.today?.next?.script).isEqualTo(Script.FACTORS)
+        for (level in Level.entries) {
+            for (kind in GameKind.entries) start.setLevel(kind, level)
+            start.await { s -> s.today?.rows?.all { it.level == level } == true }
+            for (kind in GameKind.entries) {
+                val id = start.daily(kind, level)
+                assertThat(state(id).setup.level).isEqualTo(level)
+                assertThat(state(id).setup.dailyNumber).isEqualTo(1)
+                oneMove(id)
+                // Left in the middle: the row says it is under way, and the button takes it up.
+                val under = start.await { it.row(kind).result == DayResult.UNDER_WAY }
+                assertThat(under.row(kind).moves).isEqualTo(1)
+                assertThat(under.today?.next?.kind).isEqualTo(kind)
+                // The same row opens the same game, with its move.
+                assertThat(start.daily(kind, level)).isEqualTo(id)
+                assertThat(state(id).moves).isEqualTo(1)
+                win(id)
+                assertThat(start.await { it.row(kind).result == DayResult.WON }.row(kind).level).isEqualTo(level)
+            }
+            assertThat(start.await().today?.next).isNull()
         }
-        // The same row opens the same game, with its row; it is found at the second.
-        assertThat(opened { start.openDaily(Script.FACTORS, first, it) }).isEqualTo(factors)
-        assertThat(runBlocking { games.load(factors) }?.state?.rows).hasSize(1)
-        play(factors, listOf(2, 5, 7, 17, 17))
-        start.await { it.row(Script.FACTORS).result == DayResult.FOUND }.let {
-            assertThat(it.row(Script.FACTORS).used).isEqualTo(2)
-            assertThat(it.today?.next?.script).isEqualTo(Script.DIGITS)
-            assertThat(it.streaks).containsExactly(1, 0, 0).inOrder()
-        }
+        val over = start.await()
+        assertThat(over.streaks).containsExactly(1, 1)
+        // Six games won, the calendar's day one result a game.
+        assertThat(over.month.won).isEqualTo(2)
+        assertThat(over.month.days.single { it.date == first }.games.map { it.result })
+            .containsExactly(DayResult.WON, DayResult.WON)
+    }
 
-        // Digits: 3025 = 55², then left; taken up, 3969 = 63².
-        val digits = opened { start.openDaily(Script.DIGITS, first, it) }
-        play(digits, listOf(3, 0, 2, 5))
-        start.await { it.row(Script.DIGITS).result == DayResult.UNDER_WAY }
-        assertThat(opened { start.openDaily(Script.DIGITS, first, it) }).isEqualTo(digits)
-        play(digits, listOf(3, 9, 6, 9))
-        start.await { it.row(Script.DIGITS).result == DayResult.FOUND }
-
-        // Numerals: DCCLXXX, then left; taken up, and its four attempts end.
-        val numerals = opened { start.openDaily(Script.NUMERALS, first, it) }
-        play(numerals, numeral("DCCLXXX"))
-        start.await { it.row(Script.NUMERALS).result == DayResult.UNDER_WAY }.let {
-            assertThat(it.row(Script.NUMERALS).used).isEqualTo(1)
-            assertThat(it.row(Script.NUMERALS).setup.attempts).isEqualTo(4)
-        }
-        assertThat(opened { start.openDaily(Script.NUMERALS, first, it) }).isEqualTo(numerals)
-        play(numerals, numeral("DCCXXII"), numeral("DCCXIII"), numeral("DCCCXII"))
-        val over = start.await { it.row(Script.NUMERALS).result == DayResult.MISSED }
-        assertThat(checkNotNull(over.today).rows.map { it.result })
-            .containsExactly(DayResult.FOUND, DayResult.FOUND, DayResult.MISSED).inOrder()
-        // The three over: no button, and the calendar's today says the same.
-        assertThat(over.today?.next).isNull()
-        assertThat(over.month.days.single { it.date == first }.scripts.map { it.result })
-            .containsExactly(DayResult.FOUND, DayResult.FOUND, DayResult.MISSED).inOrder()
-        assertThat(over.streaks).containsExactly(1, 1, 0).inOrder()
-        assertThat(over.month.found).isEqualTo(2)
-        assertThat(over.month.missed).isEqualTo(1)
+    @Test
+    fun `a Riddle under way says its attempts, and a Target won with help says so`() {
+        val start = page()
+        val riddle = start.daily(GameKind.RIDDLE, Level.INTERMEDIATE)
+        oneMove(riddle)
+        oneMove(riddle)
+        val row = start.await { it.row(GameKind.RIDDLE).moves == 2 }.row(GameKind.RIDDLE)
+        assertThat(row.result).isEqualTo(DayResult.UNDER_WAY)
+        assertThat(row.attempts).isEqualTo(5)
+        val target = start.daily(GameKind.TARGET, Level.INTERMEDIATE)
+        move(target) { Target.help(it as TargetState).first }
+        win(target)
+        assertThat(start.await { it.row(GameKind.TARGET).result == DayResult.WON }.row(GameKind.TARGET).helped)
+            .isTrue()
     }
 
     @Test
     fun `a game opened and not played is still to play`() {
         val start = page()
-        val id = opened { start.openDaily(Script.DIGITS, first, it) }
-        assertThat(runBlocking { games.load(id) }?.state?.rows).isEmpty()
-        assertThat(start.await().row(Script.DIGITS).result).isEqualTo(DayResult.NOT_PLAYED)
+        val id = start.daily(GameKind.RIDDLE, Level.INTERMEDIATE)
+        assertThat(state(id).moves).isEqualTo(0)
+        assertThat(start.await().row(GameKind.RIDDLE).result).isEqualTo(DayResult.NOT_PLAYED)
+        assertThat(start.await().today?.next?.kind).isEqualTo(GameKind.TARGET)
     }
 
     @Test
@@ -229,49 +264,76 @@ class HomeViewModelTest {
         val shown = start.await()
         // Midnight passes with the page still showing the 18th: the touch opens the 18th's game.
         clock = at("2026-12-19T00:00")
-        val id = opened { start.openDaily(Script.FACTORS, shown.date, it) }
-        assertThat(runBlocking { games.load(id) }?.state?.setup?.dailyNumber).isEqualTo(1)
+        val id = start.daily(GameKind.TARGET, Level.INTERMEDIATE, shown.date)
+        assertThat(state(id).setup.dailyNumber).isEqualTo(1)
     }
 
     @Test
     fun `midnight passes with the page open, and the page is the new day's`() {
         clock = at("2026-12-18T23:59:59")
         val start = page()
-        val before = start.await()
-        assertThat(before.today?.number).isEqualTo(1)
-        play(opened { start.openDaily(Script.FACTORS, first, it) }, found(Script.FACTORS, first))
-        assertThat(start.await { it.row(Script.FACTORS).result == DayResult.FOUND }.streaks)
-            .containsExactly(1, 0, 0).inOrder()
+        assertThat(start.await().today?.number).isEqualTo(1)
+        win(start.daily(GameKind.TARGET, Level.INTERMEDIATE))
+        assertThat(start.await { it.row(GameKind.TARGET).result == DayResult.WON }.streaks)
+            .containsExactly(1, 0)
+            .inOrder()
 
         // The ticker waits until midnight, reads the clock again, and the page follows.
         clock = at("2026-12-19T00:00:01")
         val after = start.await { it.date == first.plusDays(1) }
         assertThat(after.today?.number).isEqualTo(2)
         assertThat(checkNotNull(after.today).rows.map { it.result }.distinct()).containsExactly(DayResult.NOT_PLAYED)
-        // Yesterday's found keeps its streak standing, to be kept going today.
-        assertThat(after.streaks).containsExactly(1, 0, 0).inOrder()
+        // Yesterday's win keeps its streak standing, to be kept going today.
+        assertThat(after.streaks).containsExactly(1, 0).inOrder()
         assertThat(after.keepGoing).isTrue()
-        // The calendar's today is the new day, and yesterday a day gone by with its result.
         val days = after.month.days.associateBy { it.date }
         assertThat(days.getValue(first.plusDays(1)).place).isEqualTo(DayPlace.TODAY)
-        assertThat(days.getValue(first).scripts.first().result).isEqualTo(DayResult.FOUND)
+        assertThat(days.getValue(first).games.first().result).isEqualTo(DayResult.WON)
     }
 
     @Test
-    fun `a day caught up from the archive is its day's result, and no streak's`() {
-        clock = at("2026-12-20T10:00")
+    fun `a day won at one level and lost at another counts`() {
+        // Phase 1's acceptance (PLANNING.md §11, Open 38).
         val start = page()
-        start.await()
-        val day = first.plusDays(1)
-        play(opened { start.openDaily(Script.DIGITS, day, it) }, found(Script.DIGITS, day))
-        play(opened { start.openDaily(Script.DIGITS, day.plusDays(1), it) }, found(Script.DIGITS, day.plusDays(1)))
-        val page = start.await { it.row(Script.DIGITS).result == DayResult.FOUND }
-        val caught = page.month.days.single { it.date == day }.scripts.single { it.script == Script.DIGITS }
-        assertThat(caught.result).isEqualTo(DayResult.FOUND)
+        lose(start.daily(GameKind.RIDDLE, Level.INTERMEDIATE))
+        val lost = start.await { it.row(GameKind.RIDDLE).result == DayResult.LOST }
+        // One level lost, two to play: no streak yet, none ended.
+        assertThat(lost.streaks).containsExactly(0, 0)
+        win(start.daily(GameKind.RIDDLE, Level.BASE))
+        val won = start.await { it.streaks[1] == 1 }
+        // The row stands at the player's level, lost; the day, and the calendar, are won.
+        assertThat(won.row(GameKind.RIDDLE).result).isEqualTo(DayResult.LOST)
+        assertThat(won.month.days.single { it.date == first }.games[1].result).isEqualTo(DayResult.WON)
+        assertThat(won.keepGoing).isFalse()
+    }
+
+    @Test
+    fun `a missed day caught up from the calendar does not mend the streak`() {
+        // Phase 1's acceptance (PLANNING.md §11): the day before yesterday missed, yesterday caught
+        // up and won, today won: a streak of one.
+        val today = first.plusDays(2)
+        val start = page()
+        lose(start.daily(GameKind.TARGET, Level.INTERMEDIATE))
+        assertThat(start.await { it.row(GameKind.TARGET).result == DayResult.LOST }.streaks[0]).isEqualTo(0)
+
+        clock = at("2026-12-20T09:00")
+        val later = page()
+        later.await { it.date == today }
+        later.toggleDay(first.plusDays(1))
+        win(later.daily(GameKind.TARGET, Level.INTERMEDIATE, first.plusDays(1)))
+        win(later.daily(GameKind.TARGET, Level.INTERMEDIATE, today))
+        val page = later.await {
+            it.row(GameKind.TARGET).result == DayResult.WON &&
+                it.opened?.rows?.first()?.result == DayResult.WON
+        }
+        assertThat(page.streaks[0]).isEqualTo(1)
+        val yesterday = checkNotNull(page.opened).rows.first()
+        assertThat(yesterday.caughtUp).isTrue()
+        assertThat(yesterday.action).isEqualTo(DayAction.SEE)
+        val caught = page.month.days.single { it.date == first.plusDays(1) }.games.first()
         assertThat(caught.caughtUp).isTrue()
         assertThat(page.month.caughtUp).isEqualTo(1)
-        // Today's found counts; the day before, caught up, does not carry it further.
-        assertThat(page.streaks).containsExactly(0, 1, 0).inOrder()
+        assertThat(page.month.days.single { it.date == first }.games.first().result).isEqualTo(DayResult.LOST)
     }
 
     @Test
@@ -287,7 +349,7 @@ class HomeViewModelTest {
         assertThat(december.month.previous).isNull()
         assertThat(december.month.next).isEqualTo(YearMonth.of(2027, 1))
 
-        // A day opened shows its three rows, each to play from the archive.
+        // A day opened shows its two rows, each to play from the archive.
         start.toggleDay(first)
         val opened = checkNotNull(start.await { it.opened != null }.opened)
         assertThat(opened.date).isEqualTo(first)
@@ -295,8 +357,8 @@ class HomeViewModelTest {
         assertThat(opened.rows.map { it.action }.distinct()).containsExactly(DayAction.PLAY)
         assertThat(opened.rows.none { it.today }).isTrue()
 
-        // A row played: the day's row says how it stands, and what a touch does now.
-        play(opened { start.openDaily(Script.FACTORS, first, it) }, listOf(2, 2, 3, 5, 7))
+        // A move played: the day's row says how it stands, and what a touch does now.
+        oneMove(start.daily(GameKind.TARGET, Level.INTERMEDIATE, first))
         val playing = checkNotNull(start.await { it.opened?.rows?.first()?.result == DayResult.UNDER_WAY }.opened)
         assertThat(playing.rows.first().action).isEqualTo(DayAction.TAKE_UP)
         assertThat(playing.rows.first().caughtUp).isTrue()
@@ -312,116 +374,75 @@ class HomeViewModelTest {
         start.showMonth(YearMonth.of(2027, 1))
         assertThat(start.await { it.month.month == YearMonth.of(2027, 1) }.opened).isNull()
 
-        // A day ahead or before the first is never opened.
+        // A day ahead is never opened.
         start.toggleDay(LocalDate.of(2027, 1, 20))
         assertThat(start.await().opened).isNull()
     }
 
     @Test
-    fun `a free number is drawn, taken up, and asked over before a new one`() {
+    fun `a free game is drawn, taken up, and asked over before a new one`() {
         val start = page()
-        start.setLevel(Script.DIGITS, Level.BASE)
-        start.await { it.free.level(Script.DIGITS) == Level.BASE }
+        start.setLevel(GameKind.RIDDLE, Level.BASE)
+        start.await { it.free.level(GameKind.RIDDLE) == Level.BASE }
 
-        // Play a number: drawn at the level set; never tried, it is not shown as under way.
-        val drawn = opened { start.newFree(Script.DIGITS, it, onAsk = { error("nothing to ask over") }) }
-        val setup = checkNotNull(runBlocking { games.load(drawn) }).state.setup
+        // Play: drawn at the level set; never played, it is not shown as under way.
+        val drawn = opened { start.newFree(GameKind.RIDDLE, it, onAsk = { _, _ -> error("nothing to ask over") }) }
+        val setup = state(drawn).setup
+        assertThat(setup.mode).isEqualTo(GameMode.FREE)
         assertThat(setup.level).isEqualTo(Level.BASE)
-        assertThat(setup.tiles).isEqualTo(3)
         assertThat(start.await().free.underWay).isEmpty()
 
-        // A row played: under way, at Base, 1 of 6; free play shows Digits first.
-        val wrong = (100..999).map { n -> n.toString().map { it - '0' } }
-            .first { row -> Game.play(Game.start(setup), row) is Play.Accepted && row != Game.hidden(setup) }
-        play(drawn, wrong)
-        val playing = start.await { Script.DIGITS in it.free.underWay }
-        assertThat(playing.free.underWay.getValue(Script.DIGITS)).isEqualTo(FreeUnderWayUi(Level.BASE, 1, 6))
-        assertThat(playing.free.first).isEqualTo(Script.DIGITS)
+        // A number missed: under way, at Base, 1 of 6; free play shows the Riddle first.
+        oneMove(drawn)
+        val playing = start.await { GameKind.RIDDLE in it.free.underWay }
+        assertThat(playing.free.underWay.getValue(GameKind.RIDDLE)).isEqualTo(FreeUnderWayUi(Level.BASE, 1, 6))
+        assertThat(playing.free.first).isEqualTo(GameKind.RIDDLE)
 
-        // Taken up, it is the same game; a new one asks over it first.
-        assertThat(opened { start.takeUpFree(Script.DIGITS, it) }).isEqualTo(drawn)
-        assertThat(opened { start.newFree(Script.DIGITS, onOpened = { error("asked first") }, onAsk = it) })
+        // Taken up, it is the same game, even at another level; a new one asks over it first.
+        start.setLevel(GameKind.RIDDLE, Level.ADVANCED)
+        start.await { it.free.level(GameKind.RIDDLE) == Level.ADVANCED }
+        assertThat(opened { start.takeUpFree(GameKind.RIDDLE, it) }).isEqualTo(drawn)
+        assertThat(opened { start.newFree(GameKind.RIDDLE, onOpened = { _, _ -> error("asked first") }, onAsk = it) })
             .isEqualTo(drawn)
+        // A free game is no day's: the calendar and the streaks never see it.
+        assertThat(start.await().month.underWay).isEqualTo(0)
     }
 
     @Test
-    fun `free play shows first the script played last`() {
+    fun `free play shows first the kind played last`() {
         val start = page()
-        val id = opened { start.newFree(Script.NUMERALS, it, onAsk = { error("nothing to ask over") }) }
-        play(id, Game.hidden(checkNotNull(runBlocking { games.load(id) }).state.setup))
-        assertThat(runBlocking { games.load(id) }?.state?.status).isEqualTo(GameStatus.WON)
-        assertThat(start.await { it.free.first == Script.NUMERALS }.free.underWay).isEmpty()
+        val id = opened { start.newFree(GameKind.RIDDLE, it, onAsk = { _, _ -> error("nothing to ask over") }) }
+        win(id)
+        assertThat(state(id).status).isEqualTo(GameStatus.WON)
+        assertThat(start.await { it.free.first == GameKind.RIDDLE }.free.underWay).isEmpty()
     }
 
     @Test
-    fun `Hard is kept, and said while a number of today is not yet begun`() {
-        val start = page()
-        start.setHard(true)
-        val hard = start.await { it.hard }
-        assertThat(hard.today?.hard).isTrue()
-        assertThat(hard.free.hard).isTrue()
-        for (script in Script.entries) play(opened { start.openDaily(script, first, it) }, found(script, first))
-        val over = start.await { s -> s.today?.rows?.all { it.result == DayResult.FOUND } == true }
-        assertThat(over.today?.hard).isFalse()
-        assertThat(over.hard).isTrue()
-        assertThat(over.streaks).containsExactly(1, 1, 1).inOrder()
-        assertThat(over.keepGoing).isFalse()
-        start.setHard(false)
-        assertThat(start.await { !it.hard }.free.hard).isFalse()
-    }
-
-    @Test
-    fun `a missed day caught up from the calendar does not mend the streak`() {
-        // Phase 2's acceptance (PLANNING.md §11): the day before yesterday missed, yesterday caught
-        // up and found, today found: a streak of one.
-        val today = first.plusDays(2)
-        clock = at("2026-12-18T20:00")
-        val start = page()
-        val missed = opened { start.openDaily(Script.FACTORS, first, it) }
-        play(missed, *List(6) { listOf(2, 2, 2, 2, 2) }.toTypedArray())
-        assertThat(start.await { it.row(Script.FACTORS).result == DayResult.MISSED }.streaks.first()).isEqualTo(0)
-
-        clock = at("2026-12-20T09:00")
-        val later = page()
-        later.await { it.date == today }
-        later.toggleDay(first.plusDays(1))
-        play(
-            opened {
-                later.openDaily(Script.FACTORS, first.plusDays(1), it)
-            },
-            found(Script.FACTORS, first.plusDays(1)),
-        )
-        play(opened { later.openDaily(Script.FACTORS, today, it) }, found(Script.FACTORS, today))
-        val page = later.await { it.row(Script.FACTORS).result == DayResult.FOUND }
-        assertThat(page.streaks.first()).isEqualTo(1)
-        val yesterday = checkNotNull(page.opened).rows.first()
-        assertThat(yesterday.result).isEqualTo(DayResult.FOUND)
-        assertThat(yesterday.caughtUp).isTrue()
-        assertThat(page.month.days.single { it.date == first }.scripts.first().result).isEqualTo(DayResult.MISSED)
-    }
-
-    @Test
-    fun `a free game at each level of each script, played to its end from the start page`() {
-        // Phase 2's acceptance (PLANNING.md §11): nine games through the models and Room.
+    fun `a free game of each kind at each level, played to its end from the start page`() {
+        // Phase 1's acceptance (PLANNING.md §11): six games through the model and Room.
         val start = page()
         start.await()
-        for (script in Script.entries) {
+        for (kind in GameKind.entries) {
             for (level in Level.entries) {
-                start.setLevel(script, level)
-                start.await { it.free.level(script) == level }
-                val id = opened { start.newFree(script, it, onAsk = { error("nothing to ask over") }) }
-                val setup = checkNotNull(runBlocking { games.load(id) }).state.setup
-                assertThat(setup.script).isEqualTo(script)
+                start.setLevel(kind, level)
+                start.await { it.free.level(kind) == level }
+                val id = opened { start.newFree(kind, it, onAsk = { _, _ -> error("nothing to ask over") }) }
+                val setup = state(id).setup
+                assertThat(setup.kind).isEqualTo(kind)
                 assertThat(setup.level).isEqualTo(level)
-                play(id, Game.hidden(setup))
-                assertThat(runBlocking { games.load(id) }?.state?.status).isEqualTo(GameStatus.WON)
-                val after = start.await { it.free.first == script }
-                assertThat(after.free.underWay).isEmpty()
+                assertThat(setup.mode).isEqualTo(GameMode.FREE)
+                oneMove(id)
+                win(id)
+                assertThat(state(id).status).isEqualTo(GameStatus.WON)
+                assertThat(
+                    start.await {
+                        it.free.first == kind && it.free.underWay.isEmpty()
+                    }.free.first,
+                ).isEqualTo(kind)
             }
         }
-        // Free games are no day's: the calendar and the streaks never saw them.
         val page = start.await()
-        assertThat(page.streaks).containsExactly(0, 0, 0)
-        assertThat(page.month.found).isEqualTo(0)
+        assertThat(page.streaks).containsExactly(0, 0)
+        assertThat(page.month.won).isEqualTo(0)
     }
 }

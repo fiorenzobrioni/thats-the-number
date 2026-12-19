@@ -1,136 +1,131 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The game page (PLANNING.md §7.3, §7.4, §7.8). Short, calm, a little theatrical; no
+    <!-- The game pages (PLANNING.md §7.3, §7.5, §7.9). Short, calm, a little theatrical; no
          exclamation marks. Sentence case: the page draws its capitals. A number enters a sentence
          already written with the language's own separators. -->
 
-    <!-- The page's line: the game and the daily's number, "Factors · #12". -->
-    <string name="game_daily_eyebrow">%1$s · #%2$d</string>
     <string name="game_back">Back</string>
 
-    <!-- The keys, as TalkBack reads them. -->
-    <string name="key_enter">Enter</string>
-    <string name="key_delete">Delete</string>
+    <!-- The page's line: "Target · #12", "Target · #12 · practice", a free game "Target · Advanced". -->
+    <string name="line_daily">%1$s · #%2$d</string>
+    <string name="line_practice">%1$s · #%2$d · practice</string>
+    <string name="line_free">%1$s · %2$s</string>
 
-    <!-- The marks: the key under the grid, and what TalkBack says after a symbol. -->
-    <string name="mark_right">right place</string>
-    <string name="mark_elsewhere">elsewhere</string>
-    <string name="mark_absent">not in the number</string>
-    <!-- A key and its mark: "7, elsewhere". -->
-    <string name="key_mark">%1$s, %2$s</string>
-    <!-- A row read as one sentence, tile by tile and its value last: "2, right place. 7, elsewhere. 420." -->
-    <string name="row_tile">%1$s, %2$s.</string>
-    <!-- A symbol typed and not yet played, or a row's value: "7." -->
-    <string name="row_item">%1$s.</string>
-    <!-- TalkBack: where the player stands, and the row as it is typed, read back as it changes. -->
-    <string name="row_waiting">Row %1$d of %2$d</string>
-    <string name="row_typing">Row %1$d of %2$d, typing: %3$s</string>
+    <!-- Target (PLANNING.md §7.3). -->
+    <string name="target_rule">Reach the target. Each number once; not all are needed.</string>
+    <!-- The target's panel: the word over the number, and as TalkBack reads the two. -->
+    <string name="target_word">Target</string>
+    <string name="target_read">Target: %1$s</string>
 
-    <!-- Why a member of a family belongs to it, beside the number: a formula, the same in every language.
-         Its spaces do not break: a formula is never left in two halves at a line's end. -->
-    <string name="member_multiple" translatable="false">%1$s\u00A0=\u00A0%2$d\u00A0×\u00A0%3$s</string>
-    <string name="member_square" translatable="false">%1$s\u00A0=\u00A0%2$s²</string>
-    <string name="member_triangular" translatable="false">%1$s\u00A0=\u00A01\u00A0+\u00A02\u00A0+\u00A0…\u00A0+\u00A0%2$s</string>
+    <!-- The operations, as TalkBack reads them. -->
+    <string name="operation_plus">plus</string>
+    <string name="operation_minus">minus</string>
+    <string name="operation_times">times</string>
+    <string name="operation_divided">divided by</string>
+    <!-- A number and an operation chosen: "7, chosen", "times, chosen". -->
+    <string name="tile_chosen">%1$s, chosen</string>
+    <string name="operation_chosen">%1$s, chosen</string>
+    <!-- A step, as TalkBack is told it: "8 times 7 makes 56". -->
+    <string name="step_read">%1$s %2$s %3$s makes %4$s</string>
 
-    <!-- A row refused, said in one line above the keyboard. Digits: the row is outside the family;
-         the nearest members below and above, or the one there is at an end of the family. -->
-    <string name="refusal_multiple_both">%1$s is not a multiple of %2$d. The nearest: %3$s and %4$s.</string>
-    <string name="refusal_multiple_one">%1$s is not a multiple of %2$d. The nearest: %3$s.</string>
-    <string name="refusal_triangular_both">%1$s is not a triangular number. The nearest: %2$s and %3$s.</string>
-    <string name="refusal_triangular_one">%1$s is not a triangular number. The nearest: %2$s.</string>
-    <string name="refusal_square_both">%1$s is not a square. The nearest: %2$s and %3$s.</string>
-    <string name="refusal_square_one">%1$s is not a square. The nearest: %2$s.</string>
-    <string name="refusal_prime_both">%1$s is not a prime. The nearest: %2$s and %3$s.</string>
-    <string name="refusal_prime_one">%1$s is not a prime. The nearest: %2$s.</string>
-    <!-- Numerals: "IIII is written IV." -->
-    <string name="refusal_not_standard">%1$s is written %2$s.</string>
-    <!-- Numerals: a row that reads above the largest numeral, "MMMCMXCIX, 3,999". -->
-    <string name="refusal_out_of_range">Numerals stop here at %1$s, %2$s.</string>
+    <!-- The line: a refusal, a touch out of order, the table, the help. -->
+    <string name="target_makes_zero">That would make zero.</string>
+    <string name="target_not_whole">%1$s ÷ %2$s is not a whole number.</string>
+    <string name="target_choose_first">Choose a number first.</string>
+    <string name="target_one_left">One number left. Undo a step, or start again.</string>
+    <string name="target_help">Try %1$s.</string>
+    <string name="target_unreachable">From here the target cannot be reached. Undo a step.</string>
 
-    <!-- The end: the line the name stands for, or what the number was. -->
-    <string name="end_found">That’s the number.</string>
-    <string name="end_missed">It was %1$s.</string>
-    <plurals name="end_found_in">
+    <!-- The actions, a row of four. -->
+    <string name="target_undo">Undo</string>
+    <string name="target_start_again">Start again</string>
+    <string name="target_help_action">Help</string>
+    <string name="target_give_up">Give up</string>
+
+    <!-- The Riddle (PLANNING.md §7.4). -->
+    <plurals name="riddle_rule">
+        <item quantity="one">A number from %1$s to %2$s, in one attempt. Each attempt missed says higher or lower, and brings a new clue.</item>
+        <item quantity="other">A number from %1$s to %2$s, in %3$d attempts. Each attempt missed says higher or lower, and brings a new clue.</item>
+    </plurals>
+    <!-- The clues' heading, and the next one's place while one is still to come. -->
+    <string name="riddle_clues">Clues</string>
+    <string name="riddle_next_clue">At the next attempt missed.</string>
+    <!-- A clue as TalkBack reads it in its list: "Clue 2: It is even." -->
+    <string name="riddle_clue_read">Clue %1$d: %2$s</string>
+
+    <!-- Where the player stands: the attempts left at the line's end, and an attempt as TalkBack reads it. -->
+    <plurals name="riddle_left">
+        <item quantity="one">%1$d of %2$d left</item>
+        <item quantity="other">%1$d of %2$d left</item>
+    </plurals>
+    <string name="riddle_no_attempt">No attempt yet</string>
+    <!-- An attempt missed, as TalkBack is told it. -->
+    <string name="riddle_read_higher">%1$s: the number is higher.</string>
+    <string name="riddle_read_lower">%1$s: the number is lower.</string>
+    <string name="riddle_new_clue">New clue: %1$s</string>
+
+    <!-- The line: an attempt refused. -->
+    <string name="riddle_above">You know it is above %1$s.</string>
+    <string name="riddle_below">You know it is below %1$s.</string>
+    <string name="riddle_tried">You tried %1$s already.</string>
+
+    <!-- The board: a cell as TalkBack reads it, and the toggle under it. -->
+    <string name="cell_higher">%1$s, the number is higher</string>
+    <string name="cell_lower">%1$s, the number is lower</string>
+    <string name="cell_ruled_out">%1$s, ruled out</string>
+    <string name="cell_crossed">%1$s, crossed out</string>
+    <string name="riddle_cross_out">Cross out</string>
+
+    <!-- The keypad (the advanced level): what the directions leave, the number typed, the keys. -->
+    <string name="keypad_between">Between %1$s and %2$s</string>
+    <string name="keypad_typed">Typed: %1$s</string>
+    <string name="keypad_nothing">Nothing typed</string>
+    <string name="keypad_try">Try</string>
+    <string name="keypad_delete">Delete</string>
+
+    <!-- The end card. -->
+    <string name="riddle_lost">It was %1$s.</string>
+    <plurals name="riddle_found_in">
         <item quantity="one">Found in one attempt</item>
         <item quantity="other">Found in %d attempts</item>
     </plurals>
-    <plurals name="end_missed_after">
-        <item quantity="one">No attempt left</item>
-        <item quantity="other">All %d attempts used</item>
+    <plurals name="riddle_with_clues">
+        <item quantity="one">, with one clue</item>
+        <item quantity="other">, with %d clues</item>
     </plurals>
-    <!-- The number in one of its scripts, as TalkBack reads the line: "Factors: 2, 5, 7". -->
-    <string name="end_script_line">%1$s: %2$s</string>
+    <!-- How it went: the attempts, the clues, and the full stop. -->
+    <string name="riddle_how">%1$s%2$s.</string>
+    <string name="riddle_led_there">All the clues together led only there.</string>
 
-    <!-- Phase 2's page (PLANNING.md §7.14, §7.15). The page's line: a free game's script and level,
-         "Factors · Advanced"; a practice replay, "Factors · #12 · practice"; in Hard, "· Hard" at its end. -->
-    <string name="game_line_free">%1$s · %2$s</string>
-    <string name="game_line_practice">%1$s · #%2$d · practice</string>
-    <string name="game_line_hard">%1$s · Hard</string>
+    <!-- The end card (PLANNING.md §7.5). -->
+    <string name="end_found">That’s the number.</string>
+    <string name="target_lost">The target was %1$s.</string>
+    <plurals name="target_built">
+        <item quantity="one">Built in one step</item>
+        <item quantity="other">Built in %d steps</item>
+    </plurals>
+    <plurals name="target_with_helps">
+        <item quantity="one">, with one help</item>
+        <item quantity="other">, with %d helps</item>
+    </plurals>
+    <!-- How it went: the steps, the helps if any, and the full stop. -->
+    <string name="target_how">%1$s%2$s.</string>
+    <plurals name="target_shortest">
+        <item quantity="one">The shortest way takes one step:</item>
+        <item quantity="other">The shortest way takes %d steps:</item>
+    </plurals>
+    <string name="target_one_way">One way to reach it:</string>
+    <string name="end_left">Left</string>
+    <string name="end_practice">Practice: the day keeps its first result.</string>
 
-    <!-- Hard's refusals: a place, said with an ordinal word (a list a tile's word, for the languages
-         where the word's gender changes the ordinal), and a symbol held too few times. "Factor" is
-         Factors' tile here, so that a prime is never "the first prime". -->
-    <string-array name="ordinals_factor">
-        <item>first</item>
-        <item>second</item>
-        <item>third</item>
-        <item>fourth</item>
-        <item>fifth</item>
-        <item>sixth</item>
-        <item>seventh</item>
-        <item>eighth</item>
-        <item>ninth</item>
-    </string-array>
-    <string-array name="ordinals_digit">
-        <item>first</item>
-        <item>second</item>
-        <item>third</item>
-        <item>fourth</item>
-        <item>fifth</item>
-        <item>sixth</item>
-        <item>seventh</item>
-        <item>eighth</item>
-        <item>ninth</item>
-    </string-array>
-    <string-array name="ordinals_letter">
-        <item>first</item>
-        <item>second</item>
-        <item>third</item>
-        <item>fourth</item>
-        <item>fifth</item>
-        <item>sixth</item>
-        <item>seventh</item>
-        <item>eighth</item>
-        <item>ninth</item>
-    </string-array>
-    <string name="refusal_place_factor">The %1$s factor must be %2$s.</string>
-    <string name="refusal_place_digit">The %1$s digit must be %2$s.</string>
-    <string name="refusal_place_letter">The %1$s letter must be %2$s.</string>
-    <plurals name="refusal_hold_factor">
-        <item quantity="one">The factor %2$s is missing.</item>
-        <item quantity="other">The factor %2$s is needed %1$d times.</item>
-    </plurals>
-    <plurals name="refusal_hold_digit">
-        <item quantity="one">The digit %2$s is missing.</item>
-        <item quantity="other">The digit %2$s is needed %1$d times.</item>
-    </plurals>
-    <plurals name="refusal_hold_letter">
-        <item quantity="one">The letter %2$s is missing.</item>
-        <item quantity="other">The letter %2$s is needed %1$d times.</item>
-    </plurals>
+    <!-- What comes next. -->
+    <string name="next_practice">Play it again, as practice</string>
+    <string name="next_level">Play %1$s</string>
+    <string name="next_another">Another one</string>
 
-    <!-- A free number with a row, asked about when a new one is wanted, in the keyboard's place. -->
-    <string name="leave_title">Leave this number?</string>
-    <string name="leave_text">It counts as missed. You will see what it was, and a new number is one touch away.</string>
+    <!-- A free game with a move, asked about when a new one is wanted, in the operations' place. -->
+    <string name="leave_title">Leave this one?</string>
+    <string name="leave_text">It counts as missed. You will see the answer, and a new one is one touch away.</string>
     <string name="leave_yes">Leave it</string>
     <string name="leave_no">Keep playing</string>
-    <plurals name="end_left_after">
-        <item quantity="one">Left after %1$d attempt of %2$d</item>
-        <item quantity="other">Left after %1$d attempts of %2$d</item>
-    </plurals>
-
-    <!-- What comes next, on the end card under its hairline. -->
-    <string name="next_practice">Play it again, as practice</string>
-    <string name="next_another">Another number</string>
-    <string name="end_practice">Practice: the day keeps its first result.</string>
 </resources>

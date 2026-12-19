@@ -14,9 +14,9 @@ class SeededRandomTest {
     }
 
     @Test
-    fun `the first draws of Factors' shuffle are the reference's`() {
-        val random = SeededRandom(101)
-        assertThat(List(Reference.FIRST_DRAWS.size) { random.nextInt(803) }).isEqualTo(Reference.FIRST_DRAWS)
+    fun `the first places of Target's base order are the reference's`() {
+        val order = SeededRandom(401).shuffled((0 until Reference.POOL_SIZE).toList())
+        assertThat(order.take(5)).isEqualTo(Reference.DAILY_ORDER_FIRST)
     }
 
     @Test

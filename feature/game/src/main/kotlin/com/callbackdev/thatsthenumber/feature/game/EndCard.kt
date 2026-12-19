@@ -1,28 +1,34 @@
 package com.callbackdev.thatsthenumber.feature.game
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -30,48 +36,55 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
+import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.designsystem.theme.accent
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
 import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
+import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
+import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
-import com.callbackdev.thatsthenumber.core.designsystem.words.scriptName
-import com.callbackdev.thatsthenumber.core.model.GameStatus
-import com.callbackdev.thatsthenumber.core.model.Script
+import com.callbackdev.thatsthenumber.core.model.Level
 
 /**
- * The end of a game (PLANNING.md §7.4, §7.14): the line the name stands for, or what the number
- * was; then the card, with the number large on one line, the number in its three scripts, each with
- * its name, and under a hairline how the game went (found, all attempts used, or left), what a
- * practice is, and what comes next: the day played again as practice, or another free number. The
- * facts, the note, the share and the notebook's mark join it in Phase 3.
+ * The end of a game (PLANNING.md §7.5), the same card for both games: the [line], "That's the
+ * number." in the viola when [won], in the page's ink otherwise; then the card, with the [number]
+ * large and its [factors] under it, and under a hairline how it went, each game's own ([how]),
+ * what a practice is, and what comes next.
  *
- * Nothing here wears the dress's primary: on the game page a colour is a mark's (PLANNING.md §7.2).
- * A number found is greeted in the app's viola (§7.16); a number missed is said in the page's ink.
+ * Nothing here wears the dress's primary: on the game page a colour is a piece's. The viola greets
+ * the number found and is spent on nothing else here (PLANNING.md §7.13).
  */
 @Composable
 internal fun EndCard(
-    state: GameUiState,
-    end: EndUi,
-    onNext: () -> Unit,
+    line: String,
+    won: Boolean,
+    number: Int,
+    factors: List<Long>,
+    practice: Boolean,
+    next: WhatNext,
+    onLevel: (Level) -> Unit,
+    onPractice: () -> Unit,
+    onAnother: () -> Unit,
     modifier: Modifier = Modifier,
     lineModifier: Modifier = Modifier,
     cardModifier: Modifier = Modifier,
+    how: @Composable ColumnScope.() -> Unit,
 ) {
     val numbers = numberFormat()
-    val number = numbers.format(end.number)
-    val won = state.status == GameStatus.WON
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = if (won) stringResource(R.string.end_found) else stringResource(R.string.end_missed, number),
+            text = line,
             style = MaterialTheme.typography.headlineSmall.balanced(),
             color = if (won) accent().ink else MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
-            // TalkBack is told how the game ended as the line arrives (PLANNING.md §7.7).
-            modifier = lineModifier.semantics {
-                heading()
-                liveRegion = LiveRegionMode.Polite
-            },
+            // TalkBack is told how the game ended as the line arrives (PLANNING.md §7.8).
+            modifier = lineModifier
+                .testTag(GameTags.END_LINE)
+                .semantics {
+                    heading()
+                    liveRegion = LiveRegionMode.Polite
+                },
         )
         Spacer(Modifier.height(20.dp))
         Column(
@@ -83,40 +96,30 @@ internal fun EndCard(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // On one line whatever the text size: it steps down until it fits.
-            val hero = ThatsTheNumberTheme.type.heroNumber
-            Text(
-                text = number,
-                style = hero,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                softWrap = false,
-                autoSize = TextAutoSize.StepBased(minFontSize = HERO_MIN, maxFontSize = hero.fontSize),
-                modifier = Modifier.fillMaxWidth().testTag(GameTags.END_NUMBER),
-            )
-            Written(Script.FACTORS, end.factors.joinToString(FACTORS_BETWEEN), end.factors.map { it.toString() })
-            Written(Script.DIGITS, end.digits.joinToString(DIGITS_BETWEEN), end.digits.map { it.toString() })
-            end.numeral?.let { Written(Script.NUMERALS, it, it.map(Char::toString)) }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                // On one line whatever the text size: it steps down until it fits.
+                val hero = ThatsTheNumberTheme.type.heroNumber
+                Text(
+                    text = numbers.format(number),
+                    style = hero,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                    autoSize = TextAutoSize.StepBased(minFontSize = HERO_MIN, maxFontSize = hero.fontSize),
+                    modifier = Modifier.fillMaxWidth().testTag(GameTags.END_NUMBER),
+                )
+                if (factors.isNotEmpty()) {
+                    Text(
+                        text = factors.joinToString(FACTORS_BETWEEN) { numbers.format(it) },
+                        style = MaterialTheme.typography.titleMedium.tabular().balanced(),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Text(
-                text = when {
-                    won -> pluralStringResource(R.plurals.end_found_in, state.attemptsUsed, state.attemptsUsed)
-
-                    state.left ->
-                        pluralStringResource(
-                            R.plurals.end_left_after,
-                            state.attemptsUsed,
-                            state.attemptsUsed,
-                            state.attempts,
-                        )
-
-                    else -> pluralStringResource(R.plurals.end_missed_after, state.attempts, state.attempts)
-                },
-                style = MaterialTheme.typography.bodyLarge.balanced(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            if (state.practice) {
+            how()
+            if (practice) {
                 Text(
                     text = stringResource(R.string.end_practice),
                     style = MaterialTheme.typography.bodyMedium.balanced(),
@@ -124,61 +127,104 @@ internal fun EndCard(
                     textAlign = TextAlign.Center,
                 )
             }
-            state.next?.let { next -> Next(next, onNext) }
+            Next(next, onLevel, onPractice, onAnother)
         }
     }
 }
 
 /**
- * The number in one script, under the script's name. TalkBack reads it as one line, symbol by
- * symbol: a numeral's letters are letters, not a word to be pronounced.
+ * The end arriving in the play's place (PLANNING.md §7.6): when the game ended on this page
+ * ([endedHere]) it rises from near and, on a page too short for it, is brought into sight; a page
+ * that opens on a game over shows it at rest. Under reduced motion it fades in where it stands.
  */
 @Composable
-private fun Written(script: Script, text: String, symbols: List<String>) {
-    val locale = LocalConfiguration.current.locales[0]
-    val name = stringResource(scriptName(script))
-    val line = stringResource(R.string.end_script_line, name, symbols.joinToString(", "))
-    Column(
-        Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = line },
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        Text(
-            text = name.uppercase(locale),
-            style = ThatsTheNumberTheme.type.eyebrow,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Text(text = text, style = MaterialTheme.typography.titleMedium.balanced(), textAlign = TextAlign.Center)
+internal fun RisingEnd(endedHere: Boolean, reduced: Boolean, content: @Composable (Modifier) -> Unit) {
+    val rise = remember { Animatable(if (endedHere) 0f else 1f) }
+    val sight = remember { BringIntoViewRequester() }
+    LaunchedEffect(Unit) {
+        rise.animateTo(1f, if (reduced) ThatsTheNumberMotion.fade() else ThatsTheNumberMotion.playful())
     }
+    LaunchedEffect(Unit) {
+        if (endedHere) {
+            withFrameNanos { }
+            runCatching { sight.bringIntoView() }
+        }
+    }
+    val distance = with(LocalDensity.current) { RISE.toPx() }
+    content(
+        Modifier
+            .padding(top = 12.dp)
+            .bringIntoViewRequester(sight)
+            .graphicsLayer {
+                val shown = rise.value
+                alpha = shown.coerceIn(0f, 1f)
+                if (!reduced) translationY = (1f - shown) * distance
+            },
+    )
+}
+
+/** How a game went, one sentence under the hairline: "Found in 4 attempts, with 4 clues.", "Left". */
+@Composable
+internal fun EndHow(text: String) {
+    Text(text = text, style = MaterialTheme.typography.bodyLarge.balanced(), textAlign = TextAlign.Center)
 }
 
 /**
- * What comes next (PLANNING.md §7.14), in the page's ink: a colour on the game page is a mark's, and
- * the viola greets the number. The next game takes this one's place as it is begun; a second touch
- * before it has opened begins nothing more (the view model's).
+ * What comes next (PLANNING.md §7.5), in the page's ink: the day's nearest level still to play,
+ * the day played again as practice, or another free game. The next game takes this one's place.
  */
 @Composable
-private fun Next(next: NextUi, onNext: () -> Unit) {
-    Button(
-        onClick = onNext,
-        colors = inkButtonColors(),
-        modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp).testTag(GameTags.NEXT),
+private fun Next(next: WhatNext, onLevel: (Level) -> Unit, onPractice: () -> Unit, onAnother: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            text = when (next) {
-                NextUi.PRACTICE -> stringResource(R.string.next_practice)
-                NextUi.ANOTHER -> stringResource(R.string.next_another)
-            },
-            textAlign = TextAlign.Center,
-        )
+        next.level?.let { level ->
+            Button(
+                onClick = { onLevel(level) },
+                colors = inkButtonColors(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(GameTags.NEXT_LEVEL),
+            ) {
+                Text(
+                    stringResource(R.string.next_level, stringResource(levelName(level))),
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        if (next.practice) {
+            OutlinedButton(
+                onClick = onPractice,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(GameTags.NEXT_PRACTICE),
+            ) {
+                Text(
+                    stringResource(R.string.next_practice),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        if (next.another) {
+            Button(
+                onClick = onAnother,
+                colors = inkButtonColors(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(GameTags.NEXT_ANOTHER),
+            ) {
+                Text(stringResource(R.string.next_another), textAlign = TextAlign.Center)
+            }
+        }
     }
 }
 
-/** The plan's own way of writing a product: 2 · 5 · 7 · 17 · 17. */
-private const val FACTORS_BETWEEN = " · "
-
-/** The digits apart, as the tiles of a row are. */
-private const val DIGITS_BETWEEN = " "
+/** A product as the end card writes it, the same in every language: 2 × 3 × 7. */
+private const val FACTORS_BETWEEN = " \u00D7 "
 
 private val HERO_MIN = 28.sp
+
+/** How far the end card rises from as it arrives. */
+private val RISE = 48.dp
+
+/** A number found: what was played settles in its place before the lift. */
+internal const val SETTLE_MILLIS = 350L
+
+/** A number found: the lift of what found it, before the end card rises. */
+internal const val LIFT_MILLIS = 550L

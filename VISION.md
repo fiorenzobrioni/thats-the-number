@@ -1,20 +1,20 @@
 # That's The Number — Vision
 
-> Status: approved by the owner on 18 December 2026 («Approvo tutto quello che hai scritto»), from the proposal of the same day; the summit of Slide and the Lattice, Claude's answers to the two questions the owner asked next, confirmed by the owner the same day, with everything in §8 planned as one road of versions, from 1.0 to 1.90. The owner's answers are at the end. Written in English, as the family writes its documents.
+> Status: approved by the owner on 18 December 2026 («Approvo tutto quello che hai scritto»), from the proposal of the same day; the summit of Slide and the Lattice, Claude's answers to the two questions the owner asked next, confirmed by the owner the same day. **Rewritten on 19 December 2026 for the new daily, and approved by the owner the same day** («Approvo la vision e ok a tutte le proposte»): the owner tried the first daily, found it too hard and not engaging, chose on a prototype two games in its place, Target and Riddle, and let the three scripts leave the game (PLANNING.md §15, «The daily changes: Target and Riddle», «Open 24 to 31 closed», «The new daily planned», «The vision approved, Open 35 to 40 closed»). Written in English, as the family writes its documents. The owner's answers are at the end.
 
 ## 1. In one sentence
 
-**That's The Number** is an Android game in which, every day, you look for a hidden number written in three different ways (its prime factors, its digits, its Roman numeral) until the moment you can say "there, that's the one". It is the twin of That's The Word: the same daily habit, with numbers in the place of words, and around the daily a small set of number games. Premium quality, open source, entirely offline.
+**That's The Number** is an Android game in which, every day, you build one number and find another: in **Target** a number is to be reached from a few others with the four operations, in **Riddle** a hidden number is to be found with a clue and a direction at every attempt, until the moment you can say "there, that's the one". It is the twin of That's The Word: the same daily habit, with numbers in the place of words, and around the daily a small set of number games. Premium quality, open source, entirely offline.
 
 ## 2. Name and voice
 
-**That's The Number** is what you say when the number you were circling finally stands in front of you. It is the line with which the app greets every win.
+**That's The Number** is what you say when the number you were circling finally stands in front of you: the target reached, the riddle's number found. It is the line with which the app greets every win.
 
 - The name stays in English in every language of the interface.
 - The victory line is rendered in the other languages in the same spirit (*Ecco il numero.*, *Ese es el número.*).
 - The repository's name: `thats-the-number`.
 
-Subtitle: **One number a day. Three ways to write it.** (*Un numero al giorno. Tre modi di scriverlo.* / *Un número al día. Tres maneras de escribirlo.*)
+Subtitle: **A number to build, a number to find.** (*Un numero da costruire, uno da trovare.* / *Un número que construir, otro que encontrar.*; the owner, 19 Dec 2026)
 
 Tone of the texts: the twin's. Short, calm, a little theatrical. No exclamation marks, no gamer slang, no school voice: the app never says "lesson", "exercise" or "well done". Every text is written in the three interface languages with the same rhythm, not translated word for word.
 
@@ -35,110 +35,93 @@ Tone of the texts: the twin's. Short, calm, a little theatrical. No exclamation 
 
 An honest promise: it is a pastime that leaves you a little more at home among numbers, not a mathematics course.
 
-## 5. The three scripts, and the interface's languages
+## 5. The two games of the day, and the interface's languages
 
-People have written numbers in three truly different ways, and each is a game here:
+What made the first daily hard was that a number was treated as a row of symbols: its digits marked one by one, its arithmetic left to the player, its goal a constraint. The two games of the day treat a number as a number: it is built by arithmetic the player chooses, or found by being greater or smaller and by what is true of it.
 
-| Script | How it writes a number | Example: 84 |
+| Game | What is asked | Example |
 |---|---|---|
-| **Factors** | Multiplying: the number's prime factors | 2 · 2 · 3 · 7 |
-| **Digits** | By position: units, tens, hundreds | 84 |
-| **Numerals** | Adding and subtracting: the Roman numeral | LXXXIV |
-
-The scripts are to this app what the three game languages are to the twin: the daily has one number for each, and the player chooses which to play.
+| **Target** | Reach a number from a few others with + − × ÷ | 24 from 3, 4, 6, 1: 6 × 4 = 24 |
+| **Riddle** | Find a hidden number: every attempt missed says higher or lower and brings a new clue | "It is less than 40. It has two digits." … 33 |
 
 - **Interface**: English, Italian, Spanish (the owner, 18 Dec 2026). It follows the device's language and can be changed from the settings.
 - Numbers are written with each language's own separators.
 
-The working names in this document are the English ones. The games' names in the three languages (the owner, 18 Dec 2026):
+The working names in this document are the English ones. The games' names in the three languages (the owner, 18 and 19 Dec 2026):
 
 | English | Italian | Spanish |
 |---|---|---|
-| Today's number | Il numero di oggi | El número de hoy |
-| Factors | Fattori | Factores |
-| Digits | Cifre | Cifras |
-| Numerals | Romani | Romanos |
+| Today's numbers | I numeri di oggi | Los números de hoy |
+| Target | Bersaglio | Diana |
+| Riddle | Indovinello | Adivinanza |
 | Slide | Scorri | Desliza |
 | Lattice | Reticolo | Retículo |
 | Rule | Regola | Regla |
-| Bridge | Ponte | Puente |
-| Count | Conti | Cuentas |
 | Line | Retta | Recta |
 
 ## 6. Basic rules of the daily
 
-Common to the three scripts:
+Common to the two games:
 
-- A hidden number to find in a limited number of attempts.
-- Every attempt is a number written in the script, and must be well written in it.
-- After every attempt each tile gets a feedback: right place, present elsewhere, absent.
-- The feedback is given by **colour and shape together**, never by colour alone.
-- Beside every attempt the app writes its value in plain digits, so that a row is always read as a number and not as a row of tiles.
+- Each has a puzzle a day at each of three levels, the same for everyone, made from the date, so without a server; it changes at local midnight. The player plays at the level they choose, and the day's other levels are one touch away.
+- The goal is always said in one sentence, and is always exact: a number to reach, a number to find.
+- Nothing is said by colour alone.
 
-### Factors
+### Target
 
-- The keyboard has **prime numbers**, not digits. A number is composed by multiplying them, and its product is shown while it is typed.
-- The hidden number has a known count of prime factors (five in the daily); its tiles are its factors **in ascending order**. The daily's number has five digits at the most (the owner, 18 Dec 2026).
-- Six attempts.
-- Any choice of primes is a number, so nothing is refused: there is no wrong word.
-- The order is a clue of its own. Hidden 1386 = 2 · 3 · 3 · 7 · 11, attempt 420 = 2 · 2 · 3 · 5 · 7: right, absent, right, absent, elsewhere. "There is a 7, but not at the end" also says that the last prime is greater than 7.
+- A target and a few numbers. Two numbers and an operation make a new number, which takes their place; each number is used once, and not all are needed. The game is won the moment a number equals the target.
+- A result is always a whole number above zero: a subtraction and a division take the larger number first, and a division that is not exact, or a subtraction that makes zero, is said and costs nothing.
+- Steps can be undone, and the game started again, at any time. **A help** shows the next step of a shortest way from where the player stands; a game won with help counts for the streak and is marked.
+- Giving up shows a shortest way. Every puzzle is checked to need its level's steps and no fewer.
 
-### Digits
+### Riddle
 
-- The hidden number belongs to a **family** that is said before the game: a multiple of 11, a square, a prime.
-- Every attempt must belong to the family. This is the script's spelling: in a multiple of 9, three digits known all but decide the fourth.
-- A refusal teaches: "3000 is not a square. The nearest are 2916 = 54² and 3025 = 55²."
-- The family changes with the day of the week, the easy ones first and the hard ones at the weekend: the multiples of 9, of 11, of 7, the triangular numbers, the squares, the multiples of 13, and on Sunday the primes.
-- Four digits, six attempts.
-
-### Numerals
-
-- The keyboard has the seven letters I V X L C D M. Every attempt must be a well-formed numeral of the hidden one's length (MCDXV = 1415).
-- It is the gentle script, the one to start from, and the one that looks most like the twin: five to seven letters in the daily, and four attempts.
+- A hidden number in a range, a count of attempts, and one or two clues at the start ("It is even.", "It ends in 5.", "Its digits add up to 9.").
+- Every attempt missed says whether the number is higher or lower, and brings the next clue. An attempt the directions already rule out, or one already made, is said and costs nothing.
+- All the clues together leave one number only, so a game is never lost by chance: the last attempt can always be right.
+- At the first two levels a number is touched on a board of the range, which folds away what the directions rule out; at the third it is typed.
 
 ## 7. The app's structure
 
 | Screen | Content |
 |---|---|
-| **Start** | The number of the day in evidence for each script, the calendar of the dailies, access to the other games. |
-| **Game** | The grid, the script's keyboard with its marks, the hints, the end-of-game card. |
+| **Start** | Today's two games in evidence, the calendar of the dailies, free play, access to the other games. |
+| **Game** | Target's numbers and operations, or Riddle's clues and board; the help; the end-of-game card. |
 | **Notebook** | The numbers met, each with its card, with search. |
 | **Progress** | Statistics, streaks and milestones. |
-| **Settings** | The level of each script, the Hard option, sounds, vibration, animations, backup, licences. |
+| **Settings** | The level of each game, sounds, vibration, animations, backup, licences. |
 
 The other games arrive with their phases and are reached from the start page, below the daily: the daily stays the first thing seen. No game is drawn on the start page before it can be played.
 
 ## 8. The games
 
-**Everything in this section is planned** (the owner, 18 Dec 2026), one game at a time, in the order below. Each step closes a version: the first is 1.0, then 1.10, 1.20 and so on to 1.90, the app whole (PLANNING.md §11).
+**Everything in this section is planned** (the owner, 18 Dec 2026; the road redrawn on 19 Dec 2026), one game at a time, in the order below. Each step closes a version: the first is 1.0, then 1.10, 1.20 and so on to 1.70, the app whole (PLANNING.md §11). Every game is played by the owner on a prototype before its phase is planned (the owner, 19 Dec 2026).
 
-### The daily (1.0 to 1.30)
+### The daily (1.0 to 1.20)
 
 | Mode | Description |
 |---|---|
-| **Daily** | One number a day for each script, the same for everyone. Computed from the date on a frozen order, so without a server. It changes at local midnight. |
+| **Daily** | Target and Riddle, a puzzle each at each level, the same for everyone. Made from the date, so without a server. It changes at local midnight. |
 | **Archive** | A calendar to catch up on missed dailies or replay a date, from the app's first daily to today. |
-| **Free play** | Unlimited games in a script, at a chosen level. |
-| **Hard option** | The clues obtained must be reused in the following attempts. |
+| **Free play** | Unlimited games of either, at the chosen level. |
 
-Included from the start: the levels, the hints, the number's card, the Notebook, statistics, streaks, milestones, backup.
+Included from the start: the levels, Target's help, the number's card, the Notebook, statistics, streaks, milestones, backup.
 
-### Slide (1.40)
+### Slide (1.30)
 
 The sliding game of merging tiles, with its own name and its own look (§13).
 
 | Mode | Description |
 |---|---|
 | **Classic** | The original rules exactly: a four-by-four board, a new tile after every move (a 2 nine times in ten, otherwise a 4), equal tiles merge into their sum. |
-| **Lenses** | The same game written in another script: exponents, binary, Roman numerals. In binary, doubling is seen to be the adding of a zero. |
 | **Problems** | No chance: the tiles to come are known and the goal is a tile in a given number of moves, with a solution guaranteed by a search. Three a day, by difficulty. |
 | **Game of the day** | The tiles come from the date: the same for everyone, so that two results can be compared without a server. |
 
 **The summit** (the owner, 18 Dec 2026): the classic keeps 2048 as its summit, but not as its only win. Measured on four hundred games, a player who only keeps the tiles in a corner reaches 256 one game in two and 512 three in a hundred; 2048 asks for about a thousand moves played well. So every power reached for the first time (256, 512, 1024, 2048 and beyond) is a milestone, greeted with the victory line and kept in Progress. A game with 1024 as its goal would be the same game stopped halfway: it is a milestone, not a mode. The short sessions are the Problems and the Game of the day.
 
-Two variants wait in the laboratory until a prototype has been played: **Signs** (positive and negative tiles: equal ones double, opposite ones cancel) and **Quotients** (the game backwards: a tile merges with one it divides and the quotient stays, equal tiles vanish, the goal is an empty board).
+The Lenses, the same game written in another script, left with the three scripts (the owner, 19 Dec 2026). Two variants wait in the laboratory until a prototype has been played: **Signs** (positive and negative tiles: equal ones double, opposite ones cancel) and **Quotients** (the game backwards: a tile merges with one it divides and the quotient stays, equal tiles vanish, the goal is an empty board).
 
-### The Lattice (1.50; the owner, 18 Dec 2026)
+### The Lattice (1.40; the owner, 18 Dec 2026)
 
 The owner asked for a game of the family of the nine-by-nine number grid, with levels. A plain one would break principle 3 (it plays the same with letters) and would be worse than the apps that do nothing else. The Lattice is that pleasure, slow and certain, made of numbers:
 
@@ -150,59 +133,52 @@ The owner asked for a game of the family of the nine-by-nine number grid, with l
 
 What it teaches: the divisors of a number, and how they stand to one another.
 
-### The smaller games (1.60 to 1.80)
+### The smaller games (1.50 and 1.60)
 
 | Game | Description |
 |---|---|
-| **Rule** | A hidden rule on the board of the numbers from 1 to 100 (multiples of 3, squares, digits that add up to 10). Numbers are proposed and answered yes or no; then an exam: six numbers never seen, to be told in or out. It teaches how to test an idea: a "no" teaches more than a "yes". |
-| **Bridge** | The twin's signature mode: the same number in the three scripts. Solving one helps the others, for whoever can convert. |
-| **Count** | Six numbers, a target, the four operations. At the end, the shortest solution and the trick of mental arithmetic behind it. |
+| **Rule** | A hidden rule on the board of the numbers from 1 to 100 (multiples of 3, squares, digits that add up to 10). Numbers are proposed and answered yes or no; then an exam: six numbers never seen, to be told in or out. It teaches how to test an idea: a "no" teaches more than a "yes". It is the nearest to the Riddle: its prototype says whether it plays as a game of its own, and if it does not, it leaves (the owner, 19 Dec 2026). |
 | **Line** | A line with its two ends only: touch where 640 stands between 0 and 1000, or 5/8 between 0 and 1. It trains estimation, in thirty seconds. |
 
-With the Lattice the app has four large games and three small ones. That is the most it can hold (§15). Count and Line come last: they are the first the owner can leave out, if the road has grown long when they are reached.
+Bridge, the same number in the three scripts, left with them; Count is Target, made the daily (the owner, 19 Dec 2026). With the Lattice the app has four large games and two small ones. That is the most it can hold (§15).
 
 ## 9. What a game leaves
 
 ### Levels
 
-| Script | Base | Intermediate (the daily) | Advanced |
+| Game | Base | Intermediate | Advanced |
 |---|---|---|---|
-| Factors | Four tiles, the primes up to 11 | Five tiles, the primes up to 23 | Six tiles, the primes up to 47 |
-| Digits | Three digits, the multiples | Four digits, the family of the day | Four digits, the hard families |
-| Numerals | Four letters | Five to seven letters | Eight letters and more |
+| Target | Four numbers from 1 to 9, + − ×, a target from 11 to 60 in two steps | Five numbers, one of them 10, 15, 20 or 25, the four operations, a target from 40 to 200 in three steps | Six numbers, two of them 25, 50, 75 or 100, a target from 101 to 999 in three or four steps |
+| Riddle | A number from 1 to 100, six attempts, two clues to begin, the simplest clues | From 1 to 200, five attempts, one clue to begin, primes, squares and more multiples among the clues | From 100 to 999, five attempts, typed, divisors, cubes and triangular numbers among the clues |
 
-The daily is the same for everyone, so it is always at its own level.
+The level is the player's, one for each game, the intermediate until changed; the daily has a puzzle at every level, so the player who changes level still plays the day's.
 
-### Hints
+### The help
 
-Each costs one attempt, and a game played with hints counts for the streak but is marked in the statistics:
-
-- **Greater or smaller**: says whether the hidden number is above or below the last attempt.
-- **A tile**: reveals one tile in its place.
-- **The family's rule** (Digits) costs nothing: how a multiple of 11 or a square is recognised is always one touch away.
+Target's help shows the next step of a shortest way from where the player stands, or says that the target cannot be reached from there. A game won with help counts for the streak, and is marked in the statistics and the Notebook. The Riddle has no help: its clues are its help, and they come by themselves.
 
 ### The number's card
 
-Every game ends on a number, and every number has a card: its factors, its divisors, what it is (prime, square, triangular, perfect, a Fibonacci number, a palindrome), its three scripts and its binary form. For the numbers that have a story (1729, 6174, 142857) a short note, written by hand in the three languages.
+Every game ends on a number, and every number has a card: its factors, its divisors, what it is (prime, square, triangular, perfect, a Fibonacci number, a palindrome), its Roman numeral and its binary form. For the numbers that have a story (1729, 6174, 142857) a short note, written by hand in the three languages.
 
 ### Notebook
 
 - Gathers the numbers met, with their cards and the date.
-- Marks which were found, missed or found with hints.
+- Marks which were found, missed or found with help.
 - Can be browsed and searched like a small personal book of numbers.
 
 ## 10. The numbers
 
-- **Nothing to download and no list from others.** Every pool of solutions is computed from its rule (the products of five primes up to 23, the four-digit squares, the numerals of five letters); the facts on a card are computed too.
-- **The daily orders are frozen.** The order of each pool is fixed once and never changed: an update may add at the end, never move a number already given to a date.
+- **Nothing to download and no list from others.** Every puzzle is made from its rule by a seeded generator: a day's from its date, a free game's from its count; the facts on a card are computed too.
+- **The daily's puzzles are fixed by the date.** Until the app is whole they may still change with the rules; from then on the generator is never changed, and a puzzle already given to a date is never moved. A game already played keeps its puzzle, which is stored with it.
 - **The notes are written by hand**, each with its source, in the three languages, and reviewed by the owner before they ship. A number without a note has its computed card, and nothing invented.
 - **The grids and the problems are generated and frozen** by a reproducible script in the repository, each checked to have one solution.
 
 ## 11. Progression
 
-- **Statistics** per script and game: games, the share won, the distribution of attempts, the use of hints.
-- **Daily streak**, per script. Only the numbers found on their own day count: the dailies caught up from the Archive enter the statistics and the calendar but do not mend a broken streak.
-- **Milestones**: "7 dailies in a row", "the three scripts found on the same day", "100 numbers in the Notebook", "the first 512 tile".
+- **Statistics** per game and level: games, the share won, the distribution of attempts and steps, the use of help.
+- **Daily streak**, per game: a day counts when its daily was won at any level. Only the numbers found on their own day count: the dailies caught up from the Archive enter the statistics and the calendar but do not mend a broken streak.
+- **Milestones**: "7 dailies in a row", "both games won on the same day", "100 numbers in the Notebook", "the first 512 tile".
 - **Nothing to unlock**: milestones are a recognition, not a key.
 - **Backup**: export and import of statistics, milestones and the Notebook to a file, since there are no accounts.
 - **Sharing** a result without revealing the number, in a graphic format of the app's own.
@@ -210,7 +186,7 @@ Every game ends on a number, and every number has a card: its factors, its divis
 ## 12. A premium experience
 
 - **More care in the graphics and more animation** than in the sister apps, as befits a game, and the same hand as the twin: who plays both must feel at home in both.
-- **Animations** for every key moment: a tile entered, the product that changes, the feedback revealed, a number refused, a win, a milestone reached, two tiles that merge.
+- **Animations** for every key moment: two numbers joined into a third, a clue revealed, a direction given, a number refused, a win, a milestone reached, two tiles that merge.
 - Discreet **vibration** and **sounds**, each with its own switch.
 - **A guided first game**: the rules are understood by playing, without an instructions screen.
 - **Accessibility**: shapes besides colours, TalkBack support, resizable text, an option to reduce the animations.
@@ -222,9 +198,9 @@ Note: these are informed assessments, not legal advice.
 
 - **Game rules**: mechanics are not protected by copyright; names, code, texts and specific graphics are, and a court has protected the look of a game copied closely (Tetris v. Xio, 2012).
 - **The sliding game.** Its best-known form was published in 2014 by Gabriele Cirulli under the MIT licence, as a clone of 1024, itself a clone of Threes. **"2048" is listed as a registered word mark in the United States** for game software (registration 5075271, first Ketchapp, now Ubisoft Mobile Games; read on Justia, to be confirmed on the official register; nothing was found for the European Union). No mark was found for "1024", whose rights are otherwise in the same position. Consequences: the game has its own name here (Slide) and neither number is ever a name; the code is written anew in Kotlin; the look is the app's own, with nothing of the original's palette or of Threes' characters. A tile that reads 2048 is a number.
-- **The daily.** Two web games are near: *Primle* (a product of five distinct primes, with feedback on the factors shared) and *Primel* (a five-digit prime, with feedback on the digits). Factors differs in the keyboard of primes, the places and the repeated factors; Digits in the families. Neither name is used. No game like Numerals was found.
+- **The daily.** Target is the arithmetic of the numbers round of a French television game, whose title is a registered mark: the arithmetic only, with the app's own name and look; making a number from a few others with the four operations is a pastime far older than the programme. The Riddle's "higher or lower" is as old as guessing games; its clues and their order are the app's own. The first daily (19 Dec 2026, left) was near two web games, *Primle* and *Primel*: neither name was used, and nothing of them remains.
 - **The Lattice.** "Sudoku" is a registered mark of Nikoli in Japan, and Nikoli has warned apps that use the name; "KenKen" is a mark of Nextoy. Neither name is used, here or in the store. Puzzles with signs of divisibility between cells exist (*Divisidoku*, 2019); a grid whose symbols are the divisors of a number was not found, in one search.
-- **Count** is the arithmetic of the numbers round of a French television game, whose title is a registered mark: the arithmetic only, with the app's own name. **Rule** belongs to a family of games of induction played with cards and pieces (Eleusis, Zendo): their names are not used.
+- **Rule** belongs to a family of games of induction played with cards and pieces (Eleusis, Zendo): their names are not used.
 - **What was searched and what was not**: every claim above comes from a web search of 18 December 2026, not from the registers. "Nothing was found" is not "there is nothing". On 19 December 2026 the owner looked by hand and confirmed them (The owner's answers, 7).
 - **Consequences for this project**: the names above never present or describe the app (not in the interface, not in the README, not in the release notes, not in the code); this note is the only place where they appear.
 - **The code's licence**: GPL-3.0-or-later. The app's name and logo are not covered by the licence.
@@ -246,7 +222,7 @@ Note: these are informed assessments, not legal advice.
 - Timed arithmetic drills, school exercises, marks.
 - Puzzles in which the numbers are only symbols (principle 3).
 - More games than §8 lists: a new one takes the place of one that is there.
-- Anything beyond the road: what §8 lists is planned, to 1.90, and what is not listed is not.
+- Anything beyond the road: what §8 lists is planned, to 1.70, and what is not listed is not.
 
 ## 16. Open questions
 
@@ -264,6 +240,9 @@ Note: these are informed assessments, not legal advice.
 6. **Factors' daily below 100 000** ("Confermo il tetto"), proposed when the real numbers showed that without a limit the daily could hide 3 637 933.
 7. **The name and the marks, 19 Dec 2026** (§16, question 1): no app of this name in the Android store, no game of this name, only names like it, and no registered mark with it ("in store android non esiste e neanche in generale come nome di un gioco (ho trovato simili ma non uguali in quest'ultimo caso). Non ho trovato marchi registrati con questo nome"); the marks of §13 confirmed as written ("Sui marchi confermo le tue verifiche"). The name stays *That's The Number* (PLANNING.md §15, Open 4).
 8. **The mark and the app's colour, 19 Dec 2026** (§16, question 2): chosen on a board of four marks and four grounds ("B su viola va benissimo"): the product, two tiles, 2 and 3, with the 6 they make set down on them in amber, on a violet ground, the viola (PLANNING.md §7.10 and §15).
+
+9. **The new daily, 19 Dec 2026**: the first daily tried and found too hard and not engaging ("troppo difficile e non appassiona"); two games chosen on a prototype, Target and Riddle ("Tutti e due i giochi mi fanno venire voglia di giocare"), Target's levels right and the Riddle's made harder ("Quelli di Indovinello un po semplici"), the three scripts left out ("possono restare fuori dal gioco"); then every proposal of the change taken ("Ok a tutte le tue proposte"): the daily's shape, the rules, Bridge and Count off the road, no Hard, the names and the subtitle (PLANNING.md §15, Open 24 to 31).
+10. **The later games kept, 19 Dec 2026** ("li vorrei tenere"): Slide, the Lattice, Rule and Line; each played on a prototype before its phase is planned, Slide without its Lenses, Rule kept only if its prototype plays as a game of its own ("Ok alle tre proposte"; PLANNING.md §15, Open 32 to 34).
 
 ## References
 

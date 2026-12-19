@@ -1,7 +1,5 @@
 package com.callbackdev.thatsthenumber.core.domain.facts
 
-import com.callbackdev.thatsthenumber.core.domain.daily.Pools
-import com.callbackdev.thatsthenumber.core.domain.script.FactorsScript
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Assert.assertThrows
@@ -45,15 +43,6 @@ class FactorisationTest {
             assertWithMessage("$number").that(factors).isInOrder()
             // A prime is itself alone, and nothing else is.
             assertWithMessage("$number").that(factors.size == 1).isEqualTo(number in primes)
-        }
-    }
-
-    @Test
-    fun `every number Factors hides is written as the script writes it`() {
-        for (number in Pools.factors.numbers) {
-            assertWithMessage("$number")
-                .that(primeFactors(number))
-                .isEqualTo(FactorsScript.DAILY.spell(number).map(Int::toLong))
         }
     }
 
