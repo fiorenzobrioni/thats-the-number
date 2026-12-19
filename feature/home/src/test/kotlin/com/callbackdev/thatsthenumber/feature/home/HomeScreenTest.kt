@@ -6,7 +6,6 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHasNoClickAction
-import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -21,18 +20,16 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
-import com.callbackdev.thatsthenumber.core.domain.scripts.script.Roman
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.UserSettings
-import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import com.callbackdev.thatsthenumber.core.testing.assertAccessible
 import com.callbackdev.thatsthenumber.core.testing.walkPage
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
 import com.callbackdev.thatsthenumber.feature.home.Scenes.TODAY
-import com.callbackdev.thatsthenumber.feature.home.Scenes.found
-import com.callbackdev.thatsthenumber.feature.home.Scenes.missed
+import com.callbackdev.thatsthenumber.feature.home.Scenes.at
+import com.callbackdev.thatsthenumber.feature.home.Scenes.game
+import com.callbackdev.thatsthenumber.feature.home.Scenes.january
 import com.callbackdev.thatsthenumber.feature.home.Scenes.state
-import com.callbackdev.thatsthenumber.feature.home.Scenes.underWay
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -43,9 +40,9 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /**
- * The start page drawn from its states (PLANNING.md §7.12, §7.13): today's three scripts in every
- * state, a month with every result and a day opened, free play under way, Hard on; what each touch
- * asks for; in the three languages, both themes and the sizes every page is held to.
+ * The start page drawn from its states (PLANNING.md §7.11, §7.12): today's two games in every
+ * state, a month with every result and a day opened, free play under way; what each touch asks
+ * for; in the three languages, both themes and the sizes every page is held to.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -53,26 +50,24 @@ import java.time.YearMonth
 class HomeScreenTest {
     @get:Rule val compose = createComposeRule()
 
-    private val dailies = mutableListOf<Pair<Script, LocalDate>>()
+    private val dailies = mutableListOf<Triple<GameKind, Level, LocalDate>>()
     private val months = mutableListOf<YearMonth>()
     private val days = mutableListOf<LocalDate>()
-    private val levels = mutableListOf<Pair<Script, Level>>()
-    private val takenUp = mutableListOf<Script>()
-    private val newFree = mutableListOf<Script>()
-    private val hard = mutableListOf<Boolean>()
+    private val levels = mutableListOf<Pair<GameKind, Level>>()
+    private val takenUp = mutableListOf<GameKind>()
+    private val newFree = mutableListOf<GameKind>()
 
     private fun draw(state: HomeUiState = state(), dark: Boolean = false) {
         compose.setContent {
             ThatsTheNumberTheme(darkTheme = dark) {
                 HomeScreen(
                     state = state,
-                    onDaily = { script, date -> dailies += script to date },
+                    onDaily = { kind, level, date -> dailies += Triple(kind, level, date) },
                     onMonth = { months += it },
                     onDay = { days += it },
-                    onLevel = { script, level -> levels += script to level },
+                    onLevel = { kind, level -> levels += kind to level },
                     onTakeUpFree = { takenUp += it },
                     onNewFree = { newFree += it },
-                    onHard = { hard += it },
                 )
             }
         }
@@ -83,90 +78,101 @@ class HomeScreenTest {
     private fun said(tag: String): String? = compose.onNodeWithTag(tag).fetchSemanticsNode()
         .config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
 
-    /** The README's start page: a week of December played, today half done. */
+    private val notToday = january.filter { it.state.setup.date != TODAY }
+
+    /** The README's start page: the first week of the dailies played, today half done. */
     private val readme: HomeUiState by lazy {
         val d = { day: Int -> LocalDate.of(2026, 12, day) }
         state(
             date = d(23),
-            counted = listOf(
-                found(Script.FACTORS, d(18), 4), found(Script.DIGITS, d(18), 3), found(Script.NUMERALS, d(18), 2),
-                found(Script.FACTORS, d(19), 3), missed(Script.DIGITS, d(19)), found(Script.NUMERALS, d(19), 4),
-                found(Script.FACTORS, d(20), 5), found(Script.DIGITS, d(20), 4),
-                found(Script.FACTORS, d(21), 2), found(Script.DIGITS, d(21), 3),
-                found(Script.NUMERALS, d(21), 3, on = d(22)),
-                found(Script.FACTORS, d(22), 4), found(Script.DIGITS, d(22), 5), missed(Script.NUMERALS, d(22), 4),
-                found(Script.FACTORS, d(23), 3), underWay(Script.DIGITS, d(23), 2),
+            games = listOf(
+                game(GameKind.TARGET, d(18), Outcome.WON),
+                game(GameKind.RIDDLE, d(18), Outcome.WON, misses = 2),
+                game(GameKind.TARGET, d(19), Outcome.WON),
+                game(GameKind.RIDDLE, d(19), Outcome.LOST),
+                game(GameKind.TARGET, d(20), Outcome.WON, help = true),
+                game(GameKind.RIDDLE, d(20), Outcome.WON, misses = 3),
+                game(GameKind.TARGET, d(21), Outcome.WON),
+                game(GameKind.RIDDLE, d(21), Outcome.WON, misses = 1, on = d(22)),
+                game(GameKind.TARGET, d(22), Outcome.WON),
+                game(GameKind.RIDDLE, d(22), Outcome.WON, misses = 2),
+                game(GameKind.TARGET, d(23), Outcome.WON),
+                game(GameKind.RIDDLE, d(23), Outcome.UNDER_WAY, misses = 2),
             ),
         )
     }
 
     @Test
-    fun `today's card says each script's number, and how it stands, as one sentence a row`() {
+    fun `today's card says each game at the player's level, and how it stands, as one sentence a row`() {
         draw()
-        compose.onNodeWithContentDescription("Today’s number · #33").assertExists()
-        assertThat(
-            said(HomeTags.today(Script.FACTORS)),
-        ).isEqualTo("Factors. Five primes, below 100,000. Found in 3 attempts.")
-        assertThat(said(HomeTags.today(Script.DIGITS))).startsWith("Digits. A ")
-        assertThat(said(HomeTags.today(Script.DIGITS))).endsWith(". 2 attempts of 6 used.")
-        assertThat(said(HomeTags.today(Script.NUMERALS))).matches("Numerals\\. [5-7] letters\\. To play\\.")
-        compose.onNodeWithText("Found in 3", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("2 of 6", useUnmergedTree = true).assertExists()
-        compose.onNodeWithText("To play", useUnmergedTree = true).assertExists()
-        compose.onNodeWithTag(HomeTags.today(Script.NUMERALS)).assertHasClickAction().performClick()
-        assertThat(dailies).containsExactly(Script.NUMERALS to TODAY)
+        compose.onNodeWithContentDescription("Today’s numbers · #33").assertExists()
+        assertThat(said(HomeTags.today(GameKind.TARGET))).isEqualTo("Target, Intermediate. Found with help.")
+        assertThat(said(HomeTags.today(GameKind.RIDDLE)))
+            .isEqualTo("Riddle, Intermediate. Under way, 2 attempts of 5 used.")
+        compose.onNodeWithText("Found with help", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Under way · 2 of 5", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag(HomeTags.today(GameKind.TARGET)).assertHasClickAction().performClick()
+        assertThat(dailies).containsExactly(Triple(GameKind.TARGET, Level.INTERMEDIATE, TODAY))
         compose.assertAccessible()
     }
 
     @Test
     fun `the one button takes up the first under way, and plays the first to play`() {
         draw()
-        compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Take up Digits")).performClick()
-        assertThat(dailies).containsExactly(Script.DIGITS to TODAY)
+        compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Take up Riddle")).performClick()
+        assertThat(dailies).containsExactly(Triple(GameKind.RIDDLE, Level.INTERMEDIATE, TODAY))
     }
 
     @Test
-    fun `a day not begun shows its three to play, and Hard on its line`() {
-        draw(state(counted = emptyList(), settings = UserSettings(hard = true)))
-        compose.onNodeWithContentDescription("Today’s number · #33 · Hard").assertExists()
-        compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Play Factors"))
-        compose.onAllNodesWithText("To play", useUnmergedTree = true).assertCountEquals(3)
-        compose.onNodeWithText("No streak running. Find a number on its own day, and one begins.").assertExists()
-        compose.onNodeWithText("No number played this month yet.").performScrollTo()
-        compose.onNodeWithContentDescription("Free play · Hard").performScrollTo()
-        compose.onNodeWithTag(HomeTags.HARD).performScrollTo().assertIsOn()
+    fun `a Target under way says its steps`() {
+        draw(state(games = notToday + game(GameKind.TARGET, TODAY, Outcome.UNDER_WAY, steps = 2)))
+        compose.onNodeWithText("Under way · 2 steps", useUnmergedTree = true).assertExists()
+        assertThat(said(HomeTags.today(GameKind.TARGET))).isEqualTo("Target, Intermediate. Under way, 2 steps made.")
+        compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Take up Target"))
+    }
+
+    @Test
+    fun `a day not begun shows its two to play, and how a streak begins`() {
+        draw(state(games = emptyList(), settings = at(GameKind.RIDDLE, Level.ADVANCED)))
+        compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Play Target"))
+        compose.onAllNodesWithText("To play", useUnmergedTree = true).assertCountEquals(2)
+        assertThat(said(HomeTags.today(GameKind.RIDDLE))).isEqualTo("Riddle, Advanced. To play.")
+        compose.onNodeWithContentDescription("Target: 0 days").assertExists()
+        compose.onNodeWithText("No streak running. Win a game on its own day, and one begins.").assertExists()
+        compose.onNodeWithText("No game played this month yet.").performScrollTo()
         compose.walkPage(page, "home-none")
     }
 
     @Test
-    fun `the three over, the card says tomorrow brings three more`() {
+    fun `the two over, the card says tomorrow brings two more`() {
         draw(
             state(
-                counted = Scenes.january.filter { it.date != TODAY } + listOf(
-                    found(Script.FACTORS, TODAY, 3),
-                    missed(Script.DIGITS, TODAY),
-                    found(Script.NUMERALS, TODAY, 4),
+                games = notToday + listOf(
+                    game(GameKind.TARGET, TODAY, Outcome.WON),
+                    game(GameKind.RIDDLE, TODAY, Outcome.LOST),
                 ),
             ),
         )
         compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assertDoesNotExist()
-        compose.onNodeWithText("Today’s three are played. Tomorrow brings three more.").assertExists()
+        compose.onNodeWithText("Today’s two are played. Tomorrow brings two more.").assertExists()
         compose.onNode(
-            hasText("Missed") and hasAnyAncestor(hasTestTag(HomeTags.today(Script.DIGITS))),
+            hasText("Missed") and hasAnyAncestor(hasTestTag(HomeTags.today(GameKind.RIDDLE))),
             useUnmergedTree = true,
-        )
-            .assertExists()
+        ).assertExists()
+        compose.onNode(
+            hasText("Found") and hasAnyAncestor(hasTestTag(HomeTags.today(GameKind.TARGET))),
+            useUnmergedTree = true,
+        ).assertExists()
         compose.writeScreenshot("home-over")
     }
 
     @Test
-    fun `the streaks are three numbers over their scripts, and say what keeps them going`() {
+    fun `the streaks are two numbers over their games, and say what keeps them going`() {
         draw()
-        compose.onNodeWithText("Days in a row, each found on its day").assertExists()
-        compose.onNodeWithContentDescription("Factors: 8 days").assertExists()
-        compose.onNodeWithContentDescription("Digits: 4 days").assertExists()
-        compose.onNodeWithContentDescription("Numerals: 0 days").assertExists()
-        compose.onNodeWithText("Find today’s numbers to keep them going.").assertExists()
+        compose.onNodeWithText("Days in a row, each won on its day").assertExists()
+        compose.onNodeWithContentDescription("Target: 8 days").assertExists()
+        compose.onNodeWithContentDescription("Riddle: 5 days").assertExists()
+        compose.onNodeWithText("Win today’s to keep them going.").assertExists()
         // The foot is not a button: nothing is behind it yet.
         compose.onNodeWithTag(HomeTags.STREAKS).assertHasNoClickAction()
     }
@@ -176,12 +182,13 @@ class HomeScreenTest {
         draw()
         compose.onNodeWithText("January 2027").performScrollTo()
         assertThat(said(HomeTags.day(LocalDate.of(2027, 1, 7)))).isEqualTo(
-            "Thursday 7 January: Factors found later, from the archive, Digits missed later, from the archive, " +
-                "Numerals not played",
+            "Thursday 7 January: Target found later, from the archive, Riddle missed later, from the archive",
         )
+        assertThat(said(HomeTags.day(LocalDate.of(2027, 1, 9))))
+            .isEqualTo("Saturday 9 January: Target not played, Riddle under way")
         assertThat(said(HomeTags.day(LocalDate.of(2027, 1, 20)))).isEqualTo("Wednesday 20 January: not yet")
         compose.onNodeWithTag(HomeTags.day(LocalDate.of(2027, 1, 20))).assertHasNoClickAction()
-        compose.onNodeWithText("26 found, 4 missed. 2 caught up later.").assertExists()
+        compose.onNodeWithText("23 found, 2 missed. 2 caught up later.").assertExists()
         compose.onNodeWithTag(HomeTags.day(LocalDate.of(2027, 1, 5))).performScrollTo().performClick()
         assertThat(days).containsExactly(LocalDate.of(2027, 1, 5))
         // The month turns back only: today's is the last.
@@ -192,23 +199,26 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `a day opened shows its three rows, each with what a touch does`() {
+    fun `a day opened shows its two rows, each with what a touch does`() {
         val day = LocalDate.of(2027, 1, 7)
         draw(state(opened = day))
         compose.onNodeWithText("Thursday 7 January · #21").performScrollTo()
         compose.onNodeWithTag(HomeTags.day(day)).assertIsSelected()
-        assertThat(said(HomeTags.opened(Script.FACTORS))).isEqualTo(
-            "Factors. Five primes, below 100,000. Found later, from the archive. See.",
-        )
+        assertThat(said(HomeTags.opened(GameKind.TARGET)))
+            .isEqualTo("Target, Intermediate. Found later, from the archive. See.")
         compose.onNodeWithText("Missed, later", useUnmergedTree = true).assertExists()
-        compose.onNode(
-            hasText("Not played") and hasAnyAncestor(hasTestTag(HomeTags.opened(Script.NUMERALS))),
-            useUnmergedTree = true,
-        )
-            .assertExists()
-        compose.onNodeWithTag(HomeTags.opened(Script.NUMERALS)).performScrollTo().performClick()
-        assertThat(dailies).containsExactly(Script.NUMERALS to day)
+        compose.onNodeWithTag(HomeTags.opened(GameKind.RIDDLE)).performScrollTo().performClick()
+        assertThat(dailies).containsExactly(Triple(GameKind.RIDDLE, Level.INTERMEDIATE, day))
         compose.walkPage(page, "home-day-opened")
+    }
+
+    @Test
+    fun `a day opened not played is to play from the archive`() {
+        val day = LocalDate.of(2027, 1, 9)
+        draw(state(opened = day))
+        assertThat(said(HomeTags.opened(GameKind.TARGET))).isEqualTo("Target, Intermediate. Not played. Play.")
+        assertThat(said(HomeTags.opened(GameKind.RIDDLE)))
+            .isEqualTo("Riddle, Intermediate. Under way, 2 attempts of 5 used. Take up.")
     }
 
     @Test
@@ -216,9 +226,8 @@ class HomeScreenTest {
         draw(state(month = YearMonth.of(2026, 12)))
         compose.onNodeWithText("December 2026").performScrollTo()
         compose.onNodeWithTag(HomeTags.day(LocalDate.of(2026, 12, 17))).assertHasNoClickAction()
-        assertThat(
-            said(HomeTags.day(LocalDate.of(2026, 12, 17))),
-        ).isEqualTo("Thursday 17 December: before the first number")
+        assertThat(said(HomeTags.day(LocalDate.of(2026, 12, 17))))
+            .isEqualTo("Thursday 17 December: before the first numbers")
         compose.onNodeWithTag(HomeTags.day(LocalDate.of(2026, 12, 18))).assertHasClickAction()
         compose.onNodeWithTag(HomeTags.MONTH_PREVIOUS).assertDoesNotExist()
         compose.onNodeWithContentDescription("Next month").performClick()
@@ -226,53 +235,48 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `free play chooses a script and its level, and plays a number`() {
+    fun `free play chooses a game and its level, and plays one`() {
         draw()
-        compose.onNodeWithTag(HomeTags.freeScript(Script.FACTORS)).performScrollTo().assertIsSelected()
-        compose.onNodeWithText("Five primes, from 2 to 23, as today’s number.").assertExists()
+        compose.onNodeWithTag(HomeTags.freeGame(GameKind.TARGET)).performScrollTo().assertIsSelected()
+        compose.onNodeWithText("Five numbers, the four operations, a target up to 200.").assertExists()
         compose.onNodeWithTag(HomeTags.level(Level.INTERMEDIATE)).assertIsSelected()
-        compose.onNodeWithTag(HomeTags.freeScript(Script.NUMERALS)).performClick()
-        compose.onNodeWithText("Eight and nine letters.").assertExists()
+        compose.onNodeWithTag(HomeTags.freeGame(GameKind.RIDDLE)).performClick()
+        compose.onNodeWithText("From 100 to 999, in 5 attempts, typed.").assertExists()
         compose.onNodeWithTag(HomeTags.level(Level.ADVANCED)).performScrollTo().performClick()
-        assertThat(levels).containsExactly(Script.NUMERALS to Level.ADVANCED)
-        compose.onNodeWithTag(HomeTags.FREE_PLAY).performScrollTo().assert(hasText("Play a number")).performClick()
-        assertThat(newFree).containsExactly(Script.NUMERALS)
+        assertThat(levels).containsExactly(GameKind.RIDDLE to Level.ADVANCED)
+        compose.onNodeWithTag(HomeTags.FREE_PLAY).performScrollTo().assert(hasText("Play")).performClick()
+        assertThat(newFree).containsExactly(GameKind.RIDDLE)
         compose.assertAccessible()
     }
 
     @Test
-    fun `a free number under way is taken up, or a new one asked for`() {
-        val numerals = Scenes.free(Script.NUMERALS, Level.BASE, "IVXL".map(Roman.LETTERS::indexOf))
-        draw(
-            state(
-                free = mapOf(Script.NUMERALS to numerals),
-                settings = UserSettings(levels = mapOf(Script.NUMERALS to Level.ADVANCED)),
-            ),
-        )
-        compose.onNodeWithTag(HomeTags.freeScript(Script.NUMERALS)).performScrollTo().assertIsSelected()
-        compose.onNodeWithText("A number is under way, at Base: 1 attempt of 5 used.").performScrollTo()
-        compose.onNodeWithTag(
-            HomeTags.FREE_TAKE_UP,
-        ).performScrollTo().assert(hasText("Take up your number")).performClick()
+    fun `a free game under way is taken up, or a new one asked for`() {
+        val riddle = Scenes.free(GameKind.RIDDLE, Level.BASE, moves = 2)
+        draw(state(free = mapOf(GameKind.RIDDLE to riddle), settings = at(GameKind.RIDDLE, Level.ADVANCED)))
+        compose.onNodeWithTag(HomeTags.freeGame(GameKind.RIDDLE)).performScrollTo().assertIsSelected()
+        compose.onNodeWithText("One is under way, at Base: 2 of 6 attempts used.").performScrollTo()
+        compose.onNodeWithTag(HomeTags.FREE_TAKE_UP).performScrollTo().assert(hasText("Take it up")).performClick()
         compose.onNodeWithTag(
             HomeTags.FREE_NEW,
-        ).performScrollTo().assert(hasText("A new number, at Advanced")).performClick()
-        assertThat(takenUp).containsExactly(Script.NUMERALS)
-        assertThat(newFree).containsExactly(Script.NUMERALS)
+        ).performScrollTo().assert(hasText("A new one, at Advanced")).performClick()
+        assertThat(takenUp).containsExactly(GameKind.RIDDLE)
+        assertThat(newFree).containsExactly(GameKind.RIDDLE)
         compose.onAllNodesWithTag(HomeTags.FREE_PLAY).assertCountEquals(0)
         compose.walkPage(page, "home-free-under-way")
     }
 
     @Test
-    fun `Hard is a switch, the whole row its target`() {
-        draw()
-        compose.onNodeWithTag(HomeTags.HARD).performScrollTo().assertHasClickAction().performClick()
-        assertThat(hard).containsExactly(true)
+    fun `a free Target under way says its steps`() {
+        val target = Scenes.free(GameKind.TARGET, Level.ADVANCED, moves = 1)
+        draw(state(free = mapOf(GameKind.TARGET to target)))
+        compose.onNodeWithText("One is under way, at Advanced: 1 step made.").performScrollTo()
     }
 
     @Test
     fun `the start page, as the README shows it`() {
         draw(readme)
+        compose.onNodeWithContentDescription("Target: 6 days").assertExists()
+        compose.onNodeWithContentDescription("Riddle: 1 day").assertExists()
         compose.writeScreenshot("home-readme")
         compose.walkPage(page, "home")
     }
@@ -287,38 +291,48 @@ class HomeScreenTest {
     @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
     fun `in Italian`() {
         draw(state(opened = LocalDate.of(2027, 1, 7)))
-        compose.onNodeWithContentDescription("Il numero di oggi · #33").assertExists()
-        compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Torna a Cifre"))
-        assertThat(
-            said(HomeTags.today(Script.FACTORS)),
-        ).isEqualTo("Fattori. Cinque primi, sotto 100.000. Trovato in 3 tentativi.")
+        compose.onNodeWithContentDescription("I numeri di oggi · #33").assertExists()
+        compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Torna a Indovinello"))
+        assertThat(said(HomeTags.today(GameKind.TARGET))).isEqualTo("Bersaglio, Intermedio. Trovato con aiuto.")
+        assertThat(said(HomeTags.today(GameKind.RIDDLE)))
+            .isEqualTo("Indovinello, Intermedio. In corso, 2 tentativi su 5.")
         compose.onNodeWithText("Gennaio 2027").performScrollTo()
-        compose.onNodeWithText("26 trovati, 4 mancati. 2 recuperati dopo.").assertExists()
+        compose.onNodeWithText("23 trovati, 2 mancati. 2 recuperati dopo.").assertExists()
+        assertThat(said(HomeTags.day(LocalDate.of(2027, 1, 7)))).isEqualTo(
+            "Giovedì 7 gennaio: Bersaglio trovato dopo, dall’archivio, Indovinello mancato dopo, dall’archivio",
+        )
         assertThat(said(HomeTags.day(LocalDate.of(2027, 1, 20)))).isEqualTo("Mercoledì 20 gennaio: non ancora")
+        compose.onNodeWithText("Mancato, dopo", useUnmergedTree = true).assertExists()
         compose.walkPage(page, "home-it")
     }
 
     @Test
     @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
     fun `in Spanish`() {
-        val numerals = Scenes.free(Script.FACTORS, Level.ADVANCED, listOf(2, 2, 3, 5, 7, 11))
-        draw(state(free = mapOf(Script.FACTORS to numerals), settings = UserSettings(hard = true)))
-        compose.onNodeWithContentDescription("El número de hoy · #33 · difícil").assertExists()
-        compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Vuelve a Cifras"))
-        compose.onNodeWithText("Hay un número en curso, nivel Avanzado: 1 intento de 8.").performScrollTo()
+        val target = Scenes.free(GameKind.TARGET, Level.ADVANCED, moves = 1)
+        draw(state(free = mapOf(GameKind.TARGET to target)))
+        compose.onNodeWithContentDescription("Los números de hoy · #33").assertExists()
+        compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Vuelve a Adivinanza"))
+        assertThat(said(HomeTags.today(GameKind.TARGET))).isEqualTo("Diana, Intermedio. Encontrado con ayuda.")
+        compose.onNodeWithText("Enero de 2027").performScrollTo()
+        assertThat(said(HomeTags.day(LocalDate.of(2027, 1, 7)))).isEqualTo(
+            "Jueves, 7 de enero: Diana, encontrado después, desde el archivo; " +
+                "Adivinanza, fallado después, desde el archivo",
+        )
+        compose.onNodeWithText("Hay una partida en curso, nivel Avanzado: 1 paso hecho.").performScrollTo()
         compose.walkPage(page, "home-es")
     }
 
     @Test
     @Config(qualifiers = "en-rGB-w360dp-h640dp-xhdpi", fontScale = 2f)
-    fun `at twice the text size the words wrap and the tiles keep their size`() {
+    fun `at twice the text size the words wrap and the marks keep their size`() {
         draw(state(opened = LocalDate.of(2027, 1, 9)))
         compose.walkPage(page, "home-large-text", maxScreens = 30)
     }
 
     @Test
     @Config(qualifiers = "en-rGB-w320dp-h568dp-xhdpi")
-    fun `on a narrow phone the three marks fit a day`() {
+    fun `on a narrow phone the two marks fit a day`() {
         draw(state(opened = LocalDate.of(2027, 1, 7)))
         compose.walkPage(page, "home-320", maxScreens = 20)
     }

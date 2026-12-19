@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,6 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -47,36 +48,37 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.designsystem.components.DENSE_TARGETS_TAG
-import com.callbackdev.thatsthenumber.core.designsystem.components.MarkSample
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
+import com.callbackdev.thatsthenumber.core.designsystem.theme.PieceColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.TILE_CORNER_PERCENT
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
+import com.callbackdev.thatsthenumber.core.designsystem.theme.numberRim
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
-import com.callbackdev.thatsthenumber.core.domain.scripts.daily.ArchiveDay
-import com.callbackdev.thatsthenumber.core.domain.scripts.daily.ArchiveMonth
-import com.callbackdev.thatsthenumber.core.domain.scripts.daily.DayPlace
-import com.callbackdev.thatsthenumber.core.domain.scripts.daily.DayResult
-import com.callbackdev.thatsthenumber.core.model.scripts.Mark
-import com.callbackdev.thatsthenumber.core.model.scripts.Script
+import com.callbackdev.thatsthenumber.core.domain.daily.ArchiveDay
+import com.callbackdev.thatsthenumber.core.domain.daily.ArchiveMonth
+import com.callbackdev.thatsthenumber.core.domain.daily.DayPlace
+import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
+import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.Level
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 
 /**
- * The calendar (PLANNING.md §7.13, A): a month of the dailies, turned with two buttons beside its
- * name; each day its date and three small marks, Factors, Digits and Numerals, drawn as the game
- * draws a mark; a day touched opens under the month with its three rows, touched again it closes.
- * Under the days the month's sentence and the key.
+ * The calendar (PLANNING.md §7.12, the first plan's A): a month of the dailies, turned with two
+ * buttons beside its name; each day its date and two small marks, Target then the Riddle, each the
+ * best of the game's three levels; a day touched opens under the month with its two rows, touched
+ * again it closes. Under the days the month's sentence and the key.
  */
 @Composable
 internal fun Calendar(
     state: HomeUiState,
     onMonth: (YearMonth) -> Unit,
     onDay: (LocalDate) -> Unit,
-    onDaily: (Script, LocalDate) -> Unit,
+    onDaily: (GameKind, Level, LocalDate) -> Unit,
 ) {
     val reduced = reducedMotion()
     Group(Modifier.testTag(HomeTags.CALENDAR), horizontal = CARD_MARGIN) {
@@ -234,8 +236,7 @@ private fun Weeks(month: ArchiveMonth, today: LocalDate, opened: LocalDate?, onD
 }
 
 /**
- * A day: its date, a small dot beside it when a game of the day was caught up later, and its three
- * marks. Today is ringed; a day opened takes the card's higher ground; a day before the first daily
+ * A day: its date and its two marks. Today is ringed; a day opened takes the card's higher ground; a day before the first daily
  * or ahead is faint and takes no touch. Heard as one sentence.
  */
 @Composable
@@ -264,60 +265,83 @@ private fun Day(day: ArchiveDay, today: Boolean, opened: Boolean, onDay: (LocalD
     ) {
         // The date is sized by the cell, not by the text size, as a tile's symbol is.
         val size = with(LocalDensity.current) { DATE_SIZE.toSp() }
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.clearAndSetSemantics {}) {
-            Text(
-                text = day.date.dayOfMonth.toString(),
-                style = MaterialTheme.typography.labelLarge.tabular().copy(
-                    fontSize = size,
-                    lineHeight = size,
-                    fontWeight = if (today) FontWeight.Bold else FontWeight.Medium,
-                ),
-                color = if (day.playable) colors.onSurface else colors.onSurface.copy(alpha = FAINT),
-            )
-            if (day.caughtUp) {
-                Box(
-                    Modifier
-                        .align(Alignment.CenterEnd)
-                        .offset(x = 8.dp, y = (-5).dp)
-                        .size(4.dp)
-                        .background(colors.onSurface, CircleShape),
-                )
-            }
-        }
+        Text(
+            text = day.date.dayOfMonth.toString(),
+            style = MaterialTheme.typography.labelLarge.tabular().copy(
+                fontSize = size,
+                lineHeight = size,
+                fontWeight = if (today) FontWeight.Bold else FontWeight.Medium,
+            ),
+            color = if (day.playable) colors.onSurface else colors.onSurface.copy(alpha = FAINT),
+            modifier = Modifier.clearAndSetSemantics {},
+        )
         if (day.place == DayPlace.PAST || day.place == DayPlace.TODAY) {
             Spacer(Modifier.height(7.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(MARK_GAP)) {
-                day.scripts.forEach { ResultMark(it.result, MARK) }
+                day.games.forEach { ResultMark(it.result, it.caughtUp, MARK) }
             }
         }
     }
 }
 
-/** A day's result in one script, drawn as the game draws a mark: colour and shape together. */
+/**
+ * A game's result on a day (PLANNING.md §7.12), colour and shape together, as the pieces are
+ * coloured: found, the number's ink blue square, rimmed on a dark page; missed, a square sunk into
+ * the page; under way, the amber circle; not played, an empty outline. A result caught up later
+ * carries a small dot in its corner.
+ */
 @Composable
-private fun ResultMark(result: DayResult, size: Dp) {
+private fun ResultMark(result: DayResult, caughtUp: Boolean, size: Dp) {
+    val colors = MaterialTheme.colorScheme
+    val square = RoundedCornerShape(percent = TILE_CORNER_PERCENT)
+    val mark = Modifier
+        .size(size)
+        .clearAndSetSemantics {}
     when (result) {
-        DayResult.FOUND -> MarkSample(Mark.RIGHT, size = size)
-
-        DayResult.MISSED -> MarkSample(Mark.ABSENT, size = size)
-
-        DayResult.UNDER_WAY -> MarkSample(Mark.ELSEWHERE, size = size)
-
-        DayResult.NOT_PLAYED -> {
-            val shape = RoundedCornerShape(percent = TILE_CORNER_PERCENT)
+        DayResult.WON -> {
+            val rim = numberRim()
             Box(
-                Modifier
-                    .size(size)
-                    .border(1.dp, MaterialTheme.colorScheme.outline, shape)
-                    .clearAndSetSemantics {},
-            )
+                mark
+                    .background(PieceColors.Number, square)
+                    .then(if (rim != null) Modifier.border(1.dp, rim, square) else Modifier),
+                contentAlignment = Alignment.TopEnd,
+            ) {
+                if (caughtUp) LaterDot(PieceColors.OnNumber, size)
+            }
         }
+
+        DayResult.LOST -> Box(
+            mark
+                .graphicsLayer {
+                    scaleX = SUNK
+                    scaleY = SUNK
+                }
+                .background(colors.surfaceContainerHighest, square),
+            contentAlignment = Alignment.TopEnd,
+        ) {
+            if (caughtUp) LaterDot(colors.onSurfaceVariant, size)
+        }
+
+        DayResult.UNDER_WAY -> Box(mark.background(PieceColors.Chosen, CircleShape))
+
+        DayResult.NOT_PLAYED -> Box(mark.border(1.dp, colors.outline, square))
     }
 }
 
-/** A day opened (PLANNING.md §7.13): its date and number, and its three rows, each "Play", "Take up" or "See". */
+/** The dot of a result caught up later, in its mark's top corner. */
 @Composable
-private fun OpenedDay(opened: OpenedDayUi, onDaily: (Script, LocalDate) -> Unit) {
+private fun LaterDot(color: Color, size: Dp) {
+    Box(
+        Modifier
+            .padding(size * DOT_INSET)
+            .size(size * DOT)
+            .background(color, CircleShape),
+    )
+}
+
+/** A day opened (PLANNING.md §7.12): its date and number, and its two rows, each "Play", "Take up" or "See". */
+@Composable
+private fun OpenedDay(opened: OpenedDayUi, onDaily: (GameKind, Level, LocalDate) -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -337,8 +361,8 @@ private fun OpenedDay(opened: OpenedDayUi, onDaily: (Script, LocalDate) -> Unit)
             DayRow(
                 row = row,
                 withAction = true,
-                onClick = { onDaily(row.script, opened.date) },
-                modifier = Modifier.testTag(HomeTags.opened(row.script)),
+                onClick = { onDaily(row.kind, row.level, opened.date) },
+                modifier = Modifier.testTag(HomeTags.opened(row.kind)),
             )
         }
     }
@@ -363,15 +387,15 @@ private fun CalendarKey() {
             .fillMaxWidth()
             .padding(horizontal = 8.dp),
     ) {
-        item(stringResource(R.string.home_key_found)) { ResultMark(DayResult.FOUND, KEY_MARK) }
-        item(stringResource(R.string.home_key_missed)) { ResultMark(DayResult.MISSED, KEY_MARK) }
-        item(stringResource(R.string.home_key_under_way)) { ResultMark(DayResult.UNDER_WAY, KEY_MARK) }
-        item(stringResource(R.string.home_key_not_played)) { ResultMark(DayResult.NOT_PLAYED, KEY_MARK) }
-        item(stringResource(R.string.home_key_later)) {
-            Box(Modifier.size(KEY_MARK), contentAlignment = Alignment.Center) {
-                Box(Modifier.size(5.dp).background(MaterialTheme.colorScheme.onSurface, CircleShape))
-            }
+        item(stringResource(R.string.home_key_found)) { ResultMark(DayResult.WON, caughtUp = false, KEY_MARK) }
+        item(stringResource(R.string.home_key_missed)) { ResultMark(DayResult.LOST, caughtUp = false, KEY_MARK) }
+        item(stringResource(R.string.home_key_under_way)) {
+            ResultMark(DayResult.UNDER_WAY, caughtUp = false, KEY_MARK)
         }
+        item(stringResource(R.string.home_key_not_played)) {
+            ResultMark(DayResult.NOT_PLAYED, caughtUp = false, KEY_MARK)
+        }
+        item(stringResource(R.string.home_key_later)) { ResultMark(DayResult.WON, caughtUp = true, KEY_MARK) }
     }
 }
 
@@ -380,13 +404,22 @@ private const val DAYS_A_WEEK = 7
 /** A month turned slides by this share of its width. */
 private const val MONTH_SLIDE = 6
 
-/** The calendar card's inner margin: narrow, so that three marks fit a day on a 320dp phone. */
+/** The calendar card's inner margin: narrow, so that a day's cell stays wide on a 320dp phone. */
 private val CARD_MARGIN = 6.dp
 private val DAY_HEIGHT = 54.dp
 private val DATE_SIZE = 15.dp
-private val MARK = 9.dp
-private val MARK_GAP = 3.dp
-private val KEY_MARK = 10.dp
+
+/** A day's two marks (the owner, Open 45): at 11dp a found and a not played stand apart on a dark page. */
+private val MARK = 11.dp
+private val MARK_GAP = 4.dp
+private val KEY_MARK = 12.dp
+
+/** A missed mark sinks: a little smaller, on the quietest ground, without an outline. */
+private const val SUNK = 0.96f
+
+/** The dot of a result caught up later, as shares of its mark's side. */
+private const val DOT = 0.3f
+private const val DOT_INSET = 0.12f
 
 /** A day that takes no touch: before the first daily, or ahead. */
 private const val FAINT = 0.38f

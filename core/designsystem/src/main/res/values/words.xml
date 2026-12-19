@@ -13,6 +13,14 @@
     <string name="level_intermediate">Intermediate</string>
     <string name="level_advanced">Advanced</string>
 
+    <!-- Each level's line, by game (PLANNING.md §4.2, §4.3, §7.9): where a level is chosen. -->
+    <string name="level_line_target_base">Four numbers, + − ×, a target up to 60.</string>
+    <string name="level_line_target_intermediate">Five numbers, the four operations, a target up to 200.</string>
+    <string name="level_line_target_advanced">Six numbers, a target up to 999.</string>
+    <string name="level_line_riddle_base">A number from 1 to 100, in 6 attempts.</string>
+    <string name="level_line_riddle_intermediate">From 1 to 200, in 5 attempts.</string>
+    <string name="level_line_riddle_advanced">From 100 to 999, in 5 attempts, typed.</string>
+
     <!-- The clues (PLANNING.md §4.3's catalog, §7.9's words): one sentence a kind, never put
          together from pieces. A number written with %s comes already formatted. -->
     <string name="clue_even">It is even.</string>

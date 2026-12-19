@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -22,12 +21,12 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.feature.game.riddle.RiddleRoute
 import com.callbackdev.thatsthenumber.feature.game.target.TargetRoute
+import com.callbackdev.thatsthenumber.feature.home.HomeRoute
 import kotlinx.serialization.Serializable
 
 /**
- * Where the shell can go, saved with the activity's state: the provisional start page (PLANNING.md
- * §15, Open 41) and the games' pages above it; the start page of the two games takes the
- * provisional one's place with Phase 1's step 6.
+ * Where the shell can go, saved with the activity's state: the start page (`:feature:home`), and the
+ * games' pages above it.
  */
 @Serializable
 data object StartKey : NavKey
@@ -64,15 +63,14 @@ fun ThatsTheNumberRoot() {
             predictivePopTransitionSpec = { pageTransition(reduced, forward = false) },
             entryProvider = entryProvider {
                 entry<StartKey> {
-                    val start = hiltViewModel<StartViewModel>()
-                    StartPage(
-                        onGame = { kind, level ->
-                            // One game page at a time: a touch that finds the start page no longer
-                            // on top opens nothing.
-                            start.open(kind, level) { id ->
-                                if (backStack.lastOrNull() == StartKey) backStack.add(gameKey(kind, id))
-                            }
-                        },
+                    // One game page at a time: a second touch before the first has opened its game
+                    // finds the start page no longer on top, and opens nothing.
+                    fun open(key: NavKey) {
+                        if (backStack.lastOrNull() == StartKey) backStack.add(key)
+                    }
+                    HomeRoute(
+                        onOpenGame = { kind, id -> open(gameKey(kind, id)) },
+                        onAskToLeave = { kind, id -> open(gameKey(kind, id, askToLeave = true)) },
                     )
                 }
                 entry<TargetKey> { key ->
@@ -105,10 +103,10 @@ fun ThatsTheNumberRoot() {
     }
 }
 
-/** A game's page by its kind. */
-private fun gameKey(kind: GameKind, id: Long): NavKey = when (kind) {
-    GameKind.TARGET -> TargetKey(id)
-    GameKind.RIDDLE -> RiddleKey(id)
+/** A game's page by its kind; [askToLeave] when it opens asking whether to leave it. */
+private fun gameKey(kind: GameKind, id: Long, askToLeave: Boolean = false): NavKey = when (kind) {
+    GameKind.TARGET -> TargetKey(id, askToLeave)
+    GameKind.RIDDLE -> RiddleKey(id, askToLeave)
 }
 
 /** A page arriving slides a little and fades, on the family's spring; a fade alone under reduced motion. */

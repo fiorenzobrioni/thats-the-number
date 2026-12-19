@@ -1,5 +1,5 @@
-// The start page (PLANNING.md §2, §7.12, §7.13): today's three numbers with their streaks, the
-// calendar of the dailies and its days, free play at a level, and Hard.
+// The start page (PLANNING.md §2, §7.11, §7.12): today's Target and Riddle with their streaks, the
+// calendar of the dailies and its days, free play at a level.
 plugins {
     alias(libs.plugins.thatsthenumber.android.feature)
 }

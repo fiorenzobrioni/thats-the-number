@@ -2,11 +2,12 @@
 
 # 🔢 That's The Number
 
-**One number a day. Three ways to write it. Played on your phone, sent nowhere.**
+**A number to build, a number to find. Played on your phone, sent nowhere.**
 
-Find the hidden number in its prime factors, in its digits or in its Roman numeral: a calm daily
-pastime that leaves you a little more at home among numbers. Free and open source, no account,
-no ads, no tracking, and no permission to use the internet at all.
+Every day a Target to reach with the four operations and a Riddle to find with a clue at every
+attempt, each at three levels: a calm daily pastime that leaves you a little more at home among
+numbers. Free and open source, no account, no ads, no tracking, and no permission to use the
+internet at all.
 
 ![Platform](https://img.shields.io/badge/platform-Android-5E218F?labelColor=FCFAF6)
 ![Release](https://img.shields.io/github/v/release/fiorenzobrioni/thats-the-number?label=release&labelColor=FCFAF6&color=5E218F)
@@ -19,38 +20,33 @@ no ads, no tracking, and no permission to use the internet at all.
 
 </div>
 
-> **Status: versions 1.0.0 and 1.10.0 are built and not yet released.** The first is today's
-> number, a hidden number a day in each of three scripts (Factors, Digits and Numerals), with its
-> page, its keyboards, its motion and the card a game ends on, saved row by row on the phone. The
-> second brings the start page with its streaks, the calendar of every day with its archive and
-> practice, free play at three levels, and Hard. The app's mark and its colour are chosen. What
-> they still wait for is to be tried on a phone, before their tags. The eight versions after them
-> are planned, one game at a time. There is nothing to install yet: see [Roadmap](#roadmap).
+> **Status: version 1.0.0 is built and not yet released.** It holds the two games of the day,
+> Target and Riddle, each at three levels, with the start page, its streaks, the calendar of every
+> day with its archive and practice, and free play. Every move is saved on the phone. What it
+> still waits for is to be tried on a phone, before its tag. The seven versions after it are
+> planned, one game at a time. There is nothing to install yet: see [Roadmap](#roadmap).
 
 ## What That's The Number is
 
 You know the moment: you have been circling a number, and then it stands in front of you.
 "That's the number." The name is that moment, the best one in the game, and the line the game
-greets every number found with: *Ecco il numero* in Italian, *Ese es el número* in Spanish.
+greets every win with: *Ecco il numero* in Italian, *Ese es el número* in Spanish.
 
-People have written numbers in three truly different ways, and each is a game here:
+Every day there are two games, the same for everyone, each at the level you choose:
 
-| Script | How it writes a number | 84 |
+| Game | What is asked | Example |
 |---|---|---|
-| **Factors** | by multiplying: the number's prime factors | 2 · 2 · 3 · 7 |
-| **Digits** | by position: units, tens, hundreds | 84 |
-| **Numerals** | by adding and subtracting: the Roman numeral | LXXXIV |
+| **Target** | reach a number from a few others with the four operations | 24 from 3, 4, 6 and 1: 6 × 4 = 24 |
+| **Riddle** | find a hidden number: every attempt missed says higher or lower and brings a new clue | "It is less than 40. It has two digits." Then 33 |
 
-Every day there is a number to find in each script, the same for everyone. Each attempt is a
-number written in that script; each tile then says whether it is in the right place, somewhere
-else in the number, or not in it at all, by its colour and by its shape, never by colour alone.
-Beside every row the game writes its value in plain digits, so a row is always read as a number
-and not as a row of tiles.
+A game treats a number as a number: it is built by arithmetic you choose, or found by being
+greater or smaller and by what is true of it. The goal is always one sentence, and always exact.
+A Target can always be reached, and a Riddle's clues together always leave one number only, so
+the last attempt can be right.
 
-What sets the game apart is that a game leaves something. The keyboard of Factors has primes on
-it, not digits. A row that does not belong is refused with its reason: "3,000 is not a square.
-The nearest: 2,916 = 54² and 3,025 = 55²." It is a pastime, not a mathematics course: the game is
-the teacher, and it never looks like school.
+What sets the game apart is that a game leaves something: the end of every game writes the
+number with its prime factors, and a Target shows a shorter way when there was one. It is a
+pastime, not a mathematics course: the game is the teacher, and it never looks like school.
 
 Around the daily a small set of number games is planned, each in its own version: see
 [Roadmap](#roadmap).
@@ -59,14 +55,14 @@ Around the daily a small set of number games is planned, each in its own version
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/factors.png" width="250" alt="Today's Factors game, number 1, two rows in, under the line Five primes. A number below 100,000: the row 2 2 3 5 7 with its value 420 beside it, the first 2 in its place as an ink square, 5 and 7 elsewhere as amber discs, the other 2 and the 3 sunk; the row 2 3 5 7 17, worth 3,570, with 2 and 17 in their places; 2 and 7 being typed in the third row, their product 14 beside them; under the grid the key of the three marks; the keyboard of the primes from 2 to 23, with 2 and 17 in ink and 5 and 7 in amber"><br><sub><b>Factors</b>: a keyboard of primes, and their product as you type</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/digits.png" width="250" alt="Today's Digits game, number 1, whose family is A square: 3025 played, its 3 in its place as an ink square, 0, 2 and 5 not in the number; 3000 typed in the second row and refused, with the line 3,000 is not a square. The nearest: 2,916 = 54 squared and 3,025 = 55 squared; the keyboard of the ten digits below, the 3 in ink"><br><sub><b>Digits</b>: a refusal that says why</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/numerals.png" width="250" alt="Today's Numerals game, number 1, A numeral of 7 letters: DCCLXXX with its value 780 beside it, D, C and C in their places as ink squares, the first X elsewhere as an amber disc, L and the other two X sunk; D C C I being typed in the second row, read as 701; the keyboard of the seven letters I V X L C D M, with C and D in ink and X in amber"><br><sub><b>Numerals</b>: a Roman numeral, read as you write it</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/target.png" width="250" alt="Today's Target, number 28, at the intermediate level: the target 176 written large, the five numbers 6, 6, 10, 10 and 25 as ink blue tiles, the four operations as keys below them, and the help's line Try 25 + 6.; under it Undo, Start again, Help and Give up"><br><sub><b>Target</b>: five numbers, four operations, one target</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/riddle.png" width="250" alt="Today's Riddle, number 28, at the base level: four clues shown (It is less than 40. It has 2 digits. It is even. Its tens digit is 3.) and the fifth to come at the next attempt missed; the attempts 50 lower and 20 higher, 4 of 6 left; a board of the numbers from 21 to 50, 24 crossed out by hand and 50 in ink with its arrow down; the switch Cross out"><br><sub><b>Riddle</b>: a clue at every attempt, a board that folds</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/riddle-typed.png" width="250" alt="Today's Riddle at the advanced level: three clues (It is greater than 770. It is a multiple of 3. It is a multiple of 4.), the attempts 550 higher and 950 lower, 3 of 5 left; above the keypad the line Between 551 and 949 and the digits 9 and 3 typed"><br><sub><b>The advanced Riddle</b>: from 100 to 999, typed</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/number-found.png" width="250" alt="A number found in two attempts: the rows 2 2 3 5 7, worth 420, and 2 5 7 17 17, worth 20,230, every tile of the second an ink square; under them the line That's the number.; the card with 20,230 written large, its factors 2 · 5 · 7 · 17 · 17, its digits, and Found in 2 attempts"><br><sub><b>That's the number.</b> Written large, and in its scripts</sub></td>
-    <td align="center"><img src="docs/screenshots/dark.png" width="250" alt="The same number found, in the dark theme: the ink squares of the right place rimmed in light blue so that they stand off the dark page, the amber discs as they were, the card with 20,230 and its factors on a dark ground"><br><sub><b>Light and dark</b>: the marks keep their colours</sub></td>
-    <td align="center"><img src="docs/screenshots/start.png" width="250" alt="The start page on Wednesday 23 December 2026: the name in wide capitals, the subtitle One number a day. Three ways to write it., the date, and the card of today's number, #6: Factors, five primes below 100,000, found in 3, its five small tiles ink squares; Digits, a multiple of 7, 2 of 6, its four small tiles empty; Numerals, 7 letters, to play; the viola button Take up Digits; and the streaks, 6 for Factors, 3 for Digits, 0 for Numerals, with Find today's numbers to keep them going."><br><sub><b>The start page</b>: today's three numbers, and the streaks</sub></td>
+    <td align="center"><img src="docs/screenshots/target-found.png" width="250" alt="Target 176 reached: the tile 176 in amber beside the 10 left over, the steps 25 + 6 = 31, 31 × 6 = 186 and 186 - 10 = 176, the line That's the number. in the app's viola, and the card with 176 written large, its factors 2 × 2 × 2 × 2 × 11, Built in 3 steps., Play Advanced and Play it again, as practice"><br><sub><b>That's the number.</b> The way, and the number's factors</sub></td>
+    <td align="center"><img src="docs/screenshots/dark.png" width="250" alt="A Riddle found in the dark theme: six clues, the attempts 50 lower, 20 higher and 30, the line That's the number., and the card with 30 written large, 2 × 3 × 5, Found in 3 attempts, with 4 clues."><br><sub><b>Light and dark</b></sub></td>
+    <td align="center"><img src="docs/screenshots/start.png" width="250" alt="The start page on Wednesday 23 December 2026: the name in wide capitals, the subtitle A number to build, a number to find., the date, and the card of today's numbers, #6: Target at the intermediate level, found; Riddle at the intermediate level, under way, 2 of 5; the viola button Take up Riddle; the streaks, 6 for Target and 1 for Riddle, with Win today's to keep them going.; under it the calendar of December 2026, two small marks under each day played"><br><sub><b>The start page</b>: today's two games, the streaks, the calendar</sub></td>
   </tr>
 </table>
 
@@ -78,41 +74,42 @@ app also speaks Italian and Spanish). The phone's status bar is not in the pictu
 
 What the game does, as it is built today ([VISION.md](./VISION.md) has the full scope):
 
-- 📅 **Today's number**, one for each script and the same for every player, worked out on the
-  phone from the date alone: no server, nothing to download. It changes at your midnight.
-- ✖️ **Factors**: the number is five primes, and it is below 100,000. Type five of them, from 2
-  to 23, and their product is written beside the row as you type. The tiles stand in ascending
-  order, so the order is a clue of its own. Any five primes are a number: nothing is refused. Six
-  attempts.
-- 🔟 **Digits**: four digits, and a family that changes with the day of the week: a multiple of
-  9, of 11, of 7, a triangular number, a square, a multiple of 13, a prime. A row outside the
-  family is refused with the nearest numbers that belong (2,916 = 54²), and costs no attempt.
-  Six attempts.
-- 🏛️ **Numerals**: a Roman numeral of five, six or seven letters, in four attempts. The row reads
-  as a number beside it, and a numeral not written as it should be is told how it is written.
-- 🎯 **The marks**, said by colour and by shape together: a square in ink blue for a symbol in
-  its place, a circle in amber for one that is elsewhere in the number, a tile sunk into the page
-  for one the number does not have. Each key carries its symbol's best mark the same way.
-- 🃏 **The end of a game**: the number written large, and in its three scripts (its prime
-  factors, its digits, its numeral when it has one), with how the game went.
-- 💾 **A game is kept as it is played**: every row is saved the moment it is entered, so a game
+- 📅 **Today's games**, a Target and a Riddle at each of three levels, the same for every player,
+  worked out on the phone from the date alone: no server, nothing to download. They change at
+  your midnight, and you play at the level you choose, with the day's other levels one touch away.
+- 🎯 **Target**: choose a number, an operation and another number, and the two make a new one in
+  their place, until the target is made. Each number is used once, and not all are needed. A
+  result is always a whole number above zero: a division that is not exact is said, and costs
+  nothing. From four numbers and a target up to 60 to six numbers and a target up to 999, and
+  every puzzle needs its level's steps and no fewer.
+- 🪜 **Undo, start again, a help**: a step is undone at any time; a help shows the next step of a
+  shortest way from where you stand, and a game won with help counts and is marked; giving up
+  shows a whole way.
+- 🔎 **Riddle**: a hidden number in a range and a few attempts. Every attempt missed says higher
+  or lower and brings the next clue ("It is even.", "Its digits add up to 9."). An attempt the
+  directions already rule out is said and costs nothing. From 1 to 100 in six attempts to 100 to
+  999 in five.
+- 🔢 **A board that folds**: at the first two levels the numbers are touched on a board of the
+  range, which folds away what the directions rule out; cross numbers out by hand as you think.
+  At the advanced level the number is typed, on the keypad or on a hardware keyboard.
+- 🃏 **The end of a game**: the number written large with its prime factors, how the game went,
+  and for a Target a shorter way when there was one.
+- 💾 **A game is kept as it is played**: every move is saved the moment it is made, so a game
   closed in the middle is found where it was left. It is kept on the phone and nowhere else.
-- 🏠 **A start page** with today's three numbers, each with what it hides in short, its tiles in
-  small and how it stands; one button for the thing to do today; and the streaks, the days in a row
-  each script's number was found on its own day.
-- 📆 **The calendar**: every day since the first number, three small marks a day, one a script, as
-  the game draws its marks. A day touched opens with its three games, to play from the archive, to
-  take up or to see. A day caught up later is its day's result, and no streak's.
-- 🔁 **Play it again, as practice**: a day's number over can be played again from its end card; the
+- 🏠 **A start page** with today's Target and Riddle at your level and how each stands, one button
+  for the thing to do today, and the streaks: the days in a row each game was won on its own day.
+- 📆 **The calendar**: every day since the first, a small mark a game, said by shape as well as
+  colour (a square found, a sunken tile missed, a disc under way). A day touched opens with its
+  two games, to play from the archive, to take up or to see. A day caught up later is its day's
+  result, and no streak's.
+- 🔁 **Play it again, as practice**: a day's game over can be played again from its end card; the
   day keeps its first result.
-- 🎲 **Free play, at three levels**: as many numbers as you like, in the script you choose. Factors
-  from four primes to six, Digits from three digits to the primes of four, Numerals from four
-  letters to nine. A number with rows asks before it is left for a new one.
-- 🧗 **Hard**: every clue found must be used in the rows that follow, in every script.
-- ✨ **Made to feel good**: tiles and keys with a thickness, a symbol set down on its tile, the
-  primes sliding aside for a smaller one, a row revealed tile by tile, a refused row that shakes,
-  a wave through the row of a number found before its card rises; discreet haptics.
-- 🤝 **For every player**: shapes as well as colours, TalkBack told each row, each refusal and
+- 🎲 **Free play, at three levels**: as many games as you like, of either game. A game under way
+  is taken up; a new one asks before the one under way is left.
+- ✨ **Made to feel good**: tiles and keys with a thickness, two numbers brought together into
+  their result, a refused step that shakes, a board that folds and a number that turns, the
+  number found lifted before its card rises; discreet haptics.
+- 🤝 **For every player**: shapes as well as colours, TalkBack told each step, each attempt and
   how the game ended, text at twice its size, a fade in the place of every movement when the
   phone's animations are off, a centred column on an open foldable, a hardware keyboard.
 - 🌍 **English, Italian and Spanish**, each written in its own voice, with numbers in the
@@ -157,26 +154,25 @@ one and keep your games.
 
 ## Roadmap
 
-Everything in the vision is planned, in ten phases, and each phase closes a version. The plan,
-with every decision and its reason, is in [PLANNING.md](./PLANNING.md):
+Everything in the vision is planned, in eight phases after the foundations, and each phase
+closes a version. Every game is played on a prototype before its phase is planned. The plan, with
+every decision and its reason, is in [PLANNING.md](./PLANNING.md):
 
 - **Phase 0**, foundations: the build, the design system, CI, the keys. *Done.*
-- **Phase 1** (1.0.0), today's number in the three scripts: the engine, the tile and its marks,
-  the data, the page, its motion. *Built; to be tried on a phone before its tag.*
-- **Phase 2** (1.10.0), the start page, the archive of the dailies and free play with its
-  levels. *Built; to be tried on a phone before its tag.*
-- **Phase 3** (1.20.0), what a game leaves: the hints, the number's card, the Notebook, your
-  progress, your data. *To come.*
-- **Phase 4** (1.30.0), the daily whole: a guided first game, settings, sound. *To come; its
-  mark and its colour are chosen already.*
-- **Phase 5** (1.40.0), Slide: a sliding game of merging tiles, with its lenses, its problems
-  and a game of the day. *To come.*
-- **Phase 6** (1.50.0), the Lattice: a grid whose symbols are a number's divisors. *To come.*
-- **Phase 7** (1.60.0), Rule: a hidden rule on the numbers from 1 to 100, found by asking.
-  *To come.*
-- **Phase 8** (1.70.0), Bridge: the same number in the three scripts at once. *To come.*
-- **Phase 9** (1.80.0), Count and Line, the two smallest games. *To come.*
-- **Phase 10** (1.90.0), everything, looked at again as one app. *To come.*
+- **Phase 1** (1.0.0), the new daily: Target and Riddle at three levels, the start page, the
+  archive and its calendar, free play, the streaks. *Built; to be tried on a phone before its
+  tag.*
+- **Phase 2** (1.10.0), what a game leaves: the number's card, the Notebook, your progress, your
+  data, sharing. *To come.*
+- **Phase 3** (1.20.0), the daily whole: a guided first game, settings, sound. *To come; its mark
+  and its colour are chosen already.*
+- **Phase 4** (1.30.0), Slide: a sliding game of merging tiles, with its problems and a game of
+  the day. *To come.*
+- **Phase 5** (1.40.0), the Lattice: a grid whose symbols are a number's divisors. *To come.*
+- **Phase 6** (1.50.0), Rule: a hidden rule on the numbers from 1 to 100, found by asking, if its
+  prototype plays as a game of its own. *To come.*
+- **Phase 7** (1.60.0), Line: where a number stands between two ends. *To come.*
+- **Phase 8** (1.70.0), everything, looked at again as one app. *To come.*
 
 A phase is planned in a session of its own before it is built, and no version is a phase of
 plumbing alone: each ends with something new to play.
@@ -215,7 +211,7 @@ then publishes the signed APK, its checksum and the R8 mapping, with the matchin
 
 - **Kotlin** 2.4, **Jetpack Compose** with Material 3, Gradle 9.9 and AGP 9.5, minSdk **34**
   (Android 14), target and compile SDK **37**
-- **Room** (the games, row by row), **DataStore** (settings), **Hilt**, **Coroutines** and
+- **Room** (the games, move by move), **DataStore** (settings), **Hilt**, **Coroutines** and
   **Flow**, **Navigation 3**
 - The game engine in pure Kotlin, apart from the interface: its arithmetic is exact or throws,
   and its tests walk whole pools and whole ranges, not samples
@@ -225,7 +221,7 @@ then publishes the signed APK, its checksum and the R8 mapping, with the matchin
 
 ```text
 Compose UI → ViewModel → :core:data (Room, DataStore)
-                      ↘ :core:domain (pure Kotlin: the scripts, the marks, a game, the daily)
+                      ↘ :core:domain (pure Kotlin: Target, Riddle, their levels, the daily)
 ```
 
 ## Project structure
@@ -235,13 +231,13 @@ thats-the-number/
 ├── app/                    # Application, MainActivity, the shell, DI
 ├── core/
 │   ├── model/              # pure Kotlin data classes
-│   ├── domain/             # pure Kotlin: the three scripts, the marks, a game, the daily
+│   ├── domain/             # pure Kotlin: Target and Riddle, their levels, the daily
 │   ├── data/               # Room and DataStore: the games kept, the settings, the clock
 │   ├── designsystem/       # theme, type, shapes, motion; the game's tiles and keys
 │   └── testing/            # shared UI test helpers (accessibility, page walks)
 ├── feature/
-│   ├── game/               # a game's page in its three scripts at their levels, the end card
-│   └── home/               # the start page: today's numbers, the streaks, the calendar, free play
+│   ├── game/               # Target's page and the Riddle's at their levels, the end card
+│   └── home/               # the start page: today's games, the streaks, the calendar, free play
 ├── build-logic/            # convention plugins, the forbidden-permission check
 ├── tools/                  # the launcher icon, the plan's measures, the daily's reference
 ├── docs/                   # the architecture decision records, this page's pictures
@@ -255,7 +251,7 @@ class in them that needs a `Context` is in the wrong module.
 
 | File | Contents |
 |---|---|
-| [VISION.md](./VISION.md) | the product: principles, the three scripts, the games, what a game leaves, identity, scope |
+| [VISION.md](./VISION.md) | the product: principles, the two games of the day, the games to come, what a game leaves, identity, scope |
 | [PLANNING.md](./PLANNING.md) | architecture, the game engines, the numbers, the look of the game, the phased plan and its decisions |
 | [docs/adr/](./docs/adr/) | the architecture decision records |
 | [CHANGELOG.md](./CHANGELOG.md) | what shipped, per version; a section is written before its tag |

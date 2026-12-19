@@ -34,6 +34,4 @@ include(":core:data")
 include(":core:designsystem")
 include(":core:testing")
 include(":feature:game")
-// The start page of the three scripts, out of the build since Phase 1's step 2 (PLANNING.md §15,
-// Open 41): its sources wait in feature/home for step 6, which changes them in place and brings
-// the module back.
+include(":feature:home")

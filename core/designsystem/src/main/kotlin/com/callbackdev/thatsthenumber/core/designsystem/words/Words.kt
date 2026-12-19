@@ -13,10 +13,9 @@ import com.callbackdev.thatsthenumber.core.model.Level
 import java.text.NumberFormat
 
 /*
- * The words two pages say (PLANNING.md §7.9): the games' names, the levels' names and the clues'
- * sentences. They live here, in the one module every page reads, so the game pages and the start
- * page never say the same thing in two ways. The levels' lines and a daily's state join them with
- * the step that brings the start page.
+ * The words two pages say (PLANNING.md §7.9): the games' names, the levels' names and lines, and
+ * the clues' sentences. They live here, in the one module every page reads, so the game pages and
+ * the start page never say the same thing in two ways.
  */
 
 /** A game's name (PLANNING.md §7.9), each written in its language: Target, Bersaglio, Diana. */
@@ -32,6 +31,22 @@ fun levelName(level: Level): Int = when (level) {
     Level.BASE -> R.string.level_base
     Level.INTERMEDIATE -> R.string.level_intermediate
     Level.ADVANCED -> R.string.level_advanced
+}
+
+/** A level's line, by game (PLANNING.md §7.9): "Five numbers, the four operations, a target up to 200." */
+@StringRes
+fun levelLine(kind: GameKind, level: Level): Int = when (kind) {
+    GameKind.TARGET -> when (level) {
+        Level.BASE -> R.string.level_line_target_base
+        Level.INTERMEDIATE -> R.string.level_line_target_intermediate
+        Level.ADVANCED -> R.string.level_line_target_advanced
+    }
+
+    GameKind.RIDDLE -> when (level) {
+        Level.BASE -> R.string.level_line_riddle_base
+        Level.INTERMEDIATE -> R.string.level_line_riddle_intermediate
+        Level.ADVANCED -> R.string.level_line_riddle_advanced
+    }
 }
 
 /** A whole number as the interface's language writes it: 20,230 in English, 20.230 in Italian. */

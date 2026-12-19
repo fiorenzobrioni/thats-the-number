@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -17,11 +19,9 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -30,8 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -55,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.callbackdev.thatsthenumber.core.designsystem.components.ChoiceRow
 import com.callbackdev.thatsthenumber.core.designsystem.components.ChoiceSegments
-import com.callbackdev.thatsthenumber.core.designsystem.components.GameTile
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
@@ -65,34 +62,34 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
 import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
 import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
+import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
+import com.callbackdev.thatsthenumber.core.designsystem.words.levelLine
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
-import com.callbackdev.thatsthenumber.core.designsystem.words.scriptName
-import com.callbackdev.thatsthenumber.core.domain.scripts.daily.DayResult
+import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
+import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.scripts.Mark
-import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import java.time.LocalDate
 import java.time.YearMonth
 
 /**
- * The start page (PLANNING.md §7.12), drawn from [state]: the name, today's card with its streaks,
- * the calendar (§7.13), free play and Hard, one column in a scrolling page, centred on an open
- * foldable. Nothing on it moves when it is drawn: a number found in the game is found here at
- * rest; what moves is what is touched.
+ * The start page (PLANNING.md §7.11), drawn from [state]: the name, today's card with its streaks,
+ * the calendar (§7.12) and free play, one column in a scrolling page, centred on an open foldable.
+ * Nothing on it moves when it is drawn: a number found in a game is found here at rest; what moves
+ * is what is touched.
  *
- * @param onDaily a script's counted game of a date: today's from its row or the card's button, a
- *   day's from the calendar.
+ * @param onDaily a game's counted game of a date at a level: today's from its row or the card's
+ *   button, a day's from the calendar, at the level the row showed.
  */
 @Composable
 fun HomeScreen(
     state: HomeUiState,
-    onDaily: (Script, LocalDate) -> Unit,
+    onDaily: (GameKind, Level, LocalDate) -> Unit,
     onMonth: (YearMonth) -> Unit,
     onDay: (LocalDate) -> Unit,
-    onLevel: (Script, Level) -> Unit,
-    onTakeUpFree: (Script) -> Unit,
-    onNewFree: (Script) -> Unit,
-    onHard: (Boolean) -> Unit,
+    onLevel: (GameKind, Level) -> Unit,
+    onTakeUpFree: (GameKind) -> Unit,
+    onNewFree: (GameKind) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier.fillMaxSize()) {
@@ -111,7 +108,6 @@ fun HomeScreen(
             state.today?.let { TodayCard(it, state, onDaily) }
             Calendar(state, onMonth, onDay, onDaily)
             FreeCard(state.free, onLevel, onTakeUpFree, onNewFree)
-            HardRow(state.hard, onHard)
         }
     }
 }
@@ -185,26 +181,28 @@ internal fun Eyebrow(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TodayCard(today: TodayUi, state: HomeUiState, onDaily: (Script, LocalDate) -> Unit) {
+private fun TodayCard(today: TodayUi, state: HomeUiState, onDaily: (GameKind, Level, LocalDate) -> Unit) {
     Group(Modifier.testTag(HomeTags.TODAY), horizontal = 12.dp) {
-        Eyebrow(withHard(stringResource(R.string.home_today, today.number), today.hard))
+        Eyebrow(stringResource(R.string.home_today, today.number))
         Spacer(Modifier.height(12.dp))
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             today.rows.forEach { row ->
                 DayRow(
                     row = row,
                     withAction = false,
-                    onClick = { onDaily(row.script, today.date) },
-                    modifier = Modifier.testTag(HomeTags.today(row.script)),
+                    onClick = { onDaily(row.kind, row.level, today.date) },
+                    modifier = Modifier.testTag(HomeTags.today(row.kind)),
                 )
             }
         }
         Spacer(Modifier.height(16.dp))
         val next = today.next
         if (next != null) {
-            val name = stringResource(scriptName(next.script))
+            val name = stringResource(gameName(next.kind))
+            // The one button of the page that wears the viola (PLANNING.md §7.13): there only while
+            // a game of today is to play or to take up.
             Button(
-                onClick = { onDaily(next.script, today.date) },
+                onClick = { onDaily(next.kind, next.level, today.date) },
                 colors = accentButtonColors(),
                 modifier = Modifier
                     .heightIn(min = 56.dp)
@@ -212,13 +210,7 @@ private fun TodayCard(today: TodayUi, state: HomeUiState, onDaily: (Script, Loca
             ) {
                 Text(
                     text = stringResource(
-                        if (next.result ==
-                            DayResult.UNDER_WAY
-                        ) {
-                            R.string.home_take_up_script
-                        } else {
-                            R.string.home_play_script
-                        },
+                        if (next.result == DayResult.UNDER_WAY) R.string.home_take_up_game else R.string.home_play_game,
                         name,
                     ),
                     style = MaterialTheme.typography.titleMedium,
@@ -242,10 +234,11 @@ private fun TodayCard(today: TodayUi, state: HomeUiState, onDaily: (Script, Loca
 }
 
 /**
- * A script's game of a day (PLANNING.md §7.12): its name, what is hidden in short, the number's
- * tiles in small, and how it stands, with what a touch does on a day opened ([withAction]). The
- * whole row is the button, heard as one sentence.
+ * A game of a day at the player's level (PLANNING.md §7.11): its name, under it the level alone,
+ * quiet, and at its end how it stands, with what a touch does on a day opened ([withAction]), and
+ * a chevron. The whole row is the button, heard as one sentence.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DayRow(row: DayRowUi, withAction: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val said = rowSaid(row, withAction)
@@ -259,39 +252,42 @@ internal fun DayRow(row: DayRowUi, withAction: Boolean, onClick: () -> Unit, mod
             .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(
-            Modifier
+        // The name and the standing side by side while both fit; at a large text size the standing
+        // goes under the name rather than breaking either inside a word.
+        FlowRow(
+            modifier = Modifier
                 .weight(1f)
                 .clearAndSetSemantics {},
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(scriptName(row.script)), style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = hiddenShort(row),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(8.dp))
-            SmallTiles(row)
-        }
-        Spacer(Modifier.width(8.dp))
-        Column(horizontalAlignment = Alignment.End, modifier = Modifier.clearAndSetSemantics {}) {
-            Text(
-                text = standing(row),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (row.result == DayResult.FOUND || row.result == DayResult.UNDER_WAY) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                textAlign = TextAlign.End,
-            )
-            if (withAction) {
+            Column(Modifier.padding(end = 8.dp)) {
+                Text(stringResource(gameName(row.kind)), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = stringResource(actionText(row.action)),
-                    style = MaterialTheme.typography.labelMedium,
+                    text = stringResource(levelName(row.level)),
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = standing(row),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (row.result == DayResult.WON || row.result == DayResult.UNDER_WAY) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                     textAlign = TextAlign.End,
                 )
+                if (withAction) {
+                    Text(
+                        text = stringResource(actionText(row.action)),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.End,
+                    )
+                }
             }
         }
         Icon(
@@ -304,37 +300,12 @@ internal fun DayRow(row: DayRowUi, withAction: Boolean, onClick: () -> Unit, mod
 }
 
 /**
- * A day's number in small: as many tiles as it has, without symbols; each the right place's for one
- * found, sunk for one missed, empty otherwise. Its shape is seen, nothing of it is told. The tiles
- * keep their size whatever the text size.
+ * The streaks, at today's card's foot (PLANNING.md §4.8, §7.11): one sentence, the two numbers over
+ * their games' names, a 0 drawn quiet, and under them what keeps them going or how one begins. Not
+ * a button: the progress page is Phase 2's.
  */
 @Composable
-private fun SmallTiles(row: DayRowUi) {
-    val mark = when (row.result) {
-        DayResult.FOUND -> Mark.RIGHT
-        DayResult.MISSED -> Mark.ABSENT
-        DayResult.UNDER_WAY, DayResult.NOT_PLAYED -> null
-    }
-    Row(horizontalArrangement = Arrangement.spacedBy(SMALL_TILE_GAP)) {
-        repeat(row.setup.tiles) { GameTile(symbol = null, mark = mark, size = SMALL_TILE) }
-    }
-}
-
-/** The streaks, at today's card's foot (PLANNING.md §4.8, §7.12): not a button, as nothing is behind it yet. */
-@Composable
 private fun Streaks(state: HomeUiState) {
-    if (!state.streakRunning) {
-        Text(
-            text = stringResource(R.string.home_streaks_none),
-            style = MaterialTheme.typography.bodyMedium.balanced(),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .padding(horizontal = 8.dp)
-                .testTag(HomeTags.STREAKS),
-        )
-        return
-    }
     Column(Modifier.testTag(HomeTags.STREAKS), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = stringResource(R.string.home_streaks),
@@ -343,9 +314,9 @@ private fun Streaks(state: HomeUiState) {
         )
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth()) {
-            Script.entries.forEachIndexed { i, script ->
+            GameKind.entries.forEachIndexed { i, kind ->
                 val n = state.streaks[i]
-                val name = stringResource(scriptName(script))
+                val name = stringResource(gameName(kind))
                 val said = pluralStringResource(R.plurals.home_streak_said, n, name, n)
                 Column(
                     Modifier
@@ -354,7 +325,7 @@ private fun Streaks(state: HomeUiState) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        text = n.toString(),
+                        text = numberFormat().format(n),
                         style = ThatsTheNumberTheme.type.heroNumber.copy(fontSize = 36.sp, lineHeight = 40.sp),
                         color = if (n == 0) {
                             MaterialTheme.colorScheme.onSurfaceVariant
@@ -371,34 +342,40 @@ private fun Streaks(state: HomeUiState) {
                 }
             }
         }
-        if (state.keepGoing) {
+        val line = when {
+            state.keepGoing -> R.string.home_streaks_keep
+            !state.streakRunning -> R.string.home_streaks_none
+            else -> null
+        }
+        if (line != null) {
             Spacer(Modifier.height(10.dp))
             Text(
-                text = stringResource(R.string.home_streaks_keep),
+                text = stringResource(line),
                 style = MaterialTheme.typography.bodySmall.balanced(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 8.dp),
             )
         }
     }
 }
 
 /**
- * Free play (PLANNING.md §7.12, §4.14): the scripts as segments, the chosen one's levels as choice
- * rows, the level kept at a touch, and the buttons. The script shown first is the free play's own
+ * Free play (PLANNING.md §7.11, §4.6): the two games as segments, the chosen one's levels as choice
+ * rows, the level kept at a touch, and the buttons. The game shown first is free play's own
  * ([FreeUi.first]); the one chosen is kept across a game.
  */
 @Composable
 private fun FreeCard(
     free: FreeUi,
-    onLevel: (Script, Level) -> Unit,
-    onTakeUpFree: (Script) -> Unit,
-    onNewFree: (Script) -> Unit,
+    onLevel: (GameKind, Level) -> Unit,
+    onTakeUpFree: (GameKind) -> Unit,
+    onNewFree: (GameKind) -> Unit,
 ) {
-    var script by rememberSaveable { mutableStateOf(free.first) }
-    val level = free.level(script)
+    var kind by rememberSaveable { mutableStateOf(free.first) }
+    val level = free.level(kind)
     Group(Modifier.testTag(HomeTags.FREE)) {
-        Eyebrow(withHard(stringResource(R.string.home_free), free.hard))
+        Eyebrow(stringResource(R.string.home_free))
         Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.home_free_line),
@@ -408,42 +385,52 @@ private fun FreeCard(
         )
         Spacer(Modifier.height(16.dp))
         ChoiceSegments(
-            options = Script.entries,
-            selected = script,
-            label = { stringResource(scriptName(it)) },
-            onSelect = { script = it },
-            tag = HomeTags::freeScript,
+            options = GameKind.entries,
+            selected = kind,
+            label = { stringResource(gameName(it)) },
+            onSelect = { kind = it },
+            tag = HomeTags::freeGame,
         )
         Spacer(Modifier.height(8.dp))
         Column(Modifier.selectableGroup()) {
             Level.entries.forEach { option ->
                 ChoiceRow(
                     title = stringResource(levelName(option)),
-                    line = stringResource(levelLine(script, option)),
+                    line = stringResource(levelLine(kind, option)),
                     selected = option == level,
-                    onClick = { onLevel(script, option) },
+                    onClick = { onLevel(kind, option) },
                     modifier = Modifier.testTag(HomeTags.level(option)),
                 )
             }
         }
         Spacer(Modifier.height(12.dp))
-        val underWay = free.underWay[script]
+        val underWay = free.underWay[kind]
         if (underWay != null) {
+            val at = stringResource(levelName(underWay.level))
             Text(
-                text = pluralStringResource(
-                    R.plurals.home_free_under_way,
-                    underWay.used,
-                    stringResource(levelName(underWay.level)),
-                    underWay.used,
-                    underWay.attempts,
-                ),
+                text = when (kind) {
+                    GameKind.TARGET -> pluralStringResource(
+                        R.plurals.home_free_under_way_target,
+                        underWay.moves,
+                        at,
+                        underWay.moves,
+                    )
+
+                    GameKind.RIDDLE -> pluralStringResource(
+                        R.plurals.home_free_under_way_riddle,
+                        underWay.moves,
+                        at,
+                        underWay.moves,
+                        underWay.attempts,
+                    )
+                },
                 style = MaterialTheme.typography.bodyMedium.balanced(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(14.dp))
             Button(
-                onClick = { onTakeUpFree(script) },
+                onClick = { onTakeUpFree(kind) },
                 colors = inkButtonColors(),
                 modifier = Modifier
                     .heightIn(min = 56.dp)
@@ -457,7 +444,7 @@ private fun FreeCard(
             }
             Spacer(Modifier.height(8.dp))
             OutlinedButton(
-                onClick = { onNewFree(script) },
+                onClick = { onNewFree(kind) },
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .testTag(HomeTags.FREE_NEW),
@@ -470,7 +457,7 @@ private fun FreeCard(
             }
         } else {
             Button(
-                onClick = { onNewFree(script) },
+                onClick = { onNewFree(kind) },
                 colors = inkButtonColors(),
                 modifier = Modifier
                     .heightIn(min = 56.dp)
@@ -483,41 +470,6 @@ private fun FreeCard(
                 )
             }
         }
-    }
-}
-
-/** Hard, the page's last row (PLANNING.md §7.12, Open 21): the whole row is the switch's target. */
-@Composable
-private fun HardRow(hard: Boolean, onHard: (Boolean) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(GroupShape)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .toggleable(value = hard, role = Role.Switch, onValueChange = onHard)
-            .testTag(HomeTags.HARD)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.home_hard), style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = stringResource(R.string.home_hard_line),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(Modifier.width(16.dp))
-        Switch(
-            checked = hard,
-            onCheckedChange = null,
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = MaterialTheme.colorScheme.inverseSurface,
-                checkedThumbColor = MaterialTheme.colorScheme.inverseOnSurface,
-                checkedBorderColor = MaterialTheme.colorScheme.inverseSurface,
-            ),
-        )
     }
 }
 
@@ -535,21 +487,16 @@ object HomeTags {
     const val FREE_PLAY = "home_free_play"
     const val FREE_TAKE_UP = "home_free_take_up"
     const val FREE_NEW = "home_free_new"
-    const val HARD = "home_hard"
 
-    fun today(script: Script) = "home_today_${script.name.lowercase()}"
+    fun today(kind: GameKind) = "home_today_${kind.name.lowercase()}"
 
-    fun opened(script: Script) = "home_opened_${script.name.lowercase()}"
+    fun opened(kind: GameKind) = "home_opened_${kind.name.lowercase()}"
 
     fun day(date: LocalDate) = "home_day_$date"
 
-    fun freeScript(script: Script) = "home_free_${script.name.lowercase()}"
+    fun freeGame(kind: GameKind) = "home_free_${kind.name.lowercase()}"
 
     fun level(level: Level) = "home_level_${level.name.lowercase()}"
 }
 
 private val SECTION_GAP = 16.dp
-
-/** The tiles of a day's number in small (PLANNING.md §7.12, the twin's start card's). */
-private val SMALL_TILE = 18.dp
-private val SMALL_TILE_GAP = 3.dp

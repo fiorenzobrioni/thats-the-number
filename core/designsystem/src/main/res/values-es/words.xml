@@ -7,6 +7,14 @@
     <string name="level_intermediate">Intermedio</string>
     <string name="level_advanced">Avanzado</string>
 
+    <!-- Each level's line, by game (PLANNING.md §4.2, §4.3, §7.9): where a level is chosen. -->
+    <string name="level_line_target_base">Cuatro números, + − ×, una diana hasta 60.</string>
+    <string name="level_line_target_intermediate">Cinco números, las cuatro operaciones, una diana hasta 200.</string>
+    <string name="level_line_target_advanced">Seis números, una diana hasta 999.</string>
+    <string name="level_line_riddle_base">Un número del 1 al 100, en 6 intentos.</string>
+    <string name="level_line_riddle_intermediate">Del 1 al 200, en 5 intentos.</string>
+    <string name="level_line_riddle_advanced">Del 100 al 999, en 5 intentos, escrito.</string>
+
     <string name="clue_even">Es par.</string>
     <string name="clue_odd">Es impar.</string>
     <string name="clue_multiple">Es múltiplo de %d.</string>

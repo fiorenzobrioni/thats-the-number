@@ -6,17 +6,21 @@ import androidx.lifecycle.viewModelScope
 import com.callbackdev.thatsthenumber.core.data.DayTicker
 import com.callbackdev.thatsthenumber.core.data.GameRepository
 import com.callbackdev.thatsthenumber.core.data.NewFree
+import com.callbackdev.thatsthenumber.core.data.SavedGame
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
-import com.callbackdev.thatsthenumber.core.domain.scripts.daily.Dailies
+import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.core.model.scripts.Script
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -24,8 +28,8 @@ import java.time.YearMonth
 import javax.inject.Inject
 
 /**
- * The start page (PLANNING.md §7.12, §7.13): today's three numbers and the streaks, the calendar of
- * the dailies with a day opened, free play and Hard; and the games they open, begun or taken up.
+ * The start page (PLANNING.md §7.11, §7.12): today's Target and Riddle and the streaks, the calendar
+ * of the dailies with a day opened, free play; and the games they open, begun or taken up.
  *
  * The change of day is seen live by [DayTicker], collected only while the page is on screen
  * (`WhileSubscribed`): nothing runs while it is not (PLANNING.md §9), and at midnight the page is
@@ -40,10 +44,20 @@ class HomeViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
-    private val calendar = combine(
+    /** The month turned to, and the day opened with its counted games. */
+    private val calendar: Flow<Calendar> = combine(
         savedState.getStateFlow<String?>(MONTH, null),
         savedState.getStateFlow<String?>(OPENED, null),
     ) { month, opened -> month?.let(YearMonth::parse) to opened?.let(LocalDate::parse) }
+        .flatMapLatest { (month, opened) ->
+            val played = if (opened == null) flowOf(emptyList()) else games.dailies(opened)
+            played.map { Calendar(month, opened, it) }
+        }
+
+    /** What free play reads: each game's free game under way, and the kind begun last. */
+    private val free = combine(games.freeUnderWay(), games.latestFreeKind()) { underWay, latest ->
+        underWay.mapValues { it.value.state } to latest
+    }
 
     /** The page; null until what is kept is read. */
     val state: StateFlow<HomeUiState?> = ticker.dates
@@ -52,19 +66,21 @@ class HomeViewModel @Inject constructor(
                 // Every counted game to today: the streaks reach back past a month, and the
                 // calendar turns to any month of the archive without asking again.
                 games.counted(Dailies.FIRST, date),
+                games.dailies(date),
                 settings.settings,
-                games.freeUnderWay(),
-                games.latestFreeScript(),
+                free,
                 calendar,
-            ) { counted, settings, free, latest, (month, opened) ->
+            ) { counted, todays, settings, (underWay, latest), calendar ->
                 HomeUiState.of(
                     date = date,
                     counted = counted,
+                    todays = todays,
                     settings = settings,
-                    freeUnderWay = free.mapValues { it.value.state },
+                    freeUnderWay = underWay,
                     latestFree = latest,
-                    month = month,
-                    opened = opened,
+                    month = calendar.month,
+                    opened = calendar.opened,
+                    openedGames = calendar.games,
                 )
             }
         }
@@ -73,40 +89,34 @@ class HomeViewModel @Inject constructor(
     private var opening: Job? = null
 
     /**
-     * [script]'s counted game of [date], begun now if it was not: today's from its row, or a day's
-     * from the calendar. [date] is the one the page showed when it was touched, so a touch a moment
-     * after midnight opens what was touched.
+     * [kind]'s counted game of [level] on [date], begun now if it was not: today's from its row or
+     * the card's button, a day's from the calendar. [date] and [level] are the ones the page showed
+     * when it was touched, so a touch a moment after midnight opens what was touched.
      */
-    fun openDaily(script: Script, date: LocalDate, onOpened: (Long) -> Unit) = open {
-        onOpened(games.dailyGame(script, date))
+    fun openDaily(kind: GameKind, level: Level, date: LocalDate, onOpened: (GameKind, Long) -> Unit) = open {
+        onOpened(kind, games.dailyGame(kind, level, date))
     }
 
-    /** [script]'s free game under way taken up (PLANNING.md §4.14). */
-    fun takeUpFree(script: Script, onOpened: (Long) -> Unit) = open {
-        val current = settings.current()
-        onOpened(games.freeGame(script, current.level(script), current.hard).id)
+    /** [kind]'s free game under way taken up, whatever its level (PLANNING.md §4.6). */
+    fun takeUpFree(kind: GameKind, onOpened: (GameKind, Long) -> Unit) = open {
+        onOpened(kind, games.freeGame(kind, settings.current().level(kind)).id)
     }
 
     /**
-     * A new number of [script] at its level (PLANNING.md §4.14): drawn, a game never tried giving
-     * way; or, over a game with a row, that game opened with the question whether to leave it
+     * A new free game of [kind] at its level (PLANNING.md §4.6): drawn, a game never played giving
+     * way; or, over a game with a move, that game opened with the question whether to leave it
      * ([onAsk]).
      */
-    fun newFree(script: Script, onOpened: (Long) -> Unit, onAsk: (Long) -> Unit) = open {
-        val current = settings.current()
-        when (val next = games.newFreeGame(script, current.level(script), current.hard)) {
-            is NewFree.Drawn -> onOpened(next.id)
-            is NewFree.Tried -> onAsk(next.id)
+    fun newFree(kind: GameKind, onOpened: (GameKind, Long) -> Unit, onAsk: (GameKind, Long) -> Unit) = open {
+        when (val next = games.newFreeGame(kind, settings.current().level(kind))) {
+            is NewFree.Drawn -> onOpened(kind, next.id)
+            is NewFree.Tried -> onAsk(kind, next.id)
         }
     }
 
-    /** Free play's level of [script], kept at a touch (PLANNING.md §4.13). */
-    fun setLevel(script: Script, level: Level) {
-        viewModelScope.launch { settings.setLevel(script, level) }
-    }
-
-    fun setHard(hard: Boolean) {
-        viewModelScope.launch { settings.setHard(hard) }
+    /** [kind]'s level, kept at a touch: free play's, and the day's too (Open 37). */
+    fun setLevel(kind: GameKind, level: Level) {
+        viewModelScope.launch { settings.setLevel(kind, level) }
     }
 
     /** The calendar turned to [month]; a day opened in another month closes. */
@@ -115,7 +125,7 @@ class HomeViewModel @Inject constructor(
         savedState[OPENED] = null
     }
 
-    /** [date] opened under the calendar; touched again, it closes (PLANNING.md §7.13). */
+    /** [date] opened under the calendar; touched again, it closes (PLANNING.md §7.12). */
     fun toggleDay(date: LocalDate) {
         savedState[OPENED] = if (savedState.get<String?>(OPENED) == date.toString()) null else date.toString()
     }
@@ -125,6 +135,8 @@ class HomeViewModel @Inject constructor(
         if (opening?.isActive == true) return
         opening = viewModelScope.launch { block() }
     }
+
+    private data class Calendar(val month: YearMonth?, val opened: LocalDate?, val games: List<SavedGame>)
 
     private companion object {
         const val MONTH = "month"
