@@ -21,6 +21,7 @@
 - **Done**: Phase 0, the foundations (17 Dec 2026, ADR 0001 and 0002): the build, the design system, CI, the debug key and the release key (pinned), a placeholder start page in three languages.
 - **Planned**: the vision and this plan (18 Dec 2026), from the proposal the owner approved whole, with Slide's summit and the Lattice confirmed the same day. Everything in the vision is planned, a phase and a version at a time, from 1.0.0 to 1.90.0 (§11). The version is 0.1.0.
 - **Built, to be tried on a phone**: Phase 1, a daily played, version 1.0.0 (18 Dec 2026). Its five steps are done: the engine, `:core:domain`; the tile with its marks, chosen by the owner on the board (§7.2); the data, `:core:data`, where a game is kept row by row and taken up (§5); the page, `:feature:game`, reached from a provisional start page in the shell (§7.3, §7.4, §7.9); the hand, the page's motion, haptics and what TalkBack is told (§7.5 to §7.7). The seven tests of the hand that were switched off are on and pass, with the fault of the page one of them had found put right (19 Dec 2026, §15). The owner tries it on CI's APK; no tag is pushed until the owner asks. The name and the marks were looked at by the owner, and the name stays (Open 4, closed 19 Dec 2026, §15). **Owed before the tag**: the owner's trial on a phone (§11's two acceptance lines).
+- **Chosen and drawn, ahead of its phase**: the launcher mark and the app's colour (19 Dec 2026, §7.10, §15): the product, 2 and 3 with the 6 they make, on the viola. Not yet seen on a phone.
 - **Next**: Phase 2's planning session (§11). Phases 2 to 9 open with their planning session.
 
 ---
@@ -73,9 +74,12 @@ thats-the-number/
 │   ├── slide/              # Phase 5
 │   └── lattice/            # Phase 6; then rule, bridge, count and line, each with its phase
 ├── tools/
+│   ├── draw_launcher_icon.py   # The launcher mark's three layers (§7.10)
 │   ├── measure/            # The scripts behind this plan's figures
 │   └── reference/          # The plan's rules in Python, for the engine's tests to be pinned against
-└── docs/adr/               # What was decided before this plan
+└── docs/
+    ├── adr/                # What was decided before this plan
+    └── screenshots/        # The README's pictures
 ```
 
 A module joins the build with its first code (ADR 0001). Features depend on `core:*`, never on each other. `:core:domain` stays pure: every rule of every game is tested on the JVM without Android.
@@ -417,7 +421,17 @@ A refusal with one neighbour only has its own sentence ("The nearest: %2$s.", "I
 
 In `:app`'s shell until Phase 2's `:feature:home` takes its place: the name, today's date, and one row per script with its name, the daily's number and its state (to play, under way, found in n, missed). A touch opens the script's game of today. A game opened with no row played is still to play; a date before the first daily has no rows. It is a page to reach the game from, with its heading and its tests, and nothing more is drawn on it.
 
-### 7.10 Later phases
+### 7.10 The mark and the app's colour (the owner's choice, §15, 19 Dec 2026)
+
+**The mark is the product**: two white tiles, 2 and 3, and on them the tile they make, 6, amber and still turned by 10 degrees, as if it had just been set down. It is Factors in its smallest case, a number is the primes that compose it; and it is the twin's gesture, the last tile landing, in a figure of its own. The tiles are the game's (§7.2: a corner 22% of the side, a symbol half the side high, Google Sans Bold's digits cut out of them so that the ground shows through), 20.5 units of the icon's 108 where the twin's are 18.4, 11% larger. The three stand inside the family's keyline, reaching 27.9 of its 28.
+
+**The app's colour is the viola**, a violet, `#853DC2`: the mark's ground runs from `#A064DB` at the upper left to `#5E218F` at the lower right. It is the amber's complement, 44.7 from it and the furthest of the board's four, and it stands between the family's indigo and its berry: 10.7 from the first and 11.5 from the second with normal sight (`tools/measure/app_colour.py`; OKLab's distance times 100, where about 2 is a difference just seen). No vivid hue was left free, and the family's own colours already stand as near: its green and its laguna at 10.3, its sky and its indigo at 12.8. Under protanopia the viola and the indigo are one colour (1.1): there the symbol tells the two apps apart, since nothing is said by colour alone. White on it is 6.1:1. It is not §7.2's violet, the board of the marks' proposal C, which was a mark's colour and was not taken.
+
+**It is drawn in the family's series**: the ground in the app's colour, lit from the upper left; a white symbol with one amber accent, every shape lit the same way; no shadow; the themed icon the same tiles in one ink. `tools/draw_launcher_icon.py` writes the adaptive icon's three layers (`ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`): the script is the drawing, and the files are never edited by hand.
+
+**Inside the app the viola is nowhere yet.** On the game page a colour is a mark's (§7.2); where a page wears the app's colour, and in which tones on a light page and on a dark one, is Open 16.
+
+### 7.11 Later phases
 
 - **Sharing** (Phase 3): a picture of the app's own and a line of text, without the number.
 - **The start page** (Phase 2): the three dailies first; a game appears below them only when it can be played.
@@ -504,7 +518,7 @@ Planned to the detail a session builds from (§15, 18 Dec 2026, «Phase 1 in det
 
 - [ ] `:feature:onboarding` and the guided first game, in Numerals
 - [ ] `:feature:settings`; the sounds, from a script
-- [ ] The mark and the app's colour, chosen by the owner on a board (Open 6)
+- [x] The mark and the app's colour, chosen by the owner on a board (Open 6), ahead of its phase (19 Dec 2026, §7.10)
 - [ ] TalkBack through a whole game on a phone
 
 **Acceptance:** somebody who has never seen the app finds the first number without reading a rule; the daily lacks nothing the vision promises for it.
@@ -591,7 +605,7 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - [x] **3. The games' names** in the three languages. Closed by the owner (§15, 18 Dec 2026, «Phase 1 in detail»): §7.8's table.
 - [x] **4. The name and the marks**, checked by hand on the stores and the registers before the first tag is pushed (§11). Closed by the owner (§15, 19 Dec 2026, «Open 4 closed»): no app, no game and no registered mark of this name was found, only names like it; the marks of VISION §13 are as the vision writes them. The name stays *That's The Number*.
 - [x] **5. Spanish** among the interface's languages (ADR 0001). Closed by the owner (the same entry): yes, as the twin.
-- [ ] **6. The mark and the app's colour.** To be drawn on a board with the family's marks, the twin's beside it.
+- [x] **6. The mark and the app's colour.** Closed by the owner's choice on a board (§15, 19 Dec 2026, «The mark and the app's colour»): the product, 2 and 3 with the 6 they make, amber and just set down, on the viola (§7.10).
 - [x] **7. The attempts, the pools and the week** (§4.3, §4.9, §6.2). Closed by the owner (the same entry), who took the proposals: six attempts, and four in Numerals; the daily numerals of five to seven letters; the week of §6.2. One of the four, Factors' daily without a cap, was taken back by Claude the same day on what the real numbers showed, and became Open 14.
 - [ ] **8. The notes** (§6.4): how many for Phase 3, and which numbers. Proposal: every number that a daily of the first year hides and that has a story, and no fewer than fifty.
 - [ ] **9. Slide's Problems and Game of the day**: where a tile enters in a problem; the day's game's length; whether the classic has an undo. Proposals after the prototype; no undo.
@@ -601,6 +615,7 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - [x] **13. What is a contract, and from when.** Closed by the owner (§15, 18 Dec 2026, «The versions from 1.0»), who took the proposals and then moved the versions: the version is bumped at every phase, and a tag is pushed only when the owner asks, as an ordinary release (`release.yml` unchanged); the database is a contract from 1.0.0, every change with its migration and its test, so that a phone that follows the versions never loses a game; the daily's orders, the grids and the problems may still change until 1.90.0, where they are pinned for good, a version that changes one saying so in its `CHANGELOG.md` section, and a game already played keeps its number because the number is stored with it.
 - [x] **14. Factors' daily below 100 000** (§4.9, §6.1). Closed by the owner (§15, 18 Dec 2026, «The cap confirmed»): the hidden number below 100 000, 803 numbers, the attempts still free to be any five primes. It takes the place of "without the cap", which the owner had taken with Open 7's other proposals before the real order showed what it hides (3 637 933 on the first day, up to 6 436 343).
 - [x] **15. The twin's grid tile, beside this one.** Closed by the owner (§15, 18 Dec 2026, «Phase 1, step 2: the board»): this game stays as §7.2 says, and the twin is corrected in its own repository at a pause in its development. Found while this game's tile was built from the twin's (§15, «Phase 1, step 2: the board»): the twin's grid tile gives its layer's corner in pixels where its plan says a share of the side, so on a phone its "round" large tile is a square with a wide corner and its marked square a sharper one than its typed tile, more so the larger the tile and the denser the screen; on a small tile the two nearly agree, and its shared picture is as its plan says. Here the tile follows the plan's words (22% and 50%), and the board's pictures, drawn before this was found, showed the twin's slip on the large tiles. Proposal: this game stays as §7.2 says, and the twin is corrected in its own repository when the owner asks; the alternative is to give this tile the twin's drawing as it is on a phone, which no plan describes.
+- [ ] **16. Where the app wears the viola** (§7.10). The mark has it and no page does. Proposal, for the planning session of the phase that draws the start page (Phase 2): as the twin wears its own colour, on three things and on no other without the owner's word: the start page's button while today's number is to play or to take up, the line a number found is greeted with, and a milestone the moment it is reached. Its tones, one for a light page and one for a dark one, are to be drawn and measured, each pinned by `ContrastTest`, not guessed from the mark's.
 
 ### Log since 18 Dec 2026
 
@@ -746,3 +761,30 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - **The marks of VISION §13 stand as the vision writes them**: the owner confirms what the web search of 18 December had read ("Sui marchi confermo le tue verifiche"). Asked which names Open 4 meant, Claude had listed them from §13: the sliding game's summit as a word mark in the United States and nothing found for the European Union, no mark found for 1024, the nine-by-nine puzzle's name in Japan, the cage puzzle's name, the French television game's title. The owner's words are kept as they were said: which registers were opened, and which like names were found, is not written here because it was not said.
 - **Nothing changes in the app or in the plan**: the names of §13 stay where they are and nowhere else, each game keeps its own name (§7.8), and the look is the app's own.
 - **The first tag no longer waits for Open 4.** It waits for the owner's trial on a phone (§11's two acceptance lines) and for the owner to ask.
+### 19 Dec 2026 — The mark and the app's colour: the product, on the viola (owner: "B su viola va benissimo.")
+
+- **Asked**: the app's icon, drawn from the twin's but free to leave it, with a clear word if the twin's own should change ("disegna l'icona dell'app prendendo spunto dall'app gemella That's the word. Mettici sempre la tua creatività e se vedi che devi prendere una strada completamente diversa dall'app gemella e consigli di cambiare l'icona anche di quella dimmelo chiaramente. Dammi alcune proposte tra cui scegliere"); and the app's colour, looked at beside the family's and the twin's.
+- **The board** (Open 6), seven sheets drawn from the family's real icons and kept outside the repository: the six marks with this app's placeholder; four grounds measured against the six; four marks, each on the launchers' three masks, at 60, 48, 36 and 24 px, as a themed icon, on the other grounds and beside the twin; and the seven icons in an app drawer, on the two grounds that suited best.
+  - **The four marks**: A, the primes, 2 3 / 5 7 in the twin's own four tiles; B, the product; C, the number sign with an amber tile at its heart, the placeholder grown up; D, the numero sign made of the game's two shapes, a square tile and a round one. Two variants were shown, 1 2 / 3 4 for A and IV with 4 for B.
+  - **The four grounds**: the viola (`#853DC2`), a petrol (`#0A6880`), a garnet (`#B61537`) and a slate (`#445163`).
+- **Chosen by the owner: B on the viola**, which was Claude's proposal. §7.10 is what was chosen, and Open 6 is closed.
+  - *Why B*: it keeps the twin's tiles and its gesture, the amber tile just set down, in a figure that is not the twin's, with larger tiles; and it says a true thing about numbers. A has the twin's own figure, so that only the colour would tell the two apart.
+  - *Why the viola*: the amber sings on its complement, and beside the berry the two games read as a pair. B's own figure is what lets it stand so near the twin's colour; for A the petrol was proposed.
+- **Measured** (`tools/measure/app_colour.py`): no vivid hue is free. The viola is 10.7 from the indigo and 11.5 from the berry; the petrol 13.0 from the laguna and 13.5 from the indigo; the garnet 13.0 from the berry; the slate 14.7 from the indigo, the furthest, and outside the series of vivid grounds. The family's own nearest pairs are at 10.3 and 12.8. Under protanopia the viola is the indigo (1.1), and this was said on the board. The placeholder's azure stood 7.8 from the sky, nearer than any two of the family.
+- **The twin's mark stays**, by Claude's answer to the owner's question: it stands well beside all four proposals, and nothing found on the board asks it to change. Its tiles fill the badge less than the sisters' symbols do, which is a square's lot in a circle and not a reason to redraw a mark already in use.
+- **Built**: `tools/draw_launcher_icon.py`, and the three layers it writes in the placeholders' place. The tile is 20.5 units, a tenth less than the board's 20.6, so that the symbol stands inside the keyline (27.9 of 28; the board's reached 28.1). The README's badges of the app's colour take the viola's deep tone. `.gitignore` leaves out Python's cache, which the new measure makes when it reads `mark_colours.py`.
+- **Tested**: on this machine, `:app:assembleDebug` and `:app:lintDebug` with the new layers: the APK is built, and lint has its warnings of newer versions and no other. The unit tests were not run again: no code of theirs changed. The script's output was drawn beside the board's mark and the twin's and looked at, in colour, in one ink and down to 32 px. **It was not seen on a phone.**
+- **Not kept in the code**: the board's generator and the three marks not chosen. The measure stays in `tools/measure/`, since §7.10 quotes it.
+- **Left open**: where the app wears the viola inside its pages (Open 16). And a word from the twin's own story: its ground's light tone was lowered after the corner read as pink on the owner's phone. If this corner reads as lilac on a phone, the same step is this mark's to take.
+
+### 19 Dec 2026 — The README and the repository's card, as the twin's (owner: "imposta la descrizione e i topics del repo"; "nello stesso stile di That's the word aggiorna il readme.md allo stato attuale dell'app")
+
+- **Asked**: before the branch of the mark is opened, the repository's description and topics on GitHub, with the twin's as the example of style; and the root README, a placeholder since the repository's first day, brought to what the app is today, in the twin's style.
+- **The description**: "🔢 One hidden number a day in three scripts, prime factors, digits and Roman numerals: a product that grows as you type, refusals that teach, and no network permission." The twin's shape: what it is, what sets it apart, the permission it does not ask.
+- **The topics**: `android`, `daily-puzzle`, `jetpack-compose`, `kotlin`, `number-game`, `offline`, `prime-numbers`, `roman-numerals`. The first five are the twin's own with `number-game` for its `word-game`; the last two stand where the twin has `language-learning`. Both were set on GitHub in this session: they are the one thing here that is already public.
+- **The README**, with the twin's sections in the twin's order: the subtitle of VISION §2, the status, what the app is (the name's moment, the three scripts on 84, the refusal that teaches), the pictures, the features, the principles, install, the roadmap, build, the stack, the structure, the documents, the family, the licence. The Release badge joins the others, as the twin has it before its first release.
+  - *Only what is built is a feature.* The list says what 1.0.0 does (§4.1 to §4.3, §6.1, §6.2, §7.3 to §7.7) and nothing of Phases 2 to 10, which the roadmap has with their versions, each "to come". No name of another's game is in it (VISION §13): Slide is "a sliding game of merging tiles", the Lattice "a grid whose symbols are a number's divisors".
+  - *The principles* are VISION §3's six and the family's battery rule.
+- **The pictures, ahead of their phase** (Phase 10 has "the README's pictures", and keeps it): six of the pictures the tests already draw, copied to `docs/screenshots` at the twin's size, 786 by 1704: Factors under way, a square refused in Digits, Numerals under way, a number found in light and in dark, the provisional start page. They are copies made by hand: the test that writes the README's pictures on request (`-PupdateScreenshots`, which `build-logic` already answers) is not written yet, and is Phase 10's, when every game has its page. Until then a page that changes has its picture copied again.
+- **Checked**: every sentence of the README against VISION §2 to §6, this plan's §4.1, §4.3, §6.1, §6.2, §7.3 to §7.7 and the strings; no dash in the file, as CLAUDE.md asks of it; the six pictures looked at. Two sentences were put right on that reading: a refusal's neighbours are written with a formula where the family has one (a prime has none), and the app does not itself say that it is not a course.
+- **One pull request** for the day's two entries, the mark with its colour and the README, opened on the owner's word ("Sì, apri il ramo e la pull request"). No tag. Before it, every gate was run on this machine, from the top: `spotlessCheck`, `:app:checkForbiddenPermissions`, `test` and `:app:lintDebug`, none failing.

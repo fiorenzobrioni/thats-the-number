@@ -251,7 +251,7 @@ Note: these are informed assessments, not legal advice.
 ## 16. Open questions
 
 1. **The name's availability.** The stores and the trademark registers must be checked by hand before the first release, and the marks of §13 confirmed on the registers. Answered on 19 December 2026 (The owner's answers, 7): the name stays.
-2. **The mark and the app's colour**, both placeholders.
+2. **The mark and the app's colour**, both placeholders. Answered on 19 December 2026 (The owner's answers, 8): the product, on the viola.
 3. **The notes on the cards**: how many, and which numbers.
 
 ## The owner's answers (18 and 19 Dec 2026)
@@ -263,6 +263,7 @@ Note: these are informed assessments, not legal advice.
 5. **The proposals still open, taken** ("Ok a tutto con le tue proposte"): the games' names (§5), Spanish, the attempts of each script, the daily numerals' lengths and the week of Digits (§6); and the rule that every phase is planned in a session of its own before it is built (PLANNING.md, How it is made).
 6. **Factors' daily below 100 000** ("Confermo il tetto"), proposed when the real numbers showed that without a limit the daily could hide 3 637 933.
 7. **The name and the marks, 19 Dec 2026** (§16, question 1): no app of this name in the Android store, no game of this name, only names like it, and no registered mark with it ("in store android non esiste e neanche in generale come nome di un gioco (ho trovato simili ma non uguali in quest'ultimo caso). Non ho trovato marchi registrati con questo nome"); the marks of §13 confirmed as written ("Sui marchi confermo le tue verifiche"). The name stays *That's The Number* (PLANNING.md §15, Open 4).
+8. **The mark and the app's colour, 19 Dec 2026** (§16, question 2): chosen on a board of four marks and four grounds ("B su viola va benissimo"): the product, two tiles, 2 and 3, with the 6 they make set down on them in amber, on a violet ground, the viola (PLANNING.md §7.10 and §15).
 
 ## References
 

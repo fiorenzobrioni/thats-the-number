@@ -44,3 +44,6 @@ desktop.ini
 
 # Python caches of the tools/ scripts
 tools/__pycache__/
+
+# Python's cache, made when a script in tools/ reads another
+__pycache__/
