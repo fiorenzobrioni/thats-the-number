@@ -47,10 +47,16 @@ class GameViewModelTest {
 
     @Before
     fun open() {
-        // The model's flows run where they are fed, so each call's state is there when it returns.
+        // The model's flows run where they are fed, and the database answers on the thread that
+        // asks: the whole of a model runs on the test's thread, so each call's state is there when
+        // it returns. On Room's own threads a game just read was still on its way to the page when
+        // the test typed its first keys, and once in some hundreds of runs the keys were not yet
+        // in the state the test read.
         Dispatchers.setMain(Dispatchers.Unconfined)
         database = Room.inMemoryDatabaseBuilder(context, ThatsTheNumberDatabase::class.java)
             .allowMainThreadQueries()
+            .setQueryExecutor(Runnable::run)
+            .setTransactionExecutor(Runnable::run)
             .build()
     }
 
@@ -68,7 +74,7 @@ class GameViewModelTest {
     /** The page opened on the game: a view model of its own, as a page that was closed gets. */
     private fun open(id: Long, saved: SavedStateHandle = SavedStateHandle()) = GameViewModel(id, saved, games())
 
-    /** The model's state once it is loaded and [until] holds: its game is read on Room's threads. */
+    /** The model's state once it is loaded and [until] holds. */
     private fun GameViewModel.awaitState(until: (GameUiState) -> Boolean = { true }): GameUiState =
         runBlocking { withTimeout(10_000) { state.filterNotNull().first(until) } }
 
@@ -77,7 +83,7 @@ class GameViewModelTest {
         enter()
     }
 
-    /** Waits for the rows the view model saved: the next model reads what they wrote. */
+    /** The rows the view model saved are in the database: the next model reads what they wrote. */
     private fun settle(id: Long, rows: Int) = runBlocking {
         repeat(1_000) {
             if ((games().load(id)?.state?.rows?.size ?: 0) >= rows) return@runBlocking

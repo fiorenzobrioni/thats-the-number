@@ -587,12 +587,13 @@ private fun TypingRow(
     ) {
         repeat(state.tiles) { place ->
             val symbol = typing.symbols.getOrNull(place)
-            if (symbol == null) {
-                key("empty", place) {
+            // One key for every tile of the row, the empty ones too: a tile is only followed from
+            // one place to another among the keys of the same call, so a key in each branch would
+            // make the tile anew in its new place, with nowhere to come from.
+            key(if (symbol == null) "$EMPTY_TILE$place" else tiles[place]) {
+                if (symbol == null) {
                     GameTile(symbol = null, mark = null, size = tile, active = place == typing.symbols.size)
-                }
-            } else {
-                key(tiles[place]) {
+                } else {
                     // Where the tile was a moment ago, on its way to where it is: the layout has
                     // put it in its new place already, and the layer brings it there.
                     val stood = remember { Animatable(place.toFloat()) }
@@ -825,6 +826,9 @@ private val MARKS_KEY = 28.dp
 
 /** The page's voice takes no room of its own. */
 private val ANNOUNCER = 1.dp
+
+/** An empty tile's name, before its place: no symbol begins with it, so it is never a tile's own ([tilesOf]). */
+private const val EMPTY_TILE = "empty#"
 
 /** A row refused: how fast it leaves its place, before the spring brings it back. */
 private val SHAKE_VELOCITY = 900.dp
