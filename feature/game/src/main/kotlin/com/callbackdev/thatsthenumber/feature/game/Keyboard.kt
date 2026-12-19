@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.designsystem.components.GameActionKey
 import com.callbackdev.thatsthenumber.core.designsystem.components.GameKey
@@ -17,9 +18,10 @@ import com.callbackdev.thatsthenumber.core.designsystem.components.KeyHeight
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
 
 /**
- * The game's keyboard (PLANNING.md §7.3): two rows of symbols, each key in its symbol's best mark,
- * and a third with Enter and Delete. Five symbols a row at the most, so every key is a finger's
- * 48dp each way on every phone; a shorter row is centred under the longer, its keys as wide.
+ * The game's keyboard (PLANNING.md §7.3, §7.14): its rows of symbols, each key in its symbol's best
+ * mark, one to three by the level's keys, and a last row with Enter and Delete. Five symbols a row at
+ * the most, so every key is a finger's 48dp each way on every phone; a shorter row is centred under
+ * the longer, its keys as wide.
  *
  * Enter is at the start of the third row and Delete at its end, each under the thumb that looks for it.
  */
@@ -72,15 +74,17 @@ internal fun Keyboard(
     }
 }
 
-/** Three rows of keys and the gaps between them. */
-private val KEYBOARD_KEYS_HEIGHT = KeyHeight * 3 + KeyGap * 2
-
 /** What the page leaves above the keys and under them. */
 internal val KEYBOARD_ABOVE = 4.dp
 internal val KEYBOARD_BELOW = 12.dp
 
-/** The keyboard with its padding, as the page lays it out: the room the grid's sums count for it. */
-internal val KEYBOARD_HEIGHT = KEYBOARD_KEYS_HEIGHT + KEYBOARD_ABOVE + KEYBOARD_BELOW
+/**
+ * The keyboard of [symbolRows] rows of symbols, with Enter and Delete's and its padding, as the page
+ * lays it out: the room the grid's sums count for it. A game's rows of keys never change, so neither
+ * do its tiles.
+ */
+internal fun keyboardHeight(symbolRows: Int): Dp =
+    KeyHeight * (symbolRows + 1) + KeyGap * symbolRows + KEYBOARD_ABOVE + KEYBOARD_BELOW
 
 /** The keyboard reaches nearer the edges than the page's text, as a phone's keyboard does. */
 internal val KEYBOARD_MARGIN = 6.dp

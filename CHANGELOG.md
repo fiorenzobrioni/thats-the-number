@@ -10,6 +10,12 @@ All notable changes to That's The Number are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Play it again, as practice.** A day's number over can be played again from its end card, as
+  many times as you like; the day keeps its first result.
+- **A number found is greeted in the app's viola.**
+
 ## [1.0.0] - 2026-12-18
 
 The first version: today's number.

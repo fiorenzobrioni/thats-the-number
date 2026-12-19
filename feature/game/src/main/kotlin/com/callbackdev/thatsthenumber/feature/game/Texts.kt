@@ -2,24 +2,20 @@ package com.callbackdev.thatsthenumber.feature.game
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import com.callbackdev.thatsthenumber.core.designsystem.words.factorsHidden
+import com.callbackdev.thatsthenumber.core.designsystem.words.familySentence
+import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
+import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
+import com.callbackdev.thatsthenumber.core.designsystem.words.numeralHidden
+import com.callbackdev.thatsthenumber.core.designsystem.words.scriptName
 import com.callbackdev.thatsthenumber.core.domain.script.Membership
 import com.callbackdev.thatsthenumber.core.model.Family
 import com.callbackdev.thatsthenumber.core.model.Mark
 import com.callbackdev.thatsthenumber.core.model.Script
-import java.text.NumberFormat
-
-/** A game's name (PLANNING.md §7.8), for every page that names it. */
-@StringRes
-fun scriptName(script: Script): Int = when (script) {
-    Script.FACTORS -> R.string.script_factors
-    Script.DIGITS -> R.string.script_digits
-    Script.NUMERALS -> R.string.script_numerals
-}
 
 @StringRes
 internal fun markName(mark: Mark): Int = when (mark) {
@@ -28,30 +24,31 @@ internal fun markName(mark: Mark): Int = when (mark) {
     Mark.ABSENT -> R.string.mark_absent
 }
 
-/** A whole number as the interface's language writes it: 20,230 in English, 20.230 in Italian. */
+/**
+ * The page's line (PLANNING.md §7.14): a daily, "Factors · #12"; a practice replay, "Factors · #12 ·
+ * practice"; a free game, "Factors · Advanced"; each with "· Hard" at its end in Hard.
+ */
 @Composable
-internal fun numberFormat(): NumberFormat {
-    val locale = LocalConfiguration.current.locales[0]
-    return remember(locale) { NumberFormat.getIntegerInstance(locale) }
+internal fun lineText(state: GameUiState): String {
+    val name = stringResource(scriptName(state.script))
+    val line = when (val number = state.dailyNumber) {
+        null -> stringResource(R.string.game_line_free, name, stringResource(levelName(state.level)))
+
+        else -> if (state.practice) {
+            stringResource(R.string.game_line_practice, name, number)
+        } else {
+            stringResource(R.string.game_daily_eyebrow, name, number)
+        }
+    }
+    return if (state.hard) stringResource(R.string.game_line_hard, line) else line
 }
 
-/** What is hidden, one sentence (PLANNING.md §7.3). */
+/** What is hidden, one sentence (PLANNING.md §7.3, §7.14). */
 @Composable
 internal fun hiddenText(hidden: HiddenUi): String = when (hidden) {
-    is HiddenUi.Factors -> stringResource(R.string.hidden_factors, numberFormat().format(hidden.below))
-
-    is HiddenUi.Numerals -> pluralStringResource(R.plurals.hidden_numerals, hidden.letters, hidden.letters)
-
-    is HiddenUi.Digits -> when (hidden.family) {
-        Family.TRIANGULAR -> stringResource(R.string.hidden_triangular)
-
-        Family.SQUARES -> stringResource(R.string.hidden_square)
-
-        Family.PRIMES -> stringResource(R.string.hidden_prime)
-
-        Family.MULTIPLES_OF_9, Family.MULTIPLES_OF_11, Family.MULTIPLES_OF_7, Family.MULTIPLES_OF_13 ->
-            stringResource(R.string.hidden_multiple, divisorOf(hidden.family))
-    }
+    is HiddenUi.Factors -> factorsHidden(hidden.level, hidden.below)
+    is HiddenUi.Numerals -> numeralHidden(hidden.letters)
+    is HiddenUi.Digits -> familySentence(hidden.family)
 }
 
 /** A key as TalkBack reads it: its symbol, and its mark when it has one ("7, elsewhere"). */
@@ -98,6 +95,26 @@ internal fun refusalText(refusal: RefusalUi): String {
 
         is RefusalUi.OutOfRange ->
             stringResource(R.string.refusal_out_of_range, refusal.numeral, numbers.format(refusal.number))
+
+        is RefusalUi.MustBeAt -> {
+            val (ordinals, sentence) = when (refusal.script) {
+                Script.FACTORS -> R.array.ordinals_factor to R.string.refusal_place_factor
+                Script.DIGITS -> R.array.ordinals_digit to R.string.refusal_place_digit
+                Script.NUMERALS -> R.array.ordinals_letter to R.string.refusal_place_letter
+            }
+            // An ordinal word, never a number with a suffix: a row has nine places at the most.
+            val place = stringArrayResource(ordinals)[refusal.position]
+            stringResource(sentence, place, refusal.symbol)
+        }
+
+        is RefusalUi.MustHold -> {
+            val sentence = when (refusal.script) {
+                Script.FACTORS -> R.plurals.refusal_hold_factor
+                Script.DIGITS -> R.plurals.refusal_hold_digit
+                Script.NUMERALS -> R.plurals.refusal_hold_letter
+            }
+            pluralStringResource(sentence, refusal.times, refusal.times, refusal.symbol)
+        }
 
         is RefusalUi.NotInFamily -> {
             val number = numbers.format(refusal.number)

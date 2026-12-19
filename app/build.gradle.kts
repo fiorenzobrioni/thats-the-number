@@ -122,4 +122,6 @@ dependencies {
     testImplementation(libs.androidx.junit)
     // The start page's view model is tested on a real database.
     testImplementation(libs.androidx.room.runtime)
+    // The game page's model reads the settings: a real store, in a file of the test's own.
+    testImplementation(libs.androidx.datastore.preferences)
 }

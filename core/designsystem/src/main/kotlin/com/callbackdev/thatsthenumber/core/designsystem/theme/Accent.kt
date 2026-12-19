@@ -59,3 +59,13 @@ fun accent(): Accent = accentOn(MaterialTheme.colorScheme.surface)
 fun accentButtonColors(): ButtonColors = accent().let {
     ButtonDefaults.buttonColors(containerColor = it.ground, contentColor = it.onGround)
 }
+
+/**
+ * Every other button: the page's ink, its words in the page's ground. On the game page a colour is a
+ * mark's, and the dress's primary is worn nowhere (PLANNING.md §7.2); a button there is ink.
+ */
+@Composable
+fun inkButtonColors(): ButtonColors = ButtonDefaults.buttonColors(
+    containerColor = MaterialTheme.colorScheme.inverseSurface,
+    contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+)

@@ -39,9 +39,11 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,10 +95,12 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
+import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
 import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
+import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Mark
 import kotlinx.coroutines.delay
@@ -105,7 +109,8 @@ import kotlinx.coroutines.launch
 /**
  * The game page (PLANNING.md §7.3 to §7.7), drawn from its state alone: the page's line, what is
  * hidden, the grid with each row's value at its end, the key of the marks, the line that says why
- * a row was refused, the keyboard; once the game is over, its rows and the end card.
+ * a row was refused, the keyboard; once the game is over, its rows and the end card. A free number
+ * the player wants to leave is asked about in the keyboard's place (PLANNING.md §7.14).
  *
  * The page moves with what happens on it and never for its own sake: a symbol typed is set down, a
  * row played is revealed tile by tile, a row refused shakes, a number found lifts its row in a
@@ -123,6 +128,9 @@ fun GameScreen(
     onEnter: () -> Unit,
     modifier: Modifier = Modifier,
     onHardwareChar: (Char) -> Boolean = { false },
+    onLeave: () -> Unit = {},
+    onKeep: () -> Unit = {},
+    onNext: () -> Unit = {},
 ) {
     val reduced = reducedMotion()
     val view = LocalView.current
@@ -137,7 +145,8 @@ fun GameScreen(
     val endedHere = remember { !state.finished } && state.finished
     val won = state.status == GameStatus.WON
     val revealMillis = revealMillis(state.tiles)
-    val endMillis = if (endedHere) revealMillis + if (won && !reduced) WAVE_MILLIS else 0L else 0L
+    // A number left has no row to reveal: its card comes at once.
+    val endMillis = if (endedHere && !state.left) revealMillis + if (won && !reduced) WAVE_MILLIS else 0L else 0L
 
     // The keyboard leaves when the end card arrives, not before: the last row is revealed above it.
     var ending by remember { mutableStateOf(state.finished) }
@@ -176,7 +185,8 @@ fun GameScreen(
                 .focusable()
                 .onKeyEvent { event ->
                     // A hardware keyboard types too (PLANNING.md §7.3); its keys are felt already.
-                    if (event.type != KeyEventType.KeyDown || currentState.finished) return@onKeyEvent false
+                    val typing = !currentState.finished && !currentState.asking
+                    if (event.type != KeyEventType.KeyDown || !typing) return@onKeyEvent false
                     when (event.key) {
                         Key.Enter, Key.NumPadEnter -> {
                             onEnter()
@@ -210,7 +220,7 @@ fun GameScreen(
                 // The keys' room is counted whether they are there or not, so the tiles keep their
                 // size when the keyboard leaves, and a game opened when it is over has the grid it
                 // was played on. What stands around the grid grows with the text size; the tiles do not.
-                val keys = KEYBOARD_HEIGHT + if (state.refuses) refusalRoom() else 0.dp
+                val keys = keyboardHeight(state.keyboard.size) + if (state.refuses) refusalRoom() else 0.dp
                 val lines = (HIDDEN_LINE + MARKS_KEY) * density.fontScale
                 val tile = tileSize(across, maxHeight - keys - lines - PAGE_PADDING * 2, state.attempts)
 
@@ -279,7 +289,7 @@ fun GameScreen(
                                 )
                             }
                             state.end?.let { end ->
-                                EndCard(state, end, Modifier.padding(top = 20.dp, bottom = 24.dp), line, card)
+                                EndCard(state, end, onNext, Modifier.padding(top = 20.dp, bottom = 24.dp), line, card)
                             }
                             // On a page too short for both, the card is what the player came for.
                             LaunchedEffect(Unit) {
@@ -302,35 +312,47 @@ fun GameScreen(
                         },
                     ) {
                         Column {
-                            // Outside what scrolls: where the page is longer than its room (a large
-                            // text, a short window) the line is still there to be read, above the keys.
-                            if (state.refuses) {
-                                RefusalLine(
+                            if (state.asking) {
+                                LeaveQuestion(
+                                    onLeave = onLeave,
+                                    onKeep = onKeep,
+                                    modifier = Modifier
+                                        .heightIn(min = keys)
+                                        .padding(gutter)
+                                        .padding(horizontal = ScreenMargin)
+                                        .padding(top = KEYBOARD_ABOVE, bottom = KEYBOARD_BELOW),
+                                )
+                            } else {
+                                // Outside what scrolls: where the page is longer than its room (a large
+                                // text, a short window) the line is still there to be read, above the keys.
+                                if (state.refuses) {
+                                    RefusalLine(
+                                        state = state,
+                                        refusalAtStart = refusalAtStart,
+                                        reduced = reduced,
+                                        modifier = Modifier.padding(gutter).padding(horizontal = ScreenMargin),
+                                    )
+                                }
+                                Keyboard(
                                     state = state,
-                                    refusalAtStart = refusalAtStart,
-                                    reduced = reduced,
-                                    modifier = Modifier.padding(gutter).padding(horizontal = ScreenMargin),
+                                    onKey = {
+                                        tap()
+                                        onKey(it)
+                                    },
+                                    onDelete = {
+                                        tap()
+                                        onDelete()
+                                    },
+                                    onEnter = {
+                                        tap()
+                                        onEnter()
+                                    },
+                                    modifier = Modifier
+                                        .padding(gutter)
+                                        .padding(horizontal = KEYBOARD_MARGIN)
+                                        .padding(top = KEYBOARD_ABOVE, bottom = KEYBOARD_BELOW),
                                 )
                             }
-                            Keyboard(
-                                state = state,
-                                onKey = {
-                                    tap()
-                                    onKey(it)
-                                },
-                                onDelete = {
-                                    tap()
-                                    onDelete()
-                                },
-                                onEnter = {
-                                    tap()
-                                    onEnter()
-                                },
-                                modifier = Modifier
-                                    .padding(gutter)
-                                    .padding(horizontal = KEYBOARD_MARGIN)
-                                    .padding(top = KEYBOARD_ABOVE, bottom = KEYBOARD_BELOW),
-                            )
                         }
                     }
                 }
@@ -349,12 +371,14 @@ fun GameScreen(
     }
 }
 
-/** The page's top: back, and the game's line, "Factors · #12" (PLANNING.md §7.3). */
+/**
+ * The page's top: back, and the game's line (PLANNING.md §7.3, §7.14): "Factors · #12", "Factors ·
+ * #12 · practice", "Factors · Advanced", each with "· Hard" at its end in Hard.
+ */
 @Composable
 private fun TopBar(state: GameUiState, onBack: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
-    val name = stringResource(scriptName(state.script))
-    val line = state.dailyNumber?.let { stringResource(R.string.game_daily_eyebrow, name, it) } ?: name
+    val line = lineText(state)
     Row(
         Modifier
             .fillMaxWidth()
@@ -739,9 +763,60 @@ private fun MarksKey() {
 }
 
 /**
+ * Whether to leave this free number (PLANNING.md §4.14, §7.14), asked over its rows in the keyboard's
+ * place, with as much room as the keyboard: the grid does not move while it asks. "Keep playing"
+ * puts the keyboard back; "Leave it" ends the game as missed, and its end card says so.
+ *
+ * TalkBack is told the question as it arrives, the page opened to ask it.
+ */
+@Composable
+private fun LeaveQuestion(onLeave: () -> Unit, onKeep: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxWidth().testTag(GameTags.LEAVE),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+    ) {
+        Text(
+            text = stringResource(R.string.leave_title),
+            style = MaterialTheme.typography.titleLarge.balanced(),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics {
+                heading()
+                liveRegion = LiveRegionMode.Polite
+            },
+        )
+        Text(
+            text = stringResource(R.string.leave_text),
+            style = MaterialTheme.typography.bodyMedium.balanced(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Row(
+            Modifier.fillMaxWidth().padding(top = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedButton(
+                onClick = onKeep,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(GameTags.LEAVE_NO),
+            ) {
+                Text(stringResource(R.string.leave_no), textAlign = TextAlign.Center)
+            }
+            Button(
+                onClick = onLeave,
+                colors = inkButtonColors(),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(GameTags.LEAVE_YES),
+            ) {
+                Text(stringResource(R.string.leave_yes), textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+/**
  * Why the last row was refused, in one line above the keyboard, never a toast (PLANNING.md §7.3).
  * It keeps the room of two lines whether it speaks or not, so the grid does not move when it does;
- * a script that refuses nothing (Factors) has no line to keep room for.
+ * a game that refuses nothing (Factors, out of Hard) has no line to keep room for.
  *
  * The line is one node whose words change, so TalkBack is told each refusal as it is said; a
  * refusal said on this page arrives in a fade, the same row refused again too.
@@ -802,6 +877,10 @@ object GameTags {
     const val KEYBOARD = "game_keyboard"
     const val END_CARD = "game_end_card"
     const val END_NUMBER = "game_end_number"
+    const val NEXT = "game_next"
+    const val LEAVE = "game_leave"
+    const val LEAVE_YES = "game_leave_yes"
+    const val LEAVE_NO = "game_leave_no"
     const val ANNOUNCER = "game_announcer"
 }
 

@@ -44,8 +44,8 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
 import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
+import com.callbackdev.thatsthenumber.core.designsystem.words.scriptName
 import com.callbackdev.thatsthenumber.core.model.Script
-import com.callbackdev.thatsthenumber.feature.game.scriptName
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 

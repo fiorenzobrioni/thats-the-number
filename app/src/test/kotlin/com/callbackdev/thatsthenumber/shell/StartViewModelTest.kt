@@ -1,6 +1,7 @@
 package com.callbackdev.thatsthenumber.shell
 
 import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -9,6 +10,7 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.callbackdev.thatsthenumber.core.data.DayTicker
 import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
 import com.callbackdev.thatsthenumber.core.model.GameStatus
@@ -16,8 +18,11 @@ import com.callbackdev.thatsthenumber.core.model.Script
 import com.callbackdev.thatsthenumber.feature.game.GameUiState
 import com.callbackdev.thatsthenumber.feature.game.GameViewModel
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -26,8 +31,11 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import java.io.File
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -48,6 +56,14 @@ class StartViewModelTest {
     private var clock: Clock = at("2026-12-18T21:30")
     private lateinit var database: ThatsTheNumberDatabase
 
+    @get:Rule val folder = TemporaryFolder()
+    private val settingsScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val settings by lazy {
+        SettingsRepository(
+            PreferenceDataStoreFactory.create(scope = settingsScope) { File(folder.root, "settings.preferences_pb") },
+        )
+    }
+
     private fun at(text: String): Clock = Clock.fixed(LocalDateTime.parse(text).atZone(rome).toInstant(), rome)
 
     @Before
@@ -62,6 +78,7 @@ class StartViewModelTest {
     @After
     fun close() {
         database.close()
+        settingsScope.cancel()
         Dispatchers.resetMain()
     }
 
@@ -69,7 +86,7 @@ class StartViewModelTest {
 
     private fun startPage() = StartViewModel(DayTicker { DailyCalendar(clock) }, games())
 
-    private fun gamePage(id: Long) = GameViewModel(id, SavedStateHandle(), games())
+    private fun gamePage(id: Long) = GameViewModel(id, false, SavedStateHandle(), games(), settings)
 
     private fun GameViewModel.awaitState(until: (GameUiState) -> Boolean = { true }): GameUiState =
         runBlocking { withTimeout(10_000) { state.filterNotNull().first(until) } }

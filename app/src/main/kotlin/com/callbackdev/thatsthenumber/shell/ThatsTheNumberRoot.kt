@@ -30,8 +30,12 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object StartKey : NavKey
 
+/**
+ * A game by its id; [askToLeave] when its page opens asking whether to leave it (PLANNING.md §7.14):
+ * "A new number" touched over a free game with a row.
+ */
 @Serializable
-data class GameKey(val gameId: Long) : NavKey
+data class GameKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
 
 /**
  * The app's pages (Navigation 3): the start page, and the game page above it. Each page's view
@@ -61,8 +65,15 @@ fun ThatsTheNumberRoot() {
                 entry<GameKey> { key ->
                     GameRoute(
                         gameId = key.gameId,
+                        askToLeave = key.askToLeave,
                         // Back from the game is back to the start page, never out of the app.
                         onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                        // The game begun from the end card takes the finished one's place, so Back
+                        // lands where the finished one was opened from (PLANNING.md §7.14).
+                        onNext = { id, ask ->
+                            val at = backStack.lastIndexOf(key)
+                            if (at >= 0) backStack[at] = GameKey(id, ask)
+                        },
                     )
                 }
             },

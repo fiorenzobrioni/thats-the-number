@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,22 +31,29 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
+import com.callbackdev.thatsthenumber.core.designsystem.theme.accent
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
+import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
+import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
+import com.callbackdev.thatsthenumber.core.designsystem.words.scriptName
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Script
 
 /**
- * The end of a game, in its first form (PLANNING.md §7.4): the line the name stands for, or what
- * the number was; then the card, with the number large on one line, the number in its three
- * scripts, each with its name, and under a hairline how the game went. The facts, the note, the
- * share and the notebook's mark join it in Phase 3.
+ * The end of a game (PLANNING.md §7.4, §7.14): the line the name stands for, or what the number
+ * was; then the card, with the number large on one line, the number in its three scripts, each with
+ * its name, and under a hairline how the game went (found, all attempts used, or left), what a
+ * practice is, and what comes next: the day played again as practice, or another free number. The
+ * facts, the note, the share and the notebook's mark join it in Phase 3.
  *
  * Nothing here wears the dress's primary: on the game page a colour is a mark's (PLANNING.md §7.2).
+ * A number found is greeted in the app's viola (§7.16); a number missed is said in the page's ink.
  */
 @Composable
 internal fun EndCard(
     state: GameUiState,
     end: EndUi,
+    onNext: () -> Unit,
     modifier: Modifier = Modifier,
     lineModifier: Modifier = Modifier,
     cardModifier: Modifier = Modifier,
@@ -56,6 +65,7 @@ internal fun EndCard(
         Text(
             text = if (won) stringResource(R.string.end_found) else stringResource(R.string.end_missed, number),
             style = MaterialTheme.typography.headlineSmall.balanced(),
+            color = if (won) accent().ink else MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             // TalkBack is told how the game ended as the line arrives (PLANNING.md §7.7).
             modifier = lineModifier.semantics {
@@ -89,15 +99,32 @@ internal fun EndCard(
             end.numeral?.let { Written(Script.NUMERALS, it, it.map(Char::toString)) }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(
-                text = if (won) {
-                    pluralStringResource(R.plurals.end_found_in, state.attemptsUsed, state.attemptsUsed)
-                } else {
-                    pluralStringResource(R.plurals.end_missed_after, state.attempts, state.attempts)
+                text = when {
+                    won -> pluralStringResource(R.plurals.end_found_in, state.attemptsUsed, state.attemptsUsed)
+
+                    state.left ->
+                        pluralStringResource(
+                            R.plurals.end_left_after,
+                            state.attemptsUsed,
+                            state.attemptsUsed,
+                            state.attempts,
+                        )
+
+                    else -> pluralStringResource(R.plurals.end_missed_after, state.attempts, state.attempts)
                 },
                 style = MaterialTheme.typography.bodyLarge.balanced(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
+            if (state.practice) {
+                Text(
+                    text = stringResource(R.string.end_practice),
+                    style = MaterialTheme.typography.bodyMedium.balanced(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            state.next?.let { next -> Next(next, onNext) }
         }
     }
 }
@@ -123,6 +150,28 @@ private fun Written(script: Script, text: String, symbols: List<String>) {
             textAlign = TextAlign.Center,
         )
         Text(text = text, style = MaterialTheme.typography.titleMedium.balanced(), textAlign = TextAlign.Center)
+    }
+}
+
+/**
+ * What comes next (PLANNING.md §7.14), in the page's ink: a colour on the game page is a mark's, and
+ * the viola greets the number. The next game takes this one's place as it is begun; a second touch
+ * before it has opened begins nothing more (the view model's).
+ */
+@Composable
+private fun Next(next: NextUi, onNext: () -> Unit) {
+    Button(
+        onClick = onNext,
+        colors = inkButtonColors(),
+        modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp).testTag(GameTags.NEXT),
+    ) {
+        Text(
+            text = when (next) {
+                NextUi.PRACTICE -> stringResource(R.string.next_practice)
+                NextUi.ANOTHER -> stringResource(R.string.next_another)
+            },
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

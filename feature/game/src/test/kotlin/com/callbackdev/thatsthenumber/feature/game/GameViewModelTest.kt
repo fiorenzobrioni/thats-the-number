@@ -1,22 +1,30 @@
 package com.callbackdev.thatsthenumber.feature.game
 
 import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.NewFree
+import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.script.members
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Mark
 import com.callbackdev.thatsthenumber.core.model.Script
 import com.callbackdev.thatsthenumber.feature.game.Games.FIRST
 import com.callbackdev.thatsthenumber.feature.game.Games.digits
 import com.callbackdev.thatsthenumber.feature.game.Games.numeral
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -25,8 +33,11 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import java.io.File
 import java.time.Clock
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -44,6 +55,16 @@ class GameViewModelTest {
     private val rome = ZoneId.of("Europe/Rome")
     private val clock = Clock.fixed(LocalDateTime.parse("2026-12-18T21:30").atZone(rome).toInstant(), rome)
     private lateinit var database: ThatsTheNumberDatabase
+
+    @get:Rule val folder = TemporaryFolder()
+    private val settingsScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    /** The player's settings, in a file of their own: one store a test, as the app has one. */
+    private val settings by lazy {
+        SettingsRepository(
+            PreferenceDataStoreFactory.create(scope = settingsScope) { File(folder.root, "settings.preferences_pb") },
+        )
+    }
 
     @Before
     fun open() {
@@ -63,6 +84,7 @@ class GameViewModelTest {
     @After
     fun close() {
         database.close()
+        settingsScope.cancel()
         Dispatchers.resetMain()
     }
 
@@ -72,7 +94,8 @@ class GameViewModelTest {
     private fun today(script: Script): Long = runBlocking { games().dailyGame(script, FIRST) }
 
     /** The page opened on the game: a view model of its own, as a page that was closed gets. */
-    private fun open(id: Long, saved: SavedStateHandle = SavedStateHandle()) = GameViewModel(id, saved, games())
+    private fun open(id: Long, saved: SavedStateHandle = SavedStateHandle(), askToLeave: Boolean = false) =
+        GameViewModel(id, askToLeave, saved, games(), settings)
 
     /** The model's state once it is loaded and [until] holds. */
     private fun GameViewModel.awaitState(until: (GameUiState) -> Boolean = { true }): GameUiState =
@@ -253,5 +276,201 @@ class GameViewModelTest {
         val model = open(404)
         runBlocking { withTimeout(10_000) { model.missing.first { it } } }
         assertThat(model.state.value).isNull()
+    }
+
+    private fun GameViewModel.awaitNext(): NextGame = runBlocking {
+        withTimeout(10_000) { next.filterNotNull().first() }
+    }
+
+    /** A free number of [script] at [level], drawn as the start page draws one. */
+    private fun free(script: Script, level: Level, hard: Boolean = false): Long = runBlocking {
+        val drawn = games().newFreeGame(script, level, hard)
+        check(drawn is NewFree.Drawn) { "a free game was under way" }
+        drawn.id
+    }
+
+    @Test
+    fun `a game not yet tried takes Hard as it is set, and its refusals are said`() {
+        runBlocking { settings.setHard(true) }
+        val id = today(Script.FACTORS)
+        val model = open(id)
+        val start = model.awaitState()
+        assertThat(start.hard).isTrue()
+        // In Hard, Factors has a refusal's line too.
+        assertThat(start.refuses).isTrue()
+
+        // 2 · 2 · 3 · 5 · 7 against 2 · 5 · 7 · 17 · 17: the 2 is right first, the 5 and the 7 elsewhere.
+        model.play(listOf(2, 2, 3, 5, 7))
+        model.awaitState { it.rows.size == 1 }
+        // The places first: the first factor must be 2.
+        model.play(listOf(3, 5, 7, 11, 13))
+        val place = model.awaitState { it.refusal != null }
+        assertThat(place.refusal).isEqualTo(RefusalUi.MustBeAt(Script.FACTORS, 0, "2"))
+        assertThat(place.rows).hasSize(1)
+        // Then the symbols, in their keys' order: the 5 is missing.
+        repeat(5) { model.delete() }
+        model.play(listOf(2, 3, 3, 7, 7))
+        val symbol = model.awaitState { it.refusal is RefusalUi.MustHold }
+        assertThat(symbol.refusal).isEqualTo(RefusalUi.MustHold(Script.FACTORS, "5", 1))
+        assertThat(symbol.refusalId).isGreaterThan(place.refusalId)
+        // A row that keeps every clue is played.
+        repeat(5) { model.delete() }
+        model.play(listOf(2, 5, 7, 11, 13))
+        assertThat(model.awaitState { it.rows.size == 2 }.refusal).isNull()
+    }
+
+    @Test
+    fun `a game begun keeps the rule it began with`() {
+        val id = today(Script.DIGITS)
+        val first = open(id)
+        first.awaitState()
+        first.play(digits("3025"))
+        first.awaitState { it.rows.size == 1 }
+        settle(id, rows = 1)
+
+        runBlocking { settings.setHard(true) }
+        val second = open(id)
+        assertThat(second.awaitState().hard).isFalse()
+    }
+
+    @Test
+    fun `a free number with a row is asked about, once, and left`() {
+        val id = free(Script.FACTORS, Level.BASE)
+        val first = open(id)
+        val base = first.awaitState()
+        assertThat(base.free).isTrue()
+        assertThat(base.level).isEqualTo(Level.BASE)
+        assertThat(base.tiles).isEqualTo(4)
+        first.play(listOf(2, 3, 5, 7))
+        first.awaitState { it.rows.size == 1 }
+        settle(id, rows = 1)
+
+        // "A new number" touched over it: the page opens asking, and no key types meanwhile.
+        val saved = SavedStateHandle()
+        val asked = open(id, saved, askToLeave = true)
+        assertThat(asked.awaitState().asking).isTrue()
+        asked.type(2)
+        assertThat(asked.awaitState().typing.symbols).isEmpty()
+
+        // The phone turns: the question is still there, asked once.
+        val turned = open(id, SavedStateHandle(mapOf("asking" to saved.get<Boolean>("asking"))), askToLeave = true)
+        assertThat(turned.awaitState().asking).isTrue()
+
+        turned.leave()
+        val left = turned.awaitState { it.finished }
+        assertThat(left.status).isEqualTo(GameStatus.LOST)
+        assertThat(left.left).isTrue()
+        assertThat(left.asking).isFalse()
+        assertThat(left.attemptsUsed).isEqualTo(1)
+        assertThat(left.end).isNotNull()
+        assertThat(left.next).isEqualTo(NextUi.ANOTHER)
+        // Kept as left: opened again, it is the same end.
+        val again = open(id).awaitState()
+        assertThat(again.left).isTrue()
+        assertThat(again.rows).hasSize(1)
+    }
+
+    @Test
+    fun `a free number with no row is not asked about`() {
+        val id = free(Script.NUMERALS, Level.ADVANCED)
+        val saved = SavedStateHandle()
+        val asked = open(id, saved, askToLeave = true)
+        val advanced = asked.awaitState()
+        assertThat(advanced.tiles).isAnyOf(8, 9)
+        // No row yet: nothing to leave, so nothing is asked, now or later.
+        assertThat(advanced.asking).isFalse()
+        assertThat(saved.get<Boolean>("asking")).isFalse()
+    }
+
+    @Test
+    fun `the question is never asked of a daily`() {
+        val id = today(Script.FACTORS)
+        val first = open(id)
+        first.awaitState()
+        first.play(listOf(2, 2, 3, 5, 7))
+        first.awaitState { it.rows.size == 1 }
+        settle(id, rows = 1)
+        val asked = open(id, askToLeave = true)
+        assertThat(asked.awaitState().asking).isFalse()
+        asked.leave()
+        assertThat(asked.awaitState().finished).isFalse()
+    }
+
+    @Test
+    fun `keep playing answers the question for good`() {
+        val id = free(Script.DIGITS, Level.BASE)
+        val first = open(id)
+        assertThat(first.awaitState().tiles).isEqualTo(3)
+        val setup = runBlocking { checkNotNull(games().load(id)).state.setup }
+        // A member of its family, not the hidden number: a row that is played and does not end the game.
+        val other = checkNotNull(setup.family).members(3).first { it != setup.hidden }
+        first.play(digits(other.toString()))
+        first.awaitState { it.rows.size == 1 }
+        settle(id, rows = 1)
+
+        val saved = SavedStateHandle()
+        val asked = open(id, saved, askToLeave = true)
+        assertThat(asked.awaitState().asking).isTrue()
+        asked.keep()
+        assertThat(asked.awaitState().asking).isFalse()
+        asked.type(1)
+        assertThat(asked.awaitState().typing.symbols).containsExactly("1")
+        // The page comes back from the system with its answer: the question is not asked again.
+        val back = open(id, SavedStateHandle(mapOf("asking" to saved.get<Boolean>("asking"))), askToLeave = true)
+        assertThat(back.awaitState().asking).isFalse()
+    }
+
+    @Test
+    fun `a day's game over is played again as practice, and again`() {
+        runBlocking { settings.setHard(true) }
+        val id = today(Script.NUMERALS)
+        val model = open(id)
+        model.awaitState()
+        model.play(numeral("DCCXVII"))
+        val found = model.awaitState { it.finished }
+        assertThat(found.next).isEqualTo(NextUi.PRACTICE)
+        assertThat(found.practice).isFalse()
+        model.playNext()
+        val next = model.awaitNext()
+        assertThat(next.askToLeave).isFalse()
+        assertThat(next.id).isNotEqualTo(id)
+
+        // The replay: the day's own number, in Hard as it is set now, said to be practice.
+        val practice = open(next.id)
+        val replay = practice.awaitState()
+        assertThat(replay.practice).isTrue()
+        assertThat(replay.hard).isTrue()
+        assertThat(replay.dailyNumber).isEqualTo(1)
+        assertThat(replay.rows).isEmpty()
+        practice.play(numeral("DCCXVII"))
+        val over = practice.awaitState { it.finished }
+        assertThat(over.next).isEqualTo(NextUi.PRACTICE)
+        practice.playNext()
+        val third = practice.awaitNext()
+        assertThat(runBlocking { games().load(third.id)?.practice }).isEqualTo(2)
+        // The day keeps its first result.
+        assertThat(runBlocking { games().load(id)?.state?.status }).isEqualTo(GameStatus.WON)
+    }
+
+    @Test
+    fun `a free game over gives way to another number, at the level set now`() {
+        val id = free(Script.FACTORS, Level.BASE)
+        val model = open(id)
+        model.awaitState()
+        val hidden = runBlocking { checkNotNull(games().load(id)).state.setup.hidden }
+        model.play(Games.factorsOf(hidden))
+        val found = model.awaitState { it.finished }
+        assertThat(found.next).isEqualTo(NextUi.ANOTHER)
+
+        runBlocking { settings.setLevel(Script.FACTORS, Level.ADVANCED) }
+        model.playNext()
+        val next = model.awaitNext()
+        assertThat(next.askToLeave).isFalse()
+        val another = open(next.id).awaitState()
+        assertThat(another.level).isEqualTo(Level.ADVANCED)
+        assertThat(another.tiles).isEqualTo(6)
+        assertThat(another.attempts).isEqualTo(8)
+        assertThat(another.widestValue).isEqualTo(99_999)
+        assertThat(another.keyboard.map { it.size }).containsExactly(5, 5, 5).inOrder()
     }
 }
