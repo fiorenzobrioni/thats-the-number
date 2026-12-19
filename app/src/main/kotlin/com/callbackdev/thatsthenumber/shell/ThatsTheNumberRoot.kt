@@ -19,13 +19,15 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
+import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.feature.game.riddle.RiddleRoute
 import com.callbackdev.thatsthenumber.feature.game.target.TargetRoute
 import kotlinx.serialization.Serializable
 
 /**
  * Where the shell can go, saved with the activity's state: the provisional start page (PLANNING.md
- * §15, Open 41) and Target's page above it. The Riddle's page joins them with Phase 1's step 5,
- * and the start page of the two games takes the provisional one's place with step 6.
+ * §15, Open 41) and the games' pages above it; the start page of the two games takes the
+ * provisional one's place with Phase 1's step 6.
  */
 @Serializable
 data object StartKey : NavKey
@@ -36,6 +38,10 @@ data object StartKey : NavKey
  */
 @Serializable
 data class TargetKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
+
+/** The Riddle's game by its id; [askToLeave] as Target's. */
+@Serializable
+data class RiddleKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
 
 /**
  * The app's pages (Navigation 3). Each page's view models live as long as its entry on the back
@@ -60,11 +66,11 @@ fun ThatsTheNumberRoot() {
                 entry<StartKey> {
                     val start = hiltViewModel<StartViewModel>()
                     StartPage(
-                        onTarget = { level ->
+                        onGame = { kind, level ->
                             // One game page at a time: a touch that finds the start page no longer
                             // on top opens nothing.
-                            start.openTarget(level) { id ->
-                                if (backStack.lastOrNull() == StartKey) backStack.add(TargetKey(id))
+                            start.open(kind, level) { id ->
+                                if (backStack.lastOrNull() == StartKey) backStack.add(gameKey(kind, id))
                             }
                         },
                     )
@@ -83,9 +89,26 @@ fun ThatsTheNumberRoot() {
                         },
                     )
                 }
+                entry<RiddleKey> { key ->
+                    RiddleRoute(
+                        gameId = key.gameId,
+                        askToLeave = key.askToLeave,
+                        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                        onNext = { next ->
+                            val at = backStack.lastIndexOf(key)
+                            if (at >= 0) backStack[at] = RiddleKey(next.id, next.askToLeave)
+                        },
+                    )
+                }
             },
         )
     }
+}
+
+/** A game's page by its kind. */
+private fun gameKey(kind: GameKind, id: Long): NavKey = when (kind) {
+    GameKind.TARGET -> TargetKey(id)
+    GameKind.RIDDLE -> RiddleKey(id)
 }
 
 /** A page arriving slides a little and fades, on the family's spring; a fade alone under reduced motion. */

@@ -10,6 +10,8 @@ import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.TargetRefusal
 import com.callbackdev.thatsthenumber.core.model.TargetState
+import com.callbackdev.thatsthenumber.feature.game.Said
+import com.callbackdev.thatsthenumber.feature.game.WhatNext
 
 /**
  * What the line under the operations says (PLANNING.md §7.3, §7.9), when something happened: a
@@ -46,29 +48,12 @@ sealed interface TargetLine {
 }
 
 /**
- * A moment the line speaks for: what it says, its number, and the places it concerns (the two
- * numbers a refused step touched, which shake). The same step refused twice is two moments, said
- * and felt twice.
- */
-data class Said(val line: TargetLine, val id: Int, val places: List<Int> = emptyList())
-
-/**
  * A number on the table (PLANNING.md §7.3, §7.6): its value, and [key], what it is, which a page
  * follows it by from one place to another: a number of the puzzle is its place among the puzzle's
  * numbers ("n2"), a result the step that made it ("s1"). Every tile of the table takes its key
  * from here, so a number keeps its tile wherever the table moves it.
  */
 data class TileUi(val key: String, val value: Int, val chosen: Boolean, val found: Boolean)
-
-/** What comes after a game over (PLANNING.md §7.5). */
-data class TargetNext(
-    /** "Play it again, as practice": a day's game, counted or a replay. */
-    val practice: Boolean,
-    /** "Play Advanced": a level of the same day still to play, the nearest above the one played, else below. */
-    val level: Level?,
-    /** "Another one": a free game. */
-    val another: Boolean,
-)
 
 /** The end card (PLANNING.md §7.5). */
 data class TargetEnd(
@@ -81,7 +66,7 @@ data class TargetEnd(
     val helps: Int,
     /** A shortest way, shown when the game was lost or the player's way was longer; else null. */
     val way: List<Equation>?,
-    val next: TargetNext,
+    val next: WhatNext,
 )
 
 /**
@@ -102,7 +87,7 @@ data class TargetUiState(
     val operations: List<Operation>,
     val chosen: Int?,
     val operation: Operation?,
-    val said: Said?,
+    val said: Said<TargetLine>?,
     val equations: List<Equation>,
     val status: GameStatus,
     val left: Boolean,
@@ -134,7 +119,7 @@ data class TargetUiState(
             game: TargetState,
             chosen: Int? = null,
             operation: Operation? = null,
-            said: Said? = null,
+            said: Said<TargetLine>? = null,
             practice: Boolean = false,
             asking: Boolean = false,
             dayToPlay: Level? = null,
@@ -195,7 +180,7 @@ data class TargetUiState(
                 steps = game.steps.size,
                 helps = game.helps,
                 way = shortest?.takeIf { !won || game.steps.size > it.size },
-                next = TargetNext(
+                next = WhatNext(
                     practice = game.setup.mode == GameMode.DAILY,
                     level = dayToPlay.takeIf { game.setup.mode == GameMode.DAILY },
                     another = game.setup.mode == GameMode.FREE,

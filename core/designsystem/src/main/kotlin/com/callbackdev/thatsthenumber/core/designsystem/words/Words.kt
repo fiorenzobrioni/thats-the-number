@@ -1,19 +1,22 @@
 package com.callbackdev.thatsthenumber.core.designsystem.words
 
+import android.content.res.Resources
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import com.callbackdev.thatsthenumber.core.designsystem.R
+import com.callbackdev.thatsthenumber.core.model.Clue
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import java.text.NumberFormat
 
 /*
- * The words two pages say (PLANNING.md §7.9): the games' names and the levels' names. They live
- * here, in the one module every page reads, so the game pages and the start page never say the
- * same thing in two ways. The levels' lines, a daily's state and the clues join them with the
- * steps that bring their second page.
+ * The words two pages say (PLANNING.md §7.9): the games' names, the levels' names and the clues'
+ * sentences. They live here, in the one module every page reads, so the game pages and the start
+ * page never say the same thing in two ways. The levels' lines and a daily's state join them with
+ * the step that brings the start page.
  */
 
 /** A game's name (PLANNING.md §7.9), each written in its language: Target, Bersaglio, Diana. */
@@ -36,4 +39,35 @@ fun levelName(level: Level): Int = when (level) {
 fun numberFormat(): NumberFormat {
     val locale = LocalConfiguration.current.locales[0]
     return remember(locale) { NumberFormat.getIntegerInstance(locale) }
+}
+
+/** A clue's sentence (PLANNING.md §7.9), in the interface's language: "It is a multiple of 4." */
+@Composable
+fun clueText(clue: Clue): String = clueSentence(LocalResources.current, clue, numberFormat())
+
+/**
+ * A clue's sentence from [resources], one string a kind; a bound is written by [numbers], with
+ * the language's separators. Apart from the composable so a test reads it in every language.
+ */
+fun clueSentence(resources: Resources, clue: Clue, numbers: NumberFormat): String = when (clue) {
+    Clue.Even -> resources.getString(R.string.clue_even)
+    Clue.Odd -> resources.getString(R.string.clue_odd)
+    is Clue.MultipleOf -> resources.getString(R.string.clue_multiple, clue.k)
+    is Clue.NotMultipleOf -> resources.getString(R.string.clue_not_multiple, clue.k)
+    is Clue.DigitCount -> resources.getQuantityString(R.plurals.clue_digits, clue.count, clue.count)
+    is Clue.LastDigit -> resources.getString(R.string.clue_last, clue.digit)
+    is Clue.TensDigit -> resources.getString(R.string.clue_tens, clue.digit)
+    is Clue.HundredsDigit -> resources.getString(R.string.clue_hundreds, clue.digit)
+    is Clue.DigitSum -> resources.getString(R.string.clue_sum, clue.sum)
+    is Clue.Below -> resources.getString(R.string.clue_below, numbers.format(clue.bound))
+    is Clue.Above -> resources.getString(R.string.clue_above, numbers.format(clue.bound))
+    Clue.Prime -> resources.getString(R.string.clue_prime)
+    Clue.NotPrime -> resources.getString(R.string.clue_not_prime)
+    Clue.Square -> resources.getString(R.string.clue_square)
+    Clue.Cube -> resources.getString(R.string.clue_cube)
+    is Clue.DivisorCount -> resources.getQuantityString(R.plurals.clue_divisors, clue.count, clue.count)
+    Clue.Triangular -> resources.getString(R.string.clue_triangular)
+    Clue.Palindrome -> resources.getString(R.string.clue_palindrome)
+    Clue.DistinctDigits -> resources.getString(R.string.clue_distinct)
+    Clue.RepeatedDigit -> resources.getString(R.string.clue_repeated)
 }

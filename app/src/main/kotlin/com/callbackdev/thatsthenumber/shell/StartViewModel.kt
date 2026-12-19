@@ -12,7 +12,7 @@ import javax.inject.Inject
 import javax.inject.Provider
 
 /**
- * The provisional way into today's Target at a level (PLANNING.md §15, Open 41): the day's game,
+ * The provisional way into today's Target and Riddle at a level (PLANNING.md §15, Open 41): the day's game,
  * begun if it was not, opened on its page. The date is read at the touch, so a page left open
  * past midnight opens the new day's game. The start page of the two games takes its place with
  * Phase 1's step 6.
@@ -24,13 +24,13 @@ class StartViewModel @Inject constructor(
 ) : ViewModel() {
     private var opening = false
 
-    /** Opens today's Target at [level]; a second touch while the first is opening does nothing. */
-    fun openTarget(level: Level, onOpen: (Long) -> Unit) {
+    /** Opens today's game of [kind] at [level]; a second touch while the first is opening does nothing. */
+    fun open(kind: GameKind, level: Level, onOpen: (Long) -> Unit) {
         if (opening) return
         opening = true
         viewModelScope.launch {
             try {
-                onOpen(games.dailyGame(GameKind.TARGET, level, calendar.get().today()))
+                onOpen(games.dailyGame(kind, level, calendar.get().today()))
             } finally {
                 opening = false
             }

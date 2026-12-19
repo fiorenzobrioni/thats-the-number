@@ -42,6 +42,61 @@
     <string name="target_help_action">Help</string>
     <string name="target_give_up">Give up</string>
 
+    <!-- The Riddle (PLANNING.md §7.4). -->
+    <plurals name="riddle_rule">
+        <item quantity="one">A number from %1$s to %2$s, in one attempt. Each attempt missed says higher or lower, and brings a new clue.</item>
+        <item quantity="other">A number from %1$s to %2$s, in %3$d attempts. Each attempt missed says higher or lower, and brings a new clue.</item>
+    </plurals>
+    <!-- The clues' heading, and the next one's place while one is still to come. -->
+    <string name="riddle_clues">Clues</string>
+    <string name="riddle_next_clue">At the next attempt missed.</string>
+    <!-- A clue as TalkBack reads it in its list: "Clue 2: It is even." -->
+    <string name="riddle_clue_read">Clue %1$d: %2$s</string>
+
+    <!-- Where the player stands: the attempts left at the line's end, and an attempt as TalkBack reads it. -->
+    <plurals name="riddle_left">
+        <item quantity="one">%1$d of %2$d left</item>
+        <item quantity="other">%1$d of %2$d left</item>
+    </plurals>
+    <string name="riddle_no_attempt">No attempt yet</string>
+    <!-- An attempt missed, as TalkBack is told it. -->
+    <string name="riddle_read_higher">%1$s: the number is higher.</string>
+    <string name="riddle_read_lower">%1$s: the number is lower.</string>
+    <string name="riddle_new_clue">New clue: %1$s</string>
+
+    <!-- The line: an attempt refused. -->
+    <string name="riddle_above">You know it is above %1$s.</string>
+    <string name="riddle_below">You know it is below %1$s.</string>
+    <string name="riddle_tried">You tried %1$s already.</string>
+
+    <!-- The board: a cell as TalkBack reads it, and the toggle under it. -->
+    <string name="cell_higher">%1$s, the number is higher</string>
+    <string name="cell_lower">%1$s, the number is lower</string>
+    <string name="cell_ruled_out">%1$s, ruled out</string>
+    <string name="cell_crossed">%1$s, crossed out</string>
+    <string name="riddle_cross_out">Cross out</string>
+
+    <!-- The keypad (the advanced level): what the directions leave, the number typed, the keys. -->
+    <string name="keypad_between">Between %1$s and %2$s</string>
+    <string name="keypad_typed">Typed: %1$s</string>
+    <string name="keypad_nothing">Nothing typed</string>
+    <string name="keypad_try">Try</string>
+    <string name="keypad_delete">Delete</string>
+
+    <!-- The end card. -->
+    <string name="riddle_lost">It was %1$s.</string>
+    <plurals name="riddle_found_in">
+        <item quantity="one">Found in one attempt</item>
+        <item quantity="other">Found in %d attempts</item>
+    </plurals>
+    <plurals name="riddle_with_clues">
+        <item quantity="one">, with one clue</item>
+        <item quantity="other">, with %d clues</item>
+    </plurals>
+    <!-- How it went: the attempts, the clues, and the full stop. -->
+    <string name="riddle_how">%1$s%2$s.</string>
+    <string name="riddle_led_there">All the clues together led only there.</string>
+
     <!-- The end card (PLANNING.md §7.5). -->
     <string name="end_found">That’s the number.</string>
     <string name="target_lost">The target was %1$s.</string>

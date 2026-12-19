@@ -7,10 +7,13 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.testing.assertAccessible
 import com.callbackdev.thatsthenumber.core.testing.walkPage
@@ -23,7 +26,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The provisional start page, with its way into today's Target, in the three languages, both
+ * The provisional start page, with its way into today's Target and Riddle, in the three languages, both
  * themes and the sizes every page is held to.
  */
 @RunWith(AndroidJUnit4::class)
@@ -32,11 +35,18 @@ import org.robolectric.annotation.GraphicsMode
 class StartPageTest {
     @get:Rule val compose = createComposeRule()
 
-    private val touched = mutableListOf<Level>()
+    private val touched = mutableListOf<Pair<GameKind, Level>>()
 
     private fun draw(dark: Boolean = false) {
         compose.setContent {
-            ThatsTheNumberTheme(darkTheme = dark) { Surface { StartPage(onTarget = { touched += it }) } }
+            ThatsTheNumberTheme(darkTheme = dark) {
+                Surface {
+                    StartPage(onGame = { kind, level ->
+                        touched +=
+                            kind to level
+                    })
+                }
+            }
         }
     }
 
@@ -52,11 +62,16 @@ class StartPageTest {
     }
 
     @Test
-    fun `opens today's Target at each level`() {
+    fun `opens today's Target and Riddle at each level`() {
         draw()
         compose.onNodeWithText("Today’s Target").assertIsDisplayed()
-        listOf("Base", "Intermediate", "Advanced").forEach { compose.onNodeWithText(it).performClick() }
-        assertThat(touched).containsExactly(Level.BASE, Level.INTERMEDIATE, Level.ADVANCED).inOrder()
+        compose.onNodeWithText("Today’s Riddle").assertExists()
+        val every = GameKind.entries.flatMap { kind -> Level.entries.map { kind to it } }
+        every.forEach { (kind, level) ->
+            compose.onNodeWithTag(ShellTags.game(kind, level)).performScrollTo().performClick()
+        }
+        assertThat(touched).containsExactlyElementsIn(every).inOrder()
+        compose.onAllNodesWithText("Intermediate").assertCountEquals(2)
     }
 
     @Test
@@ -72,7 +87,8 @@ class StartPageTest {
         compose.onNodeWithContentDescription("That’s The Number").assertIsDisplayed()
         compose.onNodeWithContentDescription("Il nuovo gioco del giorno è in costruzione").assertIsDisplayed()
         compose.onNodeWithText("Bersaglio di oggi").assertIsDisplayed()
-        compose.onNodeWithText("Intermedio").assertIsDisplayed()
+        compose.onNodeWithText("Indovinello di oggi").assertExists()
+        compose.onAllNodesWithText("Intermedio").assertCountEquals(2)
         compose.writeScreenshot("start-it")
     }
 
@@ -82,7 +98,8 @@ class StartPageTest {
         draw()
         compose.onNodeWithContentDescription("El nuevo juego del día está en construcción").assertIsDisplayed()
         compose.onNodeWithText("Diana de hoy").assertIsDisplayed()
-        compose.onNodeWithText("Avanzado").assertIsDisplayed()
+        compose.onNodeWithText("Adivinanza de hoy").assertExists()
+        compose.onAllNodesWithText("Avanzado").assertCountEquals(2)
         compose.writeScreenshot("start-es")
     }
 

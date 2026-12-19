@@ -33,7 +33,7 @@ import kotlin.math.roundToInt
  * edge of a scrolling list is measured when it is scrolled into view, as the Scanner does.
  *
  * Targets packed on purpose are exempt from the size, and only from it, marked with
- * [DENSE_TARGETS_TAG] (none yet). Each is still its own labelled node, reached one by one by
+ * [DENSE_TARGETS_TAG] (the Riddle's board, the calendar's days). Each is still its own labelled node, reached one by one by
  * swiping in TalkBack.
  */
 fun SemanticsNodeInteractionsProvider.assertAccessible() {
@@ -41,12 +41,15 @@ fun SemanticsNodeInteractionsProvider.assertAccessible() {
     // Every window: the page, and a dialog or a menu over it.
     for (root in onAllNodes(isRoot()).fetchSemanticsNodes()) {
         val controls = mutableListOf<Control>()
-        fun visit(node: SemanticsNode, dense: Boolean, ancestors: List<Int>) {
+        fun visit(node: SemanticsNode, dense: Boolean, ancestors: List<Int>, viewport: Rect?) {
             val inDense = dense || node.config.getOrNull(SemanticsProperties.TestTag) == DENSE_TARGETS_TAG
-            controlOf(node, inDense, ancestors, order = controls.size)?.let { controls += it }
-            node.children.forEach { visit(it, inDense, ancestors + node.id) }
+            controlOf(node, inDense, ancestors, order = controls.size, viewport)?.let { controls += it }
+            val scrolls = SemanticsProperties.VerticalScrollAxisRange in node.config ||
+                SemanticsProperties.HorizontalScrollAxisRange in node.config
+            val inside = if (scrolls) node.boundsInRoot.let { viewport?.intersect(it) ?: it } else viewport
+            node.children.forEach { visit(it, inDense, ancestors + node.id, inside) }
         }
-        visit(root, dense = false, ancestors = emptyList())
+        visit(root, dense = false, ancestors = emptyList(), viewport = null)
         problems += problemsOf(controls)
     }
     // Every text of its own, unmerged: a button's label is cut as surely as a paragraph.
@@ -75,7 +78,13 @@ private class Control(
     fun apartFrom(other: Control) = id != other.id && id !in other.ancestors && other.id !in ancestors
 }
 
-private fun controlOf(node: SemanticsNode, dense: Boolean, ancestors: List<Int>, order: Int): Control? {
+private fun controlOf(
+    node: SemanticsNode,
+    dense: Boolean,
+    ancestors: List<Int>,
+    order: Int,
+    viewport: Rect?,
+): Control? {
     val config = node.config
     if (SemanticsActions.OnClick !in config || SemanticsProperties.Disabled in config) return null
     if (SemanticsProperties.HideFromAccessibility in config) return null
@@ -91,7 +100,9 @@ private fun controlOf(node: SemanticsNode, dense: Boolean, ancestors: List<Int>,
         id = node.id,
         ancestors = ancestors,
         label = labelOf(node),
-        area = if (clipped) bounds else node.touchBoundsInRoot,
+        // A touch outside a scrolling list's edge never reaches what is in it: the widened area of
+        // a row just under a top bar stops at the list's edge, as Compose's hit test does.
+        area = if (clipped) bounds else node.touchBoundsInRoot.let { viewport?.intersect(it) ?: it },
         bounds = bounds,
         order = order,
         pxPerDp = node.layoutInfo.density.density,

@@ -20,6 +20,10 @@ All notable changes to That's The Number are documented here. The format follows
   an operation and another number until the target is made, with undo, start again, a help and
   give up. Every step is kept; the end shows the number's factors and, when there is one, a
   shorter way.
+- **Riddle, to play.** Today's Riddle at each level opens from the first page: a hidden number
+  found with a clue and a direction at every attempt missed, touched on a board that narrows as
+  you play, or typed at the advanced level; cross numbers out by hand as you think. The end shows
+  the number's factors and how many clues it took.
 
 ### Changed
 

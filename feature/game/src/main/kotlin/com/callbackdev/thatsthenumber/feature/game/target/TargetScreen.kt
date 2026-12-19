@@ -70,9 +70,13 @@ import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.feature.game.Announcer
 import com.callbackdev.thatsthenumber.feature.game.DayLevels
 import com.callbackdev.thatsthenumber.feature.game.GameTags
+import com.callbackdev.thatsthenumber.feature.game.LIFT_MILLIS
 import com.callbackdev.thatsthenumber.feature.game.LeaveQuestion
 import com.callbackdev.thatsthenumber.feature.game.QuietAction
 import com.callbackdev.thatsthenumber.feature.game.R
+import com.callbackdev.thatsthenumber.feature.game.RisingEnd
+import com.callbackdev.thatsthenumber.feature.game.SETTLE_MILLIS
+import com.callbackdev.thatsthenumber.feature.game.SaidLine
 import com.callbackdev.thatsthenumber.feature.game.TopBar
 import com.callbackdev.thatsthenumber.feature.game.gameLine
 import kotlinx.coroutines.delay
@@ -153,7 +157,6 @@ fun TargetScreen(state: TargetUiState, actions: TargetActions, modifier: Modifie
             TopBar(gameLine(state.setup, state.practice), actions.onBack)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 val gutter = pageGutter(sideInsets = false)
-                val endCard = remember { BringIntoViewRequester() }
                 Column(
                     Modifier
                         .fillMaxSize()
@@ -198,7 +201,7 @@ fun TargetScreen(state: TargetUiState, actions: TargetActions, modifier: Modifie
                     when {
                         ending -> {
                             Steps(state)
-                            End(state, endedHere, reduced, endCard, actions)
+                            End(state, endedHere, reduced, actions)
                         }
 
                         state.asking -> {
@@ -343,45 +346,10 @@ private fun Operations(state: TargetUiState, onOperation: (Operation) -> Unit) {
     }
 }
 
-/**
- * The line (PLANNING.md §7.3): a refusal, the help's step, the table's one number left, or nothing,
- * in two lines' room whether it speaks or not, so nothing under it moves when it does. One node
- * whose words change, so TalkBack is told each as it is said; what is said on this page arrives in
- * a fade, and on a page that scrolls it is brought into sight.
- */
+/** The line (PLANNING.md §7.3): a refusal, the help's step, the table's one number left, or nothing. */
 @Composable
 private fun Line(state: TargetUiState, saidAtStart: Int?, reduced: Boolean) {
-    val line = state.line
-    val text = line?.let { lineText(it) }.orEmpty()
-    val style = MaterialTheme.typography.bodyMedium.balanced()
-    val room = with(LocalDensity.current) { (style.lineHeight * 2).toDp() }
-    val said = state.said
-    val fresh = said != null && said.id != saidAtStart
-    val arrived = key(said?.id) { remember { Animatable(if (fresh) 0f else 1f) } }
-    val sight = remember { BringIntoViewRequester() }
-    LaunchedEffect(arrived) {
-        if (fresh) runCatching { sight.bringIntoView() }
-        arrived.animateTo(1f, ThatsTheNumberMotion.effects(reduced))
-    }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = room)
-            .padding(vertical = 4.dp)
-            .bringIntoViewRequester(sight),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = text,
-            style = style,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier
-                .testTag(GameTags.LINE)
-                .graphicsLayer { alpha = arrived.value.coerceIn(0f, 1f) }
-                .semantics { liveRegion = LiveRegionMode.Polite },
-        )
-    }
+    SaidLine(state.line?.let { lineText(it) }.orEmpty(), state.said?.id, saidAtStart, reduced)
 }
 
 /** The steps made, one a line, in tabular figures: "8 × 7 = 56"; TalkBack reads each as a sentence. */
@@ -407,44 +375,19 @@ private fun Steps(state: TargetUiState) {
     }
 }
 
-/**
- * The end, in the play's place: its line arrives first and from near, the card rises behind it,
- * and on a page too short for both the card is brought into sight.
- */
+/** The end, in the play's place: its line arrives first and from near, the card rises behind it. */
 @Composable
-private fun End(
-    state: TargetUiState,
-    endedHere: Boolean,
-    reduced: Boolean,
-    endCard: BringIntoViewRequester,
-    actions: TargetActions,
-) {
+private fun End(state: TargetUiState, endedHere: Boolean, reduced: Boolean, actions: TargetActions) {
     val end = state.end ?: return
-    val rise = remember { Animatable(if (endedHere) 0f else 1f) }
-    LaunchedEffect(Unit) {
-        rise.animateTo(1f, if (reduced) ThatsTheNumberMotion.fade() else ThatsTheNumberMotion.playful())
-    }
-    val distance = with(LocalDensity.current) { RISE.toPx() }
-    TargetEndCard(
-        state = state,
-        end = end,
-        onLevel = actions.onLevel,
-        onPractice = actions.onPractice,
-        onAnother = actions.onAnother,
-        modifier = Modifier
-            .padding(top = 12.dp)
-            .bringIntoViewRequester(endCard)
-            .graphicsLayer {
-                val shown = rise.value
-                alpha = shown.coerceIn(0f, 1f)
-                if (!reduced) translationY = (1f - shown) * distance
-            },
-    )
-    LaunchedEffect(Unit) {
-        if (endedHere) {
-            withFrameNanos { }
-            runCatching { endCard.bringIntoView() }
-        }
+    RisingEnd(endedHere, reduced) { modifier ->
+        TargetEndCard(
+            state = state,
+            end = end,
+            onLevel = actions.onLevel,
+            onPractice = actions.onPractice,
+            onAnother = actions.onAnother,
+            modifier = modifier,
+        )
     }
 }
 
@@ -458,12 +401,3 @@ private val TARGET_SIZE = 52.sp
 private val TARGET_LINE = 56.sp
 private val TARGET_MIN = 28.sp
 private val ACTION_GAP = 6.dp
-
-/** How far the end card rises from as it arrives. */
-private val RISE = 48.dp
-
-/** A number found: the result settles in its place before the lift. */
-private const val SETTLE_MILLIS = 350L
-
-/** A number found: the lift of the target's panel and its tile, before the end card rises. */
-private const val LIFT_MILLIS = 550L

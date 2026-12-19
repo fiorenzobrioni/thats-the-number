@@ -30,6 +30,55 @@
     <string name="target_help_action">Ayuda</string>
     <string name="target_give_up">Me rindo</string>
 
+    <plurals name="riddle_rule">
+        <item quantity="one">Un número del %1$s al %2$s, en un intento. Cada intento fallado dice si es mayor o menor, y trae una pista nueva.</item>
+        <item quantity="many">Un número del %1$s al %2$s, en %3$d intentos. Cada intento fallado dice si es mayor o menor, y trae una pista nueva.</item>
+        <item quantity="other">Un número del %1$s al %2$s, en %3$d intentos. Cada intento fallado dice si es mayor o menor, y trae una pista nueva.</item>
+    </plurals>
+    <string name="riddle_clues">Pistas</string>
+    <string name="riddle_next_clue">Con el próximo intento fallado.</string>
+    <string name="riddle_clue_read">Pista %1$d: %2$s</string>
+
+    <plurals name="riddle_left">
+        <item quantity="one">Queda %1$d de %2$d</item>
+        <item quantity="many">Quedan %1$d de %2$d</item>
+        <item quantity="other">Quedan %1$d de %2$d</item>
+    </plurals>
+    <string name="riddle_no_attempt">Ningún intento, por ahora</string>
+    <string name="riddle_read_higher">%1$s: el número es mayor.</string>
+    <string name="riddle_read_lower">%1$s: el número es menor.</string>
+    <string name="riddle_new_clue">Nueva pista: %1$s</string>
+
+    <string name="riddle_above">Ya sabes que es mayor que %1$s.</string>
+    <string name="riddle_below">Ya sabes que es menor que %1$s.</string>
+    <string name="riddle_tried">El %1$s ya lo probaste.</string>
+
+    <string name="cell_higher">%1$s, el número es mayor</string>
+    <string name="cell_lower">%1$s, el número es menor</string>
+    <string name="cell_ruled_out">%1$s, imposible</string>
+    <string name="cell_crossed">%1$s, tachado</string>
+    <string name="riddle_cross_out">Tachar</string>
+
+    <string name="keypad_between">Entre %1$s y %2$s</string>
+    <string name="keypad_typed">Escrito: %1$s</string>
+    <string name="keypad_nothing">Nada escrito</string>
+    <string name="keypad_try">Probar</string>
+    <string name="keypad_delete">Borrar</string>
+
+    <string name="riddle_lost">Era %1$s.</string>
+    <plurals name="riddle_found_in">
+        <item quantity="one">Encontrado en un intento</item>
+        <item quantity="many">Encontrado en %d intentos</item>
+        <item quantity="other">Encontrado en %d intentos</item>
+    </plurals>
+    <plurals name="riddle_with_clues">
+        <item quantity="one">, con una pista</item>
+        <item quantity="many">, con %d pistas</item>
+        <item quantity="other">, con %d pistas</item>
+    </plurals>
+    <string name="riddle_how">%1$s%2$s.</string>
+    <string name="riddle_led_there">Todas las pistas juntas llevaban solo allí.</string>
+
     <string name="end_found">Ese es el número.</string>
     <string name="target_lost">La diana era %1$s.</string>
     <plurals name="target_built">

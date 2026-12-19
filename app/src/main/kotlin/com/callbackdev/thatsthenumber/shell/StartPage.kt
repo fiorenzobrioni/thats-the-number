@@ -44,17 +44,16 @@ import com.callbackdev.thatsthenumber.core.model.Level
 
 /**
  * The provisional start page (PLANNING.md §15, Open 41): the name, one line saying the new daily
- * is being built, and a provisional way into today's Target at each level, while its pages are;
+ * is being built, and a provisional way into today's Target and Riddle at each level, while their pages are;
  * the start page of the two games takes its place with Phase 1's step 6. The capitals are drawn,
  * not written, so TalkBack reads the lines as words and the strings stay in sentence case for the
  * translators.
  */
 @Composable
-internal fun StartPage(onTarget: (Level) -> Unit, modifier: Modifier = Modifier) {
+internal fun StartPage(onGame: (GameKind, Level) -> Unit, modifier: Modifier = Modifier) {
     val locale = LocalConfiguration.current.locales[0]
     val name = stringResource(R.string.app_name)
     val status = stringResource(R.string.start_status)
-    val today = stringResource(R.string.start_today, stringResource(gameName(GameKind.TARGET)))
     Column(
         modifier
             .fillMaxSize()
@@ -83,26 +82,34 @@ internal fun StartPage(onTarget: (Level) -> Unit, modifier: Modifier = Modifier)
             textAlign = TextAlign.Center,
             modifier = Modifier.clearAndSetSemantics { contentDescription = status },
         )
-        Spacer(Modifier.height(40.dp))
-        Text(
-            text = today,
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { heading() },
-        )
-        Spacer(Modifier.height(16.dp))
-        Column(
-            Modifier.widthIn(max = BUTTONS_WIDTH),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Level.entries.forEach { level ->
-                Button(
-                    onClick = { onTarget(level) },
-                    colors = inkButtonColors(),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(ShellTags.target(level)),
-                ) {
-                    Text(stringResource(levelName(level)), textAlign = TextAlign.Center)
-                }
+        for (kind in GameKind.entries) {
+            Spacer(Modifier.height(40.dp))
+            Today(kind, onGame)
+        }
+    }
+}
+
+/** Today's game of [kind]: its heading, and a button a level. */
+@Composable
+private fun Today(kind: GameKind, onGame: (GameKind, Level) -> Unit) {
+    Text(
+        text = stringResource(R.string.start_today, stringResource(gameName(kind))),
+        style = MaterialTheme.typography.titleMedium,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.semantics { heading() },
+    )
+    Spacer(Modifier.height(16.dp))
+    Column(
+        Modifier.widthIn(max = BUTTONS_WIDTH),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Level.entries.forEach { level ->
+            Button(
+                onClick = { onGame(kind, level) },
+                colors = inkButtonColors(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(ShellTags.game(kind, level)),
+            ) {
+                Text(stringResource(levelName(level)), textAlign = TextAlign.Center)
             }
         }
     }
@@ -115,5 +122,5 @@ private val BUTTONS_WIDTH = 320.dp
 internal object ShellTags {
     const val PAGE = "start_page"
 
-    fun target(level: Level) = "start_target_${level.name.lowercase()}"
+    fun game(kind: GameKind, level: Level) = "start_${kind.name.lowercase()}_${level.name.lowercase()}"
 }

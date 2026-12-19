@@ -3,10 +3,14 @@ package com.callbackdev.thatsthenumber.feature.game.target
 import com.callbackdev.thatsthenumber.core.data.SavedGame
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.Equation
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.TargetState
+import com.callbackdev.thatsthenumber.feature.game.Said
+import com.callbackdev.thatsthenumber.feature.game.WhatNext
+import com.callbackdev.thatsthenumber.feature.game.nearestToPlay
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.DAY
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.daily
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.free
@@ -147,11 +151,11 @@ class TargetUiStateTest {
     @Test
     fun `what comes next, for a daily and for a free game`() {
         val daily = checkNotNull(TargetUiState.of(intermediateWon(), dayToPlay = Level.ADVANCED).end)
-        assertThat(daily.next).isEqualTo(TargetNext(practice = true, level = Level.ADVANCED, another = false))
+        assertThat(daily.next).isEqualTo(WhatNext(practice = true, level = Level.ADVANCED, another = false))
 
         val freeGame = Target.giveUp(TargetState(free(Level.BASE)))
         val free = checkNotNull(TargetUiState.of(freeGame, dayToPlay = Level.ADVANCED).end)
-        assertThat(free.next).isEqualTo(TargetNext(practice = false, level = null, another = true))
+        assertThat(free.next).isEqualTo(WhatNext(practice = false, level = null, another = true))
     }
 
     @Test
@@ -161,14 +165,18 @@ class TargetUiStateTest {
         }
         fun playing(level: Level) = SavedGame(9, start(level), DAY)
 
-        assertThat(nearestToPlay(Level.BASE, over(Level.BASE))).isEqualTo(Level.INTERMEDIATE)
-        assertThat(nearestToPlay(Level.BASE, over(Level.BASE, Level.INTERMEDIATE))).isEqualTo(Level.ADVANCED)
-        assertThat(nearestToPlay(Level.INTERMEDIATE, over(Level.INTERMEDIATE, Level.ADVANCED))).isEqualTo(Level.BASE)
-        assertThat(nearestToPlay(Level.ADVANCED, over(Level.ADVANCED))).isEqualTo(Level.INTERMEDIATE)
+        assertThat(nearestToPlay(GameKind.TARGET, Level.BASE, over(Level.BASE))).isEqualTo(Level.INTERMEDIATE)
+        assertThat(
+            nearestToPlay(GameKind.TARGET, Level.BASE, over(Level.BASE, Level.INTERMEDIATE)),
+        ).isEqualTo(Level.ADVANCED)
+        assertThat(
+            nearestToPlay(GameKind.TARGET, Level.INTERMEDIATE, over(Level.INTERMEDIATE, Level.ADVANCED)),
+        ).isEqualTo(Level.BASE)
+        assertThat(nearestToPlay(GameKind.TARGET, Level.ADVANCED, over(Level.ADVANCED))).isEqualTo(Level.INTERMEDIATE)
         // A game begun and not over is still to play.
-        assertThat(nearestToPlay(Level.ADVANCED, over(Level.ADVANCED) + playing(Level.INTERMEDIATE)))
+        assertThat(nearestToPlay(GameKind.TARGET, Level.ADVANCED, over(Level.ADVANCED) + playing(Level.INTERMEDIATE)))
             .isEqualTo(Level.INTERMEDIATE)
-        assertThat(nearestToPlay(Level.BASE, over(*Level.entries.toTypedArray()))).isNull()
+        assertThat(nearestToPlay(GameKind.TARGET, Level.BASE, over(*Level.entries.toTypedArray()))).isNull()
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.feature.game
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +13,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -20,10 +23,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -37,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.designsystem.components.ChoiceSegments
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
+import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
 import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
@@ -198,6 +207,44 @@ internal fun QuietAction(text: String, onClick: () -> Unit, modifier: Modifier =
     }
 }
 
+/**
+ * The line (PLANNING.md §7.3, §7.4): what a moment says, or nothing, in two lines' room whether it
+ * speaks or not, so nothing under it moves when it does. One node whose words change, so TalkBack
+ * is told each as it is said; what is said on this page ([saidId], not the [saidAtStart]) arrives
+ * in a fade, and on a page that scrolls it is brought into sight.
+ */
+@Composable
+internal fun SaidLine(text: String, saidId: Int?, saidAtStart: Int?, reduced: Boolean) {
+    val style = MaterialTheme.typography.bodyMedium.balanced()
+    val room = with(LocalDensity.current) { (style.lineHeight * 2).toDp() }
+    val fresh = saidId != null && saidId != saidAtStart
+    val arrived = key(saidId) { remember { Animatable(if (fresh) 0f else 1f) } }
+    val sight = remember { BringIntoViewRequester() }
+    LaunchedEffect(arrived) {
+        if (fresh) runCatching { sight.bringIntoView() }
+        arrived.animateTo(1f, ThatsTheNumberMotion.effects(reduced))
+    }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = room)
+            .padding(vertical = 4.dp)
+            .bringIntoViewRequester(sight),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            style = style,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .testTag(GameTags.LINE)
+                .graphicsLayer { alpha = arrived.value.coerceIn(0f, 1f) }
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
+}
+
 /** The page's own voice (PLANNING.md §7.8): a node that is always there, whose words change. */
 @Composable
 internal fun Announcer(words: String, modifier: Modifier = Modifier) {
@@ -236,12 +283,28 @@ object GameTags {
     const val LEAVE_YES = "game_leave_yes"
     const val LEAVE_NO = "game_leave_no"
     const val ANNOUNCER = "game_announcer"
+    const val CLUES = "game_clues"
+    const val NEXT_CLUE = "game_next_clue"
+    const val STANDING = "game_standing"
+    const val BOARD = "game_board"
+    const val CROSS_OUT = "game_cross_out"
+    const val KEYPAD = "game_keypad"
+    const val BETWEEN = "game_between"
+    const val TYPED = "game_typed"
+    const val DELETE = "game_delete"
+    const val TRY = "game_try"
 
     fun level(level: Level) = "game_level_${level.name.lowercase()}"
 
     fun tile(key: String) = "game_tile_$key"
 
     fun operation(name: String) = "game_operation_${name.lowercase()}"
+
+    fun cell(number: Int) = "game_cell_$number"
+
+    fun clue(index: Int) = "game_clue_$index"
+
+    fun digit(digit: Int) = "game_digit_$digit"
 }
 
 private val QuietShape = RoundedCornerShape(24.dp)

@@ -12,4 +12,33 @@
     <string name="level_base">Base</string>
     <string name="level_intermediate">Intermediate</string>
     <string name="level_advanced">Advanced</string>
+
+    <!-- The clues (PLANNING.md §4.3's catalog, §7.9's words): one sentence a kind, never put
+         together from pieces. A number written with %s comes already formatted. -->
+    <string name="clue_even">It is even.</string>
+    <string name="clue_odd">It is odd.</string>
+    <string name="clue_multiple">It is a multiple of %d.</string>
+    <string name="clue_not_multiple">It is not a multiple of %d.</string>
+    <plurals name="clue_digits">
+        <item quantity="one">It has one digit.</item>
+        <item quantity="other">It has %d digits.</item>
+    </plurals>
+    <string name="clue_last">It ends in %d.</string>
+    <string name="clue_tens">Its tens digit is %d.</string>
+    <string name="clue_hundreds">Its hundreds digit is %d.</string>
+    <string name="clue_sum">Its digits add up to %d.</string>
+    <string name="clue_below">It is less than %s.</string>
+    <string name="clue_above">It is greater than %s.</string>
+    <string name="clue_prime">It is a prime: only 1 and itself divide it.</string>
+    <string name="clue_not_prime">It is not a prime.</string>
+    <string name="clue_square">It is a square: a number times itself.</string>
+    <string name="clue_cube">It is a cube: a number times itself, three times.</string>
+    <plurals name="clue_divisors">
+        <item quantity="one">It has one divisor.</item>
+        <item quantity="other">It has %d divisors.</item>
+    </plurals>
+    <string name="clue_triangular">It is triangular: 1 + 2 + 3 + … up to some number.</string>
+    <string name="clue_palindrome">It reads the same both ways.</string>
+    <string name="clue_distinct">Its digits are all different.</string>
+    <string name="clue_repeated">At least two of its digits are the same.</string>
 </resources>

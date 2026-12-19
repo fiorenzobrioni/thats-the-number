@@ -6,4 +6,33 @@
     <string name="level_base">Básico</string>
     <string name="level_intermediate">Intermedio</string>
     <string name="level_advanced">Avanzado</string>
+
+    <string name="clue_even">Es par.</string>
+    <string name="clue_odd">Es impar.</string>
+    <string name="clue_multiple">Es múltiplo de %d.</string>
+    <string name="clue_not_multiple">No es múltiplo de %d.</string>
+    <plurals name="clue_digits">
+        <item quantity="one">Tiene una sola cifra.</item>
+        <item quantity="many">Tiene %d cifras.</item>
+        <item quantity="other">Tiene %d cifras.</item>
+    </plurals>
+    <string name="clue_last">Termina en %d.</string>
+    <string name="clue_tens">Su cifra de las decenas es %d.</string>
+    <string name="clue_hundreds">Su cifra de las centenas es %d.</string>
+    <string name="clue_sum">Sus cifras suman %d.</string>
+    <string name="clue_below">Es menor que %s.</string>
+    <string name="clue_above">Es mayor que %s.</string>
+    <string name="clue_prime">Es primo: solo lo dividen el 1 y él mismo.</string>
+    <string name="clue_not_prime">No es primo.</string>
+    <string name="clue_square">Es un cuadrado: un número por sí mismo.</string>
+    <string name="clue_cube">Es un cubo: un número por sí mismo, tres veces.</string>
+    <plurals name="clue_divisors">
+        <item quantity="one">Tiene un solo divisor.</item>
+        <item quantity="many">Tiene %d divisores.</item>
+        <item quantity="other">Tiene %d divisores.</item>
+    </plurals>
+    <string name="clue_triangular">Es triangular: 1 + 2 + 3 + … hasta cierto número.</string>
+    <string name="clue_palindrome">Se lee igual en los dos sentidos.</string>
+    <string name="clue_distinct">Sus cifras son todas distintas.</string>
+    <string name="clue_repeated">Al menos dos de sus cifras son iguales.</string>
 </resources>
