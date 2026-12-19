@@ -12,62 +12,58 @@ permission at all. It belongs to a small family of single-purpose apps by callba
 **Saldo** (finance) and That's The Word: same developer identity, same build and release setup, same
 visual language.
 
-**Changing course (19 Dec 2026)**: trying 1.0.0 and 1.10.0, the owner found the daily too hard and
-not engaging, and chose on a prototype (`tools/prototype/index.html`, measured by
-`tools/measure/prototype.mjs`) two games in its place, **Target** (a number built from a few others
-with the four operations) and **Riddle** (a number found with a clue and a direction at every
-attempt); the three scripts leave the game (PLANNING §15, «The daily changes: Target and Riddle»).
-PLANNING §15's Open 24 to 31 are answered (the owner took every proposal), and nothing is built on
-it until a planning session rewrites VISION and PLANNING (Open 31); until then the code, the README and what follows here still describe
-the three scripts, and the owner's trial of 1.0.0 and 1.10.0 is no longer owed.
+**The new daily (19 Dec 2026)**: trying the first daily (three scripts, Factors, Digits and Numerals,
+built as 1.0.0 and 1.10.0, never released), the owner found it too hard and not engaging, and chose
+on a prototype (`tools/prototype/index.html`) two games in its place: **Target** (a number built from
+a few others with the four operations) and **Riddle** (a number found with a clue and a direction at
+every attempt), each at three levels, six puzzles a day. **VISION and PLANNING are rewritten for
+them** (PLANNING §15, «The new daily planned»): the vision waits for the owner's approval, and
+PLANNING §15's Open 35 to 40 for the owner's answers; nothing is built before both.
 
-**State (19 Dec 2026): Phases 1 and 2 are built, versions 1.0.0 (today's number played in its three
-scripts) and 1.10.0 (the start page, the archive and its calendar, free play at three levels, Hard, the
-streak). They wait for the owner's trial on a phone, and no tag is pushed until the owner asks.** The build, the
-design system, CI, the signing, and Phase 1's five steps: `:core:domain`, with the three scripts, the marks, a game, the seeded generator,
-the daily's pools and orders, tested on the JVM; the tile with its marks (`GameTile`,
-`FeedbackColors`), chosen by the owner on a board (PLANNING §7.2); `:core:data`, where a game is kept
-row by row and taken up, with the settings and the day's ticker (PLANNING §5); and `:feature:game`,
-the page with its keyboards and its first end card, reached from a provisional start page in the
-shell (PLANNING §7.3, §7.4, §7.9; that page is gone since Phase 2's step 5), with its motion, its haptics and what TalkBack is told as things
-happen (PLANNING §7.5 to §7.7). Its five steps are ticked and nothing of it is owed in the code; what
-remains is the owner's trial on a phone (PLANNING §11). **Phase 2 is built** (planned 19 Dec 2026: the
-levels, free play, the archive and its calendar, Hard, the streak, the start page; five steps, PLANNING
-§11), and its questions are answered: the owner took every proposal of Open 11 and 16 to 21 (PLANNING
-§15, 19 Dec 2026). Its step 1, the domain, is built (the levels, free play, Hard, a free number
-left, the streak, the archive's month), and its step 2, the data (free games, practice replays, a
-month's results, Hard taken up, the settings' levels and Hard, on the same schema); PLANNING §15,
-19 Dec 2026. Step 3's board was seen by the owner: calendar A (three marks a day), the accent kept (its tones in `theme/Accent.kt`), today's small tiles under the script's name (PLANNING §7.12, §7.13, §7.16, §15, 19 Dec 2026). Step 4, the game page of the new modes, is built (the levels' keyboards and grids, Hard's refusals, a free number left, what comes next, the shared words in `:core:designsystem`'s `words/`; PLANNING §7.14, §7.15, §15, 19 Dec 2026). Step 5, the start page, is built: `:feature:home` in the provisional page's place, today's card with its rows and its one viola button, the streaks, calendar A with a day opened under the month, free play's scripts and levels, Hard; and the version is 1.10.0 (PLANNING §7.12, §7.13, §15, 19 Dec 2026). Its acceptance's tests pass; the lines that ask for a phone wait for the owner. Next: the owner's trial, then Phase 3's planning session when the owner asks.
-**`VISION.md` and `PLANNING.md` are the
-source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
-in three scripts, Factors, Digits and Numerals; then Slide, the Lattice and the smaller games), the
-plan has the engines' rules (§4), the phases (§11), what is open and the log of
-decisions (§15). Never invent a game, a rule, a number's fact or an answer the owner has not given: a
-doubt is a question in PLANNING §15's Open, with a proposal.
+**State (19 Dec 2026): the new daily is planned as Phase 1, version 1.0.0, in six steps (PLANNING
+§11): the domain, the data, a board the owner looks at, Target's page, Riddle's page, the start page.**
+The first plan, its phases and its log are archived in `docs/planning/01-2026-12-18-to-19.md`
+(frozen; `docs/planning/README.md` indexes it, written by `tools/planning_index.py`). **The code still
+holds the three scripts**: `:core:domain`'s scripts, marks, Hard, pools and orders, `:feature:game`'s
+keyboards and grid, and the README describe them until Phase 1's steps take them away, each step
+saying what it removes; their comments cite the archived plan's sections. What the first plan built and
+the new one keeps is changed in place, never written anew: the build, CI, the signing, the design
+system (the tile and the key as pieces, the accent, `ChoiceSegments`), the shell, `SeededRandom`,
+`DailyCalendar`, `DayTicker`, the settings, the start page's and the calendar's frame. The database's
+version 1 is rewritten in place by step 2 (never released; Open 28), and the version stays 1.10.0
+until step 6 sets 1.0.0. No tag is pushed until the owner asks. Next: the owner's answers, then step 1.
 
-**Everything in the vision is planned, in ten phases, one game at a time, and each phase closes a
-version**: 1.0.0 the first, then 1.10.0, 1.20.0, to 1.90.0, the app whole (PLANNING §11). The phase's
-last PR bumps `thatsthenumber.versionName` and writes the version's `CHANGELOG.md` section; a tag is
-pushed only when the owner asks, and `release.yml` stays as it is. The database is a contract from
-1.0.0; the daily's orders, the grids and the problems are pinned for good at 1.90.0.
+**`VISION.md` and `PLANNING.md` are the source of truth**, kept as the family's: the vision says what
+the product is (Target and Riddle a day; then Slide, the Lattice, Rule and Line), the plan has the
+engines' rules (§4), the phases (§11), what is open and the log of decisions (§15). Never invent a
+game, a rule, a number's fact or an answer the owner has not given: a doubt is a question in
+PLANNING §15's Open, with a proposal. The log is written at its end, one `###` a decision; the
+archive is never edited, and is made again when the log passes ~80 KB or at a release (PLANNING, How
+it is made).
 
-**A phase is planned before it is built.** Each phase is built in its own sessions, and a session
-knows only what this repository says. A phase opens with a session that builds nothing and brings its
-part of PLANNING §4 to §7 to the detail Phase 1 has; the building sessions follow, one step each.
-Phase 1 is planned and built (five steps, PLANNING §11); Phase 2 is planned; Phases 3 to 9 are not planned yet. What a session needs and
-does not find here is asked, not guessed.
+**Everything in the vision is planned, in eight phases after the foundations, one game at a time,
+and each phase closes a version**: 1.0.0 the first, then 1.10.0, 1.20.0, to 1.70.0, the app whole
+(PLANNING §11; Open 35). The phase's last PR bumps `thatsthenumber.versionName` and writes the
+version's `CHANGELOG.md` section; a tag is pushed only when the owner asks, and `release.yml` stays
+as it is. The database is a contract from 1.0.0; the generators, their seeds and Target's base pool,
+the grids and the problems are pinned for good at 1.70.0.
 
-Nothing of Phase 1 or Phase 2 waits for an answer (Open 23, Factors' advanced grid on a short page, closed by the owner: §7.3's rule kept, the page scrolls; PLANNING §15, 19 Dec 2026). Still open (PLANNING §15), each for the phase that needs it: the notes, Slide's
-problems, the Lattice's second sign, a daily reminder. The launcher mark
-and the app's colour were chosen by the owner on a board (PLANNING §7.10, 19 Dec 2026): the product,
-2 and 3 with the 6 they make, on the viola; they are not yet seen on a phone. The name and the
-marks were looked at by the owner on the stores and the registers, and the name stays (PLANNING §15,
-Open 4, 19 Dec 2026). What was decided before the plan is in `docs/adr/`.
+**A phase is planned before it is built, and a game is played on a prototype before it is planned**
+(PLANNING §15, Open 32). Each phase is built in its own sessions, and a session knows only what this
+repository says. A phase opens with a session that builds nothing and brings its part of PLANNING §4
+to §7 to the detail Phase 1 has; the building sessions follow, one step each. Phase 1 is planned;
+Phases 2 to 8 are not planned yet. What a session needs and does not find here is asked, not
+guessed. Still open (PLANNING §15), each for the phase that needs it: the notes, Slide's problems,
+the Lattice's second sign, a daily reminder. The launcher mark and the app's colour were chosen by
+the owner on a board (PLANNING §7.10, 19 Dec 2026): the product, 2 and 3 with the 6 they make, on
+the viola, now Target's gesture; not yet seen on a phone. The name stays (Open 4, in the archive).
+What was decided before the plan is in `docs/adr/`.
 
 The names of other people's games (VISION §13) appear only in that section: never in a string, in
 the code, in the README or in a release note. A figure quoted in the plan comes from a script in
-`tools/measure/`, and `tools/reference/daily.py` prints the values the daily's tests pin, `tools/reference/free.py`
-free play's (Python, run by hand; not part of the build).
+`tools/measure/` (the new daily's: `daily_games.py`), and `tools/reference/games.py` prints the
+values the new daily's tests pin (Python, run by hand; not part of the build). `daily.py`, `free.py`
+and their measures are the three scripts', and leave with Phase 1's step 1.
 
 ## Build and commands
 
