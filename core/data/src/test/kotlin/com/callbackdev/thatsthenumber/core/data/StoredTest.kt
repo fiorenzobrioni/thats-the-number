@@ -27,7 +27,11 @@ class StoredTest {
             Script.NUMERALS,
             "numerals",
         )
-        assertThat(GameMode.entries.associateWith { Stored.of(it) }).containsExactly(GameMode.DAILY, "daily")
+        assertThat(
+            GameMode.entries.associateWith {
+                Stored.of(it)
+            },
+        ).containsExactly(GameMode.DAILY, "daily", GameMode.FREE, "free")
         assertThat(GameStatus.entries.associateWith { Stored.of(it) }).containsExactly(
             GameStatus.PLAYING,
             "playing",

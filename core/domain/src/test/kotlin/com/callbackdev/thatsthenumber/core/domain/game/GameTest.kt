@@ -6,6 +6,7 @@ import com.callbackdev.thatsthenumber.core.domain.numeral
 import com.callbackdev.thatsthenumber.core.domain.script.NumberScript
 import com.callbackdev.thatsthenumber.core.domain.setup
 import com.callbackdev.thatsthenumber.core.model.Family
+import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
@@ -267,5 +268,61 @@ class GameTest {
         val script = NumberScript.of(setup)
         val from = pool.indexOf(setup.hidden)
         return (1 until pool.size).map { pool[(from + it) % pool.size] }.first { script.spell(it).size == setup.tiles }
+    }
+
+    /** A free number of Factors: 1386 again, played for pleasure. */
+    private val free = factors.copy(mode = GameMode.FREE, date = null, dailyNumber = null)
+
+    @Test
+    fun `a free number left is lost with attempts left, and its rows stay`() {
+        val miss = listOf(2, 2, 3, 5, 7)
+        val under = Game.start(free).play(miss, miss)
+        val left = Game.leave(under)
+        assertThat(left.status).isEqualTo(GameStatus.LOST)
+        assertThat(left.rows).isEqualTo(under.rows)
+        assertThat(left.attemptsLeft).isEqualTo(4)
+        assertThat(left.left).isTrue()
+        assertThat(left.refusal(listOf(2, 3, 3, 7, 11))).isEqualTo(Refusal.Finished)
+    }
+
+    @Test
+    fun `a daily is never left`() {
+        val under = Game.start(factors).play(listOf(2, 2, 3, 5, 7))
+        assertThrows(IllegalArgumentException::class.java) { Game.leave(under) }
+    }
+
+    @Test
+    fun `a game with no row gives way, and is not left`() {
+        assertThrows(IllegalArgumentException::class.java) { Game.leave(Game.start(free)) }
+    }
+
+    @Test
+    fun `a game over is not left`() {
+        val won = Game.start(free).play(listOf(2, 3, 3, 7, 11))
+        assertThrows(IllegalArgumentException::class.java) { Game.leave(won) }
+        val miss = listOf(2, 2, 3, 5, 7)
+        val lost = Game.start(free).play(miss, miss, miss, miss, miss, miss)
+        assertThat(lost.left).isFalse()
+        assertThrows(IllegalArgumentException::class.java) { Game.leave(lost) }
+    }
+
+    @Test
+    fun `a game left is taken up as left`() {
+        val rows = listOf(listOf(2, 2, 3, 5, 7), listOf(2, 3, 5, 7, 11))
+        val left = Game.resume(free, rows, left = true)
+        assertThat(left).isEqualTo(Game.leave(Game.start(free).play(*rows.toTypedArray())))
+        assertThat(left.left).isTrue()
+        assertThat(Game.resume(free, rows).status).isEqualTo(GameStatus.PLAYING)
+    }
+
+    @Test
+    fun `a game said to be left that could not have been is no game`() {
+        val miss = listOf(2, 2, 3, 5, 7)
+        assertThrows(IllegalArgumentException::class.java) { Game.resume(factors, listOf(miss), left = true) }
+        assertThrows(IllegalArgumentException::class.java) { Game.resume(free, emptyList(), left = true) }
+        assertThrows(IllegalArgumentException::class.java) { Game.resume(free, List(6) { miss }, left = true) }
+        assertThrows(IllegalArgumentException::class.java) {
+            Game.resume(free, listOf(listOf(2, 3, 3, 7, 11)), left = true)
+        }
     }
 }

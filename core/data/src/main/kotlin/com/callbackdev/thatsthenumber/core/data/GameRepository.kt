@@ -122,6 +122,10 @@ class GameRepository @Inject constructor(
         val mode = Stored.mode(game.mode)
         val date = when (mode) {
             GameMode.DAILY -> LocalDate.ofEpochDay(checkNotNull(game.dailyDate) { "a daily without its date" })
+
+            // Nothing writes a free game before its level is kept (PLANNING.md §11, Phase 2, step 2):
+            // one read now would be a game made up.
+            GameMode.FREE -> error("a free game is not kept yet")
         }
         return GameSetup(
             script = Stored.script(game.script),

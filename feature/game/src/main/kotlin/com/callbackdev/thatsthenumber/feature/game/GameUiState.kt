@@ -81,6 +81,10 @@ sealed interface RefusalUi {
             Refusal.OutOfRange -> OutOfRange(Roman.text(Roman.write(Roman.MAX)), Roman.MAX)
 
             Refusal.Incomplete, Refusal.LeadingZero, Refusal.Finished -> null
+
+            // Nothing begins a game in Hard until the page says its refusals (PLANNING.md §7.14, §11,
+            // Phase 2, step 4).
+            is Refusal.MustBeAt, is Refusal.MustHold -> null
         }
     }
 }

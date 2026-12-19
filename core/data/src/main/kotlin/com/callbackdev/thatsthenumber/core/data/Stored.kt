@@ -26,6 +26,7 @@ internal object Stored {
 
     fun of(mode: GameMode): String = when (mode) {
         GameMode.DAILY -> "daily"
+        GameMode.FREE -> "free"
     }
 
     fun of(status: GameStatus): String = when (status) {

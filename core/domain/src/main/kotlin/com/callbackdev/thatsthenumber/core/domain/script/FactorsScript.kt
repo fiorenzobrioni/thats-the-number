@@ -14,11 +14,15 @@ import com.callbackdev.thatsthenumber.core.model.Script
  * greater than 7).
  *
  * @property keys the primes of the level, ascending.
+ * @property rowsBelow the number every row stays below, or null when a row may be any choice of
+ *   primes (PLANNING.md §4.13, Open 19: the advanced level's rows stay below 100 000, so their value
+ *   is never longer than five digits).
  */
-class FactorsScript(override val keys: List<Int>) : NumberScript {
+class FactorsScript(override val keys: List<Int>, val rowsBelow: Long? = null) : NumberScript {
     init {
         require(keys.isNotEmpty() && keys.all(::isPrime)) { "the keys of Factors are primes" }
         require(keys.zipWithNext().all { (a, b) -> a < b }) { "the keys are ascending, each once" }
+        require(rowsBelow == null || rowsBelow > 1) { "a bound leaves a row to play" }
     }
 
     override val script: Script get() = Script.FACTORS
@@ -59,6 +63,27 @@ class FactorsScript(override val keys: List<Int>) : NumberScript {
 
     /** A key enters at its place among the tiles already there: 7, 2, 3 reads 2 · 3 · 7. */
     override fun arrange(typed: List<Int>): List<Int> = typed.sorted()
+
+    /**
+     * With a bound, a row can still be finished below it: its product, times the smallest key for
+     * each place left, is less than the bound. So a full row is below it, and a row being typed
+     * never reaches a place where no key would do.
+     */
+    override fun allows(row: List<Int>, setup: GameSetup): Boolean {
+        val bound = rowsBelow ?: return true
+        var least = value(row)
+        repeat(setup.tiles - row.size) { least = Math.multiplyExact(least, keys.first().toLong()) }
+        return least < bound
+    }
+
+    /**
+     * A key that would leave the row no way to stay below the bound is quiet, as a full row's keys
+     * are: the row can only become a number the game can hide.
+     */
+    override fun type(typed: List<Int>, key: Int, setup: GameSetup): List<Int> {
+        val next = super.type(typed, key, setup)
+        return if (next.size > typed.size && !allows(next, setup)) typed else next
+    }
 
     companion object {
         /** The daily's keys (PLANNING.md §4.1): the nine primes from 2 to 23. */

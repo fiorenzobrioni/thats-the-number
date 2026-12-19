@@ -32,7 +32,8 @@ class GameTest {
             "MULTIPLES_OF_13",
             "PRIMES",
         ).inOrder()
-        assertThat(GameMode.entries.map { it.name }).containsExactly("DAILY")
+        assertThat(GameMode.entries.map { it.name }).containsExactly("DAILY", "FREE").inOrder()
+        assertThat(Level.entries.map { it.name }).containsExactly("BASE", "INTERMEDIATE", "ADVANCED").inOrder()
         assertThat(GameStatus.entries.map { it.name }).containsExactly("PLAYING", "WON", "LOST").inOrder()
     }
 
@@ -68,6 +69,19 @@ class GameTest {
     }
 
     @Test
+    fun `a daily is the intermediate level, and a free number belongs to no day`() {
+        assertThat(factors.level).isEqualTo(Level.INTERMEDIATE)
+        assertThat(factors.hard).isFalse()
+        assertThrows(IllegalArgumentException::class.java) { factors.copy(level = Level.BASE) }
+        assertThrows(IllegalArgumentException::class.java) { factors.copy(level = Level.ADVANCED) }
+        assertThat(factors.copy(hard = true).hard).isTrue()
+
+        val free = factors.copy(mode = GameMode.FREE, date = null, dailyNumber = null, level = Level.ADVANCED)
+        assertThat(free.level).isEqualTo(Level.ADVANCED)
+        assertThrows(IllegalArgumentException::class.java) { free.copy(date = date, dailyNumber = 1) }
+    }
+
+    @Test
     fun `a game has a positive number, a tile and an attempt`() {
         assertThrows(IllegalArgumentException::class.java) { factors.copy(hidden = 0) }
         assertThrows(IllegalArgumentException::class.java) { factors.copy(hidden = -20_230) }
@@ -91,6 +105,15 @@ class GameTest {
         assertThrows(IllegalArgumentException::class.java) { GameState(factors, rows = listOf(row + 11)) }
         assertThrows(IllegalArgumentException::class.java) { GameState(factors, rows = List(7) { row }) }
         assertThat(GameState(factors, rows = List(6) { row }, status = GameStatus.LOST).attemptsLeft).isEqualTo(0)
+    }
+
+    @Test
+    fun `a game is left when it is lost with attempts still to play`() {
+        val row = listOf(2, 2, 3, 5, 7)
+        assertThat(GameState(factors, rows = listOf(row), status = GameStatus.LOST).left).isTrue()
+        assertThat(GameState(factors, rows = List(6) { row }, status = GameStatus.LOST).left).isFalse()
+        assertThat(GameState(factors, rows = listOf(row)).left).isFalse()
+        assertThat(GameState(factors, rows = listOf(row), status = GameStatus.WON).left).isFalse()
     }
 
     @Test
