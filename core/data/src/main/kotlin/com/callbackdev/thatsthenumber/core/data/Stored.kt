@@ -5,6 +5,7 @@ import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.Family
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Script
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 
@@ -26,7 +27,28 @@ internal object Stored {
 
     fun of(mode: GameMode): String = when (mode) {
         GameMode.DAILY -> "daily"
+        GameMode.FREE -> "free"
     }
+
+    /**
+     * A game's level, as the database keeps it (PLANNING.md §5): a number written out, never the
+     * enum's place. A daily keeps none, and is read as the intermediate level.
+     */
+    fun of(level: Level): Int = when (level) {
+        Level.BASE -> 1
+        Level.INTERMEDIATE -> 2
+        Level.ADVANCED -> 3
+    }
+
+    /** A level as the settings file keeps it, one a script (PLANNING.md §5). */
+    fun setting(level: Level): String = when (level) {
+        Level.BASE -> "base"
+        Level.INTERMEDIATE -> "intermediate"
+        Level.ADVANCED -> "advanced"
+    }
+
+    /** The settings file's key for [script]'s level in free play. */
+    fun levelKey(script: Script): String = "level_${of(script)}"
 
     fun of(status: GameStatus): String = when (status) {
         GameStatus.PLAYING -> "playing"
@@ -67,6 +89,8 @@ internal object Stored {
 
     fun status(name: String): GameStatus = GameStatus.entries.firstOrNull { of(it) == name } ?: unknown("status", name)
 
+    fun level(number: Int): Level = Level.entries.firstOrNull { of(it) == number } ?: unknown("level", "$number")
+
     fun family(name: String): Family = Family.entries.firstOrNull { of(it) == name } ?: unknown("family", name)
 
     /** A setting read back: null when the file holds a name this version does not know. */
@@ -75,6 +99,8 @@ internal object Stored {
     fun palette(name: String): AppPalette? = AppPalette.entries.firstOrNull { of(it) == name }
 
     fun font(name: String): AppFont? = AppFont.entries.firstOrNull { of(it) == name }
+
+    fun levelSetting(name: String): Level? = Level.entries.firstOrNull { setting(it) == name }
 
     /** A row as it is kept: its tiles as numbers, a space between. */
     fun tiles(row: List<Int>): String = row.joinToString(" ")

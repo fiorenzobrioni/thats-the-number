@@ -2,11 +2,14 @@ package com.callbackdev.thatsthenumber.core.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
+import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Script
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.callbackdev.thatsthenumber.core.model.UserSettings
 import com.google.common.truth.Truth.assertThat
@@ -112,5 +115,59 @@ class SettingsRepositoryTest {
             settings.setThemeMode(ThemeMode.DARK)
         }
         opened { settings, _ -> assertThat(settings.current().themeMode).isEqualTo(ThemeMode.DARK) }
+    }
+
+    @Test
+    fun `free play is at the intermediate level in every script, and Hard is off, until chosen`() = runTest {
+        opened { settings, _ ->
+            val current = settings.current()
+            for (script in Script.entries) assertThat(current.level(script)).isEqualTo(Level.INTERMEDIATE)
+            assertThat(current.hard).isFalse()
+        }
+    }
+
+    @Test
+    fun `a script's level and Hard are kept, each under its own key`() = runTest {
+        opened { settings, store ->
+            settings.setLevel(Script.FACTORS, Level.ADVANCED)
+            settings.setLevel(Script.NUMERALS, Level.BASE)
+            settings.setHard(true)
+            assertThat(store.data.first().asMap().mapKeys { it.key.name }).containsExactly(
+                "level_factors",
+                "advanced",
+                "level_numerals",
+                "base",
+                "hard",
+                true,
+            )
+        }
+        opened { settings, _ ->
+            val current = settings.current()
+            assertThat(current.level(Script.FACTORS)).isEqualTo(Level.ADVANCED)
+            assertThat(current.level(Script.DIGITS)).isEqualTo(Level.INTERMEDIATE)
+            assertThat(current.level(Script.NUMERALS)).isEqualTo(Level.BASE)
+            assertThat(current.hard).isTrue()
+            settings.setHard(false)
+            settings.setLevel(Script.FACTORS, Level.INTERMEDIATE)
+            assertThat(settings.current().hard).isFalse()
+            assertThat(settings.current().level(Script.FACTORS)).isEqualTo(Level.INTERMEDIATE)
+        }
+    }
+
+    @Test
+    fun `a level this version does not know, or a value of another kind, is nothing chosen`() = runTest {
+        opened { settings, store ->
+            store.edit {
+                it[stringPreferencesKey("level_digits")] = "expert"
+                it[stringPreferencesKey("level_numerals")] = "advanced"
+                it[stringPreferencesKey("hard")] = "yes"
+                it[booleanPreferencesKey("theme")] = true
+            }
+            val current = settings.current()
+            assertThat(current.level(Script.DIGITS)).isEqualTo(Level.INTERMEDIATE)
+            assertThat(current.level(Script.NUMERALS)).isEqualTo(Level.ADVANCED)
+            assertThat(current.hard).isFalse()
+            assertThat(current.themeMode).isEqualTo(ThemeMode.SYSTEM)
+        }
     }
 }

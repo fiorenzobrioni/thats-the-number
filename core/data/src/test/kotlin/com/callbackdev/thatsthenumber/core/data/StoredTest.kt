@@ -5,6 +5,7 @@ import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.Family
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Script
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.google.common.truth.Truth.assertThat
@@ -27,7 +28,11 @@ class StoredTest {
             Script.NUMERALS,
             "numerals",
         )
-        assertThat(GameMode.entries.associateWith { Stored.of(it) }).containsExactly(GameMode.DAILY, "daily")
+        assertThat(
+            GameMode.entries.associateWith {
+                Stored.of(it)
+            },
+        ).containsExactly(GameMode.DAILY, "daily", GameMode.FREE, "free")
         assertThat(GameStatus.entries.associateWith { Stored.of(it) }).containsExactly(
             GameStatus.PLAYING,
             "playing",
@@ -72,6 +77,30 @@ class StoredTest {
             AppFont.SYSTEM,
             "system",
         )
+    }
+
+    @Test
+    fun `a level is 1, 2 or 3 in the database, and its name in the settings, under a key a script`() {
+        assertThat(Level.entries.associateWith { Stored.of(it) })
+            .containsExactly(Level.BASE, 1, Level.INTERMEDIATE, 2, Level.ADVANCED, 3)
+        assertThat(Level.entries.associateWith { Stored.setting(it) })
+            .containsExactly(Level.BASE, "base", Level.INTERMEDIATE, "intermediate", Level.ADVANCED, "advanced")
+        assertThat(Script.entries.associateWith { Stored.levelKey(it) }).containsExactly(
+            Script.FACTORS,
+            "level_factors",
+            Script.DIGITS,
+            "level_digits",
+            Script.NUMERALS,
+            "level_numerals",
+        )
+        for (level in Level.entries) {
+            assertThat(Stored.level(Stored.of(level))).isEqualTo(level)
+            assertThat(Stored.levelSetting(Stored.setting(level))).isEqualTo(level)
+        }
+        assertThrows(IllegalStateException::class.java) { Stored.level(0) }
+        assertThrows(IllegalStateException::class.java) { Stored.level(4) }
+        assertThat(Stored.levelSetting("BASE")).isNull()
+        assertThat(Stored.levelSetting("expert")).isNull()
     }
 
     @Test

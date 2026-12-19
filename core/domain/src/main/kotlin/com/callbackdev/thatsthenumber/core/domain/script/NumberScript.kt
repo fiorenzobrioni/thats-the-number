@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.core.domain.script
 
+import com.callbackdev.thatsthenumber.core.domain.level.Levels
 import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.Refusal
 import com.callbackdev.thatsthenumber.core.model.Script
@@ -50,18 +51,18 @@ interface NumberScript {
         return if (typed.size < setup.tiles) typed + key else typed
     }
 
-    companion object {
-        /** The script the game of [setup] is written in. */
-        fun of(setup: GameSetup): NumberScript = daily(setup.script)
+    /**
+     * Whether a [row], full or being typed, could have been typed at all in the game of [setup]:
+     * always, but where a level bounds its rows (Factors' advanced level, PLANNING.md §4.13). A
+     * row that could not is no refusal: the keyboard never lets it be played.
+     */
+    fun allows(row: List<Int>, setup: GameSetup): Boolean = true
 
-        /**
-         * A script as the daily plays it (PLANNING.md §4.1): the level every game has, until free
-         * play brings its own.
-         */
-        fun daily(script: Script): NumberScript = when (script) {
-            Script.FACTORS -> FactorsScript.DAILY
-            Script.DIGITS -> DigitsScript
-            Script.NUMERALS -> NumeralsScript
-        }
+    companion object {
+        /** The script the game of [setup] is written in, at its level (PLANNING.md §4.13). */
+        fun of(setup: GameSetup): NumberScript = Levels.of(setup.script, setup.level).numberScript
+
+        /** A script as the daily plays it (PLANNING.md §4.1): its intermediate level. */
+        fun daily(script: Script): NumberScript = Levels.daily(script).numberScript
     }
 }

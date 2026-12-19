@@ -66,7 +66,7 @@ object Pools {
 
     /** The numbers from 1 to 3999 whose numeral has five, six or seven letters. */
     val numerals: Pool by lazy {
-        Pool(NUMERALS_SEED, (Roman.MIN..Roman.MAX).filter { Roman.write(it).size in NUMERALS_TILES })
+        Pool(NUMERALS_SEED, numerals(NUMERALS_TILES))
     }
 
     private val digits: Map<Family, Lazy<Pool>> =
@@ -87,10 +87,11 @@ object Pools {
     }
 
     /**
-     * Every product of [count] of the [primes], repeats allowed, that is below [below]. Each is
-     * made once: the primes are taken in ascending order, and a number has one factorisation.
+     * Every product of [count] of the [primes], repeats allowed, that is below [below] (all of them,
+     * when there is no bound). Each is made once: the primes are taken in ascending order, and a
+     * number has one factorisation.
      */
-    private fun products(primes: List<Int>, count: Int, below: Long): List<Long> {
+    internal fun products(primes: List<Int>, count: Int, below: Long? = null): List<Long> {
         val found = ArrayList<Long>()
 
         fun extend(product: Long, from: Int, left: Int) {
@@ -99,14 +100,20 @@ object Pools {
                 return
             }
             for (i in from until primes.size) {
-                val next = product * primes[i]
+                val next = Math.multiplyExact(product, primes[i].toLong())
                 // A product only grows, and the primes ascend: once this one is too much, so is
                 // every later one.
-                if (next >= below) break
+                if (below != null && next >= below) break
                 extend(next, i, left - 1)
             }
         }
         extend(1, 0, count)
         return found
+    }
+
+    /** The numbers from 1 to 3999 whose standard numeral has one of these lengths. */
+    internal fun numerals(letters: IntRange): List<Long> = (Roman.MIN..Roman.MAX).filter {
+        Roman.write(it).size in
+            letters
     }
 }

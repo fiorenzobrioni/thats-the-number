@@ -24,7 +24,10 @@ happen (PLANNING §7.5 to §7.7). Its five steps are ticked and nothing of it is
 remains is the owner's trial on a phone (PLANNING §11). **Phase 2 is planned** (19 Dec 2026: the
 levels, free play, the archive and its calendar, Hard, the streak, the start page; five steps, PLANNING
 §11), and its questions are answered: the owner took every proposal of Open 11 and 16 to 21 (PLANNING
-§15, 19 Dec 2026). Its step 1, the domain, is next; the calendar is chosen on step 3's board.
+§15, 19 Dec 2026). Its step 1, the domain, is built (the levels, free play, Hard, a free number
+left, the streak, the archive's month), and its step 2, the data (free games, practice replays, a
+month's results, Hard taken up, the settings' levels and Hard, on the same schema); PLANNING §15,
+19 Dec 2026. Step 3, the board, is next: the owner chooses the calendar there.
 **`VISION.md` and `PLANNING.md` are the
 source of truth**, kept as the family's: the vision says what the product is (a hidden number a day
 in three scripts, Factors, Digits and Numerals; then Slide, the Lattice and the smaller games), the
@@ -97,9 +100,9 @@ not match it.
 
 | Module | Kind | Holds |
 |---|---|---|
-| `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums and `UserSettings`; `Script`, `Family`, `Mark`, `GameSetup`, `GameState`, `Refusal` |
-| `:core:domain` | pure Kotlin/JVM | the engine (PLANNING §4): `script/` (`NumberScript` and its three, `Roman`, the families' arithmetic), `game/` (`Feedback`, `Game`), `daily/` (`SeededRandom`, `Pools`, `Dailies`, `DailyCalendar`, the one class that reads the clock) |
-| `:core:data` | Android library | what is kept (PLANNING §5): Room in `db/` (`ThatsTheNumberDatabase`, the entities, `GameDao`), `GameRepository`, `SettingsRepository` on DataStore, `DayTicker`, `Stored` (the names things have on disk), the Hilt module with the phone's clock (`di/`) |
+| `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums and `UserSettings` (with the levels and Hard); `Script`, `Family`, `Mark`, `Level`, `GameMode`, `GameSetup` (with its level and Hard), `GameState`, `Refusal` (Hard's `MustBeAt`, `MustHold` too) |
+| `:core:domain` | pure Kotlin/JVM | the engine (PLANNING §4): `script/` (`NumberScript` and its three, `Roman`, the families' arithmetic), `game/` (`Feedback`, `Game` with `leave`, `Hard`), `daily/` (`SeededRandom`, `Pools`, `Dailies`, `DailyCalendar`, the one class that reads the clock; `CountedGame`, `Streaks`, `ArchiveMonth`), `level/` (`Levels`, a script at a level, its keys, pools and attempts; `FreePlay`, the n-th free game) |
+| `:core:data` | Android library | what is kept (PLANNING §5): Room in `db/` (`ThatsTheNumberDatabase`, the entities, `GameDao`), `GameRepository` (dailies, free games, practice replays, a month's counted games, Hard taken up), `SettingsRepository` on DataStore (the look, free play's levels, Hard), `DayTicker`, `Stored` (the names things have on disk), the Hilt module with the phone's clock (`di/`) |
 | `:core:designsystem` | Android library | M3 theme (two generated dresses), typography with a game's roles (`wordmark`, `eyebrow`, `tileSymbol`, `heroNumber`), shapes, motion, page gutter (`PageWidth.kt`); the game's tile (`components/GameTile.kt`), its keys (`GameKey.kt`), a mark's sample, the marks' colours and shapes (`theme/Feedback.kt`), and the few icons the game draws (`icons/GameIcons.kt`) |
 | `:core:testing` | Android library, test-only | `assertAccessible()` (labels, 48dp touch targets, no text cut), `walkPage()` and `writeScreenshot()`, shared as `testImplementation` |
 | `:feature:game` | Android feature | the game page (PLANNING §7.3, §7.4): `GameUiState` (the whole page from one game), `GameViewModel`, `GameScreen` with the grid, `Keyboard`, `EndCard`, `Texts` (the sentences and the games' names) |
@@ -123,10 +126,11 @@ that stay. `GameHandTest` stops the clock and reads each moment off the drawing:
 stopped nothing tells the page that its state was written, so the test does (`give`), the frame
 after draws it, and a moment is counted from there. `GameViewModelTest` has the database answer on
 the thread that asks, so a state is read on the thread that made it. `MeasuresTest`
-(`:core:domain`) plays every number of every pool and pins PLANNING §4.9's table.
+(`:core:domain`) plays every number of every pool of every level, as it comes and in Hard, and pins
+PLANNING §4.9's tables.
 
 In the engine a tile is an `Int`, a row a `List<Int>`, a number a `Long`. A value its tests pin against
-`tools/reference/daily.py` is in `Reference.kt` (test sources): when the two disagree the plan is read
+`tools/reference/daily.py` or `free.py` is in `Reference.kt` (test sources): when the two disagree the plan is read
 again, and neither is corrected to agree with the other. A wrong fact about a number is the worst
 fault this app can have, so the engine's arithmetic is exact or throws, and its tests walk whole
 pools and whole ranges, not samples.

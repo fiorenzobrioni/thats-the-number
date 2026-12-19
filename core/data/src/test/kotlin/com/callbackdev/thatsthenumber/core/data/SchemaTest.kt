@@ -12,9 +12,15 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
+import com.callbackdev.thatsthenumber.core.domain.game.Game
+import com.callbackdev.thatsthenumber.core.domain.game.Play
+import com.callbackdev.thatsthenumber.core.domain.script.NumeralsScript
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.Level
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.After
@@ -22,6 +28,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Clock
+import java.time.YearMonth
 
 /**
  * The database is a contract (PLANNING.md §5): the schemas committed in `core/data/schemas/` are
@@ -92,7 +99,7 @@ class SchemaTest {
     }
 
     @Test
-    fun `today's code opens the first release's file, and takes up a game kept in it`() = runTest {
+    fun `today's code opens the first release's file, and takes up a game kept in it, and plays it on`() = runTest {
         helper.createDatabase(1).use { db ->
             // 18 December 2026 is epoch day 20805: Numerals' first daily, DCCXVII, with MMMDXIX played.
             db.execSQL(
@@ -109,6 +116,23 @@ class SchemaTest {
             assertThat(kept.state.setup.dailyNumber).isEqualTo(1)
             assertThat(kept.state.rows).containsExactly(listOf(6, 6, 6, 5, 2, 0, 2))
             assertThat(kept.state.status).isEqualTo(GameStatus.PLAYING)
+            // A daily of 1.0.0 keeps no level and no Hard: it is the intermediate level, without Hard.
+            assertThat(kept.state.setup.level).isEqualTo(Level.INTERMEDIATE)
+            assertThat(kept.state.setup.hard).isFalse()
+            assertThat(kept.practice).isEqualTo(0)
+
+            // Version 1.10.0 plays it on, on the same schema: DCCXVII found at the second attempt.
+            val repository = GameRepository(database) { DailyCalendar(Clock.systemUTC()) }
+            val won = Game.play(kept.state, NumeralsScript.spell(717)) as Play.Accepted
+            repository.save(1, won.state)
+            val ended = checkNotNull(repository.load(1))
+            assertThat(ended.state.status).isEqualTo(GameStatus.WON)
+            assertThat(ended.state.rows).hasSize(2)
+            // And it is the day's result in the calendar and the streak's first day.
+            val month = repository.month(YearMonth.of(2026, 12)).first().single()
+            assertThat(month.result).isEqualTo(DayResult.FOUND)
+            assertThat(month.counts).isTrue()
+            assertThat(database.openHelper.readableDatabase.version).isEqualTo(1)
         } finally {
             database.close()
         }
