@@ -12,7 +12,7 @@ import {readFileSync} from 'node:fs';
 const html = readFileSync(new URL('../prototype/index.html', import.meta.url), 'utf8');
 let src = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
 src = src.replace('window.claude?.hot?.snapshot?.(() => S);', 'globalThis.T = {genB, genC, catalog, BC, CC};')
-  .replace(/window\.claude\?\.hot\?\.ready \?.*\n/, '');
+  .replace(/window\.claude\?\.hot\?\.ready \?[^\n]*\n/, ''); // [^\n], not '.': a CRLF copy ends its line in \r
 globalThis.document = {getElementById: () => ({}), addEventListener: () => {}};
 (0, eval)(src);
 const {genB, genC, catalog, BC, CC} = globalThis.T;

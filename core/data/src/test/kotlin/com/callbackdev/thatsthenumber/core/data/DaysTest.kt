@@ -30,7 +30,7 @@ import java.time.YearMonth
 /**
  * The days kept (PLANNING.md §4.8, §4.13, §5): the archive's games caught up later, practice
  * replays, a month's counted games for the calendar and the streaks. The puzzles are the
- * reference's: the base riddle hides 33 on 18 December 2026, 51 on the 19th and 27 on the 20th.
+ * reference's: the base riddle hides 50 on 18 December 2026, 51 on the 19th and 74 on the 20th.
  */
 @RunWith(AndroidJUnit4::class)
 class DaysTest {
@@ -91,7 +91,7 @@ class DaysTest {
             // The 20th: base lost, advanced won.
             val lost = repository().dailyGame(GameKind.RIDDLE, Level.BASE, first.plusDays(2))
             var state = riddle(lost)
-            for (x in listOf(1, 2, 3, 4, 5, 6)) state = state.attempt(x)
+            for (x in listOf(1, 2, 3, 4, 5)) state = state.attempt(x)
             repository().save(lost, state)
             win(first.plusDays(2), Level.ADVANCED)
 
@@ -118,9 +118,9 @@ class DaysTest {
             assertThat(kept.startedOn).isEqualTo(first.plusDays(2))
 
             // Asked again while under way: taken up, the same.
-            repository().save(replay, riddle(replay).attempt(50))
+            repository().save(replay, riddle(replay).attempt(20))
             assertThat(repository().practiceGame(GameKind.RIDDLE, Level.BASE, first)).isEqualTo(replay)
-            repository().save(replay, riddle(replay).attempt(33))
+            repository().save(replay, riddle(replay).attempt(50))
             val second = repository().practiceGame(GameKind.RIDDLE, Level.BASE, first)
             assertThat(load(second).practice).isEqualTo(2)
 
@@ -145,7 +145,7 @@ class DaysTest {
         assertThat(refusal { repository().practiceGame(GameKind.RIDDLE, Level.BASE, first) })
             .hasMessageThat().contains("no result")
         val id = repository().dailyGame(GameKind.RIDDLE, Level.BASE, first)
-        repository().save(id, riddle(id).attempt(50))
+        repository().save(id, riddle(id).attempt(20))
         assertThat(refusal { repository().practiceGame(GameKind.RIDDLE, Level.BASE, first) })
             .hasMessageThat().contains("no result")
         // Another level's result is not this level's.

@@ -90,15 +90,15 @@ Common to the two games:
 | **Notebook** | The numbers met, each with its card, with search. |
 | **Progress** | Statistics, streaks and milestones. |
 | **Settings** | The level of each game, sounds, vibration, animations, backup, licences. |
-| **Home screen** | One card, «Today's numbers», the twin's made for the two games: which of today's games are done and which are still to play, and the streaks (from 1.20). |
+| **Home screen** | One card, «Today's numbers», the twin's made for the two games: which of today's games are done and which are still to play, and the streaks (from 0.30). |
 
 The other games arrive with their phases and are reached from the start page, below the daily: the daily stays the first thing seen. No game is drawn on the start page before it can be played.
 
 ## 8. The games
 
-**Everything in this section is planned** (the owner, 18 Dec 2026; the road redrawn on 19 Dec 2026), one game at a time, in the order below. Each step closes a version: the first is 1.0, then 1.10, 1.20 and so on to 1.70, the app whole (PLANNING.md §11). Every game is played by the owner on a prototype before its phase is planned (the owner, 19 Dec 2026).
+**Everything in this section is planned** (the owner, 18 Dec 2026; the road redrawn on 19 Dec 2026), one game at a time, in the order below. Each step closes a version: the first is 0.10, then 0.20, 0.30 and so on to 0.80, the app whole; 1.0 is the first release published, after whichever phase the owner chooses (PLANNING.md §11; the owner's answers, 13). Every game is played by the owner on a prototype before its phase is planned (the owner, 19 Dec 2026).
 
-### The daily (1.0 to 1.20)
+### The daily (0.10 to 0.30)
 
 | Mode | Description |
 |---|---|
@@ -108,7 +108,7 @@ The other games arrive with their phases and are reached from the start page, be
 
 Included from the start: the levels, Target's help, the number's card, the Notebook, statistics, streaks, milestones, backup.
 
-### Slide (1.30)
+### Slide (0.40)
 
 The sliding game of merging tiles, with its own name and its own look (§13).
 
@@ -122,7 +122,7 @@ The sliding game of merging tiles, with its own name and its own look (§13).
 
 The Lenses, the same game written in another script, left with the three scripts (the owner, 19 Dec 2026). Two variants wait in the laboratory until a prototype has been played: **Signs** (positive and negative tiles: equal ones double, opposite ones cancel) and **Quotients** (the game backwards: a tile merges with one it divides and the quotient stays, equal tiles vanish, the goal is an empty board).
 
-### The Lattice (1.40; the owner, 18 Dec 2026)
+### The Lattice (0.50; the owner, 18 Dec 2026)
 
 The owner asked for a game of the family of the nine-by-nine number grid, with levels. A plain one would break principle 3 (it plays the same with letters) and would be worse than the apps that do nothing else. The Lattice is that pleasure, slow and certain, made of numbers:
 
@@ -134,7 +134,7 @@ The owner asked for a game of the family of the nine-by-nine number grid, with l
 
 What it teaches: the divisors of a number, and how they stand to one another.
 
-### The smaller games (1.50 and 1.60)
+### The smaller games (0.60 and 0.70)
 
 | Game | Description |
 |---|---|
@@ -150,7 +150,7 @@ Bridge, the same number in the three scripts, left with them; Count is Target, m
 | Game | Base | Intermediate | Advanced |
 |---|---|---|---|
 | Target | Four numbers from 1 to 9, + − ×, a target from 11 to 60 in two steps | Five numbers, one of them 10, 15, 20 or 25, the four operations, a target from 40 to 200 in three steps | Six numbers, two of them 25, 50, 75 or 100, a target from 101 to 999 in three or four steps |
-| Riddle | A number from 1 to 100, six attempts, two clues to begin, the simplest clues | From 1 to 200, five attempts, one clue to begin, primes, squares and more multiples among the clues | From 100 to 999, five attempts, typed, divisors, cubes and triangular numbers among the clues |
+| Riddle | A number from 1 to 100, five attempts, two clues to begin, the simplest clues, and what it is not a multiple of and whether it is a prime | From 1 to 200, five attempts, one clue to begin, primes, squares and more multiples among the clues | From 100 to 999, five attempts, typed, divisors, cubes and triangular numbers among the clues |
 
 The level is the player's, one for each game, the intermediate until changed; the daily has a puzzle at every level, so the player who changes level still plays the day's.
 
@@ -179,7 +179,7 @@ Every game ends on a number, and every number has a card: its factors, its divis
 
 - **Statistics** per game and level: games, the share won, the distribution of attempts and steps, the use of help.
 - **Daily streak**, per game: a day counts when its daily was won at any level. Only the numbers found on their own day count: the dailies caught up from the Archive enter the statistics and the calendar but do not mend a broken streak.
-- **Milestones**: "7 dailies in a row", "both games won on the same day", "100 numbers in the Notebook", "the first 512 tile".
+- **Milestones**: "7 dailies in a row", "both games won on the same day", "90 numbers in the Notebook" (100 would leave the base level out, PLANNING.md Open 55), "the first 512 tile".
 - **Nothing to unlock**: milestones are a recognition, not a key.
 - **Backup**: export and import of statistics, milestones and the Notebook to a file, since there are no accounts.
 - **Sharing** a result without revealing the number, in a graphic format of the app's own.
@@ -223,7 +223,7 @@ Note: these are informed assessments, not legal advice.
 - Timed arithmetic drills, school exercises, marks.
 - Puzzles in which the numbers are only symbols (principle 3).
 - More games than §8 lists: a new one takes the place of one that is there.
-- Anything beyond the road: what §8 lists is planned, to 1.70, and what is not listed is not.
+- Anything beyond the road: what §8 lists is planned, to 0.80, and what is not listed is not.
 
 ## 16. Open questions
 
@@ -246,6 +246,7 @@ Note: these are informed assessments, not legal advice.
 10. **The later games kept, 19 Dec 2026** ("li vorrei tenere"): Slide, the Lattice, Rule and Line; each played on a prototype before its phase is planned, Slide without its Lenses, Rule kept only if its prototype plays as a game of its own ("Ok alle tre proposte"; PLANNING.md §15, Open 32 to 34).
 11. **The app's colour, 20 Dec 2026**: the viola, seen on the phone beside the twin's berry, too near ("è troppo simile a That's the word e vicino non stanno bene"); chosen on a board in its place, on the icon and inside the app, a peacock blue, the pavone ("facciamo petrolio ovunque, icona e in app"; PLANNING.md §7.10, §7.13 and §15). The launcher's label stays the whole name.
 12. **The home-screen card, 20 Dec 2026**: one card in Phase 3, as the twin's, which on the home screen are "omogenei e coerenti tra loro" and say which of today's games are done and which are still to play ("Magari basta un solo widget per questa app"; PLANNING.md §8 and §15).
+13. **The versions, 20 Dec 2026**: nothing is published until the owner decides to ("La release 1.0 non la pubblico. Vorrei fare prima le altre fasi"), so every phase is a 0.x version, 0.10 to 0.80, and 1.0 is the first release published on GitHub, after whichever phase it comes ("preferisco fare versioni 0.x per ogni fase e lasciare la 1.0 solo nel momento che decido di pubblicare una release"). This changes answers 3 and 4's numbers, not their rhythm (PLANNING.md §11 and §15).
 
 ## References
 

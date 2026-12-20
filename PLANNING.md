@@ -21,14 +21,18 @@
 - **Done**: Phase 0, the foundations (17 Dec 2026, ADR 0001 and 0002): the build, the design system, CI, the debug key and the release key (pinned).
 - **Left**: the first daily, the three scripts (Factors, Digits, Numerals), planned on 18 Dec 2026 and built as 1.0.0 and 1.10.0 on 18 and 19 Dec 2026, never released. Trying them, the owner found them too hard and not engaging, and chose on a prototype two games in their place (§15, 19 Dec 2026, «The daily changes», in the archive). Their plan and log are archived (`docs/planning/01-2026-12-18-to-19.md`); their code was taken away by Phase 1's steps (§11), the last of it, the start page, by step 6, which set the version to 1.0.0.
 - **Chosen and drawn, ahead of its phase**: the launcher mark (19 Dec 2026, §7.10): the product, 2 and 3 with the 6 they make, now Target's gesture; and the app's colour, the pavone, a peacock blue, on the icon and inside the app (20 Dec 2026, §7.10, §7.13): the viola first chosen, seen on the owner's phone beside the twin's berry, stood too near it (§15, 20 Dec 2026, «The app's colour: the pavone»).
-- **Planned**: the new daily, **Target** and **Riddle**, each at three levels, six puzzles a day, as Phase 1, version 1.0.0 (§15, 19 Dec 2026, «The new daily planned»): the engines (§4.1 to §4.6), the streak and a day's result (§4.8, §4.13), the measures (§4.9), the data (§5), the seeds and the pool (§6), the pages (§7), six steps (§11). The vision is rewritten for it and approved by the owner. The later games are on the road to 1.70.0, each played on a prototype before it is planned (Open 32).
+- **Planned**: the new daily, **Target** and **Riddle**, each at three levels, six puzzles a day, as Phase 1, version 1.0.0, now 0.10.0 (§15, 19 Dec 2026, «The new daily planned»): the engines (§4.1 to §4.6), the streak and a day's result (§4.8, §4.13), the measures (§4.9), the data (§5), the seeds and the pool (§6), the pages (§7), six steps (§11). The vision is rewritten for it and approved by the owner. The later games are on the road to 1.70.0, each played on a prototype before it is planned (Open 32).
 - **Approved**: the vision, rewritten for the new daily, and Open 35 to 40, every proposal taken (§15, 19 Dec 2026, «The vision approved, Open 35 to 40 closed»).
 - **Built**: Phase 1's step 1, the domain (§15, 19 Dec 2026, «Phase 1, step 1: the domain»): Target and Riddle, their levels, generators and pool, the daily's six puzzles, free play, the streak and the calendar's month, every value of the reference and every figure of §4.9 pinned in a test. Step 2, the data (§15, 19 Dec 2026, «Phase 1, step 2: the data»): version 1 of the database written anew for the two games, `GameRepository`, `Stored`, the settings with the two levels. The scripts' domain and data are taken away; their two pages are out of the build, their sources waiting for steps 4 and 6, and the app opens on a page that says the new daily is being built (Open 41).
 - **Built and seen**: step 3, the board, its four questions answered (§15, 19 Dec 2026, «Phase 1, step 3: the board»).
 - **Built**: step 4, Target's page (§15, 19 Dec 2026, «Phase 1, step 4: Target's page»): `:feature:game` back in the build with Target's page, its view model and its end card; the provisional page opens today's Target at each level. The scripts' page, keyboards, grid and marks are taken away, and the last of the scripts' types with them.
 - **Built**: step 5, the Riddle's page (§15, 19 Dec 2026, «Phase 1, step 5: the Riddle's page»): its state, view model, board, keypad and end card, on the pieces the two pages now share; the clues' sentences in the three languages; the provisional page opens today's Riddle at each level too.
-- **Built**: step 6, the start page, and version 1.0.0 (§15, 19 Dec 2026, «Phase 1, step 6: the start page, and version 1.0.0»): `:feature:home` back in the build for the two games, today's card, the streaks, the calendar with two marks a day, free play; the provisional page taken away; `CHANGELOG.md`'s 1.0.0 written anew, its 1.10.0 taken away; the README's description, features, roadmap and pictures. **Phase 1 is built.**
-- **Next**: Phase 1's acceptance on a phone, the owner's (§11): CI's APK of 1.0.0, after the trial's APK is uninstalled; then the tag, when the owner asks, and the log archived at the release (How it is made). Phase 2's planning session after it.
+- **Built**: step 6, the start page, and version 1.0.0, now 0.10.0 (§15, 19 Dec 2026, «Phase 1, step 6: the start page, and version 1.0.0»; §15, 20 Dec 2026, «The versions: 0.x until the first release»): `:feature:home` back in the build for the two games, today's card, the streaks, the calendar with two marks a day, free play; the provisional page taken away; `CHANGELOG.md`'s 1.0.0 written anew, its 1.10.0 taken away; the README's description, features, roadmap and pictures. **Phase 1 is built.**
+- **Planned**: Phase 2, What a game leaves, version 0.20.0 (§15, 20 Dec 2026, «Phase 2 planned»): the number's card (§4.7), the statistics, the longest streak and the milestones (§4.8), the Notebook (§4.14), the backup file (§4.15), sharing (§4.16), version 2 of the database (§5), the notes (§6.4), the pages (§7.15 to §7.19), eight steps (§11). Its measure found the Riddle's base level hiding 18 numbers (§4.9, Open 53). **Answered**: Open 8 and 47 to 53, every proposal taken (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»).
+- **Accepted**: Phase 1, on the owner's phone (§11; §15, 20 Dec 2026, «Phase 1 accepted»). **Nothing is published until the owner decides to**: every phase is a 0.x version, and the first release on GitHub is 1.0.0, whichever phase it comes after (§11; §15, 20 Dec 2026, «The versions: 0.x until the first release»); the log is archived at it (How it is made).
+- **Mended**: the Riddle's base level, the owner's B (§15, 20 Dec 2026, «The Riddle's base level mended: B»): five attempts, and "not a multiple" and "a prime or not" among its clues; 98 numbers hidden where it hid 18.
+- **Answered**: Open 55, the Notebook's milestone at ninety numbers, reached at every level (§15, 20 Dec 2026, «Open 55 closed: ninety numbers»).
+- **Next**: Phase 2's step 1, the domain (§11).
 
 ---
 
@@ -42,7 +46,7 @@ The family's, as ADR 0001 records it, at its versions of 17 Dec 2026.
 | SDK levels | `minSdk 34`, `targetSdk 37`, `compileSdk 37` |
 | UI | Jetpack Compose, stable Material 3 in the family's design language (ADR 0002), edge-to-edge; the game's own tiles, keyboards, motion and feedback (§7) |
 | Architecture | MVVM with unidirectional data flow; coroutines and `Flow`; Hilt |
-| Persistence | Room for the games, their attempts, the notebook and the milestones (schema exported, every migration tested); DataStore (Preferences) for the settings |
+| Persistence | Room for the games, their moves and the milestones, the Notebook and the statistics read from the games (schema exported, every migration tested); DataStore (Preferences) for the settings |
 | The numbers | Computed in `:core:domain` from their rules: the daily's puzzles and free play's, from a seed or a frozen pool (§4.5, §6). The notes, the Lattice's grids and Slide's problems ship as small files written by scripts in `tools/` (Python, as the family's) |
 | Serialization | kotlinx.serialization: the navigation routes and the backup file |
 | Background | Nothing but the home-screen card's change of day (Phase 3, §8): one inexact, non-wakeup alarm at midnight while a card is placed, as the twin's. A daily reminder, if the owner wants one, is one inexact alarm a day, as the twin's (Open 12) |
@@ -75,7 +79,7 @@ thats-the-number/
 │   ├── game/               # Target's page and Riddle's page, the end card
 │   ├── notebook/           # The numbers met and their cards
 │   ├── progress/           # Statistics, streaks, milestones
-│   ├── settings/           # Settings, your data, licences
+│   ├── settings/           # Your data (Phase 2); settings and licences (Phase 3)
 │   ├── onboarding/         # First run and the guided first game
 │   ├── slide/              # Phase 4
 │   └── lattice/            # Phase 5; then rule and line, each with its phase
@@ -98,7 +102,7 @@ A module joins the build with its first code (ADR 0001). Features depend on `cor
 
 - **One engine per game, one shape for all.** A game in `:core:domain` is an immutable state and a function from a state and a move to the next state or a refusal. The view model holds the state, the page draws it, Room stores the puzzle and the moves and never the state: a game taken up again is its moves played anew.
 - **Two games of the day, one frame.** Target and Riddle (§4.2, §4.3) are two engines with their own moves and pages, under one frame: the kind of game, its level, its mode (a day's or free), its status, the daily's date and the archive, free play's count, the streak, the start page's rows and the calendar's marks. A game added to the day later would be one more kind in that frame, not a new frame.
-- **A puzzle is made, then kept.** The generators (§4.2, §4.3, §6) make a puzzle from a seed: a day's from its date, a free game's from its count. The puzzle is stored with its game (§5), so a game already begun is never changed by a generator that changes before 1.70.0 (Open 13).
+- **A puzzle is made, then kept.** The generators (§4.2, §4.3, §6) make a puzzle from a seed: a day's from its date, a free game's from its count. The puzzle is stored with its game (§5), so a game already begun is never changed by a generator that changes before the app is whole (Phase 8; Open 13).
 - **The number's facts are a pure function** of the number (§4.7), shared by the end card, the Notebook and every later game.
 - **The clock is injected.** Nothing reads the system's date but one class; the daily, the streak and the archive are tested at midnight, across a change of time zone and with the clock set back.
 
@@ -166,11 +170,11 @@ The draw passes when the chain's value is in the level's targets, is not one of 
 
 | Level | The range | Attempts | Clues at the start | Clues in all | The clues' tier | How a number is given |
 |---|---|---|---|---|---|---|
-| Base | 1 to 100 | 6 | 2 | 6 | 0 | touched on the board |
+| Base | 1 to 100 | 5 | 2 | 6 | 0, and `not_multiple` and `prime`, `not_prime` | touched on the board |
 | Intermediate | 1 to 200 | 5 | 1 | 5 | 1 | touched on the board |
 | Advanced | 100 to 999 | 5 | 1 | 5 | 2 | typed |
 
-**The clues** (`Clue`), in the catalog's order, which breaks every tie below. A clue is stored by its id (§5) and read back by it; its sentence is §7.9's. A clue of a tier is given at that level and the ones above it.
+**The clues** (`Clue`), in the catalog's order, which breaks every tie below. A clue is stored by its id (§5) and read back by it; its sentence is §7.9's. A clue of a tier is given at that level and the ones above it; **the base level also gives `not_multiple:k` and `prime` or `not_prime`** (`Clues.givenAt`; the owner, Open 53 and 54, 20 Dec 2026): with its tier's clues alone only 18 numbers, all multiples of 3, had six clues to give, and with these 98 of the 100 have. The intermediate level is as it was.
 
 | Id | Tier | Group | True of x when | Given when n |
 |---|---|---|---|---|
@@ -228,21 +232,70 @@ So **all the clues together leave n alone**, and every clue before the last leav
 
 ### 4.6 Free play
 
-- **The n-th free game of a kind at a level** (`FreePlay.setup(kind, level, n)`), `n` counted from 0: how many free games of the kind at the level the database holds, begun or ended, left ones included. Target's base level takes its free order (§6.2) at `n` modulo its size; the rest take the generator's puzzle with the seed `(base << 32) + n`, the free base being the level's own (§6.1). The same puzzles on every phone and in every version until 1.70.0, checked against the reference's first three of every level.
+- **The n-th free game of a kind at a level** (`FreePlay.setup(kind, level, n)`), `n` counted from 0: how many free games of the kind at the level the database holds, begun or ended, left ones included. Target's base level takes its free order (§6.2) at `n` modulo its size; the rest take the generator's puzzle with the seed `(base << 32) + n`, the free base being the level's own (§6.1). The same puzzles on every phone and in every version until the app is whole (Phase 8), checked against the reference's first three of every level.
 - **One free game under way for each kind**, whatever its level: the start page takes it up. **A new one** at the level chosen: a game with no move gives way at once and leaves no trace (deleted, so its `n` and its puzzle come again); a game with a move opens on its own page with the question "Leave this one?" (§7.5), and on the player's yes is left (§4.4), counted as missed.
 - **The end card of a free game** offers "Another one", at the kind's level as it is set now; the new game takes the finished one's place on the back stack, so Back lands on the start page.
 - A free game is never a day's: it is in no calendar and no streak. Phase 2 counts it in the statistics, by level.
 
-### 4.7 The number's facts (Phase 2)
+### 4.7 The number's card (Phase 2; §15, 20 Dec 2026, «Phase 2 planned»)
 
-A pure function from a number to its card: the factorisation, the divisors with their count and sum, the classes it belongs to (prime, square, cube, triangular, Fibonacci, perfect, abundant or deficient, palindrome, power of two), its numeral when it has one, its binary form. A class is added with its test and its three strings. The notes (§6.4) are joined by the number. Phase 1's end card shows the number and its factors (§7.5), the card's first form.
+Every game ends on a number, Target's target or the Riddle's hidden one, and every number has a card (VISION §9). **`NumberCard.of(n)`** (`:core:domain`, `facts/`) is a pure function from a number of 1 or more to what is true of it, **each fact with what shows it true**, so the page says why and never asks to be believed. Exact for any `Int`, a product checked as the engine's are; its tests walk every number from 1 to 9999 (§12), ten times the games' range, so the later games (Slide's tiles, the Lattice's numbers) find it tested.
+
+| Fact (`NumberCard`) | True of n when | What shows it, on the card |
+|---|---|---|
+| `factors` | always | the primes with their repeats, ascending (`primeFactors`, Phase 1's) |
+| `divisors` | always | every divisor, ascending, and their count |
+| `aliquot`, `abundance` | always | the sum of the divisors below n; `PERFECT` when it is n, `ABUNDANT` when more, `DEFICIENT` when less |
+| `kind` | always | `UNIT` (1), `PRIME` (two divisors), `COMPOSITE` |
+| `square` | n = k × k | k |
+| `cube` | n = k × k × k | k |
+| `triangular` | n = 1 + 2 + … + k | k |
+| `fibonacci` | n is in 1, 1, 2, 3, 5, 8…, each the sum of the two before | the two before it (144: 55 and 89) |
+| `powerOfTwo` | n = 2^k, k ≥ 1 | k |
+| `palindrome` | two digits at least, the same both ways | — |
+| `roman` | 1 to 3999 | the standard subtractive numeral (999 is CMXCIX); null past it |
+| `binary` | always | its digits |
+
+- **1 is the unit**: one divisor, neither prime nor composite. Every class holds of it trivially (1 × 1, 2⁰, the first triangular number), so its card says it in its own sentence and lists none: saying nothing is never wrong, saying "a cube" of 1 teaches nothing. Phase 1's `Classes.kt` stays the clues' reading (`isSquare(1)` is false there, as §4.3 wants); the card has its own, with no exception but the unit.
+- **A prime's abundance is not said**: its divisors below add up to 1, always. Every other card says it (§7.15), 75% of them "deficient": it is the sentence that teaches what the divisors are for.
+- **The order on the card**: the kind, then the classes in the table's order (square, cube, triangular, Fibonacci, power of two, palindrome), then the numeral and the binary form, then the note (§6.4), joined by the number.
+- **The reference**, `tools/reference/facts.py`, computes every fact a second way (the divisors by trial over every number below, the classes from their sequences) and prints, to 999 and to 9999, how many numbers each fact holds for, the first, and a checksum; and twenty whole cards (1, 2, 6, 12, 28, 36, 60, 64, 144, 360, 496, 729, 945, 997, 999, 1729, 3999, 4096, 6174, 8128). To 999, the unit apart: 168 primes, 30 squares, 8 cubes, 43 triangular numbers, 14 Fibonacci numbers, 9 powers of two, 3 perfect numbers (6, 28, 496), 245 abundant, 99 palindromes; 840 has the most divisors, 32; 888 the longest numeral, DCCCLXXXVIII, twelve letters.
+- **What the cards say on the games' numbers** (`tools/measure/notebook.py`, ten years of dailies, §4.9's way): see §4.9's third table.
 
 ### 4.8 Streaks, statistics and milestones
 
 - **A day counts for a game's streak** when one of its counted dailies (`practice` 0), **at any level**, was won and begun on its own date (`started_on == daily_date`, §5), help or none (Open 24, 38). A game begun at 23:58 and won at 00:03 counts for its day; a day caught up from the archive never does.
 - **The streak** of a game is the run of consecutive days that count, ending today or yesterday. Today still to win (to play, opened, under way, or one level lost with another still to play) leaves the run ending yesterday standing; **today ends it at once only when every level of the day is lost**, not at midnight, and not before: a level lost is a level, and the day has three (Open 38).
 - `Streaks.current(kind, days, today)`, from the counted games alone, computed every time and never stored as a counter that could drift. The days are the local dates the games were stored with; a phone carried across a zone or set back is taken at its word.
-- Statistics and milestones are Phase 2's: by game and level, the share won, the distribution of attempts (Riddle) and of steps and helps (Target), a game with help marked. Milestones are checked after every game and never taken back.
+- **The longest streak** (Phase 2), `Streaks.longest(kind, days)`: the longest run of consecutive days that count, by the same rule, wherever it lies. Computed, never stored.
+
+**The games that count, in Phase 2** (Open 47): a game is **counted** when it is over and is not a practice (`practice` 0): a day's counted game, caught up or not, and a free game, a free game left among them (it is lost, and its number was shown). A game under way is in nothing yet; a practice is in nothing ever (§4.13). The streak reads the dailies alone, as above; the statistics, the Notebook (§4.14) and the milestones read every counted game.
+
+**The statistics** (`Statistics.of(games, kind, level)`, `:core:domain`, `progress/`), for a game at a level, dailies and free games together (Open 47), computed every time from the counted games, never kept as counters:
+
+| Figure | Target | Riddle |
+|---|---|---|
+| `played`, `won`, the share won | the counted games, the ones won | the same |
+| `dailies`, `free` | how many of the played were a day's, how many free | the same |
+| The distribution | the games won by the steps on the line when the target came, from the level's fewest to its most (base 2 and 3; intermediate 3 and 4; advanced 3 to 5), and the games not found | the games won by the attempt that found the number, from 1 to the level's attempts (6; 5; 5), and the games not found |
+| Counted apart | `withHelp`, the games won with a help; `shortest`, the games won in as few steps as a shortest way of the puzzle (`Solver.shortest`, §4.2), help or none | — |
+| The latest | the latest counted game's row of the distribution, lit on the page (§7.17) | the same |
+
+A Target given up and a free game left are "not found"; a Riddle's attempts spent are too.
+
+**The milestones** (VISION §11; Open 49): a closed list in the domain (`Milestone`, `:core:model`; `Milestones`, `:core:domain`, `progress/`), each a predicate over the counted games and **how near it is** (`Nearness(count, target)`), checked in the transaction that ends a game (§5), unlocked once with its instant, **never taken back** (a restore replaces them with the file's, §4.15). Recognition, never a key: nothing is unlocked by one.
+
+| Milestone (stored name) | Reached when | How near |
+|---|---|---|
+| Seven in a row (`seven_in_a_row`) | a game's streak (§4.8) reaches seven, Target's or the Riddle's | the longer of the two longest streaks, of 7 |
+| Both in a day (`both_in_a_day`) | one date's dailies won in both games, at any level, caught up or not | the most games of one date won, of 2 |
+| The whole day (`whole_day`) | one date's six dailies won, every level of both games, help or none, caught up or not | the most dailies of one date won, of 6 |
+| Ninety numbers (`ninety_numbers`; Open 55) | the Notebook holds 90 numbers (§4.14) | its numbers, of 90 |
+| The shortest way (`shortest_way`) | an advanced Target won without help in as few steps as its shortest way | 0 or 1, of 1 |
+
+Measured (`tools/measure/notebook.py`, the base Riddle mended, a player of both games every day): ninety numbers come on the 166th day at the base level alone (the 61st with two free games of each a day), the 59th at the intermediate, the 49th at the advanced, the 18th to one of all six. A hundred would never come at the base level alone, whose two games end on 98 numbers in ten years, 4 and 8 never among them: so ninety (Open 55). "Every number from 1 to 100", which the vision's Notebook invited, is not a milestone: a player of all six days meets the last of them on the 1375th day, nearly four years.
+
+A milestone reached is said on the end card of the game that reached it, in the pavone (§7.13, §7.5), and kept on the progress page with its date (§7.17). The vision's fourth example, "the first 512 tile", is Slide's (Phase 4), added to the list there.
 
 ### 4.9 Measures (19 Dec 2026, `tools/measure/daily_games.py`, ten years of days at every level, nothing sampled)
 
@@ -256,11 +309,35 @@ Generated as the other two, the base level would repeat a puzzle on 1095 days of
 
 | Game, level | The reasoner: attempts on average, the most, lost | The directions alone win | Draws: on average, the most | The clues given most |
 |---|---|---|---|---|
-| Riddle, base | 3.08, 4, none | 47% | 15.5, 150 | a multiple, two digits, below, the tens, the sum |
+| Riddle, base | 3.22, 5, none | 29% | 1.4, 8 | not a multiple, the tens, below, the last digit, the sum |
 | Riddle, intermediate | 3.63, 5, none | 16% | 1.2, 6 | a multiple, the tens, the last digit, above, the sum |
 | Riddle, advanced | 3.94, 5, none | 4% | 1.0, 3 | a multiple, the hundreds, the divisors, the tens, the last digit |
 
-The reasoner keeps every clue shown and every direction given and plays the middle number still standing; a person needs more attempts. "The directions alone" never reads a clue: at 47% the base level's clues are needed one game in two, at 4% the advanced level's always. The first version of the prototype's base level, 1 to 50 in six attempts, was won by the directions alone every time (six directions find any of 63 numbers): why the owner found it easy (§15, 19 Dec 2026). Target's figures are a search's, not a person's: a person finds a way of more steps more often, and the end card shows the shortest. **These are the owner's to feel on a phone**; a level's numbers may still change until 1.70.0 (Open 13).
+The reasoner keeps every clue shown and every direction given and plays the middle number still standing; a person needs more attempts. "The directions alone" never reads a clue: at 29% the base level's clues are needed seven games in ten, at 4% the advanced level's always. Five attempts at the base level and its two clue kinds more are the owner's choice on the prototype (Open 54): its six attempts, the numbers spread over 1 to 100, let the directions alone win 63%, too simple in the owner's hand, and its 47% before had come from 18 numbers alone (Open 53). The first version of the prototype's base level, 1 to 50 in six attempts, was won by the directions alone every time (six directions find any of 63 numbers): why the owner found it easy (§15, 19 Dec 2026). Target's figures are a search's, not a person's: a person finds a way of more steps more often, and the end card shows the shortest. **These are the owner's to feel on a phone**; a level's numbers may still change until the app is whole (Phase 8; Open 13).
+
+**The numbers the games end on** (20 Dec 2026, `tools/measure/notebook.py`, the same ten years, Phase 2's planning): what the Notebook will hold and what the cards will say. "Nothing past its divisors" is a number of no class of §4.7 (its card says its factors, its divisors and their sum, its numeral and binary form).
+
+| Game, level | Different numbers in ten years | Prime | Square | Triangular | Fibonacci | Palindrome | Abundant | Nothing past its divisors |
+|---|---|---|---|---|---|---|---|---|
+| Target, base | 50, from 11 to 60 | 23% | 9% | 15% | 9% | 10% | 32% | 44% |
+| Target, intermediate | 161, from 40 to 200 | 18% | 5% | 8% | 2% | 10% | 28% | 63% |
+| Target, advanced | 808, from 101 to 999 | 13% | 3% | 5% | 1% | 10% | 30% | 71% |
+| Riddle, base | 98, from 1 to 100 (never 4 or 8; as Phase 1 built it, 18, Open 53) | 20% | 7% | 13% | 8% | 10% | 19% | 52% |
+| Riddle, intermediate | 198, from 3 to 200 | 23% | 7% | 9% | 4% | 10% | 26% | 54% |
+| Riddle, advanced | 885, from 100 to 999 | 16% | 2% | 4% | 1% | 11% | 24% | 69% |
+
+**The Riddle's base level hid 18 numbers** and no other, every one a multiple of 3, as Phase 1 built it (§15, Open 53, found by this measure): its six clues had each to keep fewer numbers than the one before, at most 85% of them, the last exactly one, and with the base level's clues only a multiple of 3 between 12 and 60, or 90, had six such clues to give. The reference and the engine agreed, so every test passed. **Mended** by the owner's B (Open 54, §4.3): the figures here are the level mended.
+
+| A player who plays every day | Numbers in the Notebook after 30 days, a year, ten years | A hundred numbers on the day | The first year's games ending on a number already met |
+|---|---|---|---|
+| Both games, base | 43, 97, 98 | never: 4 and 8 are hidden at no base level (Open 55) | 87% |
+| Both games, intermediate (the level until changed) | 48, 183, 198 | 69th | 75% |
+| Both games, advanced | 58, 471, 898 | 55th | 35% |
+| All six | 138, 589, 997 | 20th | 73% |
+| Both at the base level, and two free games of each | 75, 98, 98 | never | 96% |
+| Both at the intermediate level, and two free games of each | 111, 197, 198 | 26th | 91% |
+
+Free play draws from the same generators, so it meets the same numbers sooner and no others. A number already met is the rule from the second month: the card is read again, and the Notebook's history line grows (§7.16).
 
 ### 4.10 Slide (Phase 4)
 
@@ -306,6 +383,13 @@ The reasoner keeps every clue shown and every direction given and plays the midd
 - **The archive** (§4.13): the first daily's month and today's, and a month asked for outside them brought back; the days before the first daily and after today, not playable; a day with Target won, Riddle lost and a level caught up later; a month across the change of the clocks.
 - **Slide**: 2 2 2 2 and 4 2 2 in each direction; a move that changes nothing brings no tile; the same seed and the same moves give the same board.
 - **The Lattice**: every shipped grid has one solution (a test solves them all).
+- **The number's card** (Phase 2): every fact of every number from 1 to 9999 against the reference's counts and checksums, and twenty cards whole; 1 the unit with no class; 2 a prime, a Fibonacci number (1 + 1) and a power of two; 64 a square, a cube and a power of two; 144 a square and a Fibonacci number (55 + 89); 36 a square and triangular; 6, 28 and 496 perfect, 945 the first odd abundant number; 3999 the last numeral and 4000 none; a number below 1 refused.
+- **The statistics**: a practice in nothing; a game under way in nothing; a free game left and a Target given up not found; a daily caught up counted; a Target won after undoing steps counted by the steps on its line; the shortest way at the advanced level of three and of four steps; a level with no game played.
+- **The streak's longest**: a run that ends before today and a longer one running; a run broken by a day caught up later; the first daily's date.
+- **The milestones**: seven in a row reached at the seventh day and not before, by either game, never by days caught up; both in a day and the whole day reached by a day caught up later, and the whole day with help; the ninetieth number met, at the base level alone too; the shortest way not reached with a help, nor at the intermediate level; a milestone reached once, never again and never taken back by a game that changes nothing.
+- **The Notebook**: a number met by a Target and by a Riddle, at two levels, found then missed, once with help (its standing found; its counts each); a practice that changes nothing; a free game left that enters as missed; the latest number when two games end the same day; a page of 901–999 with ninety-nine cells; a number typed that is not met, 0 and 1000 not typed; each lens on the first hundred (25 primes, 9 squares, 3 cubes, 12 triangular, 9 Fibonacci, 6 powers of two, 2 perfect, 22 abundant, 9 palindromes, the unit counted in none: the reference's).
+- **The backup**: the round trip of a phone with every kind of game (won, lost, given up, left, with help, under way, caught up, practice) and its milestones; a file that is not JSON, JSON of another app, a newer version, a version 0, a file cut in the middle; a game whose moves cannot be its own, a move after the end, a Target with seven numbers, a Riddle with a clue untrue of its number, two counted games of one day, a practice before its day's game is over, two free games under way of one kind, a daily of a date after the file's, an unknown milestone: each `Damaged`, nothing changed.
+- **Sharing**: the text of a Target won with help, given up, free; of a Riddle found at the first attempt and lost; never a numeral of the puzzle in it, nor in the picture.
 
 ### 4.13 The archive, the calendar and practice
 
@@ -315,13 +399,41 @@ The reasoner keeps every clue shown and every direction given and plays the midd
 - **`ArchiveMonth.of(month, results, today)`** (`:core:domain`): a month of the dailies, each day with its two games' results, Target then Riddle, and whether the day is playable (from the first daily to today), today, or ahead; the counts its sentence says (§7.12); the months from the first daily's (December 2026) to today's, a month asked for outside them brought back to the nearest. The week starts on the locale's first day, the page's to say.
 - **The day changes live**: the start page collects `DayTicker` (§5) while it is on screen; at midnight today's rows, the calendar's today and the streaks are the new day's, drawn at rest. A game page open at midnight keeps its own day (§4.5).
 
+### 4.14 The Notebook (Phase 2)
+
+The numbers met (VISION §9), **computed from the counted games** (§4.8), never kept apart: a game is its puzzle and its moves, and the Notebook is what they ended on. So nothing can drift, a restore brings it back with the games, and no table is added for it (§5).
+
+- **`Notebook.of(games)`** (`:core:domain`, `notebook/`): one `NotebookEntry` a number, from every counted game: `number`, `firstMet` and `lastMet` (a game's day: a daily's date, a free game's `started_on`), `timesMet`, `found` (won without help), `foundWithHelp` (a Target won with a help), `missed` (lost, given up or left).
+- **Its standing** (`NumberStanding`), the best it ever had: `FOUND` when found once without help, else `FOUND_WITH_HELP`, else `MISSED`. The counts are on the number's history line (§7.16).
+- **The hundreds**: the Notebook is drawn as the numbers from 1 to 999 in pages of a hundred (1–100, 101–200, … 901–999, ninety-nine cells), each number a cell (Open 48). `Notebook.page(hundred)` gives a page's cells with their standings; `Notebook.latest` the number met last (the latest counted game's, the later id among equals), which the page opens on.
+- **Finding a number**: a number typed (one to three digits, no 0 first) is the page of its hundred and that number opened; a number not met says so (§7.16).
+- **The facts as a lens** (Open 48): one of the card's facts chosen (`NumberFact`: prime, square, cube, triangular, Fibonacci, power of two, perfect, abundant, palindrome) rings on a page every number it holds for, met or not, and says how many of them are met (`Notebook.lens(fact, hundred)`): the primes from 1 to 100 are 25, standing where the sieve leaves them. Read from `NumberCard`, never written twice.
+- A number past 999 (a later game's) gets its hundred's page when one is met; until then the pages stop at 999.
+
+### 4.15 The backup file (Phase 2)
+
+One file of the app's own (VISION §11), JSON through kotlinx.serialization (`BackupCodec`, `:core:domain`, `backup/`), written and read through the Storage Access Framework (§7.18), as the twin's:
+
+- **Its frame**: `format` `thatsthenumber-backup`, `version` 1, `exportedAtMillis`, `zone`, `app` (the version name); a version is raised only for a change an older reader would misread, never for a field added. The file's name: `thatsthenumber-backup-2027-01-14.json`.
+- **What it holds**: `settings` (`theme`, `palette`, `font`, `levels` by kind); `games`, each as the database keeps it (§5: `kind`, `mode`, `level`, `dailyDate`, `numbers`, `number`, `clues`, `helps`, `status`, `startedAtMillis`, `startedOn`, `finishedAtMillis`, `left`, `practice`) with its moves in order (`steps` of `first`, `operation`, `second`; `attempts`); `milestones` (`id`, `unlockedAtMillis`). Names are `Stored`'s (§5), dates ISO. The Notebook and the statistics are not in it: they follow from the games.
+- **Read whole and checked before anything is written** (`BackupCodec.decode`: `Ok`, `NotABackup`, `TooNew`, `Damaged`; then `BackupRepository.fits`): every game played again by `Target.resume` or `Riddle.resume` into the status it says, a Target given up and a free game left told apart by `left` as the database does, no move after the end; a Target's numbers two to six of 1 to 100 and its target 1 to 999, a Riddle's number in its level's range and its clues ids this version knows, each true of the number; a day's counted game once a kind, level and date, its practices numbered after it and only once it is over; one free game under way a kind; a daily's date from the first daily to the file's own date; a milestone a name this version knows, once. Anything else is `Damaged`, and nothing is changed. The check does not ask a daily's puzzle to be the one `Dailies` gives today: a game keeps the puzzle it was given (§6.3).
+- **A restore replaces** what the phone holds, games and milestones in one transaction, then the settings, only after the player's yes (§7.18). It never merges: two phones' games could hold two counted games of one day.
+
+### 4.16 Sharing a result (Phase 2)
+
+Without the number (VISION §11): a picture of the app's own and a line of text, offered on the end card of a counted game, a day's or a free one, never a practice's (Open 50). `ShareText.of(game, words)` (`:core:domain`, `share/`), the words the page's, in the player's language:
+
+- **Target**: "That's The Number · Target #12 · Intermediate", then "Built in 3 steps, with 1 help" (§7.9's words), then a row of the operations played, one a step, in the order of the line: ➕ ✖️ ➖ (➗ for a division). Given up: the first line ends "· X", and no row. A free game: "Target · Free play · Advanced".
+- **Riddle**: "That's The Number · Riddle #12 · Base · 3/6", then a row of the attempts: an arrow for each missed one, ⬆️ the number was higher, ⬇️ lower, and 🟦 for the one that found it (the ink blue of the tile, as the twin's right place). Lost: "X/6", and the arrows alone.
+- **The picture** (`ResultPicture`, 1080 × 1350, §7.19) draws the same with the game's own pieces, never a numeral of the puzzle: Target's steps as blank tiles joined by their operations' keys, the last result the amber tile; the Riddle's attempts as cells with their arrows, the number found the amber cell.
+
 ---
 
 ## 5. Data model
 
 ### `:core:model` (pure)
 
-`GameKind`, `Level`, `GameMode`, `GameStatus`, `Operation`, `Direction`, the puzzles (`TargetPuzzle`, `RiddlePuzzle`), `GameSetup`, the states, the refusals, `UserSettings` (the appearance and the two levels); later a number's facts, the notebook's entry, `Milestone`. The appearance's enums are there already. The three scripts' types are gone: `Script`, `Family` and `Mark` left with step 4, their last user (Open 41).
+`GameKind`, `Level`, `GameMode`, `GameStatus`, `Operation`, `Direction`, the puzzles (`TargetPuzzle`, `RiddlePuzzle`), `GameSetup`, the states, the refusals, `UserSettings` (the appearance and the two levels); from Phase 2 `NumberCard` and its enums (`NumberKind`, `Abundance`, `NumberFact`), `NotebookEntry` and `NumberStanding`, `Milestone`, `Statistics`. The appearance's enums are there already. The three scripts' types are gone: `Script`, `Family` and `Mark` left with step 4, their last user (Open 41).
 
 ### Room (`ThatsTheNumberDatabase`, file `thatsthenumber.db`, the name the backup's allowlist already carries; version 1, **rewritten in place** by Phase 1's step 2)
 
@@ -329,7 +441,7 @@ No version was released, so no phone holds a game to keep (Open 28): version 1 i
 
 | Table | Columns | Notes |
 |---|---|---|
-| `games` | `id`, `kind`, `mode`, `level`, `daily_date` (epoch day, for a daily), `numbers` (Target: the puzzle's numbers in the order shown, with a space between; NULL for Riddle), `number` (Target's target, Riddle's hidden number), `clues` (Riddle: the clue ids in the order given, with a space between; NULL for Target), `helps` (Target: how many; 0 for Riddle), `status`, `started_at`, `started_on` (the local date it was started on, an epoch day), `finished_at`, `left` (1 for a free game left, §4.4), `practice` (0 for the counted game; 1, 2… for a finished day's replays) | The puzzle is stored with its game, so a game already begun keeps its puzzle if a generator changes before 1.70.0 (Open 13). A day's counted game is one per kind, level and date: a unique index on `(kind, level, daily_date, practice)` |
+| `games` | `id`, `kind`, `mode`, `level`, `daily_date` (epoch day, for a daily), `numbers` (Target: the puzzle's numbers in the order shown, with a space between; NULL for Riddle), `number` (Target's target, Riddle's hidden number), `clues` (Riddle: the clue ids in the order given, with a space between; NULL for Target), `helps` (Target: how many; 0 for Riddle), `status`, `started_at`, `started_on` (the local date it was started on, an epoch day), `finished_at`, `left` (1 for a free game left, §4.4), `practice` (0 for the counted game; 1, 2… for a finished day's replays) | The puzzle is stored with its game, so a game already begun keeps its puzzle if a generator changes before the app is whole (Phase 8; Open 13). A day's counted game is one per kind, level and date: a unique index on `(kind, level, daily_date, practice)` |
 | `steps` | `game_id`, `position`, `first`, `operation`, `second` (Target: the places on the table as it stood, and the operation) | Cascade on the game's delete. The line as it stands: undo deletes the last, start again all of them |
 | `attempts` | `game_id`, `position`, `value` (Riddle) | Cascade on the game's delete |
 
@@ -339,13 +451,24 @@ No version was released, so no phone holds a game to keep (Open 28): version 1 i
 
 **The names on disk** are written out one by one (`Stored`, pinned by `StoredTest`), never an enum's own name: a kind `target` or `riddle`; a mode `daily` or `free`; a level `1`, `2` or `3`; a status `playing`, `won` or `lost`; an operation `+`, `-`, `*` or `/`; a clue its id (§4.3). `started_at` and `finished_at` are milliseconds from the epoch. A game written with a name this version does not know, or with moves that cannot be its own, is an error and never a game made up.
 
+**Version 2 (Phase 2; §15, 20 Dec 2026, «Phase 2 planned»)**: one table more, the first migration, since the database is a contract from Phase 1's version, 0.10.0, and the owner's phone holds its games (Open 13):
+
+| Table | Columns | Notes |
+|---|---|---|
+| `milestones` | `id` (the milestone's stored name, §4.8), `unlocked_at` (milliseconds from the epoch) | One row a milestone reached, written in the transaction that ends the game that reached it; never deleted but by a restore, which writes the file's |
+
+`Migration1To2` creates it and changes nothing else; `SchemaTest`'s `COMMITTED` adds version 2's hash, and a version 1 file with a game of each kind in it is taken through the migration and played on. **No table for the Notebook or the statistics**: they are read from `games` with their moves' counts (`GameDao.observeCounted()`: every counted game, §4.8, with its steps' or attempts' count), so a restore, an undo or a game left can never leave them behind.
+
+**Where a milestone is checked**: `GameRepository.save(id, state)`, when the state it writes ends a game, reads the counted games and the milestones in the same transaction, unlocks what `Milestones.newlyReached` gives, and answers it, so the page that made the move says it (§7.5). `ProgressRepository` gives the page what it reads: the counted games as `Flow`s for the statistics, the streaks and the Notebook (`Notebook.of`, computed off the main thread), and the milestones with their instants. `BackupRepository` writes and reads the file (§4.15).
+
 ### DataStore (Preferences), file `settings` (already in the allowlist)
 
 The appearance (`theme`, `palette`, `font`), as now. **The levels**: `level_target`, `level_riddle` (`base`, `intermediate`, `advanced`; absent or unknown, intermediate), read into `UserSettings.levels` and written by `SettingsRepository`'s setters. The first plan's keys (`level_factors`, `level_digits`, `level_numerals`, `hard`) are no longer read; Phase 1's step 2 removes them from a file that has them. A setting is never a reason to stop: a name this version does not know reads as its default. Sound, touch and motion come with their phase. The backup file carries them (Phase 2).
 
 ### Backup
 
-One file of the app's own, written and read through the Storage Access Framework, checked before anything is replaced (Phase 2).
+- **Android's backup** (`data_extraction_rules.xml`, the allowlist): the database and the settings file, as since Phase 0. Version 2 adds a table to the same file, so the allowlist and `BackupRulesTest` are unchanged.
+- **The backup file** (Phase 2): §4.15. The settings it carries are the look and the two levels; Phase 3's settings add theirs to it, a field added and not a version raised.
 
 ## 6. The numbers
 
@@ -366,11 +489,15 @@ The pool of §4.2, 6334 puzzles in ascending order of the numbers and then the t
 
 ### 6.3 The generators as a contract
 
-A generator is not a file: it is its rule (§4.2, §4.3), its seed and `SeededRandom`, pinned by the tests against `tools/reference/games.py`. Until 1.70.0 a rule or a seed may still change, a version that changes one saying so in its `CHANGELOG.md` section; from then on they never change (Open 13). A game already begun keeps its puzzle, which is stored with it.
+A generator is not a file: it is its rule (§4.2, §4.3), its seed and `SeededRandom`, pinned by the tests against `tools/reference/games.py`. Until the app is whole (Phase 8's version) a rule or a seed may still change, a version that changes one saying so in its `CHANGELOG.md` section; from then on they never change (Open 13). A game already begun keeps its puzzle, which is stored with it.
 
 ### 6.4 The notes
 
 A note is two or three sentences on a number that has a story, in the three languages, each written in its language, with its source in the file and not on the card. Drafted by Claude, read by the owner before it ships (Open 8). A wrong fact about a number is the worst fault this app can have: no note ships without its source checked.
+
+**How they ship** (Phase 2, its step 4): as string resources, the card's words, in `:core:designsystem` (`res/values*/notes.xml`, `note_<n>`), every user-facing string being one (CLAUDE.md); above each English note an XML comment with its source (a reference that can be checked: an OEIS sequence, a book and its page, a paper), and the Italian and Spanish notes with the same names, so lint's missing translation fails a note written in one language. `Notes.kt` (`noteOf(n)`) maps a number to its note, and `NotesTest` holds the map, the three files and the sources' comments to one another. A note says what is true of its number and how we know, never a legend as a fact: a story told as told ("by tradition…") says so.
+
+**Which numbers** (Open 8): the numbers the games end on are 1 to 999 (§4.7), so the vision's examples, 1729, 6174 and 142857, are never met by Target or the Riddle: they wait for a game that reaches them. Proposed, fifty numbers up to 999, each for a story that can be sourced, listed in Open 8; measured (`tools/measure/notebook.py`), they end §4.9's share of the games.
 
 ### 6.5 The grids and the problems
 
@@ -434,6 +561,10 @@ Top to bottom, in the page's column (`pageGutter()` on each side):
 - **How it went**, under a hairline: Target, "Built in 3 steps" (", with 1 help"); then, when the player's way was longer or the game was lost, a shortest way, its steps one a line. Riddle, "Found in 3 attempts, with 3 clues", or "All the clues together led only there.".
 - **What comes next**: a day's game over, counted or practice, "Play it again, as practice", and the day's other levels still to play as one button, "Play Advanced"; a free game over, "Another one". The new game takes the finished one's place on the back stack. A practice's card says "Practice: the day keeps its first result.".
 - **A free game left** (§4.6): opened by "A new one" over a free game with a move, the page asks over its state, in the operations' or board's place, "Leave this one?", "It counts as missed. You will see the answer, and a new one is one touch away.", "Leave it" and "Keep playing"; asked once, kept through a turn of the phone. Its end card says "Left".
+- **Phase 2 adds three things, and changes nothing above** (§15, 20 Dec 2026, «Phase 2 planned»):
+  - **A milestone reached** by this game (§4.8) is said between the line and the card: the eyebrow "Milestone" in the pavone (§7.13), its sentence in `titleMedium`, on the keys' neutral ground; it arrives after the line, a light crossing it once (as the twin's), told to TalkBack in a polite live region. Two reached at once are two, one under the other. Said once: a page opened on the game later shows none.
+  - **"Share the result"**, a quiet button among what comes next, for a counted game (a day's or a free one, never a practice): it opens the sheet of §7.19.
+  - **The number's card** (§7.15) under the end card, its own card, "The card of 144": the page scrolls to it. The end card keeps its line, its number, its factors, how it went and what comes next where they are, so the next touch is where it was.
 
 ### 7.6 Motion
 
@@ -485,7 +616,7 @@ The view's haptic constants on a touch, a refusal and a win, no `VIBRATE`: the k
 | Riddle lost | It was %s. | Era %s. | Era %s. |
 | The levels | Base · Intermediate · Advanced | Base · Intermedio · Avanzato | Básico · Intermedio · Avanzado |
 | Target's levels | Four numbers, + − ×, a target up to 60. · Five numbers, the four operations, a target up to 200. · Six numbers, a target up to 999. | Quattro numeri, + − ×, un bersaglio fino a 60. · Cinque numeri, le quattro operazioni, un bersaglio fino a 200. · Sei numeri, un bersaglio fino a 999. | Cuatro números, + − ×, una diana hasta 60. · Cinco números, las cuatro operaciones, una diana hasta 200. · Seis números, una diana hasta 999. |
-| Riddle's levels | A number from 1 to 100, in 6 attempts. · From 1 to 200, in 5 attempts. · From 100 to 999, in 5 attempts, typed. | Un numero da 1 a 100, in 6 tentativi. · Da 1 a 200, in 5 tentativi. · Da 100 a 999, in 5 tentativi, da scrivere. | Un número del 1 al 100, en 6 intentos. · Del 1 al 200, en 5 intentos. · Del 100 al 999, en 5 intentos, escrito. |
+| Riddle's levels | A number from 1 to 100, in 5 attempts. · From 1 to 200, in 5 attempts. · From 100 to 999, in 5 attempts, typed. | Un numero da 1 a 100, in 5 tentativi. · Da 1 a 200, in 5 tentativi. · Da 100 a 999, in 5 tentativi, da scrivere. | Un número del 1 al 100, en 5 intentos. · Del 1 al 200, en 5 intentos. · Del 100 al 999, en 5 intentos, escrito. |
 | Target's rule | Reach the target. Each number once; not all are needed. | Raggiungi il bersaglio. Ogni numero una volta; non serve usarli tutti. | Llega a la diana. Cada número una vez; no hace falta usarlos todos. |
 | The target | Target | Bersaglio | Diana |
 | The operations, read | plus · minus · times · divided by | più · meno · per · diviso | más · menos · por · entre |
@@ -537,9 +668,10 @@ The start page's sentences are §7.11's. In Italian and Spanish "the target" is 
    - the game's name (`titleMedium`), and under it, quiet, the level alone: "Intermediate" (the owner, Open 44, on step 3's board: with its line it wrapped to four lines beside the standing; the line stays where a level is chosen, free play's rows);
    - at its end how it stands at the player's level, in §7.9's words ("To play", "Under way · 3 steps", "Under way · 2 of 5", "Found", "Found with help", "Missed"), and a chevron. TalkBack hears one sentence a row: "Target, Intermediate. Found with help.", as a button.
    - Under the rows, **one button**, the thing to do today: the first game in the rows' order under way at the player's level, "Take up Riddle"; else the first still to play there, "Play Target". With both over at the player's level, no button, and a line in its place: "Today's two are played. Tomorrow brings two more." The day's other levels are on the game page (§7.3).
-   - At the card's foot, under a hairline, **the streaks** (§4.8): one sentence, "Days in a row, each won on its day", then two numbers side by side, each over its game's name, a 0 drawn quiet. Under them, while a streak runs and today is not won yet: "Win today's to keep them going."; with no streak running: "No streak running. Win a game on its own day, and one begins." The foot is not a button: the progress page is Phase 2's.
+   - At the card's foot, under a hairline, **the streaks** (§4.8): one sentence, "Days in a row, each won on its day", then two numbers side by side, each over its game's name, a 0 drawn quiet. Under them, while a streak runs and today is not won yet: "Win today's to keep them going."; with no streak running: "No streak running. Win a game on its own day, and one begins." From Phase 2 **the foot is a button**, the whole of it, to the progress page (§7.17): TalkBack hears its sentence and "See your progress" as the action, and a chevron at its end says it can be touched (the twin's streak row).
 3. **The calendar** (§7.12), its own card.
-4. **Free play**, its own card: its line in the `eyebrow` role, one sentence ("As many as you like, at the level you choose."); the two games as two segments; the chosen game's three levels as three choice rows, each its name and its line, the level kept in the settings at a touch (it is the daily's level too, Open 37); then the button: "Play", or, with a free game of the kind under way, its sentence ("One is under way, at Base: 2 of 6 attempts used." / "…: 3 steps made."), "Take it up" first and "A new one, at Advanced" under it. The game shown first is the one with a free game under way, else the kind of the latest free game, else Target; the one chosen is kept across a game.
+4. **Free play**, its own card: its line in the `eyebrow` role, one sentence ("As many as you like, at the level you choose."); the two games as two segments; the chosen game's three levels as three choice rows, each its name and its line, the level kept in the settings at a touch (it is the daily's level too, Open 37); then the button: "Play", or, with a free game of the kind under way, its sentence ("One is under way, at Base: 2 of 5 attempts used." / "…: 3 steps made."), "Take it up" first and "A new one, at Advanced" under it. The game shown first is the one with a free game under way, else the kind of the latest free game, else Target; the one chosen is kept across a game.
+5. **The Notebook** (Phase 2), its own card, drawn only once a number is in it (no dead door): its line, "Notebook", in the `eyebrow` role; "14 numbers met, each with its card."; the number met last as a tile with its standing ("144 · Found"), and the ink button "Open the notebook", which opens it on that number (§7.16).
 
 Hard's row leaves (Open 29). Every button but the one of item 2 wears the dress's ink (`inkButtonColors`), not its primary. The segments and choice rows are `ChoiceSegments` and `ChoiceRow`. At twice the text size the words wrap, and a row's standing goes under its name rather than squeezing it (step 6); `walkPage()` finds the heading on the first screen.
 
@@ -568,8 +700,122 @@ As the first plan's (§7.16 of `docs/planning/01-2026-12-18-to-19.md`), for the 
 
 ### 7.14 Later phases
 
-- **Sharing** (Phase 2): a picture of the app's own and a line of text, without the answer.
 - **The start page**: today's two games first; a game appears below them only when it can be played.
+
+Phase 2's pages follow (§15, 20 Dec 2026, «Phase 2 planned»), each with its words, drafts as §7.9's are: the step that writes them reads them again in each language, takes the twin's own words wherever the two apps say the same thing (its Notebook, progress, data and sharing pages, which these follow), and uses plurals wherever a count appears. What two features say (the card, the milestones, the standings) lives in `:core:designsystem`'s `words/`; the rest in each feature's resources. **Every one is drawn on step 3's board before it is built**, and the board may change it, as Phase 1's did.
+
+### 7.15 The number's card (Phase 2)
+
+One card (`NumberCardView`, `:core:designsystem`, `components/`), drawn by the end page and the Notebook from `NumberCard` (§4.7) and the note, on the card's ground (`surfaceContainer`, `GroupShape`), in the page's ink: **nothing on it is a piece**, so nothing on it wears the ink blue or the amber.
+
+- **Its head**, in the Notebook only (the end card above it already shows both): the number in `displaySmall`, its factors under it as the end card writes them ("2 × 2 × 2 × 2 × 3 × 3"). On the end page the card begins with its eyebrow, "The card of 144".
+- **What it is**: the kind, a line, for a prime ("A prime: only 1 and itself divide it.") and the unit (its sentence); a composite has none, its factors say it.
+- **The divisors**: "15 divisors" in `titleSmall`, then every divisor ascending, in tabular figures joined by " · ", wrapping (840's 32 take four lines on a 360 dp phone); then the sentence of the divisors below it (§4.7), not for a prime nor the unit.
+- **The classes that hold**, one sentence each with its witness, in §4.7's order.
+- **Two rows**, its label and its value: "In Roman numerals CXLIV", "In binary 10010000", the value in tabular figures; TalkBack reads a numeral and a binary form letter by letter and digit by digit ("C, X, L, I, V"), never as a word.
+- **The note**, when the number has one (§6.4), last, on the keys' neutral ground inside the card, in `bodyMedium`; its source is in the file, not on the card.
+- **At rest**: the card arrives with the end card on the end page, and fades in where a number is opened in the Notebook; nothing on it moves after. TalkBack reads it one line at a time, the eyebrow as a heading.
+
+| What | English | Italian | Spanish |
+|---|---|---|---|
+| The card | The card of %s | La scheda di %s | La ficha del %s |
+| The unit | 1 divides every number, and is neither prime nor composite. | 1 divide ogni numero, e non è né primo né composto. | El 1 divide a todos los números, y no es ni primo ni compuesto. |
+| Prime | A prime: only 1 and itself divide it. | Un numero primo: si divide solo per 1 e per sé stesso. | Un número primo: solo lo dividen el 1 y él mismo. |
+| The divisors | One divisor / %d divisors | Un divisore / %d divisori | Un divisor / %d divisores |
+| Below it | Below %1$s they add up to %2$s: more than %1$s, so it is abundant. · Below %1$s they add up to %1$s itself: it is perfect. · Below %1$s they add up to %2$s: less than %1$s, so it is deficient. | Quelli sotto %1$s fanno %2$s: più di %1$s, quindi è abbondante. · Quelli sotto %1$s fanno proprio %1$s: è perfetto. · Quelli sotto %1$s fanno %2$s: meno di %1$s, quindi è difettivo. | Los menores que %1$s suman %2$s: más que %1$s, así que es abundante. · Los menores que %1$s suman justo %1$s: es perfecto. · Los menores que %1$s suman %2$s: menos que %1$s, así que es deficiente. |
+| Square, cube | A square: %1$s × %1$s. · A cube: %1$s × %1$s × %1$s. | Un quadrato: %1$s × %1$s. · Un cubo: %1$s × %1$s × %1$s. | Un cuadrado: %1$s × %1$s. · Un cubo: %1$s × %1$s × %1$s. |
+| Triangular | Triangular: 1 + 2 + … + %s. | Triangolare: 1 + 2 + … + %s. | Triangular: 1 + 2 + … + %s. |
+| Fibonacci | A Fibonacci number: %1$s + %2$s, the two before it. | Un numero di Fibonacci: %1$s + %2$s, i due che lo precedono. | Un número de Fibonacci: %1$s + %2$s, los dos anteriores. |
+| Power of two | A power of two: 2 itself. / A power of two: %d twos multiplied together. | Una potenza di 2: 2 stesso. / Una potenza di 2: %d due moltiplicati tra loro. | Una potencia de 2: el propio 2. / Una potencia de 2: %d doses multiplicados entre sí. |
+| Palindrome | A palindrome: it reads the same both ways. | Palindromo: si legge uguale nei due versi. | Capicúa: se lee igual en los dos sentidos. |
+| The two rows | In Roman numerals · In binary | In numeri romani · In binario | En números romanos · En binario |
+
+### 7.16 The Notebook (Phase 2; Open 48)
+
+`:feature:notebook`, one column that scrolls, `pageGutter()` on each side. Top to bottom:
+
+- **The top bar**: back, the count in the `eyebrow` role ("14 numbers", drawn in capitals), the title "Notebook".
+- **One sentence**: "The numbers your games ended on, each with its card."
+- **Find a number**: a field for one to three digits, the phone's number keyboard; Enter, or the field's search key, turns to the number's hundred and opens it, or the line under the field says "212 is not in your notebook yet.". A hardware keyboard types into it.
+- **The lenses** (§4.14): the card's facts as filter chips, one at a time, in a row that wraps: Primes, Squares, Cubes, Triangular, Fibonacci, Powers of two, Perfect, Abundant, Palindromes. The chosen one, touched again, lets go.
+- **The hundred**: its name ("101–200") between two buttons that turn it, as the calendar's month, and how many of it are met ("23 met"); then the numbers in rows of ten, each a cell as the Riddle's board draws them, dense targets under 48 dp (about 31 dp on a 360 dp phone, as the board and the calendar, Open 40): **found**, the ink blue with its white numeral, the number piece (§7.2); **found with help**, the same with a small white dot in its corner (the calendar's dot says "later" there, on its own marks; here it says "help", and the cell's label says it too); **missed**, sunk, as the calendar's missed mark, the numeral in the page's ink; **not met yet**, the numeral alone in the quiet ink at 38%, and no touch. A lens rings its numbers with a 2 dp outline in the page's ink, met or not, never a standing's colour, and says under the hundred: "Primes from 1 to 100: 25, 11 of them met.".
+- **The key**, under it: Found, Found with help, Missed, Not met yet, each a 12 dp sample.
+- **The number opened**: a met number touched opens under the key, as a day under the calendar: its history line ("Met 3 times since 4 January. Found: 2 · Missed: 1", a count of 0 left out), then its card (§7.15) with its head. Another touched takes its place; the one opened touched again closes.
+- **It opens** on the hundred of the number met last with that number opened (the start page's door); the hundred shown, the number opened, the lens and the field are the page's saved state, never stored.
+- TalkBack: a cell is "144, found" (or "found with help", "missed", "not met yet"); the hundred's name is a heading; a lens chosen is said with its sentence. Motion: a hundred turned slides as the calendar's month; the number opened fades in; nothing moves when the page is drawn. At twice the text size the cells keep their numerals sized by the cell, as the board's.
+
+| What | English | Italian | Spanish |
+|---|---|---|---|
+| The page | Notebook · %d number / %d numbers | Quaderno · %d numero / %d numeri | Cuaderno · %d número / %d números |
+| Its sentence | The numbers your games ended on, each with its card. | I numeri su cui sono finite le tue partite, ognuno con la sua scheda. | Los números en los que acabaron tus partidas, cada uno con su ficha. |
+| Empty | No number yet. The numbers of your games gather here. | Ancora nessun numero. Qui si raccolgono quelli delle tue partite. | Aún no hay números. Aquí se reúnen los de tus partidas. |
+| Find | Find a number · %s is not in your notebook yet. | Trova un numero · %s non è ancora nel tuo quaderno. | Busca un número · El %s aún no está en tu cuaderno. |
+| The hundred | %1$s–%2$s · Previous hundred · Next hundred · %d met | %1$s–%2$s · Centinaio precedente · Centinaio successivo · %d incontrati | %1$s–%2$s · Centena anterior · Centena siguiente · %d vistos |
+| The lenses | Primes · Squares · Cubes · Triangular · Fibonacci · Powers of two · Perfect · Abundant · Palindromes | Primi · Quadrati · Cubi · Triangolari · Fibonacci · Potenze di 2 · Perfetti · Abbondanti · Palindromi | Primos · Cuadrados · Cubos · Triangulares · Fibonacci · Potencias de 2 · Perfectos · Abundantes · Capicúas |
+| A lens's sentence | %1$s from %2$s to %3$s: %4$d, %5$d of them met. | %1$s da %2$s a %3$s: %4$d, di cui %5$d incontrati. | %1$s del %2$s al %3$s: %4$d, %5$d de ellos vistos. |
+| The standings, the key | Found · Found with help · Missed · Not met yet | Trovato · Trovato con aiuto · Mancato · Non ancora incontrato | Encontrado · Encontrado con ayuda · Fallado · Aún no visto |
+| The history | Met once, on %2$s. / Met %1$d times since %2$s. · Found: %d · With help: %d · Missed: %d | Incontrato una volta, il %2$s. / Incontrato %1$d volte dal %2$s. · Trovato: %d · Con aiuto: %d · Mancato: %d | Visto una vez, el %2$s. / Visto %1$d veces desde el %2$s. · Encontrado: %d · Con ayuda: %d · Fallado: %d |
+| The start page's card | Notebook · %d number met, with its card. / %d numbers met, each with its card. · Open the notebook | Quaderno · %d numero incontrato, con la sua scheda. / %d numeri incontrati, ognuno con la sua scheda. · Apri il quaderno | Cuaderno · %d número visto, con su ficha. / %d números vistos, cada uno con su ficha. · Abrir el cuaderno |
+
+### 7.17 The progress page (Phase 2)
+
+`:feature:progress`, reached from the streaks at today's card's foot (§7.11). One column that scrolls, the twin's order:
+
+- **The top bar**: back, "Your progress".
+- **The streaks**, a card: "Days in a row", then Target and Riddle side by side, each its name, its current streak large (`heroNumber`'s smaller step, a 0 quiet) and under it "longest 12" (§4.8).
+- **The statistics**, a card: the two games as two segments and the three levels as three, the player's level of the game chosen first (both kept in the page's saved state). Then, for that game at that level (§4.8): the sentence ("Target, Intermediate: 31 numbers found out of 40."); the share large, "78%", over "of the numbers found"; "Of them, 25 of the day and 15 free."; the distribution, "Built in" (Target) or "Found in" (Riddle), a row each from the level's fewest to its most and "Not found", each its label tile, a bar drawn against the longest, its count of games, the latest game's row lit (the ink blue: on this page, as on the board, the blue says found); Target's "Counted apart": "With help: 4 · On a shortest way: 18". Nothing played at that level: the rows empty and "Nothing played at this level yet."; nothing played at all: "Nothing played yet. Your statistics gather here, one game after another.".
+- **The milestones**, a card, the twin's: its sentence ("2 of 5 reached. They stay for good."), then a row each, in §4.8's order: a 40 dp badge (the ink blue tile with a check when reached, an empty outline else), the name, the line, then "Reached on 14 January", or how near: a few tiles filled up to the count when the target is 7 or less, a thin line past it, and "3 of 7"; "Not yet" for a target of 1.
+- **Your data**, a card: its line and the ink button "Open your data" (§7.18).
+- **At rest when drawn** (§7.11's rule, not the twin's growing bars): a game or a level chosen changes the distribution in place, the bars growing or shrinking into the new ones; a fade under reduced motion. TalkBack reads a row as one sentence ("In 3 steps: 12 games. Your latest game.") and the streaks as "4, current streak. 12, longest streak.".
+
+| What | English | Italian | Spanish |
+|---|---|---|---|
+| The page, its door | Your progress · See your progress | I tuoi progressi · Vedi i tuoi progressi | Tu progreso · Ver tu progreso |
+| The streaks | Days in a row · current streak · longest %d | Giorni di fila · la serie in corso · la più lunga %d | Días seguidos · la racha actual · la más larga %d |
+| Nothing | Nothing played yet. Your statistics gather here, one game after another. · Nothing played at this level yet. | Ancora nessuna partita. Le tue statistiche si raccolgono qui, una partita dopo l'altra. · Ancora nessuna partita a questo livello. | Aún no has jugado. Tus estadísticas se reúnen aquí, partida tras partida. · Aún no hay partidas en este nivel. |
+| The sentence | %1$s, %2$s: %3$d number found out of %4$d. / %3$d numbers found out of %4$d. | %1$s, %2$s: %3$d numero trovato su %4$d. / %3$d numeri trovati su %4$d. | %1$s, %2$s: %3$d número encontrado de %4$d. / %3$d números encontrados de %4$d. |
+| The share | of the numbers found | dei numeri trovati | de los números encontrados |
+| Day and free | Of them, %1$d of the day and %2$d free. | Di cui %1$d del giorno e %2$d liberi. | De ellos, %1$d del día y %2$d libres. |
+| Target's rows | Built in · In %d steps · Not found | Costruiti in · In %d passi · Non trovati | Construidos en · En %d pasos · No encontrados |
+| Riddle's rows | Found in · In one attempt / In %d attempts · Not found | Trovati in · In un tentativo / In %d tentativi · Non trovati | Encontrados en · En un intento / En %d intentos · No encontrados |
+| A row | one game / %d games · %1$s Your latest game. | una partita / %d partite · %1$s La tua ultima partita. | una partida / %d partidas · %1$s Tu última partida. |
+| Counted apart | Counted apart · With help: %d · On a shortest way: %d | Contati a parte · Con aiuto: %d · Sulla via più corta: %d | Contados aparte · Con ayuda: %d · Por el camino más corto: %d |
+| Milestones | Milestones · None reached yet. Each one stays, once it is. · %1$d of %2$d reached. It stays for good. / They stay for good. · Reached on %1$s · %1$d of %2$d · Not yet | Traguardi · Nessuno ancora. Ognuno resta, una volta raggiunto. · %1$d su %2$d raggiunto. Resta per sempre. / raggiunti. Restano per sempre. · Raggiunto il %1$s · %1$d su %2$d · Non ancora | Hitos · Aún ninguno. Cada uno se queda, una vez alcanzado. · %1$d de %2$d alcanzado. Se queda para siempre. / alcanzados. Se quedan para siempre. · Alcanzado el %1$s · %1$d de %2$d · Todavía no |
+| Seven in a row | Seven in a row · A game won on its own day, seven days running. | Sette di fila · Una partita vinta nel suo giorno, sette giorni di fila. | Siete seguidos · Una partida ganada en su día, siete días seguidos. |
+| Both in a day | Both in a day · Target and Riddle won on the same day. | Tutti e due in un giorno · Bersaglio e Indovinello vinti nello stesso giorno. | Los dos en un día · Diana y Adivinanza ganadas el mismo día. |
+| The whole day | The whole day · All six of a day won: both games, every level. | Il giorno intero · Tutte e sei le partite di un giorno vinte: i due giochi, ogni livello. | El día entero · Las seis partidas de un día ganadas: los dos juegos, cada nivel. |
+| Ninety numbers | Ninety numbers · Ninety numbers met, kept in your notebook. | Novanta numeri · Novanta numeri incontrati, tenuti nel tuo quaderno. | Noventa números · Noventa números vistos, guardados en tu cuaderno. |
+| The shortest way | The shortest way · An advanced Target built on a shortest way, without help. | La via più corta · Un Bersaglio avanzato costruito sulla via più corta, senza aiuto. | El camino más corto · Una Diana avanzada construida por el camino más corto, sin ayuda. |
+| On the end card | Milestone (the eyebrow; its line the milestone's) | Traguardo | Hito |
+| Your data's card | Your data · Your games and your milestones, copied to a file to keep, or brought back from one. · Open your data | I tuoi dati · Le tue partite e i tuoi traguardi, copiati in un file da tenere, o ripresi da uno. · Apri i tuoi dati | Tus datos · Tus partidas y tus hitos, copiados en un archivo para guardar, o recuperados de uno. · Abrir tus datos |
+
+### 7.18 Your data (Phase 2; Open 51)
+
+**`:feature:settings` comes with its first page** (`data/`), the twin's Your data, reached from the progress page; Phase 3's settings page gives it a second door. Its sentence, then "On this phone" with what it holds ("31 games played, 24 numbers in the notebook, 2 milestones", a locale's list); **"Keep a copy"**, its line and "Save a copy" (the Storage Access Framework's create, `application/json`, the name of §4.15); **"Bring one back"**, its line and "Open a copy" (its open). A copy read is checked whole (§4.15); a good one is asked about in a dialog that says what it holds, from when, and what it takes the place of ("This phone holds nothing yet: nothing is lost." when so); "Bring it back" restores, "Not now" leaves everything. While it works, a line says so; at its end, what happened, or why not, with nothing changed. No permission: the system's picker hands the file over.
+
+| What | English | Italian | Spanish |
+|---|---|---|---|
+| The page | Your data · That's The Number sends nothing: no account, no server. Your games stay on this phone, in Android's own backup when it is on, and in any copy you save. | I tuoi dati · That's The Number non invia nulla: nessun account, nessun server. Le tue partite restano su questo telefono, nel backup di Android quando è attivo, e in ogni copia che salvi. | Tus datos · That's The Number no envía nada: ni cuenta ni servidor. Tus partidas se quedan en este teléfono, en la copia de seguridad de Android cuando está activa, y en cada copia que guardes. |
+| What it holds | On this phone · one game played / %d games played · one number in the notebook / %d numbers in the notebook · one milestone / %d milestones | Su questo telefono · una partita giocata / %d partite giocate · un numero nel quaderno / %d numeri nel quaderno · un traguardo / %d traguardi | En este teléfono · una partida jugada / %d partidas jugadas · un número en el cuaderno / %d números en el cuaderno · un hito / %d hitos |
+| Keep a copy | Keep a copy · Your games, your milestones and your choices, in one file you keep where you like. · Save a copy | Tieni una copia · Le tue partite, i traguardi e le tue scelte, in un file che tieni dove vuoi. · Salva una copia | Guarda una copia · Tus partidas, tus hitos y tus preferencias, en un archivo que guardas donde quieras. · Guardar una copia |
+| Bring one back | Bring one back · Open a copy saved before. It takes the place of what this phone holds, once you say yes. · Open a copy | Riprendine una · Apri una copia salvata prima. Prende il posto di ciò che c'è su questo telefono, dopo il tuo sì. · Apri una copia | Recupera una · Abre una copia guardada antes. Ocupa el lugar de lo que hay en este teléfono, cuando digas que sí. · Abrir una copia |
+| Working | Saving the copy… · Reading the copy… · Bringing it back… | Salvo la copia… · Leggo la copia… · La riprendo… | Guardando la copia… · Leyendo la copia… · Recuperándola… |
+| The question | Bring back this copy? · Saved on %1$s, it holds %2$s. · It will take the place of what this phone holds: %1$s. · This phone holds nothing yet: nothing is lost. · Bring it back · Not now | Riprendere questa copia? · Salvata il %1$s, contiene %2$s. · Prenderà il posto di ciò che c'è su questo telefono: %1$s. · Su questo telefono non c'è ancora nulla: non si perde niente. · Riprendila · Non ora | ¿Recuperar esta copia? · Guardada el %1$s, contiene %2$s. · Ocupará el lugar de lo que hay en este teléfono: %1$s. · En este teléfono aún no hay nada: no se pierde nada. · Recuperarla · Ahora no |
+| Why not | That file is not a copy of That's The Number. · That copy comes from a newer That's The Number. Update the app, then open it again. · That copy is damaged, and cannot be brought back. Nothing was changed. · The copy could not be written there. Try another place. · That file could not be opened. · The copy could not be brought back. Nothing was changed. | Quel file non è una copia di That's The Number. · Quella copia viene da un That's The Number più recente. Aggiorna l'app, poi riaprila. · Quella copia è danneggiata, e non si può riprendere. Non è cambiato nulla. · Non si è potuto scrivere la copia lì. Prova un altro posto. · Quel file non si è potuto aprire. · Non si è potuto riprendere la copia. Non è cambiato nulla. | Ese archivo no es una copia de That's The Number. · Esa copia viene de un That's The Number más reciente. Actualiza la aplicación y vuelve a abrirla. · Esa copia está dañada y no se puede recuperar. No ha cambiado nada. · No se pudo escribir la copia ahí. Prueba otro sitio. · No se pudo abrir ese archivo. · No se pudo recuperar la copia. No ha cambiado nada. |
+| Done | Copy saved as %1$s. · The copy is back: %1$s. · Close | Copia salvata come %1$s. · La copia è tornata: %1$s. · Chiudi | Copia guardada como %1$s. · La copia ha vuelto: %1$s. · Cerrar |
+
+### 7.19 Sharing a result (Phase 2; Open 50)
+
+The end card's "Share the result" opens a sheet (the twin's): its title, its line, **the picture as it will be sent**, then "Share the picture" (a PNG in the cache's `shared/`, handed over by a `FileProvider`, `${applicationId}.share`, declared in `:feature:game`'s manifest, which needs no permission) and "Share as text" (§4.16's text, through the system's chooser).
+
+**The picture** (`ResultPicture`, 1080 × 1350): drawn on the Paper dress's light ground whatever the player wears (`PictureColors`), as the twin's; the name in its tracked capitals over a short rule in the pavone (§7.13: the app's own moment); the game's line ("Target · #12 · Intermediate", "Riddle · Free play · Base"); the date in the locale's long pattern. **Target**: a row a step, the line's steps in order, each a blank number tile (§7.2's ink blue, its edge, no numeral), the operation's key with its sign, a second blank tile, "=", and the result's blank tile, the last row's result the amber tile; under them "3 steps" large and ", with 1 help" when helped; given up, no rows and "X". **Riddle**: the level's attempts as a row of cells (a second row past five), each played one the ink blue with its arrow, the one that found the number amber, the ones left as empty frames; "3/6" large, or "X/6". Never a numeral of the puzzle. A tile is as large as the picture's width and height both allow, 112 px at the most, 48 px from every edge at the least (the twin's rule).
+
+| What | English | Italian | Spanish |
+|---|---|---|---|
+| The button and the sheet | Share the result · Your game, without the number. · Share the picture · Share as text | Condividi il risultato · La tua partita, senza il numero. · Condividi l'immagine · Condividi come testo | Compartir el resultado · Tu partida, sin el número. · Compartir la imagen · Compartir como texto |
+| The picture, said | The picture to share: your game, without the number. | L'immagine da condividere: la tua partita, senza il numero. | La imagen para compartir: tu partida, sin el número. |
+| The game's line | %1$s · #%2$d · %3$s · %1$s · Free play · %2$s | %1$s · #%2$d · %3$s · %1$s · Gioco libero · %2$s | %1$s · #%2$d · %3$s · %1$s · Juego libre · %2$s |
+| Its score | one step / %d steps · , with one help / , with %d helps (§7.9's) · %1$d/%2$d · X | un passo / %d passi · … · %1$d/%2$d · X | un paso / %d pasos · … · %1$d/%2$d · X |
 
 ---
 
@@ -598,7 +844,7 @@ None. `ForbiddenPermissions.kt` is the gate, and the build fails on the merged m
 
 ## 11. Delivery phases
 
-**Everything in VISION §8 is planned, in eight phases after the foundations, and each phase closes a version** (the owner, §15, 18 Dec 2026, «The versions from 1.0»; the road redrawn on 19 Dec 2026, Open 27 and 35): the first is 1.0.0, then 1.10.0, 1.20.0, and so on to 1.70.0, the app whole. The steps of ten leave room: a phase added between two takes a number between them (1.35.0), and a mend after a phase is a patch (1.10.1). The version is `thatsthenumber.versionName`, bumped in the phase's last PR with its `CHANGELOG.md` section; the version code follows from it (1.10.0 is 11000). Every version is an ordinary one for `release.yml`, which stays as it is; a tag is pushed only when the owner asks.
+**Everything in VISION §8 is planned, in eight phases after the foundations, and each phase closes a version** (the owner, §15, 18 Dec 2026, «The versions from 1.0»; the road redrawn on 19 Dec 2026, Open 27 and 35; **the numbers moved under 1.0 on 20 Dec 2026**, «The versions: 0.x until the first release»): Phase 1 is 0.10.0, then 0.20.0, 0.30.0, and so on to 0.80.0, the app whole. The steps of ten leave room: a phase added between two takes a number between them (0.45.0), and a mend after a phase is a patch (0.10.1). **1.0.0 is the first release published on GitHub**, after whichever phase the owner chooses, and the phases after it go on from there (1.1.0, 1.2.0…, settled then); its `CHANGELOG.md` section says what the app is, the 0.x sections staying as the road that led to it. The version is `thatsthenumber.versionName`, bumped in the phase's last PR with its `CHANGELOG.md` section; the version code follows from it (0.20.0 is 2000, 1.0.0 is 10000), so every version installs over the one before. Every version is an ordinary one for `release.yml`, which stays as it is; a tag is pushed only when the owner asks.
 
 Each phase ends with a merged PR, green CI, its acceptance met and something new to play: no version is a phase of plumbing alone. The phases need **a look on a physical device**.
 
@@ -609,14 +855,14 @@ Each phase ends with a merged PR, green CI, its acceptance met and something new
 | Phase | Version | What can be played when it ends |
 |---|---|---|
 | 0 | 0.1.0 | Nothing: the foundations and the plan |
-| 1 | 1.0.0 | Target and Riddle: today's at three levels, the archive and its calendar, free play, the streak |
-| 2 | 1.10.0 | What a game leaves: the number's card, the Notebook, Progress, your data, sharing |
-| 3 | 1.20.0 | The daily whole: first run, settings, sound, the home-screen card |
-| 4 | 1.30.0 | Slide |
-| 5 | 1.40.0 | The Lattice |
-| 6 | 1.50.0 | Rule, if its prototype plays as a game of its own (Open 34) |
-| 7 | 1.60.0 | Line |
-| 8 | 1.70.0 | Everything, looked at again as one app |
+| 1 | 0.10.0 | Target and Riddle: today's at three levels, the archive and its calendar, free play, the streak |
+| 2 | 0.20.0 | What a game leaves: the number's card, the Notebook, Progress, your data, sharing |
+| 3 | 0.30.0 | The daily whole: first run, settings, sound, the home-screen card |
+| 4 | 0.40.0 | Slide |
+| 5 | 0.50.0 | The Lattice |
+| 6 | 0.60.0 | Rule, if its prototype plays as a game of its own (Open 34) |
+| 7 | 0.70.0 | Line |
+| 8 | 0.80.0 | Everything, looked at again as one app |
 
 The first plan's Phases 1 and 2 (the three scripts, 1.0.0 and 1.10.0, built 18 and 19 Dec 2026 and never released) are archived with their log in `docs/planning/01-2026-12-18-to-19.md`; their code is taken away by the new Phase 1's steps 1 and 2.
 
@@ -625,7 +871,7 @@ The first plan's Phases 1 and 2 (the three scripts, 1.0.0 and 1.10.0, built 18 a
 - [x] The build, the design system, CI, the keys, a placeholder page (17 Dec 2026, ADR 0001 and 0002)
 - [x] The vision and this plan (18 Dec 2026); rewritten for the new daily (19 Dec 2026, §15)
 
-### Phase 1 — The new daily (1.0.0)
+### Phase 1 — The new daily (0.10.0; built as 1.0.0)
 
 Planned to the detail a session builds from (§15, 19 Dec 2026, «The new daily planned»): §4.1 to §4.6, §4.8, §4.9, §4.12, §4.13, §5, §6.1 to §6.3, §7.1 to §7.13. Open 35 to 40 were answered by the owner, who took every proposal (§15, 19 Dec 2026): nothing waits for an answer. Six steps, each a session and a PR, in this order; step 3 stops for the owner's look. What the first plan built and this one keeps (the build, the shell, the start page's frame, the calendar's frame, `DayTicker`, the settings, `SeededRandom`, `DailyCalendar`, the tile's thickness, the accent, `ChoiceSegments`) is changed in place, never written anew.
 
@@ -637,23 +883,35 @@ Planned to the detail a session builds from (§15, 19 Dec 2026, «The new daily 
 - [x] **Step 6, the start page, and version 1.0.0.** (19 Dec 2026; §15, «Phase 1, step 6: the start page, and version 1.0.0».) `:feature:home` for the two games (§7.11, §7.12): today's card, its button and the streaks, the calendar with two marks a day and a day opened, free play with the two games and their levels, Hard's row taken away; the shell's routes for the two pages. Tests from states, the view model through the real engine and Room, midnight passing with the page open; `assertAccessible()`, `walkPage()`, the three languages; the screenshots looked at. `thatsthenumber.versionName` to 1.0.0; `CHANGELOG.md`'s 1.0.0 section written anew for the two games and its 1.10.0 section taken away (never released, Open 28); the README's description, features, roadmap and pictures.
 
 **Acceptance:**
-- [ ] Today's Target and Riddle at each level played from the start page, closed in the middle and taken up again (a test through the view models, Room and the real engine: `HomeViewModelTest`, 19 Dec 2026; then on a phone).
+- [x] Today's Target and Riddle at each level played from the start page, closed in the middle and taken up again (a test through the view models, Room and the real engine: `HomeViewModelTest`, 19 Dec 2026; then on a phone, the owner's word, 20 Dec 2026).
 - [x] The same date gives the same six puzzles in every test run, and they are the reference's; every base puzzle has a shortest way of two steps and none of one; every Riddle of a year of every level has its clues leaving its number alone.
 - [x] A missed day caught up from the calendar without mending the streak; a day won at one level and lost at another counts; a free game of each kind at each level played to its end from the start page.
 - [x] At twice the text size and on an open foldable nothing is cut, on the start page and on both games' pages at every level; six numbers whole on a 320 dp phone.
-- [ ] On a phone: the start page across midnight, a game of each kind at each level, TalkBack through a Target and a Riddle. The owner's, on CI's APK of 1.0.0, after the trial's APK is uninstalled.
+- [x] On a phone: the start page across midnight, a game of each kind at each level, TalkBack through a Target and a Riddle. The owner's, on CI's APK of 1.0.0, after the trial's APK is uninstalled (the owner's word, 20 Dec 2026).
 
-### Phase 2 — What a game leaves (1.10.0)
+### Phase 2 — What a game leaves (0.20.0)
 
-- [ ] The number's facts (§4.7) and the card on the end page
-- [ ] The first notes, with their sources, read by the owner (Open 8)
-- [ ] `:feature:notebook`: the numbers met, their cards, search, the help marked
-- [ ] Statistics and milestones (§4.8); `:feature:progress`
-- [ ] The backup file and Your data's page; the shared picture and the share text
+Planned to the detail a session builds from (§15, 20 Dec 2026, «Phase 2 planned»): §4.7, §4.8, §4.9's third and fourth tables, §4.12's Phase 2 cases, §4.14 to §4.16, §5's version 2 and backup, §6.4, §7.5's additions, §7.11's two doors, §7.15 to §7.19. Open 8 and 47 to 53 were answered by the owner, who took every proposal (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): nothing waits for an answer. Step 1 begins after the mend of Open 53, below. No new dependency: kotlinx.serialization is in the catalog (the shell's), and `:core:domain` takes it for the backup file; the `FileProvider` is AndroidX core's (`androidx-core-ktx`, in the catalog and the build already). Eight steps, each a session and a PR, in this order; step 3 stops for the owner's look, step 4 for the owner's reading.
 
-**Acceptance:** a copy saved, the app's data cleared, the copy brought back with every game, number and milestone; every fact on a card tested over its whole range.
+- [x] **Before step 1, the Riddle's base level mended** (20 Dec 2026, B; Open 53 and 54; a Phase 1 rule, in a session of its own). Measured and on the prototype (20 Dec 2026): `tools/measure/riddle_base.py` measures ten variants over ten years, and the prototype's base Riddle plays the two best, A and B, beside the level as it was (Open 54). **The owner plays them and chooses** (Open 54). The rule chosen is written into §4.3 and §4.9, `tools/reference/games.py` and its printed values, `Reference.kt` and `MeasuresTest`, and `tools/measure/notebook.py`'s figures in §4.9 and §4.8 measured again; the base dailies already stored keep their puzzles. Its line in `CHANGELOG.md` says the base Riddle changed (§6.3).
+- [ ] **Step 1, the domain.** `:core:model`'s `NumberCard`, `NumberKind`, `Abundance`, `NumberFact`, `NotebookEntry`, `NumberStanding`, `Milestone`, `Statistics`; `:core:domain`'s `facts/NumberCard` (§4.7), `notebook/Notebook` (§4.14), `progress/Statistics`, `Milestones` and `Streaks.longest` (§4.8), `backup/Backup` and `BackupCodec` (§4.15, kotlinx.serialization, the plugin and the library from the catalog), `share/ShareText` (§4.16). Tested: every fact from 1 to 9999 against `tools/reference/facts.py` (`FactsReference.kt`: the counts, the checksums, the twenty cards whole), every case of §4.12's Phase 2 lines but the backup's checks against the database (step 2's) and the picture (step 5's). No Android in either module.
+- [ ] **Step 2, the data.** `ThatsTheNumberDatabase` version 2: `milestones`, `Migration1To2` and its test, `SchemaTest`'s `COMMITTED` with version 2's hash and a version 1 file with games taken through it (§5); `GameDao.observeCounted()`; `GameRepository.save` checking the milestones in the transaction that ends a game and answering the ones reached; `ProgressRepository` (the counted games, the milestones); `BackupRepository` (the copy, `fits`, the restore in one transaction, then the settings); `Stored` for the milestones' names, pinned by `StoredTest`. Tested on Robolectric: a game that ends unlocking a milestone once and never again; a practice and a game under way unlocking nothing; the round trip of a phone with every kind of game through a file and a clean database; every `Damaged` case of §4.12 leaving the database as it was.
+- [ ] **Step 3, the board.** The end card with its card and a milestone, the share sheet and both pictures, the Notebook (the first hundred with every standing, a lens, a number opened, a number not met), the progress page (Target and the Riddle, a level with nothing played, the milestones some reached), Your data with its question and a refusal, and the start page with its two doors, drawn with the real components on a 360 dp phone, light and dark, in English and Italian, from a month of games played by the engine (as Phase 1's step 3). **The owner looks**, says yes or asks for a change; what changes is recorded in §15 and written into §7.
+- [ ] **Step 4, the notes** (§6.4, Open 8): every note drafted in the three languages, each with its source checked (the session reads the source, never writes from memory), `notes.xml` in `:core:designsystem`, `Notes.kt`, `NotesTest`. **The owner reads them** before the PR is merged; a note the owner doubts leaves.
+- [ ] **Step 5, the end page.** `:feature:game`: the card under the end card (`NumberCardView`, §7.15, in `:core:designsystem`), the milestone said (§7.5), "Share the result", its sheet, `ResultPicture` and the `FileProvider` (§7.19); their words. Tests from states at the three levels of both games (a prime, a square and a Fibonacci number, a note, 840's divisors on a 320 dp phone, twice the text size, an open foldable, `assertAccessible()` and `walkPage()`), the milestone's arrival with the clock stopped (as `TargetHandTest`), the picture drawn and read (no numeral of the puzzle), the share text through the view model; `:app:checkForbiddenPermissions` with the provider in.
+- [ ] **Step 6, the Notebook.** `:feature:notebook` (§7.16): `NotebookUiState.of(entries, hundred, opened, lens, query)`, its view model (the counted games read, the hundred, the number opened, the lens and the field in the saved state), the page, the hundred's cells; the start page's card (§7.11) and the shell's `NotebookKey`. Tests from states, the view model through Room and the real engine (a game played to its end, its number in the Notebook at once), `assertAccessible()`, `walkPage()`, the three languages.
+- [ ] **Step 7, the progress page.** `:feature:progress` (§7.17): `ProgressUiState.of(games, milestones, settings, today, kind, level)`, its view model, the page, the distribution's rows, the milestones; the start page's foot made its door; the shell's `ProgressKey`. Tests as step 6's, with a level of nothing played and every milestone reached and not.
+- [ ] **Step 8, Your data, and version 0.20.0.** `:feature:settings`' `data/` (§7.18): its view model on the Storage Access Framework, the question, the outcomes; the shell's `DataKey`, from the progress page. Tests: `DataViewModelTest` on real files (saved, read, refused for each reason, restored), the page in its states and the three languages. `thatsthenumber.versionName` to 0.20.0; `CHANGELOG.md`'s 0.20.0 section; the README's features, roadmap and pictures (the Notebook, the progress page, the end card with its card).
 
-### Phase 3 — The daily, whole (1.20.0)
+**Acceptance:**
+- [ ] Every fact on a card tested over its whole range (1 to 9999 against the reference), and every note's source read by the owner.
+- [ ] A game won that reaches a milestone says it once, on its end card, and the progress page keeps it with its date; a practice and a free game left change no statistic they should not (§4.8).
+- [ ] A copy saved, the app's data cleared, the copy brought back with every game, number and milestone, every game under way taken up where it was (on the JVM, then on a phone); a damaged copy, a newer one and another app's file refused with nothing changed.
+- [ ] A result shared as a picture and as text, from a daily and a free game, and neither says the number.
+- [ ] At twice the text size and on an open foldable nothing is cut, on the Notebook, the progress page, Your data and the end page with its card; the share sheet and the question too.
+- [ ] On a phone: the Notebook after a week of play, the progress page, a copy saved and brought back across an uninstall, TalkBack through a card and a hundred. The owner's, on CI's APK of 0.20.0.
+
+### Phase 3 — The daily, whole (0.30.0)
 
 - [ ] `:feature:onboarding` and the guided first game, in Target at the base level
 - [ ] `:feature:settings`; the sounds, from a script
@@ -663,7 +921,7 @@ Planned to the detail a session builds from (§15, 19 Dec 2026, «The new daily 
 
 **Acceptance:** somebody who has never seen the app wins their first Target without reading a rule; the daily lacks nothing the vision promises for it; on a phone, the card beside the twin's reads as the same family's, says after a game which of today's games are done, and turns to the new day at midnight without the app opened.
 
-### Phase 4 — Slide (1.30.0)
+### Phase 4 — Slide (0.40.0)
 
 - [ ] A prototype played by the owner (Open 32), Problems' entry rule settled on it (Open 9)
 - [ ] The engine with §4.12's cases; the measure of §4.10 taken again on it
@@ -671,22 +929,22 @@ Planned to the detail a session builds from (§15, 19 Dec 2026, «The new daily 
 - [ ] `:feature:slide`: Classic with its milestones, the Game of the day, Problems; its tables in the database, with the migration and its test
 - [ ] Signs and Quotients as prototypes, shown to the owner, built only on the owner's word
 
-### Phase 5 — The Lattice (1.40.0)
+### Phase 5 — The Lattice (0.50.0)
 
 - [ ] A prototype played by the owner (Open 32), with Open 10 tried on it
 - [ ] The solver by reasoning and the generator; the ladder's first hundred grids, frozen and tested
 - [ ] `:feature:lattice`: the grid, notes in a cell, the sign, the end card
 
-### Phase 6 — Rule (1.50.0)
+### Phase 6 — Rule (0.60.0)
 
 - [ ] A prototype played by the owner (Open 32, 34): if it plays as the Riddle again, Rule leaves and the road ends a phase sooner
 - [ ] Planned in its own entry of the log before it is built: the rules' list by level, how many tests a game allows, the exam, the board of the hundred numbers
 
-### Phase 7 — Line (1.60.0)
+### Phase 7 — Line (0.70.0)
 
 - [ ] A prototype played by the owner (Open 32); planned in its own entry of the log. The smallest game and the last to come: if the road has grown long when it is reached, it is the first the owner can leave out
 
-### Phase 8 — Everything, as one app (1.70.0)
+### Phase 8 — Everything, as one app (0.80.0)
 
 - [ ] The start page with every game on it, looked at again as a whole; the guided first game and the settings reread for the games that came after them
 - [ ] The Baseline Profile; the README's pictures, drawn by a test
@@ -702,6 +960,7 @@ Not scheduled.
 
 - **The domain first**: every rule that decides a step, a clue, a direction, a puzzle, a date or a streak has its test before its page.
 - **Whole ranges, not samples**: Target's base pool walked whole (every puzzle's shortest way of two steps, none of one); every clue tested over every number of every range; a year of each level's dailies generated and checked (Target's fewest steps, Riddle's clues leaving one number); every shipped grid solved.
+- **What is true of a number is walked whole**: every fact of the card for every number from 1 to 9999, against `tools/reference/facts.py`, which computes each a second way (Phase 2).
 - **What is generated is pinned**: the seeded generator by its first values, the base pool by its count, ends and checksum, the orders by their first places and checksums, the puzzles of seven dates and the first free games against `tools/reference/games.py`.
 - **Pages from states**, with `assertAccessible()`, `walkPage()` and their screenshots.
 - **A page's motion, with the clock stopped**: the test tells the page of every state it writes and counts each moment from the frame that draws it; a view model's test has the database answer on the thread that asks. A test that is red once and green once on the same files is a fault to find, not a run to repeat (§15, 19 Dec 2026, in the archive).
@@ -719,13 +978,13 @@ Not scheduled.
 
 | Risk | Mitigation |
 |---|---|
-| Too many games, each half done | One phase, one game, one version: a game is whole before the next begins, and the daily is whole (1.20.0) before any other (§11) |
+| Too many games, each half done | One phase, one game, one version: a game is whole before the next begins, and the daily is whole (0.30.0) before any other (§11) |
 | A game right on paper and dry in the hand | The first daily was: so every game is played on a prototype before it is planned (Open 32), and its levels are the owner's to feel on a phone |
-| Target too easy or too hard for a person | The levels' steps are a search's (§4.9); the owner found the prototype's right; the help shows a step without playing it; the levels may change until 1.70.0 |
+| Target too easy or too hard for a person | The levels' steps are a search's (§4.9); the owner found the prototype's right; the help shows a step without playing it; the levels may change until the app is whole |
 | A Riddle that cannot be won | It cannot happen: every clue set leaves its number alone, and a year of every level is checked in a test (§4.3, §12) |
 | The whole app far away, and nothing in the owner's hands meanwhile | Every phase ends on something to play and on a version that can be installed |
 | A wrong fact on a card or in a clue | Facts and clues computed and tested over whole ranges; notes with a checked source, read by the owner |
-| A generator that must change after the app is whole | It cannot: from 1.70.0 the rules and seeds are pinned (Open 13), and a game begun keeps its puzzle |
+| A generator that must change after the app is whole | It cannot: from Phase 8 the rules and seeds are pinned (Open 13), and a game begun keeps its puzzle |
 | Problems that are not puzzles | Nothing is shipped until the entry rule is settled on a prototype (Open 9) |
 | A name or a look too near another's | Own names and own look throughout; the registers checked by hand before the release (Open 4, done 19 Dec 2026) |
 | A new session builds on what it guesses | A phase is planned before it is built, in the repository; `tools/reference/` gives the engine's tests values that do not come from the engine |
@@ -738,7 +997,7 @@ Not scheduled.
 
 What is still to decide, in one place, each with a proposal. A new question is written here and asked before it is built. The questions the first period closed are in `docs/planning/01-2026-12-18-to-19.md` (Open 1 to 7, 11, 14 to 23).
 
-- [ ] **8. The notes** (§6.4): how many for Phase 2, and which numbers. Proposal: every number that a daily of the first year hides and that has a story, and no fewer than fifty.
+- [x] **8. The notes** (§6.4): how many for Phase 2, and which numbers. The first proposal, "every number that a daily of the first year hides and that has a story", no longer chooses: a year of the six dailies meets 585 numbers (§4.9). **Proposal** (Phase 2's planning, 20 Dec 2026): **fifty numbers up to 999**, each for a story that a source can show, written by step 4 with the source read, and read by the owner: 6 (the first perfect number, 1 + 2 + 3), 8 (with 1, the only cube among the Fibonacci numbers), 9 (a multiple of 9 has digits that add up to one), 10 (why we count in tens), 11 (the test of its multiples, the digits' alternating sum), 12 (the first abundant number; the dozen), 15 (every line of the 3 × 3 magic square), 17 (the polygon Gauss drew with ruler and compass), 25 (3² + 4² = 5²), 26 (the one number between a square and a cube), 28 (the second perfect number), 30 (the largest number whose smaller numbers with no factor in common with it, 1 apart, are all prime), 36 (square and triangular, the first after 1), 37 (111 = 3 × 37, and so 222, … 999), 55 (the largest number both triangular and a Fibonacci number), 60 (the Babylonians' base, still in our minutes), 64 (a square, a cube and a power of two; the chessboard), 70 (the smallest weird number), 81 (1/81 = 0.012345679…), 89 (1/89 and the Fibonacci numbers), 100 (the first ten odd numbers added; the first four cubes added), 113 (355/113, π to six decimals), 120 (1 × 2 × 3 × 4 × 5), 127 (a Mersenne prime, 2⁷ − 1), 144 (the only square among the Fibonacci numbers past 1), 153 (the cubes of its digits added), 163 (e^(π√163), nearly a whole number), 196 (reversed and added, never known to reach a palindrome), 210 (2 × 3 × 5 × 7), 216 (3³ + 4³ + 5³ = 6³), 220 and 284 (the first amicable pair), 233 (a Fibonacci prime), 256 (2⁸, a byte's values), 360 (the circle's degrees, 24 divisors), 365 (10² + 11² + 12² = 13² + 14²), 370, 371 and 407 (the cubes of their digits added, as 153), 495 (where Kaprekar's routine leads every three digits), 496 (the third perfect number), 541 (the hundredth prime), 561 (the smallest Carmichael number), 641 (Euler's divisor of 2³² + 1), 666 (1 to 36 added; the squares of the first seven primes added), 720 (1 × 2 × … × 6), 729 (3⁶ = 9³ = 27²), 945 (the smallest odd abundant number), 987 (the largest Fibonacci number of three digits), 997 (the largest prime of three digits). Each line here is a candidate, not yet a fact checked: step 4 reads its source, and a story that its source does not bear out leaves. Measured (`tools/measure/notebook.py`, ten years of dailies, the base Riddle mended): one game in eight (13.0% of the six dailies) ends on one of them, 28% of the base Targets and 19% of the base Riddles, 4% to 5% at the advanced level; every one of the fifty is met. The vision's examples, 1729, 6174 and 142857, are past 999: no game of the day meets them. The alternative: fewer notes (twenty), all on numbers of the base and intermediate levels, where they are met most. **Closed by the owner** (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): the proposal taken.
 - [ ] **9. Slide's Problems and Game of the day**: where a tile enters in a problem; the day's game's length; whether the classic has an undo. Proposals after the prototype; no undo.
 - [ ] **10. The Lattice's second sign and the boxes** (§4.11).
 - [ ] **12. A daily reminder**, as the twin's. Proposal: none.
@@ -766,6 +1025,18 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - [x] **43. Where the Riddle's keypad stands** (§7.4; found by the board). After the clues, as §7.4 lists it, the keypad's last row is off the screen already at 760 dp. Proposal: **the keypad fixed at the page's foot**, as a keyboard, under a hairline, with "Between 901 and 999" and the three places typed above it; what is above (levels, rule, clues, where the player stands) scrolls, and opens scrolled to its end, so the newest clue is seen. **Closed by the owner** (§15, 19 Dec 2026, «Phase 1, step 3: the board»): the proposal taken.
 - [x] **44. Today's rows on the start page** (§7.11; found by the board). With the level and its line under the game's name, the line wraps to four lines beside "Found" on a 360 dp phone, and today's card is the page's densest part. Proposal: **the level alone** under the name ("Intermediate"); the level's line stays where a level is chosen (free play's rows), and the game page says the rules. **Closed by the owner** (§15, 19 Dec 2026, «Phase 1, step 3: the board»): the proposal taken.
 - [x] **45. The calendar's marks** (§7.12 left it to the board). At 9 dp, on a dark page, a game found (the ink blue with its rim) and one not played (an outline alone) are near; at 11 dp they are told apart better, in the same cell. Proposal: **11 dp**, 4 dp apart. **Closed by the owner** (§15, 19 Dec 2026, «Phase 1, step 3: the board»): the proposal taken.
+
+- [x] **47. What counts, past the streak** (§4.8, §4.14; Phase 2's planning). Proposal: **a counted game is one over and not a practice**: a day's counted game, caught up or not, and a free game, a free game left among them, as missed (its number was shown); the statistics, the Notebook and the milestones read them all, the streak the dailies alone as now. **The statistics put a game's dailies and its free games together**, at each level, and say how many of each ("Of them, 25 of the day and 15 free."): at one level the two are the same game, its puzzles from the same generator. The alternatives: free games apart from the dailies, as the twin's modes are; or free games in the Notebook and not in the statistics. **Closed by the owner** (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): the proposal taken.
+- [x] **48. The Notebook's shape** (§4.14, §7.16). The twin's is a list of words, latest first, with a search. A number has a place a word has not: proposal, **the numbers from 1 to 999 in pages of a hundred**, each a cell in its standing (found, found with help, missed, not met yet), turned as the calendar's months, opening on the number met last; a number touched opens its card and its history under the page; **a number typed** finds its page; **the card's facts as lenses**, one at a time, ringing every number of the hundred they hold for, met or not ("Primes from 1 to 100: 25, 11 of them met"), so the Notebook shows where the primes, the squares and the triangular numbers stand, and which of them the player has met. A collection that fills, page by page, and teaches by its shape. The alternative: the twin's list, latest first, with the same card opened in place and a search by digits. **Closed by the owner** (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): the proposal taken.
+- [x] **49. The milestones** (§4.8). The vision's examples, measured: "7 dailies in a row" (a streak of seven), "both games won on the same day", "100 numbers in the Notebook" (the 69th day at the intermediate level; never at the base level as it stands, Open 53), "the first 512 tile" (Slide's, Phase 4). Proposal: **five**, Seven in a row, Both in a day, **The whole day** (a date's six won, help or none, caught up or not), A hundred numbers, **The shortest way** (an advanced Target won without help on a shortest way); each with how near it is, said once on the end card in the pavone and kept on the progress page with its date. "Every number from 1 to 100" is not proposed: no daily of ten years hides 1 or 2. The alternative: the vision's three alone. **Closed by the owner** (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): the proposal taken.
+- [x] **50. What a shared result shows** (§4.16, §7.19). Without the number (VISION §11). Proposal: **Target's operations, in order** (➕ ✖️ ➖, and in the picture blank tiles joined by their keys), with the steps and the helps; **the Riddle's directions**, an arrow an attempt missed and the ink blue square for the one that found it, with "3/6"; offered for a day's counted game and a free game, never a practice. The operations say a little of the way, as the twin's marks say a little of the word, never a number. The alternative: Target's steps counted alone ("Built in 3 steps"), no row. **Closed by the owner** (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): the proposal taken.
+- [x] **51. Where Your data stands before the settings** (§7.18). The settings page is Phase 3's. Proposal, the twin's own path: **`:feature:settings` comes in Phase 2 with its first page, Your data**, reached from the progress page's last card; Phase 3's settings page gives it a second door. The alternative: Your data waits for Phase 3, and Phase 2's acceptance loses its copy brought back. **Closed by the owner** (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): the proposal taken.
+- [x] **52. The card on the end page** (§7.5, §7.15). The end card holds the line, the number, its factors, how it went and what comes next. Proposal: **the number's card under the end card**, its own card, read by scrolling, so the next touch stays where it was; the board (step 3) shows it on a 640 dp phone. The alternative: the card inside the end card, between the number and how it went, pushing what comes next down. **Closed by the owner** (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): the proposal taken.
+- [x] **53. The Riddle's base level hides 18 numbers** (§4.9's third table, found by Phase 2's measure; a Phase 1 rule, not Phase 2's). Every base Riddle of ten years, daily or free, hides a multiple of 3 from 12 to 60, or 90: with six clues that must each keep fewer numbers, at most 85% of them, and the last exactly one, only those numbers have six such clues among the base level's (§4.3). A player who plays the base level meets 51 numbers in all, and soon learns that the number is a multiple of 3. Measured on a year of base dailies (the reference, varied by hand): as it stands, 18 numbers, the reasoner's 3.12 attempts, the directions alone win 43%; **five clues in all**, 63 numbers from 10 to 99, 2.72 attempts, 55%; **six clues with "not a multiple of 3, 4, 5" at the base level**, 88 numbers from 10 to 99, 3.24 attempts, 64%; six clues with "a prime" and "not a prime" at the base level, 63 numbers, 3.20 attempts, 57%. Each changes how the level feels, and the owner found the prototype's base level a little simple (Open 26). Proposal: **a mend of Phase 1 in a session of its own, before Phase 2's step 1**: `tools/measure/riddle_base.py` measures these and a few more over ten years (the numbers hidden, how often each, the reasoner, the directions alone), the prototype's base Riddle plays the two best for the owner, and the one the owner chooses is written into §4.3, the reference and its pinned values (the generator may change until 1.70.0, §6.3; no game kept changes, its puzzle being stored). The version that carries it says so in its `CHANGELOG.md` section. The alternative: the level as it is, a known narrowness. **Closed by the owner** (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): the proposal taken.
+
+- [x] **54. The Riddle's base level: A or B** (Open 53's mend, measured; §15, 20 Dec 2026, «The Riddle's base level measured, and on the prototype»). `tools/measure/riddle_base.py` plays the reference's generator, as it is, over ten years of base dailies with the level changed one way at a time. With the hidden numbers spread over 1 to 100, the directions alone win about 63% in six attempts whatever the clues (six halvings find 63 numbers of 100) and about 30% in five: today's 47% was low only because the same 18 numbers came back. The best two, on the prototype's base Riddle beside the level as it was ("Com'era · A · B"): **A**, the base level may also give "It is not a multiple of 3", "…of 4", "…of 5" and "It is a prime" or "It is not a prime" (clues the other levels give already, their sentences written, §7.9): 98 numbers hidden, from 1 to 100 (never 4 or 8), the most frequent 66 times in ten years where today's comes 313, a multiple of 3 one day in three; the reasoner 3.22 attempts, 5 at the most, never lost; the directions alone win 63%; 1.4 draws. **B**, A in five attempts: the same riddles; the directions alone win 29%, between the base level as the owner first found it on the prototype (46%) and the intermediate (16%). Others measured and set aside: five clues in all (65 numbers, never 1 to 9; 2.73 attempts), "not a multiple" alone (90 numbers, never 1 to 9 nor 100), "a prime or not" alone (66 numbers), digits all different or not (49), the multiples to 12 (33), a prime or not with digits different or not (88, never 1 to 9 nor 100). **Proposal: A**, the smaller change (the level's line, "A number from 1 to 100, in 6 attempts.", stays true) and the gentler first step; B if A plays too easy in the owner's hand. The owner plays the two on the prototype (`tools/prototype/index.html`, its own generator: the same rules, not the same puzzles) and chooses. **Closed by the owner** (§15, 20 Dec 2026, «The Riddle's base level mended: B»): **B**, A in five attempts ("Con 6 sembra troppo semplice").
+
+- [x] **55. A hundred numbers, at the base level** (§4.8; found by the measure of the base Riddle mended). A player who plays the base level alone meets 98 numbers in all, daily or free: the base Target's targets are 11 to 60, and the base Riddle hides every number from 1 to 100 but 4 and 8 (§4.9). So "A hundred numbers" cannot be reached at the base level alone; one game at another level, a free one too, is enough. Proposal: **keep a hundred**: a milestone is a recognition, not a key (VISION §11), and this one says the player has gone past the first hundred numbers; its line says how it is reached ("A hundred numbers met, kept in your notebook.") and how near is on the progress page ("98 of 100"). The alternative: fifty numbers, which every level reaches. **Measured** (`tools/measure/notebook.py`, the day a Notebook holds so many numbers, a player of both games every day): at the base level 50 on the 37th day, 80 on the 111th, 90 on the 166th, 95 on the 217th, 100 never (with two free games of each a day: 11th, 36th, 61st, 99th, never); at the intermediate 32nd, 51st, 59th, 61st, 69th; at the advanced 26th, 42nd, 49th, 52nd, 55th; all six 9th, 16th, 18th, 19th, 20th. **The owner asked (20 Dec 2026) whether 80 or 90 would keep it high and reachable**: 90 is reached at every level, about five months and a half at the base level alone, two months with free games; 80 in under four months. **Closed by the owner** (§15, 20 Dec 2026, «Open 55 closed: ninety numbers»): **ninety numbers** ("Ok a 90"), high and reached at every level.
 
 ### Log since 19 Dec 2026
 
@@ -883,3 +1154,49 @@ The log until «Open 24 to 31 closed, and the later games kept» (18 and 19 Dec 
 - **Decided**: **one card, «Today's numbers»**, the twin's «Today's word» made for the two games (§8): a row a game at the player's level with its standing, the streaks, a touch on a row opening that game; on the family's card, so the two apps' cards read as one family's. One is enough: the twin's second card shows a word from its notebook, and this app's notebook (Phase 2) has no card to offer yet; a second is asked of the owner, never added. Open 46, written and closed.
 - **Changed**: §1 (the card's one alarm), §2 (`widget/`), §8 (the card), §9, §11 (Phase 3's table, its step and its acceptance); VISION §7 (the home screen); the README's roadmap.
 - **For Phase 3's planning session**: the card brought to this plan's detail from the twin's §7.8 and ADR 0004 (its forms on the reference sizes, what a row shows beside its standing, drawn on a board for the owner); Glance's approval, asked of the owner before it is built (CLAUDE.md: no new dependency without approval).
+
+### 20 Dec 2026 — Phase 2 planned (owner: "Pianifica la fase 2")
+
+- **The planning session** (How it is made): it builds nothing, and its PR changes the documents and `tools/` only. Phase 2 has no new game, so no prototype comes before it (Open 32 is about games). Phase 1's acceptance on a phone is still open; the owner has played the game ("La giocabilità ora è ottima", 20 Dec 2026), and the planning does not wait for the tick.
+- **Read**: the vision, this plan and the code as they are; the twin's Notebook, progress page, Your data and sharing (its PLANNING §4.8, §5, §7.6, §7.9, §7.15 and Phases 5 and 6, and their code), which Phase 2 follows wherever the two apps say the same thing, its words among them.
+- **Written**, to Phase 1's detail: §4.7 (the number's card, every fact with its witness), §4.8 (the games that count, the statistics, the longest streak, the milestones), §4.9's third and fourth tables, §4.12's Phase 2 cases, §4.14 (the Notebook, computed from the games), §4.15 (the backup file), §4.16 (sharing), §5 (version 2: `milestones` and the first migration; no table for the Notebook or the statistics; where a milestone is checked), §6.4 (how the notes ship), §7.5's additions, §7.11's two doors, §7.15 to §7.19 (the card, the Notebook, the progress page, Your data, sharing, each with its words in the three languages), §11 (Phase 2 in eight steps and its acceptance), §12. The State, §2 and CLAUDE.md follow.
+- **Measured**: `tools/reference/facts.py`, the card's facts computed a second way, the counts and checksums the tests will pin; `tools/measure/notebook.py`, ten years of dailies: the numbers each level ends on, what the cards say of them, how a player's Notebook grows, how often a candidate of Open 8 ends a game.
+- **Found by the measure**: the Riddle's base level hides 18 numbers, every one a multiple of 3 (Open 53); no daily of ten years hides 1 or 2, so "every number from 1 to 100" is no milestone (Open 49); a player who plays the base level meets 51 numbers in all.
+- **Decided where the plan asks no question**, each for the owner to see: the unit's card says what 1 is and lists no class; every card but a prime's and the unit's says what its divisors below it add up to, "deficient" included; the Notebook and the statistics are read from the games, never kept (so a restore, an undo or a game left cannot leave them behind), and version 2 adds the milestones alone, by a migration, since the owner's phone holds 1.0.0's games; the backup's check does not ask a daily's puzzle to be today's generator's (a game keeps its puzzle, §6.3); the shared picture is drawn on the Paper dress's light ground, the twin's; the progress page is at rest when drawn, as the start page (§7.11), where the twin's bars grow; the notes ship as string resources with their sources in comments.
+- **Asked of the owner**: Open 8 (the notes) and 47 to 53, each with its proposal. Nothing of Phase 2 is built before they are answered.
+
+### 20 Dec 2026 — Open 8 and 47 to 53 closed (owner: "Accetto tutte le tue proposte.")
+
+- **Every proposal taken**: fifty notes up to 999, each with its source read by step 4 and read by the owner (8); a counted game is one over and not a practice, free games left among them as missed, dailies and free games together in the statistics (47); the Notebook in pages of a hundred, a number typed, the card's facts as lenses (48); five milestones, Seven in a row, Both in a day, The whole day, A hundred numbers, The shortest way (49); Target's operations and the Riddle's arrows shared, never a number (50); `:feature:settings` in Phase 2 with Your data, from the progress page (51); the number's card under the end card (52); **the Riddle's base level mended before Phase 2's step 1**, in a session of its own, the owner choosing on the prototype among the variants measured (53).
+- **Written**: Open 8 and 47 to 53 closed; §11's Phase 2 with the mend before its step 1; the State.
+
+### 20 Dec 2026 — Phase 1 accepted (owner: "Poi spunta l'accettazione della fase 1.")
+
+- **Ticked**, on the owner's word: today's Target and Riddle at each level played, closed and taken up on a phone; the start page across midnight, a game of each kind at each level, TalkBack through a Target and a Riddle, on CI's APK of 1.0.0. Phase 1's acceptance is whole.
+- **Not yet**: the tag of 1.0.0, pushed only when the owner asks; at that release the log is archived (How it is made).
+
+### 20 Dec 2026 — The versions: 0.x until the first release (owner: "La release 1.0 non la pubblico. Vorrei fare prima le altre fasi. [...] preferisco fare versioni 0.x per ogni fase e lasciare la 1.0 solo nel momento che decido di pubblicare una release su github.")
+
+- **Asked**: whether to keep the phases' numbers (1.0.0 to 1.70.0) and decide at the first release between "1.0" and the phase's own number, or to number the phases 0.x and keep 1.0.0 for the first release published.
+- **Claude's advice, taken**: 0.x. A version code is derived from the name (§11) and must only grow, so a phone installs each version over the one before: had a phase shipped as 1.40.0 and the first release then been called 1.0.0, its code would go down (14000 to 10000), the owner's own phone could not update without being cleared, and five `CHANGELOG.md` sections would be rewritten. Under 1.0 every phase's number is below the release's, whichever phase it follows; and SemVer reads 0.x as what it is, the road before the first release. The one cost is now: the owner's phone holds 1.0.0 (10000), and 0.10.0 (1000) installs only after it is uninstalled, once.
+- **Changed**: Phase 1 is 0.10.0 (built as 1.0.0: `thatsthenumber.versionName` and `CHANGELOG.md`'s section renamed, nothing else in it changed), then 0.20.0 to 0.80.0, the app whole; 1.0.0 is the first release published, after whichever phase the owner chooses, the phases after it numbered then. What was tied to 1.0.0 is tied to Phase 1's 0.10.0 (the database a contract, `Stored`'s names), what was tied to 1.70.0 to the app whole, Phase 8 (the generators and the rest pinned). §11 and its table, the State, §4, §5, §6.3, §14; VISION §7, §8 and §15 and the owner's answers (13); CLAUDE.md, the README, `CHANGELOG.md`, the code's comments. This changes the archive's «The versions from 1.0» (`docs/planning/01-2026-12-18-to-19.md`) and Open 13 and 35 for the numbers, not for the rhythm of a version a phase.
+- **For the owner**: CI's APK of this branch is 0.10.0; to install it, the 1.0.0 on the phone is uninstalled first, and its games go with it.
+
+### 20 Dec 2026 — The Riddle's base level measured, and on the prototype (owner: "Poi parti con la correzione dell'indovinello base. Se non ci sono problemi facciamole su questo ramo.")
+
+- **Measured**: `tools/measure/riddle_base.py` plays the reference's generator unchanged over ten years of base dailies, the level given other clue kinds or other counts one way at a time (a variant is a list of the catalog's kinds and a count; the reference is not changed). The finding beside the variants: with the numbers spread over 1 to 100, the directions alone win about 63% in six attempts, whatever the clues.
+- **On the prototype**: the base Riddle (`tools/prototype/index.html`) chooses among "Com'era", A and B (Open 54); its own generator confirms the finding (18 numbers as it was; 98 with A and B). Also on the owner's claude.ai as a private page, «Prototipi del numero». `tools/measure/prototype.mjs` reads the page again on a CRLF copy (its pattern stopped at the `\r`).
+- **Asked of the owner**: Open 54, A or B, played on the prototype. When it is answered, the same branch writes the rule into §4.3 and §4.9, the reference and its printed values, `Clues`, `RiddleGenerator`, `RiddleLevel`, `Reference.kt`, `MeasuresTest`, and measures `tools/measure/notebook.py` again for §4.8 and §4.9.
+
+### 20 Dec 2026 — The Riddle's base level mended: B (owner: "Indovinello base: ho provato e direi di fare B (A con 5 tentativi). Con 6 sembra troppo semplice.")
+
+- **Open 54 closed**: B. The base level has **five attempts**, and gives besides its tier's clues "It is not a multiple of 3", "…of 4", "…of 5" and "It is a prime" or "It is not a prime" (`Clues.givenAt`); its range, its two clues at the start and its six in all stay. The intermediate level is unchanged: lowering the two kinds' tiers would have given it "not a multiple" too, which no one measured or chose. Measured over ten years: 98 numbers hidden of the 100 (never 4 or 8), the reasoner 3.22 attempts and never lost, the directions alone 29%, 1.4 draws.
+- **Changed**: §4.3 (the levels' table, the clues given), §4.9 (the base Riddle's row and its sentence), §7.9 and §7.11 (the level's line, five attempts), VISION §9; `tools/reference/games.py` (the base level and its clues, the values it prints: the base riddles of the seven dates and the first free ones), `tools/measure/riddle_base.py` (B is now the reference); `RiddleLevel.BASE`, `Clues.givenAt`, the base level's line in the three languages. Tests: `Reference.kt` pinned anew, `MeasuresTest` (the base row, and the 98 numbers, never 4 or 8, in a test of their own), `CluesTest` (the base level's two kinds, and the intermediate without "not a multiple"), every test that played #1's or #28's base riddle (33 and 30 then, 50 and 31 now) or counted six attempts; the README's two pictures of the base Riddle copied again from the tests' (`riddle.png`, `dark.png`) and their descriptions. `CHANGELOG.md`'s 0.10.0, never released, says five attempts.
+- **Measured again**: `tools/measure/notebook.py` for §4.8, §4.9's Notebook tables and Open 8: the base Riddle hides 98 numbers, a base player's Notebook holds 97 after a year where it held 51, a player of all six days meets every number from 1 to 100 by the 1375th day. A base player alone never reaches a hundred numbers (4 and 8 are hidden at no base level): **Open 55**, asked.
+- **For the owner**: the 1.0 on the phone is uninstalled; CI's APK of `main`, once this is merged, is 0.10.0 with the base Riddle mended.
+
+### 20 Dec 2026 — Open 55 closed: ninety numbers (owner: "Se lo tengo a 100 però chi usa solo il livello base però non lo raggiunge nessuno, corretto? Invece di 50 è realistico portarlo tipo a 80 o 90? [...]"; then "Ok a 90, fissalo e pusha sulla PR")
+
+- **Asked**: whether a hundred leaves the base player without it (it does: 98 numbers at most), and whether 80 or 90 would keep the milestone high and reachable; fifty had no technical reason, only that every level reaches it.
+- **Measured** (`tools/measure/notebook.py`, the day a Notebook holds 50 to 100 numbers): at the base level alone 50 on the 37th day, 80 on the 111th, 90 on the 166th, 95 on the 217th, 100 never; past ninety a new number takes weeks, the games ending mostly on numbers met.
+- **Decided, on Claude's advice**: **ninety numbers** (`ninety_numbers`), "Ninety numbers" / "Novanta numeri" / "Noventa números", its line "Ninety numbers met, kept in your notebook." in the three languages; how near is "of 90". §4.8, §4.12, §7.17 and VISION §11's example changed; the rest of the milestones as Open 49 took them.

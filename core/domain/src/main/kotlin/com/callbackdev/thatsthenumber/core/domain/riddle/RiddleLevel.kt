@@ -10,7 +10,8 @@ import com.callbackdev.thatsthenumber.core.model.Level
  * @property atStart how many clues are shown before the first attempt; one more comes with each
  *   attempt missed.
  * @property clues how many clues a riddle is given in all.
- * @property tier the hardest clues given: a clue of a tier is given at its level and the ones above.
+ * @property tier the hardest clues given: a clue of a tier is given at its level and the ones above
+ *   (and the base level gives a few more, `Clues.givenAt`).
  * @property typed whether a number is typed on a keypad (the advanced level's 900 numbers do not
  *   fit a board) rather than touched on the board.
  */
@@ -24,7 +25,7 @@ data class RiddleLevel(
     val typed: Boolean,
 ) {
     companion object {
-        val BASE = RiddleLevel(Level.BASE, 1..100, attempts = 6, atStart = 2, clues = 6, tier = 0, typed = false)
+        val BASE = RiddleLevel(Level.BASE, 1..100, attempts = 5, atStart = 2, clues = 6, tier = 0, typed = false)
         val INTERMEDIATE =
             RiddleLevel(Level.INTERMEDIATE, 1..200, attempts = 5, atStart = 1, clues = 5, tier = 1, typed = false)
         val ADVANCED =

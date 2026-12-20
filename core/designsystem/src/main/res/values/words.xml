@@ -17,7 +17,7 @@
     <string name="level_line_target_base">Four numbers, + − ×, a target up to 60.</string>
     <string name="level_line_target_intermediate">Five numbers, the four operations, a target up to 200.</string>
     <string name="level_line_target_advanced">Six numbers, a target up to 999.</string>
-    <string name="level_line_riddle_base">A number from 1 to 100, in 6 attempts.</string>
+    <string name="level_line_riddle_base">A number from 1 to 100, in 5 attempts.</string>
     <string name="level_line_riddle_intermediate">From 1 to 200, in 5 attempts.</string>
     <string name="level_line_riddle_advanced">From 100 to 999, in 5 attempts, typed.</string>
 

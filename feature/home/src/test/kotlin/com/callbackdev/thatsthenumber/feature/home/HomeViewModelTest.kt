@@ -392,10 +392,10 @@ class HomeViewModelTest {
         assertThat(setup.level).isEqualTo(Level.BASE)
         assertThat(start.await().free.underWay).isEmpty()
 
-        // A number missed: under way, at Base, 1 of 6; free play shows the Riddle first.
+        // A number missed: under way, at Base, 1 of 5; free play shows the Riddle first.
         oneMove(drawn)
         val playing = start.await { GameKind.RIDDLE in it.free.underWay }
-        assertThat(playing.free.underWay.getValue(GameKind.RIDDLE)).isEqualTo(FreeUnderWayUi(Level.BASE, 1, 6))
+        assertThat(playing.free.underWay.getValue(GameKind.RIDDLE)).isEqualTo(FreeUnderWayUi(Level.BASE, 1, 5))
         assertThat(playing.free.first).isEqualTo(GameKind.RIDDLE)
 
         // Taken up, it is the same game, even at another level; a new one asks over it first.

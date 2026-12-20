@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prototipi del numero</title>
-<meta name="claude:search" content="Un prototipo giocabile di due giochi di numeri, in italiano, per provarne le regole sul telefono. Bersaglio: si combinano alcuni numeri con le quattro operazioni per raggiungere un numero dato. Indovinello: si cerca un numero nascosto su una tabella, con un indizio nuovo e la direzione a ogni tentativo. Tre livelli, una partita del giorno e partite libere, su fondo viola con tessere blu e ambra.">
+<meta name="claude:search" content="Un prototipo giocabile di due giochi di numeri, in italiano, per provarne le regole sul telefono. Bersaglio: si combinano alcuni numeri con le quattro operazioni per raggiungere un numero dato. Indovinello: si cerca un numero nascosto su una tabella, con un indizio nuovo e la direzione a ogni tentativo. Tre livelli, una partita del giorno e partite libere; al livello facile dell'Indovinello tre varianti da confrontare. Su fondo viola con tessere blu e ambra.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -224,12 +224,18 @@ const CC = {
   medio: {lo: 1, hi: 200, att: 5, start: 1, tier: 1},
   difficile: {lo: 100, hi: 999, att: 5, start: 1, tier: 2, pad: true}
 };
+/* Il livello facile da correggere (PLANNING.md Open 53, 20 Dec 2026): com'era nasconde solo 18
+   numeri, tutti multipli di 3. A aggiunge "non è un multiplo di 3, 4, 5" e "è primo / non è primo",
+   indizi che gli altri livelli hanno già; B è A in cinque tentativi. */
+const VAR = {ora: {}, A: {extra: true}, B: {extra: true, att: 5}};
+const VN = {ora: 'Com\'era', A: 'A · 6 tentativi', B: 'B · 5 tentativi'};
+const cfg = (level, variant) => level === 'facile' ? {...CC.facile, ...VAR[variant || 'ora']} : CC[level];
 function catalog(n, c) {
   const L = [], add = (tier, g, t, f) => { if (tier <= c.tier && f(n)) L.push({g, t, f}) };
   const len = x => String(x).length;
   add(0, 'par', n % 2 ? 'È dispari.' : 'È pari.', x => x % 2 === n % 2);
   for (const k of [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]) add([3, 5, 10].includes(k) ? 0 : 1, 'mul', `È un multiplo di ${k}.`, x => x % k === 0);
-  for (const k of [3, 4, 5]) add(2, 'mul', `Non è un multiplo di ${k}.`, x => x % k !== 0);
+  for (const k of [3, 4, 5]) add(c.extra ? 0 : 2, 'mul', `Non è un multiplo di ${k}.`, x => x % k !== 0);
   add(0, 'len', ['', 'Ha una cifra sola.', 'Ha due cifre.', 'Ha tre cifre.'][len(n)], x => len(x) === len(n));
   if (n >= 10) add(0, 'last', `Finisce con ${n % 10}.`, x => x >= 10 && x % 10 === n % 10);
   else add(0, 'last', `È minore di 10.`, x => x < 10);
@@ -237,7 +243,7 @@ function catalog(n, c) {
   if (n >= 100) add(1, 'hun', `La cifra delle centinaia è ${Math.floor(n / 100)}.`, x => x >= 100 && Math.floor(x / 100) === Math.floor(n / 100));
   if (n >= 10) add(0, 'sum', `La somma delle sue cifre fa ${dsum(n)}.`, x => x >= 10 && dsum(x) === dsum(n));
   for (let b = c.lo + 9; b < c.hi; b += 10) { const v = Math.round(b / 10) * 10; if (n < v) add(0, 'bnd', `È minore di ${v}.`, x => x < v); else if (n > v) add(0, 'bnd', `È maggiore di ${v}.`, x => x > v) }
-  add(1, 'pri', isPrime(n) ? 'È un numero primo: si divide solo per 1 e per sé stesso.' : 'Non è un numero primo.', x => isPrime(x) === isPrime(n));
+  add(c.extra ? 0 : 1, 'pri', isPrime(n) ? 'È un numero primo: si divide solo per 1 e per sé stesso.' : 'Non è un numero primo.', x => isPrime(x) === isPrime(n));
   if (n > 1 && isSq(n)) add(1, 'sq', 'È un quadrato: un numero moltiplicato per sé stesso.', x => x > 1 && isSq(x));
   if (n > 1 && isCube(n)) add(2, 'cub', 'È un cubo: un numero moltiplicato per sé stesso tre volte.', x => x > 1 && isCube(x));
   add(2, 'div', `Ha esattamente ${divs(n).length} divisori.`, x => divs(x).length === divs(n).length);
@@ -246,8 +252,8 @@ function catalog(n, c) {
   if (n >= 10) { const s = String(n), dif = new Set(s).size === s.length; add(1, 'dif', dif ? 'Ha le cifre tutte diverse.' : 'Ha almeno due cifre uguali.', x => x >= 10 && (new Set(String(x)).size === String(x).length) === dif) }
   return L;
 }
-function genC(level, seed) {
-  const c = CC[level], r = rng(hash("C" + seed)), L = c.clues || c.start + c.att - 1;
+function genC(level, seed, variant) {
+  const c = cfg(level, variant), r = rng(hash("C" + seed)), L = c.clues || c.start + c.att - 1;
   const all = []; for (let x = c.lo; x <= c.hi; x++) all.push(x);
   for (let k = 0; k < 2000; k++) {
     const n = ri(r, c.lo, c.hi), cat = catalog(n, c), used = new Set(), gc = {};
@@ -267,28 +273,28 @@ function genC(level, seed) {
   }
   return {n: c.lo, clues: ['È il primo della tabella.']};
 }
-function newC(level, seed) {
-  const g = genC(level, seed);
-  return {kind: 'C', level, seed, n: g.n, clues: g.clues, guesses: [], crossed: [], mark: false, typed: '', status: 'playing', msg: ''};
+function newC(level, seed, variant) {
+  const g = genC(level, seed, variant);
+  return {kind: 'C', level, variant, seed, n: g.n, clues: g.clues, guesses: [], crossed: [], mark: false, typed: '', status: 'playing', msg: ''};
 }
 
 /* ---------- state ---------- */
-const KEY = 'ttn-prototipo-2';
-let S = {tab: 'B', level: 'facile', mode: 'oggi', games: {}, stats: {}};
+const KEY = 'ttn-prototipo-3';
+let S = {tab: 'B', level: 'facile', mode: 'oggi', variant: 'A', games: {}, stats: {}};
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
-function gameKey(tab = S.tab, level = S.level, mode = S.mode) { return (mode === 'oggi' ? today() : 'libera') + '|' + tab + '|' + level }
+function gameKey(tab = S.tab, level = S.level, mode = S.mode) { return (mode === 'oggi' ? today() : 'libera') + '|' + tab + '|' + level + (tab === 'C' && level === 'facile' ? '|' + S.variant : '') }
 function current() {
   const k = gameKey();
   if (!S.games[k]) {
     const seed = S.mode === 'oggi' ? hash(k) : Math.floor(Math.random() * 4294967296);
-    S.games[k] = S.tab === 'B' ? newB(S.level, seed) : newC(S.level, seed);
+    S.games[k] = S.tab === 'B' ? newB(S.level, seed) : newC(S.level, seed, S.variant);
   }
   return S.games[k];
 }
 function finish(g, won) {
   if (g.counted) return;
   g.counted = true;
-  const k = g.kind + '|' + g.level;
+  const k = g.kind + '|' + g.level + (g.variant ? '|' + g.variant : '');
   const s = S.stats[k] || (S.stats[k] = {p: 0, w: 0});
   s.p++; if (won) s.w++;
 }
@@ -297,17 +303,18 @@ function finish(g, won) {
 function bar() {
   const t = today();
   const lv = LV.map(l => {
-    const g = S.games[t + '|' + S.tab + '|' + l];
+    const g = S.games[t + '|' + S.tab + '|' + l + (S.tab === 'C' && l === 'facile' ? '|' + S.variant : '')];
     const done = S.mode === 'oggi' && g && g.status !== 'playing' ? `<em>${g.status === 'won' ? '✓' : '·'}</em>` : '';
     return `<button data-act="level" data-level="${l}" aria-pressed="${S.level === l}">${LN[l]}${done}</button>`;
   }).join('');
   const day = new Date().toLocaleDateString('it-IT', {day: 'numeric', month: 'long'});
   return `<div class="bar"><div class="seg" role="group" aria-label="Livello">${lv}</div>
     <div class="seg" role="group" aria-label="Partita"><button data-act="mode" data-mode="oggi" aria-pressed="${S.mode === 'oggi'}">Oggi, ${day}</button><button data-act="mode" data-mode="libera" aria-pressed="${S.mode === 'libera'}">Libera</button></div>
+    ${S.tab === 'C' && S.level === 'facile' ? `<div class="seg" role="group" aria-label="Variante del facile">${Object.keys(VAR).map(v => `<button data-act="variant" data-variant="${v}" aria-pressed="${S.variant === v}">${VN[v]}</button>`).join('')}</div>` : ''}
     ${S.mode === 'libera' ? '<button class="ghost" data-act="fresh">Nuova partita</button>' : ''}</div>`;
 }
 function stat(g) {
-  const s = S.stats[g.kind + '|' + g.level];
+  const s = S.stats[g.kind + '|' + g.level + (g.variant ? '|' + g.variant : '')];
   return s ? `<p class="stat">${LN[g.level]}: ${s.w} ${s.w === 1 ? 'vinta' : 'vinte'} su ${s.p} ${s.p === 1 ? 'partita' : 'partite'}, in questo browser.</p>` : '';
 }
 function viewB(g) {
@@ -338,7 +345,7 @@ function viewB(g) {
     <p class="msg" aria-live="polite">${g.msg}</p>${steps}${acts}${end}${stat(g)}`;
 }
 function viewC(g) {
-  const c = CC[g.level];
+  const c = cfg(g.level, g.variant);
   const wrong = g.guesses.filter(x => x.dir !== 'hit').length;
   const shown = Math.min(g.clues.length, c.start + wrong);
   const play = g.status === 'playing';
@@ -424,7 +431,7 @@ function actB(g, act, el) {
   }
 }
 function actC(g, act, el) {
-  const c = CC[g.level];
+  const c = cfg(g.level, g.variant);
   if (act === 'mark') { g.mark = !g.mark; g.msg = ''; return }
   if (g.status !== 'playing') return;
   if (act === 'digit') { if ((g.typed || '').length < 3 && !(g.typed === '' && el.dataset.k === '0')) g.typed = (g.typed || '') + el.dataset.k; g.msg = ''; return }
@@ -450,6 +457,7 @@ document.addEventListener('click', e => {
   if (act === 'tab') S.tab = el.dataset.tab;
   else if (act === 'level') S.level = el.dataset.level;
   else if (act === 'mode') S.mode = el.dataset.mode;
+  else if (act === 'variant') S.variant = el.dataset.variant;
   else if (act === 'fresh') delete S.games[gameKey()];
   else { const g = current(); (g.kind === 'B' ? actB : actC)(g, act, el) }
   render();

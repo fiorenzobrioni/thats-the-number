@@ -131,8 +131,20 @@ class MeasuresTest {
     }
 
     @Test
-    fun `the Riddle's base level - 3,08 attempts, 4 at most, none lost, the directions alone 47 percent, 15,5 draws`() {
-        assertThat(riddle(Level.BASE)).isEqualTo(RiddleMeasure("3.08", 4, 0, "47%", "15.5", 150))
+    fun `the Riddle's base level - 3,22 attempts, 5 at most, none lost, the directions alone 29 percent, 1,4 draws`() {
+        assertThat(riddle(Level.BASE)).isEqualTo(RiddleMeasure("3.22", 5, 0, "29%", "1.4", 8))
+    }
+
+    @Test
+    fun `the Riddle's base level hides 98 numbers of its 100 in ten years, where Phase 1 built it to hide 18`() {
+        // Open 53 and 54: with its tier's clues alone, the base level hid the multiples of 3 from 12 to
+        // 60, and 90, and no other number. `tools/measure/riddle_base.py` measures it.
+        val hidden = (0 until days).map { day ->
+            RiddleGenerator.make(RiddleLevel.BASE, Seeds.puzzle(GameKind.RIDDLE, GameMode.DAILY, Level.BASE, day))
+                .puzzle.number
+        }.toSet()
+        assertThat(hidden).hasSize(98)
+        assertThat((1..100).toSet() - hidden).containsExactly(4, 8)
     }
 
     @Test

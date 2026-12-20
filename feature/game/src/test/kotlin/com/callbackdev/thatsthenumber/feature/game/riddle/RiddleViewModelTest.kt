@@ -134,11 +134,11 @@ class RiddleViewModelTest {
         // The hand is off again; the game goes on to its end.
         second.toggleCrossOut()
         second.touchNumber(20)
-        second.touchNumber(30)
+        second.touchNumber(31)
         val won = second.awaitState { it.finished }
         assertThat(won.status).isEqualTo(GameStatus.WON)
         settle(id) { it.status == GameStatus.WON }
-        assertThat(kept(id).attempts).containsExactly(50, 20, 30).inOrder()
+        assertThat(kept(id).attempts).containsExactly(50, 20, 31).inOrder()
         // The crossed numbers are never stored: the game is its attempts.
         assertThat(checkNotNull(won.end).clues).isEqualTo(4)
     }

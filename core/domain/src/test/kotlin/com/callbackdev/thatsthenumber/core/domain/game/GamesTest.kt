@@ -19,7 +19,7 @@ import org.junit.Test
 import java.time.LocalDate
 
 class GamesTest {
-    // Free play's first base Target: 1, 5, 6, 8 → 49. Its first base riddle hides 15.
+    // Free play's first base Target: 1, 5, 6, 8 → 49. Its first base riddle hides 84.
     private val freeTarget = FreePlay.setup(GameKind.TARGET, Level.BASE, 0)
     private val freeRiddle = FreePlay.setup(GameKind.RIDDLE, Level.BASE, 0)
 
@@ -73,7 +73,7 @@ class GamesTest {
 
     @Test
     fun `a game over is not left`() {
-        val won = (Riddle.play(Riddle.start(freeRiddle), 15) as RiddlePlay.Accepted).state
+        val won = (Riddle.play(Riddle.start(freeRiddle), 84) as RiddlePlay.Accepted).state
         assertThat(won.status).isEqualTo(GameStatus.WON)
         assertThrows(IllegalArgumentException::class.java) { Games.leave(won) }
         val givenUp = Target.giveUp(Target.start(freeTarget))

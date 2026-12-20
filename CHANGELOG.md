@@ -4,13 +4,16 @@ All notable changes to That's The Number are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+Every phase is a 0.x version, never published; 1.0.0 will be the first release on GitHub, after
+whichever phase the owner chooses, its section saying what the app is by then.
+
 `release.yml` reads the section whose heading matches the tag being pushed (`## [1.0.0]` for
 `v1.0.0`) and uses it as the body of the GitHub Release, so a version's entry is written
 **before** its tag, and kept to what somebody arriving at that page wants to read.
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-19
+## [0.10.0] - 2026-12-19
 
 The first version: a number to build, a number to find, every day.
 
@@ -27,8 +30,8 @@ The first version: a number to build, a number to find, every day.
   the range that folds away what the directions rule out, or typed at the advanced level; cross
   numbers out by hand as you think. The end shows the number's factors and how many clues it took.
 - **Three levels for each game.** Target from four numbers and a target up to 60 to six numbers
-  and a target up to 999; Riddle from a number between 1 and 100 in six attempts to one between
-  100 and 999 in five. Each day has a Target and a Riddle at every level, the same on every phone,
+  and a target up to 999; Riddle from a number between 1 and 100 to one between 100 and 999, in
+  five attempts. Each day has a Target and a Riddle at every level, the same on every phone,
   worked out from the date alone, with nothing downloaded: the app has no internet permission.
 - **The start page.** Today's Target and Riddle at your level, how each stands and one button for
   the thing to do today; the streaks, the days in a row each game was won on its own day.

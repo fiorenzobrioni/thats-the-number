@@ -10,6 +10,7 @@ import com.callbackdev.thatsthenumber.core.domain.facts.isPrime
 import com.callbackdev.thatsthenumber.core.domain.facts.isSquare
 import com.callbackdev.thatsthenumber.core.domain.facts.isTriangular
 import com.callbackdev.thatsthenumber.core.model.Clue
+import com.callbackdev.thatsthenumber.core.model.Level
 
 /**
  * The Riddle's catalog of clues (PLANNING.md §4.3): what each is true of, its tier, its group, and
@@ -17,7 +18,7 @@ import com.callbackdev.thatsthenumber.core.model.Clue
  *
  * A riddle is given at most two clues of the group [Group.MULTIPLE] and one of every other group.
  * The catalog's order breaks every tie of the generator: it is the reference's
- * (`tools/reference/games.py`), and never changes before 1.70.0 without a version that says so.
+ * (`tools/reference/games.py`), and never changes before Phase 8 without a version that says so.
  */
 object Clues {
     /** What a clue says about, for the generator's limit of one or two a riddle. */
@@ -78,6 +79,15 @@ object Clues {
         Clue.Cube, is Clue.DivisorCount, Clue.Triangular -> 2
     }
 
+    /**
+     * Whether [clue] is given at [rules]' level: a clue of a tier at that level and the ones above;
+     * and at the base level, besides its tier's, "not a multiple of 3, 4 or 5" and "a prime" or not
+     * (PLANNING.md Open 53 and 54). With its tier's clues alone the base level had six to give only
+     * to 18 numbers, all multiples of 3; with these, to 98 of the 100.
+     */
+    fun givenAt(clue: Clue, rules: RiddleLevel): Boolean = tier(clue) <= rules.tier ||
+        (rules.level == Level.BASE && (clue is Clue.NotMultipleOf || clue == Clue.Prime || clue == Clue.NotPrime))
+
     fun group(clue: Clue): Group = when (clue) {
         Clue.Even, Clue.Odd -> Group.PARITY
         is Clue.MultipleOf, is Clue.NotMultipleOf -> Group.MULTIPLE
@@ -107,7 +117,7 @@ object Clues {
         require(n in rules.range) { "$n is outside ${rules.range}" }
         val out = ArrayList<Clue>()
         fun add(clue: Clue) {
-            if (tier(clue) <= rules.tier && holds(clue, n)) out += clue
+            if (givenAt(clue, rules) && holds(clue, n)) out += clue
         }
         add(if (n % 2 == 0) Clue.Even else Clue.Odd)
         for (k in 3..12) add(Clue.MultipleOf(k))
