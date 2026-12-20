@@ -187,10 +187,10 @@ class GameRepositoryTest {
             repository().save(bare, Target.giveUp(target(bare)))
             assertThat(target(bare).givenUp).isTrue()
 
-            // The base riddle hides 33: six attempts missed.
+            // The base riddle hides 50: five attempts missed.
             val riddle = repository().dailyGame(GameKind.RIDDLE, Level.BASE, first)
             var state = riddle(riddle)
-            for (x in listOf(1, 2, 3, 4, 5, 6)) state = state.attempt(x)
+            for (x in listOf(1, 2, 3, 4, 5)) state = state.attempt(x)
             repository().save(riddle, state)
             val missed = riddle(riddle)
             assertThat(missed.status).isEqualTo(GameStatus.LOST)
@@ -270,13 +270,13 @@ class GameRepositoryTest {
     fun `a game begun before midnight stays its own day's, and the new day has its own`() = runTest {
         clock = at("2026-12-18T23:58")
         val id = repository().dailyGame(GameKind.RIDDLE, Level.BASE, first)
-        repository().save(id, riddle(id).attempt(50))
+        repository().save(id, riddle(id).attempt(20))
 
         clock = at("2026-12-19T00:05")
         val kept = riddle(id)
         assertThat(kept.setup.date).isEqualTo(first)
-        assertThat(kept.puzzle.number).isEqualTo(33)
-        repository().save(id, kept.attempt(33))
+        assertThat(kept.puzzle.number).isEqualTo(50)
+        repository().save(id, kept.attempt(50))
         assertThat(riddle(id).status).isEqualTo(GameStatus.WON)
         assertThat(load(id).startedOn).isEqualTo(first)
 
@@ -326,12 +326,12 @@ class GameRepositoryTest {
     @Test
     fun `saving twice changes nothing, and a game over is not played on`() = runTest {
         val id = repository().dailyGame(GameKind.RIDDLE, Level.BASE, first)
-        val one = riddle(id).attempt(50)
+        val one = riddle(id).attempt(20)
         repository().save(id, one)
         repository().save(id, one)
-        assertThat(storedAttempts(id)).containsExactly(50)
+        assertThat(storedAttempts(id)).containsExactly(20)
 
-        val won = one.attempt(33)
+        val won = one.attempt(50)
         repository().save(id, won)
         val finishedAt = entity(id).finishedAt
         clock = at("2026-12-18T22:30")
@@ -344,16 +344,16 @@ class GameRepositoryTest {
     fun `a state that is not the game's own is not saved`() = runTest {
         val id = repository().dailyGame(GameKind.RIDDLE, Level.BASE, first)
         val other = repository().dailyGame(GameKind.RIDDLE, Level.INTERMEDIATE, first)
-        repository().save(id, riddle(id).attempt(50))
+        repository().save(id, riddle(id).attempt(20))
         assertThat(
             refusal {
                 repository().save(id, riddle(other).attempt(60))
             },
         ).hasMessageThat().contains("another game")
         // Attempts other than those kept.
-        assertThat(refusal { repository().save(id, RiddleState(riddle(id).setup).attempt(20)) })
+        assertThat(refusal { repository().save(id, RiddleState(riddle(id).setup).attempt(30)) })
             .hasMessageThat().contains("other attempts")
-        assertThat(storedAttempts(id)).containsExactly(50)
+        assertThat(storedAttempts(id)).containsExactly(20)
     }
 
     @Test
@@ -361,7 +361,7 @@ class GameRepositoryTest {
         val target = repository().dailyGame(GameKind.TARGET, Level.BASE, first)
         val riddle = repository().dailyGame(GameKind.RIDDLE, Level.BASE, first)
         repository().save(target, target(target).oneMove())
-        repository().save(riddle, riddle(riddle).attempt(50))
+        repository().save(riddle, riddle(riddle).attempt(20))
         database.games().delete(target)
         database.games().delete(riddle)
         val db = database.openHelper.readableDatabase
@@ -379,8 +379,8 @@ class GameRepositoryTest {
         repository().game(id).test {
             val start = checkNotNull(awaitItem()).state as RiddleState
             assertThat(start.attempts).isEmpty()
-            repository().save(id, start.attempt(50))
-            assertThat((checkNotNull(awaitItem()).state as RiddleState).attempts).containsExactly(50)
+            repository().save(id, start.attempt(20))
+            assertThat((checkNotNull(awaitItem()).state as RiddleState).attempts).containsExactly(20)
             cancelAndIgnoreRemainingEvents()
         }
         repository().game(id + 100).test {
@@ -397,7 +397,7 @@ class GameRepositoryTest {
         val base = repository().dailyGame(GameKind.TARGET, Level.BASE, first)
         repository().dailies(first).test {
             assertThat(awaitItem().map { it.id }).containsExactly(base, advanced, riddle).inOrder()
-            repository().save(riddle, riddle(riddle).attempt(33))
+            repository().save(riddle, riddle(riddle).attempt(50))
             val day = awaitItem()
             assertThat(day.map { it.id }).containsExactly(base, advanced, riddle).inOrder()
             assertThat(day.last().state.status).isEqualTo(GameStatus.WON)
@@ -434,7 +434,7 @@ class GameRepositoryTest {
         fun step(first: Int, operation: String, second: Int) = StepEntity(0, 0, first, operation, second)
 
         assertThat(read(target, listOf(step(2, "*", 3)))).isNull()
-        assertThat(read(riddle, attempts = listOf(50))).isNull()
+        assertThat(read(riddle, attempts = listOf(20))).isNull()
         assertThat(read(target.copy(dailyDate = null))).hasMessageThat().contains("without its date")
         assertThat(read(target.copy(kind = "factors"))).hasMessageThat().contains("factors")
         assertThat(read(target.copy(mode = "DAILY"))).hasMessageThat().contains("DAILY")
@@ -453,10 +453,10 @@ class GameRepositoryTest {
         assertThat(read(target.copy(status = "won"), listOf(step(2, "*", 3)))).hasMessageThat().contains("kept as")
         assertThat(read(target, attempts = listOf(50))).hasMessageThat().contains("attempts")
         assertThat(read(riddle, listOf(step(0, "+", 1)))).hasMessageThat().contains("Target's moves")
-        assertThat(read(riddle, attempts = listOf(50, 50))).hasMessageThat().contains("twice")
+        assertThat(read(riddle, attempts = listOf(20, 20))).hasMessageThat().contains("twice")
         // A daily left: a daily is never left.
         assertThat(
-            read(riddle.copy(status = "lost", left = true), attempts = listOf(50)),
+            read(riddle.copy(status = "lost", left = true), attempts = listOf(20)),
         ).hasMessageThat().contains("never left")
     }
 }

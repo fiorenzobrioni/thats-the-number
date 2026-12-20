@@ -150,7 +150,7 @@ Bridge, the same number in the three scripts, left with them; Count is Target, m
 | Game | Base | Intermediate | Advanced |
 |---|---|---|---|
 | Target | Four numbers from 1 to 9, + − ×, a target from 11 to 60 in two steps | Five numbers, one of them 10, 15, 20 or 25, the four operations, a target from 40 to 200 in three steps | Six numbers, two of them 25, 50, 75 or 100, a target from 101 to 999 in three or four steps |
-| Riddle | A number from 1 to 100, six attempts, two clues to begin, the simplest clues | From 1 to 200, five attempts, one clue to begin, primes, squares and more multiples among the clues | From 100 to 999, five attempts, typed, divisors, cubes and triangular numbers among the clues |
+| Riddle | A number from 1 to 100, five attempts, two clues to begin, the simplest clues, and what it is not a multiple of and whether it is a prime | From 1 to 200, five attempts, one clue to begin, primes, squares and more multiples among the clues | From 100 to 999, five attempts, typed, divisors, cubes and triangular numbers among the clues |
 
 The level is the player's, one for each game, the intermediate until changed; the daily has a puzzle at every level, so the player who changes level still plays the day's.
 

@@ -107,7 +107,7 @@ class RiddleHandTest {
         give(RiddleUiState.of(game.tried(50)))
         pass(32)
         assertWithMessage("the cell turns").that(place(GameTags.cell(50)).width).isLessThan(still.width - 2f)
-        assertThat(announced()).isEqualTo("50: the number is lower. New clue: It is even.")
+        assertThat(announced()).isEqualTo("50: the number is lower. New clue: It is not a multiple of 3.")
         assertWithMessage("the rows wait for the turn").that(exists(GameTags.cell(51))).isTrue()
         compose.writeScreenshot("hand-riddle-turning")
         pass(2_000)
@@ -194,12 +194,12 @@ class RiddleHandTest {
     fun `a number found lifts first, then the end card rises and the win is felt`() {
         val game = opening().tried(50, 20)
         draw(RiddleUiState.of(game))
-        give(RiddleUiState.of(game.tried(30), dayToPlay = Level.INTERMEDIATE))
+        give(RiddleUiState.of(game.tried(31), dayToPlay = Level.INTERMEDIATE))
         assertThat(exists(GameTags.END_CARD)).isFalse()
         assertThat(exists(GameTags.BOARD)).isTrue()
         pass(500)
         assertWithMessage("the cell found lifts above its row")
-            .that(place(GameTags.cell(30)).top).isLessThan(place(GameTags.cell(29)).top - 2f)
+            .that(place(GameTags.cell(31)).top).isLessThan(place(GameTags.cell(32)).top - 2f)
         compose.writeScreenshot("hand-riddle-found-lifting")
         assertThat(exists(GameTags.END_CARD)).isFalse()
         pass(600)
@@ -214,7 +214,7 @@ class RiddleHandTest {
     fun `under reduced motion the end card comes at once`() {
         val game = opening().tried(50, 20)
         draw(RiddleUiState.of(game), reduced = true)
-        give(RiddleUiState.of(game.tried(30)))
+        give(RiddleUiState.of(game.tried(31)))
         frame()
         assertThat(exists(GameTags.END_CARD)).isTrue()
         assertThat(felt()).isEqualTo(HapticFeedbackConstants.CONFIRM)
@@ -222,19 +222,19 @@ class RiddleHandTest {
 
     @Test
     fun `the last attempt missed ends at once, said, and is not felt as a win`() {
-        val game = opening().tried(50, 20, 40, 25, 35)
+        val game = opening().tried(50, 20, 40, 25)
         draw(RiddleUiState.of(game))
-        give(RiddleUiState.of(game.tried(29)))
+        give(RiddleUiState.of(game.tried(35)))
         frame()
         assertThat(exists(GameTags.END_CARD)).isTrue()
         assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.CONFIRM)
         // The direction is told; no clue is new once every one is shown at the end.
-        assertThat(announced()).isEqualTo("29: the number is higher.")
+        assertThat(announced()).isEqualTo("35: the number is lower.")
     }
 
     @Test
     fun `a game over taken up is at rest from the first frame`() {
-        draw(RiddleUiState.of(opening().tried(50, 20, 30), dayToPlay = Level.ADVANCED))
+        draw(RiddleUiState.of(opening().tried(50, 20, 31), dayToPlay = Level.ADVANCED))
         assertThat(exists(GameTags.END_CARD)).isTrue()
         assertThat(exists(GameTags.BOARD)).isFalse()
         assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.CONFIRM)

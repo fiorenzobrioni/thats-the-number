@@ -47,9 +47,9 @@ class DailyCalendarTest {
 
     @Test
     fun `the day changes at midnight with a game open - the game stays its own day's and can be finished`() {
-        // Begun at 23:58 on the 18th: the base riddle of #1 hides 33.
+        // Begun at 23:58 on the 18th: the base riddle of #1 hides 50.
         val setup = riddle(calendarAt(at("2026-12-18T23:58")))
-        val begun = (Riddle.play(Riddle.start(setup), 50) as RiddlePlay.Accepted).state
+        val begun = (Riddle.play(Riddle.start(setup), 20) as RiddlePlay.Accepted).state
 
         // At 00:03 the calendar names the next day and gives its puzzles.
         val after = calendarAt(at("2026-12-19T00:03"))
@@ -59,7 +59,7 @@ class DailyCalendarTest {
 
         // The game begun reads no clock: it is still the 18th's, and its number is found after midnight.
         assertThat(begun.setup.date).isEqualTo(LocalDate.of(2026, 12, 18))
-        val finished = (Riddle.play(begun, 33) as RiddlePlay.Accepted).state
+        val finished = (Riddle.play(begun, 50) as RiddlePlay.Accepted).state
         assertThat(finished.status).isEqualTo(GameStatus.WON)
     }
 
@@ -69,7 +69,7 @@ class DailyCalendarTest {
         assertThat(calendarAt(instant).today()).isEqualTo(LocalDate.of(2026, 12, 19))
         val inTokyo = calendarAt(instant.withZoneSameInstant(tokyo))
         assertThat(inTokyo.today()).isEqualTo(LocalDate.of(2026, 12, 20))
-        assertThat(hidden(riddle(inTokyo))).isEqualTo(27)
+        assertThat(hidden(riddle(inTokyo))).isEqualTo(74)
     }
 
     @Test
@@ -86,8 +86,8 @@ class DailyCalendarTest {
         val later = calendarAt(at("2027-01-01T12:00"))
         val back = calendarAt(at("2026-12-31T12:00"))
         assertThat(back.dailies()).isEqualTo(Dailies.on(LocalDate.of(2026, 12, 31)))
-        assertThat(hidden(riddle(back))).isEqualTo(57)
-        assertThat(hidden(riddle(later))).isEqualTo(42)
+        assertThat(hidden(riddle(back))).isEqualTo(55)
+        assertThat(hidden(riddle(later))).isEqualTo(17)
     }
 
     @Test

@@ -1,6 +1,6 @@
-"""The Riddle's base level, and the ways to mend it (PLANNING.md §4.9, Open 53).
+"""The Riddle's base level, and the ways to mend it (PLANNING.md §4.9, Open 53 and 54).
 
-As §4.3 writes it, the base level hides 18 numbers and no other, every one a multiple of 3: its six
+The owner chose B (Open 54), which the reference now is. As Phase 1 built it, the base level hid 18 numbers and no other, every one a multiple of 3: its six
 clues must each keep fewer numbers than before, at most 85% of them, the last exactly one, and with
 the base level's clues only a multiple of 3 from 12 to 60, or 90, has six such clues to give. This
 script plays the reference's generator (`tools/reference/games.py`) with the level changed in one
@@ -45,7 +45,7 @@ MULTIPLES = {f"multiple:{k}" for k in (4, 6, 7, 8, 9, 11, 12)}
 
 # (name, the clue kinds, the clues in all, the attempts)
 VARIANTS = [
-    ("as built: six clues, six attempts", BASE, 6, 6),
+    ("as it was (Phase 1 as built): six clues, six attempts", BASE, 6, 6),
     ("five clues", BASE, 5, 6),
     ("six clues, and not a multiple of 3, 4, 5", BASE | NOT_MULTIPLE, 6, 6),
     ("six clues, and a prime or not", BASE | PRIME, 6, 6),
@@ -53,7 +53,7 @@ VARIANTS = [
     ("six clues, and the multiples to 12", BASE | MULTIPLES, 6, 6),
     ("six clues, and a prime or not, digits different or not", BASE | PRIME | DISTINCT, 6, 6),
     ("A: six clues, and not a multiple, a prime or not", BASE | NOT_MULTIPLE | PRIME, 6, 6),
-    ("B: A in five attempts", BASE | NOT_MULTIPLE | PRIME, 6, 5),
+    ("B: A in five attempts (the owner's choice, Open 54: the level since)", BASE | NOT_MULTIPLE | PRIME, 6, 5),
     ("six clues, and not a multiple of 3, 4, 5, in five attempts", BASE | NOT_MULTIPLE, 6, 5),
 ]
 
@@ -71,11 +71,12 @@ def use(allowed, clues, attempts=6):
     def catalog(n, level):
         if level != "base":
             return _ORIGINAL(n, level)
+        tier = games.RIDDLE_LEVELS["base"]["tier"]
         games.RIDDLE_LEVELS["base"]["tier"] = 2
         try:
             return [c for c in _ORIGINAL(n, "base") if kind(c[0]) in allowed]
         finally:
-            games.RIDDLE_LEVELS["base"]["tier"] = 0
+            games.RIDDLE_LEVELS["base"]["tier"] = tier
     games.catalog = catalog
     games.RIDDLE_LEVELS["base"]["clues"] = clues
     games.RIDDLE_LEVELS["base"]["attempts"] = attempts
@@ -112,7 +113,7 @@ def main():
           " 1 to 100, two clues at the start")
     for name, allowed, clues, attempts in VARIANTS:
         measure(name, allowed, clues, attempts)
-    use(BASE, 6)
+    use(BASE | NOT_MULTIPLE | PRIME, 6, 5)
 
 
 if __name__ == "__main__":

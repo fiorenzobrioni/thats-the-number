@@ -236,7 +236,9 @@ def way_text(way):
 
 RIDDLE_LEVELS = {
     # the range, attempts, clues shown at the start, clues in all, the clues' tier
-    "base": dict(low=1, high=100, attempts=6, start=2, clues=6, tier=0),
+    # The base level: five attempts and, beside its tier's clues, "not a multiple" and "a prime or
+    # not" (Open 53 and 54): with its tier's alone, only 18 numbers had six clues to give.
+    "base": dict(low=1, high=100, attempts=5, start=2, clues=6, tier=0),
     "intermediate": dict(low=1, high=200, attempts=5, start=1, clues=5, tier=1),
     "advanced": dict(low=100, high=999, attempts=5, start=1, clues=5, tier=2),
 }
@@ -279,20 +281,21 @@ def catalog(n, level):
     """Every clue true of n at the level, in the catalog's order (§4.3's table).
 
     A clue is (id, group, test): its id is what is stored (§5), its group limits how many of its
-    kind one riddle is given.
+    kind one riddle is given. A clue of a tier is given at that level and the ones above; one marked
+    `at_base` is given at the base level too (Open 54).
     """
     c = RIDDLE_LEVELS[level]
     out = []
 
-    def add(tier, group, clue_id, test):
-        if tier <= c["tier"] and test(n):
+    def add(tier, group, clue_id, test, at_base=False):
+        if (tier <= c["tier"] or (at_base and level == "base")) and test(n):
             out.append((clue_id, group, test))
 
     add(0, "parity", "even" if n % 2 == 0 else "odd", lambda x, p=n % 2: x % 2 == p)
     for k in (3, 4, 5, 6, 7, 8, 9, 10, 11, 12):
         add(0 if k in (3, 5, 10) else 1, "multiple", f"multiple:{k}", lambda x, k=k: x % k == 0)
     for k in (3, 4, 5):
-        add(2, "multiple", f"not_multiple:{k}", lambda x, k=k: x % k != 0)
+        add(2, "multiple", f"not_multiple:{k}", lambda x, k=k: x % k != 0, at_base=True)
     add(0, "digits", f"digits:{len(str(n))}", lambda x, d=len(str(n)): len(str(x)) == d)
     if n >= 10:
         add(0, "last", f"last:{n % 10}", lambda x, d=n % 10: x >= 10 and x % 10 == d)
@@ -306,7 +309,8 @@ def catalog(n, level):
             add(0, "bound", f"below:{v}", lambda x, v=v: x < v)
         elif n > v:
             add(0, "bound", f"above:{v}", lambda x, v=v: x > v)
-    add(1, "prime", "prime" if is_prime(n) else "not_prime", lambda x, p=is_prime(n): is_prime(x) == p)
+    add(1, "prime", "prime" if is_prime(n) else "not_prime", lambda x, p=is_prime(n): is_prime(x) == p,
+        at_base=True)
     add(1, "square", "square", is_square)
     add(2, "cube", "cube", is_cube)
     add(2, "divisors", f"divisors:{divisor_count(n)}", lambda x, d=divisor_count(n): divisor_count(x) == d)

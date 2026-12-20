@@ -30,7 +30,7 @@ import java.time.LocalDate
  * Free play kept (PLANNING.md §4.6, §5): the n-th game of a kind at a level, one under way a kind,
  * a game untried giving way, a game tried left on the player's yes. The puzzles are the reference's
  * first free games: the base Target's first is 1, 5, 6, 8 → 49 and its second 4, 4, 9, 9 → 32; the
- * base riddle's first hides 15 and its second 45.
+ * base riddle's first hides 84 and its second 52.
  */
 @RunWith(AndroidJUnit4::class)
 class FreeGamesTest {
@@ -96,7 +96,7 @@ class FreeGamesTest {
         val again = repository().freeGame(GameKind.TARGET, Level.ADVANCED)
         assertThat(again).isEqualTo(Free.UnderWay(target.id))
         assertThat(load(again.id).state.setup.level).isEqualTo(Level.BASE)
-        assertThat((load(riddle.id).state.setup.puzzle as RiddlePuzzle).number).isEqualTo(15)
+        assertThat((load(riddle.id).state.setup.puzzle as RiddlePuzzle).number).isEqualTo(84)
     }
 
     @Test
@@ -112,7 +112,7 @@ class FreeGamesTest {
         // Each gave way untried before the next: the puzzle is the first again.
         val kept = repository().freeGame(GameKind.RIDDLE, Level.BASE)
         assertThat(kept).isInstanceOf(Free.UnderWay::class.java)
-        assertThat((load(kept.id).state.setup.puzzle as RiddlePuzzle).number).isEqualTo(15)
+        assertThat((load(kept.id).state.setup.puzzle as RiddlePuzzle).number).isEqualTo(84)
     }
 
     @Test
@@ -160,7 +160,7 @@ class FreeGamesTest {
 
         // The next is the level's second: the one left counts as played.
         val next = repository().newFreeGame(GameKind.RIDDLE, Level.BASE)
-        assertThat((load(next.id).state.setup.puzzle as RiddlePuzzle).number).isEqualTo(45)
+        assertThat((load(next.id).state.setup.puzzle as RiddlePuzzle).number).isEqualTo(52)
     }
 
     @Test
@@ -177,7 +177,7 @@ class FreeGamesTest {
     @Test
     fun `a daily is never left, nor a free game with no move`() = runTest {
         val daily = repository().dailyGame(GameKind.RIDDLE, Level.BASE, LocalDate.of(2026, 12, 18))
-        repository().save(daily, (load(daily).state as RiddleState).attempt(50))
+        repository().save(daily, (load(daily).state as RiddleState).attempt(20))
         assertThat(refusal { repository().leave(daily) }).hasMessageThat().contains("never left")
         val free = repository().freeGame(GameKind.TARGET, Level.BASE)
         assertThat(refusal { repository().leave(free.id) }).hasMessageThat().contains("no step")

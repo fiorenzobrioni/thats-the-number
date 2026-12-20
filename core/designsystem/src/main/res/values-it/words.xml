@@ -11,7 +11,7 @@
     <string name="level_line_target_base">Quattro numeri, + − ×, un bersaglio fino a 60.</string>
     <string name="level_line_target_intermediate">Cinque numeri, le quattro operazioni, un bersaglio fino a 200.</string>
     <string name="level_line_target_advanced">Sei numeri, un bersaglio fino a 999.</string>
-    <string name="level_line_riddle_base">Un numero da 1 a 100, in 6 tentativi.</string>
+    <string name="level_line_riddle_base">Un numero da 1 a 100, in 5 tentativi.</string>
     <string name="level_line_riddle_intermediate">Da 1 a 200, in 5 tentativi.</string>
     <string name="level_line_riddle_advanced">Da 100 a 999, in 5 tentativi, da scrivere.</string>
 

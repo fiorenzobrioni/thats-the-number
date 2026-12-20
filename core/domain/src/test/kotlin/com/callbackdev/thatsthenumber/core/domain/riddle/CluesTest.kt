@@ -94,17 +94,23 @@ class CluesTest {
     }
 
     @Test
-    fun `a level gives its tier's clues and the ones below, never the ones above`() {
+    fun `a level gives its tier's clues and the ones below, the base level a few more, never the ones above`() {
         for (rules in levels) {
             for (n in rules.range) {
                 val catalog = Clues.catalog(n, rules)
-                assertThat(catalog.all { Clues.tier(it) <= rules.tier }).isTrue()
+                assertThat(catalog.all { Clues.givenAt(it, rules) }).isTrue()
                 assertThat(catalog.all { Clues.holds(it, n) }).isTrue()
             }
         }
         assertThat(Clues.catalog(12, RiddleLevel.BASE))
             .containsNoneOf(Clue.MultipleOf(4), Clue.MultipleOf(6), Clue.MultipleOf(12))
         assertThat(Clues.catalog(12, RiddleLevel.BASE)).contains(Clue.MultipleOf(3))
+        // The base level's own (Open 54): not a multiple, and a prime or not; the intermediate has neither
+        // "not a multiple", which stays the advanced level's.
+        assertThat(Clues.catalog(50, RiddleLevel.BASE)).containsAtLeast(Clue.NotMultipleOf(3), Clue.NotPrime)
+        assertThat(Clues.catalog(7, RiddleLevel.BASE)).containsAtLeast(Clue.NotMultipleOf(4), Clue.Prime)
+        assertThat(Clues.catalog(50, RiddleLevel.INTERMEDIATE)).doesNotContain(Clue.NotMultipleOf(3))
+        assertThat(Clues.catalog(50, RiddleLevel.BASE)).doesNotContain(Clue.Square)
         assertThat(Clues.catalog(12, RiddleLevel.INTERMEDIATE))
             .containsAtLeast(Clue.MultipleOf(4), Clue.MultipleOf(6), Clue.MultipleOf(12))
         assertThat(Clues.catalog(512, RiddleLevel.ADVANCED))

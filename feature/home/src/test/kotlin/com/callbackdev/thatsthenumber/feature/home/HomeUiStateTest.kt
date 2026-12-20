@@ -161,7 +161,7 @@ class HomeUiStateTest {
         val target = Scenes.free(GameKind.TARGET, Level.ADVANCED, moves = 1)
         val page = state(free = mapOf(GameKind.RIDDLE to riddle), latestFree = GameKind.TARGET)
         assertThat(page.free.first).isEqualTo(GameKind.RIDDLE)
-        assertThat(page.free.underWay).containsExactly(GameKind.RIDDLE, FreeUnderWayUi(Level.BASE, 2, 6))
+        assertThat(page.free.underWay).containsExactly(GameKind.RIDDLE, FreeUnderWayUi(Level.BASE, 2, 5))
         val both = state(free = mapOf(GameKind.RIDDLE to riddle, GameKind.TARGET to target))
         assertThat(both.free.first).isEqualTo(GameKind.TARGET)
         assertThat(both.free.underWay.getValue(GameKind.TARGET)).isEqualTo(FreeUnderWayUi(Level.ADVANCED, 1))

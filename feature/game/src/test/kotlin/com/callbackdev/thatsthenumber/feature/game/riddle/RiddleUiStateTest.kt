@@ -34,9 +34,9 @@ class RiddleUiStateTest {
     fun `the day's Base as it opens`() {
         val page = RiddleUiState.of(start(Level.BASE))
         assertThat(page.range).isEqualTo(1..100)
-        assertThat(page.attemptsTotal).isEqualTo(6)
-        assertThat(page.attemptsLeft).isEqualTo(6)
-        assertThat(page.clues).containsExactly(Clue.Below(40), Clue.DigitCount(2)).inOrder()
+        assertThat(page.attemptsTotal).isEqualTo(5)
+        assertThat(page.attemptsLeft).isEqualTo(5)
+        assertThat(page.clues).containsExactly(Clue.Odd, Clue.Below(40)).inOrder()
         assertThat(page.cluesTotal).isEqualTo(6)
         assertThat(page.clueToCome).isTrue()
         assertThat(page.keypad).isFalse()
@@ -65,8 +65,8 @@ class RiddleUiStateTest {
         assertThat(cell(page, 51).look).isEqualTo(CellLook.RULED_OUT)
         // The row of 41 to 50 holds numbers still possible; the ones above it are out whole.
         assertThat(page.rows.filter { it.folded }.map { it.first }).containsExactly(51, 61, 71, 81, 91).inOrder()
-        assertThat(page.clues.last()).isEqualTo(Clue.Even)
-        assertThat(page.attemptsLeft).isEqualTo(5)
+        assertThat(page.clues.last()).isEqualTo(Clue.NotMultipleOf(3))
+        assertThat(page.attemptsLeft).isEqualTo(4)
     }
 
     @Test
@@ -117,18 +117,19 @@ class RiddleUiStateTest {
 
     @Test
     fun `the number found ends the game with the clues it took`() {
-        val won = start(Level.BASE).tried(50, 20, 30)
+        val won = start(Level.BASE).tried(50, 20, 31)
         val page = RiddleUiState.of(won, dayToPlay = Level.ADVANCED)
         assertThat(page.status).isEqualTo(GameStatus.WON)
-        assertThat(page.found).isEqualTo(30)
-        assertThat(cell(page, 30).look).isEqualTo(CellLook.FOUND)
+        assertThat(page.found).isEqualTo(31)
+        assertThat(cell(page, 31).look).isEqualTo(CellLook.FOUND)
         // Every clue is shown once the game is over.
         assertThat(page.clues).hasSize(6)
         assertThat(page.clueToCome).isFalse()
         val end = checkNotNull(page.end)
         assertThat(end.won).isTrue()
-        assertThat(end.number).isEqualTo(30)
-        assertThat(end.factors).containsExactly(2L, 3L, 5L).inOrder()
+        assertThat(end.number).isEqualTo(31)
+        // A prime: no line of factors under it.
+        assertThat(end.factors).isEmpty()
         assertThat(end.attempts).isEqualTo(3)
         // Two at the start, one for each of the two misses.
         assertThat(end.clues).isEqualTo(4)
@@ -147,7 +148,7 @@ class RiddleUiStateTest {
 
     @Test
     fun `missed, with every attempt spent`() {
-        val lost = start(Level.BASE).tried(50, 20, 40, 25, 35, 29)
+        val lost = start(Level.BASE).tried(50, 20, 40, 25, 35)
         val page = RiddleUiState.of(
             lost,
             typed = "1",
@@ -164,7 +165,7 @@ class RiddleUiStateTest {
         val end = checkNotNull(page.end)
         assertThat(end.won).isFalse()
         assertThat(end.left).isFalse()
-        assertThat(end.number).isEqualTo(30)
+        assertThat(end.number).isEqualTo(31)
     }
 
     @Test
@@ -177,7 +178,7 @@ class RiddleUiStateTest {
 
     @Test
     fun `the day's nearest Riddle still to play counts the Riddle's games alone`() {
-        val riddleOver = SavedGame(1, Riddle.start(Riddles.daily(Level.BASE)).tried(30), DAY)
+        val riddleOver = SavedGame(1, Riddle.start(Riddles.daily(Level.BASE)).tried(31), DAY)
         val targetOver = SavedGame(2, Target.giveUp(Targets.start(Level.INTERMEDIATE)), DAY)
         assertThat(nearestToPlay(GameKind.RIDDLE, Level.BASE, listOf(riddleOver, targetOver)))
             .isEqualTo(Level.INTERMEDIATE)

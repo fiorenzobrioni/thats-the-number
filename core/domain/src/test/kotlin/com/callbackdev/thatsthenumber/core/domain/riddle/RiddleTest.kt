@@ -20,7 +20,7 @@ import java.time.LocalDate
 class RiddleTest {
     private val first = LocalDate.of(2026, 12, 18)
 
-    /** #1 at the base level: 33, six attempts, two clues at the start. */
+    /** #1 at the base level: 50, five attempts, two clues at the start. */
     private val base = checkNotNull(Dailies.of(GameKind.RIDDLE, Level.BASE, first))
 
     /** #1 at the advanced level: 967, from 100 to 999. */
@@ -40,10 +40,10 @@ class RiddleTest {
         val low = Riddle.play(start, 20) as RiddlePlay.Accepted
         assertThat(low.direction).isEqualTo(Direction.HIGHER)
         assertThat(Riddle.cluesShown(low.state)).isEqualTo(3)
-        val high = Riddle.play(low.state, 50) as RiddlePlay.Accepted
+        val high = Riddle.play(low.state, 70) as RiddlePlay.Accepted
         assertThat(high.direction).isEqualTo(Direction.LOWER)
-        assertThat(Riddle.bounds(high.state)).isEqualTo(21..49)
-        val found = Riddle.play(high.state, 33) as RiddlePlay.Accepted
+        assertThat(Riddle.bounds(high.state)).isEqualTo(21..69)
+        val found = Riddle.play(high.state, 50) as RiddlePlay.Accepted
         assertThat(found.direction).isNull()
         assertThat(found.state.status).isEqualTo(GameStatus.WON)
         assertThat(Riddle.cluesShown(found.state)).isEqualTo(6)
@@ -53,14 +53,14 @@ class RiddleTest {
     @Test
     fun `the right number on the last attempt wins, and the attempts spent lose`() {
         var state = Riddle.start(base)
-        for (x in listOf(1, 2, 3, 4, 5)) state = state.then(x)
+        for (x in listOf(1, 2, 3, 4)) state = state.then(x)
         assertThat(Riddle.attemptsLeft(state)).isEqualTo(1)
         assertThat(Riddle.cluesShown(state)).isEqualTo(6)
-        assertThat(state.then(33).status).isEqualTo(GameStatus.WON)
-        val lost = state.then(6)
+        assertThat(state.then(50).status).isEqualTo(GameStatus.WON)
+        val lost = state.then(5)
         assertThat(lost.status).isEqualTo(GameStatus.LOST)
         assertThat(lost.left).isFalse()
-        assertThat(refusal(lost, 33)).isEqualTo(RiddleRefusal.Finished)
+        assertThat(refusal(lost, 50)).isEqualTo(RiddleRefusal.Finished)
     }
 
     @Test
@@ -83,17 +83,17 @@ class RiddleTest {
         assertThat(refusal(start, 101)).isEqualTo(RiddleRefusal.OutOfRange)
         assertThat(refusal(start, 1000)).isEqualTo(RiddleRefusal.OutOfRange)
         assertThat(refusal(Riddle.start(advanced), 99)).isEqualTo(RiddleRefusal.OutOfRange)
-        val played = start.then(37) // 33 is lower
-        assertThat(refusal(played, 37)).isEqualTo(RiddleRefusal.Tried)
-        assertThat(refusal(played, 38)).isEqualTo(RiddleRefusal.RuledOut(37, Direction.LOWER))
-        assertThat(refusal(played, 90)).isEqualTo(RiddleRefusal.RuledOut(37, Direction.LOWER))
-        val both = played.then(20) // 33 is higher
+        val played = start.then(57) // 50 is lower
+        assertThat(refusal(played, 57)).isEqualTo(RiddleRefusal.Tried)
+        assertThat(refusal(played, 58)).isEqualTo(RiddleRefusal.RuledOut(57, Direction.LOWER))
+        assertThat(refusal(played, 90)).isEqualTo(RiddleRefusal.RuledOut(57, Direction.LOWER))
+        val both = played.then(20) // 50 is higher
         assertThat(refusal(both, 20)).isEqualTo(RiddleRefusal.Tried)
         assertThat(refusal(both, 19)).isEqualTo(RiddleRefusal.RuledOut(20, Direction.HIGHER))
         assertThat(refusal(both, 1)).isEqualTo(RiddleRefusal.RuledOut(20, Direction.HIGHER))
-        assertThat(Riddle.bounds(both)).isEqualTo(21..36)
+        assertThat(Riddle.bounds(both)).isEqualTo(21..56)
         assertThat(Riddle.play(both, 21)).isInstanceOf(RiddlePlay.Accepted::class.java)
-        assertThat(Riddle.play(both, 36)).isInstanceOf(RiddlePlay.Accepted::class.java)
+        assertThat(Riddle.play(both, 56)).isInstanceOf(RiddlePlay.Accepted::class.java)
         assertThat(both.attempts).hasSize(2)
     }
 
@@ -111,18 +111,18 @@ class RiddleTest {
         assertThat(left.left).isTrue()
         assertThat(Riddle.cluesShown(left)).isEqualTo(6)
         assertThrows(IllegalArgumentException::class.java) { Riddle.leave(free) }
-        assertThrows(IllegalArgumentException::class.java) { Riddle.leave(Riddle.start(base).then(50)) }
+        assertThrows(IllegalArgumentException::class.java) { Riddle.leave(Riddle.start(base).then(20)) }
         assertThrows(IllegalArgumentException::class.java) { Riddle.leave(left) }
     }
 
     @Test
     fun `a game taken up is its attempts played anew, and left again when it was left`() {
-        val played = Riddle.start(base).then(20).then(50)
+        val played = Riddle.start(base).then(20).then(70)
         assertThat(Riddle.resume(base, played.attempts, left = false)).isEqualTo(played)
         val free = FreePlay.setup(GameKind.RIDDLE, Level.BASE, 0)
         assertThat(Riddle.resume(free, listOf(50), left = true).left).isTrue()
         assertThrows(IllegalArgumentException::class.java) { Riddle.resume(base, listOf(20, 20), left = false) }
-        assertThrows(IllegalArgumentException::class.java) { Riddle.resume(base, listOf(33, 40), left = false) }
+        assertThrows(IllegalArgumentException::class.java) { Riddle.resume(base, listOf(50, 40), left = false) }
         assertThrows(IllegalArgumentException::class.java) { Riddle.resume(base, emptyList(), left = true) }
     }
 

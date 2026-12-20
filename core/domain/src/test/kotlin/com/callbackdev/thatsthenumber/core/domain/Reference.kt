@@ -47,7 +47,7 @@ object Reference {
                 TargetCase(listOf(1, 5, 6, 10, 50, 100), 271, "50 - 5 = 45; 45 x 6 = 270; 270 + 1 = 271"),
             ),
             listOf(
-                RiddleCase(33, "below:40 digits:2 tens:3 odd multiple:3 sum:6"),
+                RiddleCase(50, "even above:40 multiple:5 not_multiple:3 digits:2 sum:5"),
                 RiddleCase(72, "multiple:3 multiple:9 below:90 even last:2"),
                 RiddleCase(967, "above:770 divisors:2 hundreds:9 last:7 sum:22"),
             ),
@@ -61,7 +61,7 @@ object Reference {
                 TargetCase(listOf(4, 5, 8, 10, 50, 75), 408, "5 - 4 = 1; 50 + 1 = 51; 51 x 8 = 408"),
             ),
             listOf(
-                RiddleCase(51, "below:60 digits:2 odd multiple:3 tens:5 last:1"),
+                RiddleCase(51, "below:60 not_prime odd multiple:3 tens:5 last:1"),
                 RiddleCase(42, "multiple:3 below:80 sum:6 even multiple:7"),
                 RiddleCase(921, "above:760 divisors:4 last:1 hundreds:9 tens:2"),
             ),
@@ -75,7 +75,7 @@ object Reference {
                 TargetCase(listOf(4, 7, 9, 10, 25, 75), 228, "7 - 4 = 3; 25 x 9 = 225; 225 + 3 = 228"),
             ),
             listOf(
-                RiddleCase(27, "below:40 digits:2 multiple:3 tens:2 odd last:7"),
+                RiddleCase(74, "even above:50 not_multiple:5 tens:7 not_multiple:3 last:4"),
                 RiddleCase(81, "multiple:3 sum:9 odd last:1 below:90"),
                 RiddleCase(823, "above:760 divisors:2 hundreds:8 tens:2 last:3"),
             ),
@@ -89,7 +89,7 @@ object Reference {
                 TargetCase(listOf(1, 5, 8, 8, 75, 100), 171, "5 - 1 = 4; 75 - 4 = 71; 100 + 71 = 171"),
             ),
             listOf(
-                RiddleCase(57, "odd below:60 digits:2 last:7 multiple:3 sum:12"),
+                RiddleCase(55, "below:60 odd not_multiple:3 not_prime last:5 sum:10"),
                 RiddleCase(105, "hundreds:1 multiple:3 below:130 tens:0 multiple:7"),
                 RiddleCase(303, "below:330 repeated palindrome multiple:3 last:3"),
             ),
@@ -103,7 +103,7 @@ object Reference {
                 TargetCase(listOf(2, 3, 8, 9, 50, 75), 181, "75 + 2 = 77; 77 x 3 = 231; 231 - 50 = 181"),
             ),
             listOf(
-                RiddleCase(42, "below:60 digits:2 tens:4 multiple:3 even sum:6"),
+                RiddleCase(17, "below:50 not_multiple:3 odd not_multiple:5 tens:1 last:7"),
                 RiddleCase(106, "above:100 not_prime tens:0 even last:6"),
                 RiddleCase(249, "below:330 multiple:3 sum:15 divisors:4 tens:4"),
             ),
@@ -117,7 +117,7 @@ object Reference {
                 TargetCase(listOf(5, 7, 8, 9, 25, 100), 196, "7 + 5 = 12; 12 x 8 = 96; 100 + 96 = 196"),
             ),
             listOf(
-                RiddleCase(39, "odd below:40 digits:2 tens:3 multiple:3 sum:12"),
+                RiddleCase(5, "below:50 prime digits:1 odd not_multiple:3 multiple:5"),
                 RiddleCase(36, "below:70 even multiple:3 multiple:9 last:6"),
                 RiddleCase(980, "multiple:4 above:760 multiple:10 hundreds:9 divisors:18"),
             ),
@@ -131,7 +131,7 @@ object Reference {
                 TargetCase(listOf(1, 1, 3, 9, 25, 100), 283, "9 - 1 = 8; 100 x 3 = 300; 25 - 8 = 17; 300 - 17 = 283"),
             ),
             listOf(
-                RiddleCase(90, "above:50 multiple:5 even digits:2 multiple:3 tens:9"),
+                RiddleCase(5, "below:50 not_multiple:3 prime digits:1 odd multiple:5"),
                 RiddleCase(152, "above:140 tens:5 not_prime multiple:4 multiple:8"),
                 RiddleCase(414, "below:420 multiple:6 repeated sum:9 hundreds:4"),
             ),
@@ -159,9 +159,9 @@ object Reference {
 
     val FREE_RIDDLES: Map<Level, List<RiddleCase>> = mapOf(
         Level.BASE to listOf(
-            RiddleCase(15, "below:40 odd digits:2 multiple:3 sum:6 last:5"),
-            RiddleCase(45, "below:60 digits:2 odd multiple:3 multiple:5 tens:4"),
-            RiddleCase(36, "below:40 digits:2 multiple:3 even tens:3 last:6"),
+            RiddleCase(84, "above:60 not_multiple:5 multiple:3 sum:12 even tens:8"),
+            RiddleCase(52, "even below:60 not_multiple:5 not_multiple:3 last:2 tens:5"),
+            RiddleCase(22, "below:50 not_prime not_multiple:3 not_multiple:5 digits:2 sum:4"),
         ),
         Level.INTERMEDIATE to listOf(
             RiddleCase(43, "below:80 odd prime tens:4 sum:7"),

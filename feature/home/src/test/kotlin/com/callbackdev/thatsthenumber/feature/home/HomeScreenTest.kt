@@ -254,7 +254,7 @@ class HomeScreenTest {
         val riddle = Scenes.free(GameKind.RIDDLE, Level.BASE, moves = 2)
         draw(state(free = mapOf(GameKind.RIDDLE to riddle), settings = at(GameKind.RIDDLE, Level.ADVANCED)))
         compose.onNodeWithTag(HomeTags.freeGame(GameKind.RIDDLE)).performScrollTo().assertIsSelected()
-        compose.onNodeWithText("One is under way, at Base: 2 of 6 attempts used.").performScrollTo()
+        compose.onNodeWithText("One is under way, at Base: 2 of 5 attempts used.").performScrollTo()
         compose.onNodeWithTag(HomeTags.FREE_TAKE_UP).performScrollTo().assert(hasText("Take it up")).performClick()
         compose.onNodeWithTag(
             HomeTags.FREE_NEW,

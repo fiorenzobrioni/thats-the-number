@@ -14,9 +14,9 @@ class RiddleGeneratorTest {
 
     @Test
     fun `the first day's riddles are the reference's`() {
-        assertThat(daily(Level.BASE, 0).puzzle.number).isEqualTo(33)
+        assertThat(daily(Level.BASE, 0).puzzle.number).isEqualTo(50)
         assertThat(writeClues(daily(Level.BASE, 0).puzzle.clues))
-            .isEqualTo("below:40 digits:2 tens:3 odd multiple:3 sum:6")
+            .isEqualTo("even above:40 multiple:5 not_multiple:3 digits:2 sum:5")
         assertThat(writeClues(daily(Level.ADVANCED, 0).puzzle.clues))
             .isEqualTo("above:770 divisors:2 hundreds:9 last:7 sum:22")
     }
@@ -24,7 +24,7 @@ class RiddleGeneratorTest {
     /**
      * A year of days at every level (PLANNING.md §12; ten years in MeasuresTest): all the clues
      * together leave the number alone, every clue before the last leaves two numbers at least and
-     * keeps no more than 85% of what stood, the groups' limits are kept, and every clue is of the level's tier.
+     * keeps no more than 85% of what stood, the groups' limits are kept, and every clue is one the level gives.
      */
     @Test
     fun `a year of riddles at every level - the clues leave the number alone, the last attempt can always be right`() {
@@ -37,7 +37,7 @@ class RiddleGeneratorTest {
                 assertThat(puzzle.clues.toSet()).hasSize(rules.clues)
                 var candidates = rules.range.toList()
                 puzzle.clues.forEachIndexed { i, clue ->
-                    assertThat(Clues.tier(clue)).isAtMost(rules.tier)
+                    assertThat(Clues.givenAt(clue, rules)).isTrue()
                     assertThat(Clues.holds(clue, puzzle.number)).isTrue()
                     val kept = candidates.filter { Clues.holds(clue, it) }
                     if (i == puzzle.clues.lastIndex) {

@@ -75,10 +75,10 @@ class RiddleScreenTest {
     private fun baseUnderWay(): RiddleUiState = RiddleUiState.of(start(Level.BASE).tried(50, 20), crossed = setOf(24))
 
     private fun baseWon(dayToPlay: Level? = Level.INTERMEDIATE, practice: Boolean = false) =
-        RiddleUiState.of(start(Level.BASE).tried(50, 20, 30), dayToPlay = dayToPlay, practice = practice)
+        RiddleUiState.of(start(Level.BASE).tried(50, 20, 31), dayToPlay = dayToPlay, practice = practice)
 
     private fun baseLost() =
-        RiddleUiState.of(start(Level.BASE).tried(50, 20, 40, 25, 35, 29), dayToPlay = Level.INTERMEDIATE)
+        RiddleUiState.of(start(Level.BASE).tried(50, 20, 40, 25, 35), dayToPlay = Level.INTERMEDIATE)
 
     /** The day's Advanced after 550 and 950, three digits typed. */
     private fun advancedUnderWay(typed: String = "93"): RiddleUiState =
@@ -89,12 +89,12 @@ class RiddleScreenTest {
         draw(RiddleUiState.of(start(Level.BASE)))
         compose.onNodeWithContentDescription("Riddle · #28").assertIsDisplayed()
         compose.onNodeWithText(
-            "A number from 1 to 100, in 6 attempts. Each attempt missed says higher or lower, and brings a new clue.",
+            "A number from 1 to 100, in 5 attempts. Each attempt missed says higher or lower, and brings a new clue.",
         ).assertIsDisplayed()
-        compose.onNodeWithContentDescription("Clue 1: It is less than 40.").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Clue 2: It has 2 digits.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Clue 1: It is odd.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Clue 2: It is less than 40.").assertIsDisplayed()
         compose.onNodeWithContentDescription("At the next attempt missed.").assertIsDisplayed()
-        compose.onNodeWithText("6 of 6 left").assertIsDisplayed()
+        compose.onNodeWithText("5 of 5 left").assertIsDisplayed()
         compose.onNodeWithContentDescription("No attempt yet").assertIsDisplayed()
         compose.onNodeWithContentDescription("1").assertExists()
         compose.onNodeWithContentDescription("100").assertExists()
@@ -108,8 +108,8 @@ class RiddleScreenTest {
     fun `attempts missed are read with what they told`() {
         draw(baseUnderWay())
         compose.onNodeWithContentDescription("50: the number is lower. 20: the number is higher.").assertIsDisplayed()
-        compose.onNodeWithText("4 of 6 left").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Clue 4: Its tens digit is 3.").assertIsDisplayed()
+        compose.onNodeWithText("3 of 5 left").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Clue 4: It is not a multiple of 5.").assertIsDisplayed()
         compose.onNodeWithContentDescription("50, the number is lower").assertIsDisplayed()
         compose.onNodeWithContentDescription("24, crossed out").assertIsDisplayed()
         // The rows ruled out whole are folded away: 1 to 20 and 51 to 100.
@@ -216,11 +216,12 @@ class RiddleScreenTest {
     fun `a number found, with the day's next level`() {
         draw(baseWon())
         compose.onNodeWithText("That’s the number.").assertIsDisplayed()
-        compose.onNodeWithTag(GameTags.END_NUMBER).performScrollTo().assertTextEquals("30")
-        compose.onNodeWithText("2 × 3 × 5").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(GameTags.END_NUMBER).performScrollTo().assertTextEquals("31")
+        // A prime: no line of factors under it.
+        compose.onNodeWithText("31").assertExists()
         compose.onNodeWithText("Found in 3 attempts, with 4 clues.").performScrollTo().assertIsDisplayed()
         // Every clue is shown, and nothing more to come.
-        compose.onNodeWithContentDescription("Clue 6: It is a multiple of 5.").assertExists()
+        compose.onNodeWithContentDescription("Clue 6: It ends in 1.").assertExists()
         compose.onNodeWithTag(GameTags.NEXT_CLUE).assertDoesNotExist()
         compose.onNodeWithTag(GameTags.BOARD).assertDoesNotExist()
         compose.onNodeWithText("Play Intermediate").performScrollTo().performClick()
@@ -242,7 +243,7 @@ class RiddleScreenTest {
     @Test
     fun `missed, every clue shown`() {
         draw(baseLost())
-        compose.onNodeWithText("It was 30.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("It was 31.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("All the clues together led only there.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Play Intermediate").performScrollTo().assertIsDisplayed()
         compose.assertAccessible()
@@ -309,8 +310,8 @@ class RiddleScreenTest {
     fun `in Italian`() {
         draw(baseUnderWay())
         compose.onNodeWithContentDescription("Indovinello · #28").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Indizio 3: È pari.").assertIsDisplayed()
-        compose.onNodeWithText("Ne restano 4 su 6").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Indizio 3: Non è un multiplo di 3.").assertIsDisplayed()
+        compose.onNodeWithText("Ne restano 3 su 5").assertIsDisplayed()
         compose.onNodeWithContentDescription("50, il numero è più basso").assertIsDisplayed()
         compose.onNodeWithContentDescription("24, escluso da te").assertIsDisplayed()
         compose.onNodeWithText("Escludi").performScrollTo().assertIsDisplayed()
@@ -338,7 +339,7 @@ class RiddleScreenTest {
     @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
     fun `in Italian, missed`() {
         draw(baseLost())
-        compose.onNodeWithText("Era 30.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Era 31.").performScrollTo().assertIsDisplayed()
         compose.walkPage(hasTestTag(GameTags.PAGE), "riddle-lost-it")
     }
 
@@ -347,8 +348,8 @@ class RiddleScreenTest {
     fun `in Spanish`() {
         draw(baseUnderWay())
         compose.onNodeWithContentDescription("Adivinanza · #28").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Pista 3: Es par.").assertIsDisplayed()
-        compose.onNodeWithText("Quedan 4 de 6").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Pista 3: No es múltiplo de 3.").assertIsDisplayed()
+        compose.onNodeWithText("Quedan 3 de 5").assertIsDisplayed()
         compose.onNodeWithText("Tachar").performScrollTo().assertIsDisplayed()
         compose.assertAccessible()
         compose.walkPage(hasTestTag(GameTags.PAGE), "riddle-base-es")

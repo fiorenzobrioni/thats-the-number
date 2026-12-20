@@ -14,8 +14,8 @@ import java.time.LocalDate
 
 /**
  * The games the page's tests play: the days' own, through the real engine. 14 January 2027 is
- * daily #28 (`tools/reference/games.py`): Base hides 30 (below 40, two digits, even, tens 3, a
- * multiple of 3, of 5); Intermediate 90 (a multiple of 3, two digits, a multiple of 9, above 80,
+ * daily #28 (`tools/reference/games.py`): Base hides 31 (odd, below 40, not a multiple of 3, nor
+ * of 5, its digits adding up to 4, ending in 1), in five attempts; Intermediate 90 (a multiple of 3, two digits, a multiple of 9, above 80,
  * ends in 0); Advanced 924 (above 770, a multiple of 3, of 4, 24 divisors, tens 2). The first free
  * Intermediate hides 43, a prime.
  */

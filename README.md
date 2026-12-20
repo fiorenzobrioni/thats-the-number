@@ -57,12 +57,12 @@ Around the daily a small set of number games is planned, each in its own version
 <table>
   <tr>
     <td align="center" width="33%"><img src="docs/screenshots/target.png" width="250" alt="Today's Target, number 28, at the intermediate level: the target 176 written large, the five numbers 6, 6, 10, 10 and 25 as ink blue tiles, the four operations as keys below them, and the help's line Try 25 + 6.; under it Undo, Start again, Help and Give up"><br><sub><b>Target</b>: five numbers, four operations, one target</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/riddle.png" width="250" alt="Today's Riddle, number 28, at the base level: four clues shown (It is less than 40. It has 2 digits. It is even. Its tens digit is 3.) and the fifth to come at the next attempt missed; the attempts 50 lower and 20 higher, 4 of 6 left; a board of the numbers from 21 to 50, 24 crossed out by hand and 50 in ink with its arrow down; the switch Cross out"><br><sub><b>Riddle</b>: a clue at every attempt, a board that folds</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/riddle.png" width="250" alt="Today's Riddle, number 28, at the base level: four clues shown (It is odd. It is less than 40. It is not a multiple of 3. It is not a multiple of 5.) and the fifth to come at the next attempt missed; the attempts 50 lower and 20 higher, 3 of 5 left; a board of the numbers from 21 to 50, 24 crossed out by hand and 50 in ink with its arrow down; the switch Cross out"><br><sub><b>Riddle</b>: a clue at every attempt, a board that folds</sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/riddle-typed.png" width="250" alt="Today's Riddle at the advanced level: three clues (It is greater than 770. It is a multiple of 3. It is a multiple of 4.), the attempts 550 higher and 950 lower, 3 of 5 left; above the keypad the line Between 551 and 949 and the digits 9 and 3 typed"><br><sub><b>The advanced Riddle</b>: from 100 to 999, typed</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/target-found.png" width="250" alt="Target 176 reached: the tile 176 in amber beside the 10 left over, the steps 25 + 6 = 31, 31 × 6 = 186 and 186 - 10 = 176, the line That's the number. in the app's colour, and the card with 176 written large, its factors 2 × 2 × 2 × 2 × 11, Built in 3 steps., Play Advanced and Play it again, as practice"><br><sub><b>That's the number.</b> The way, and the number's factors</sub></td>
-    <td align="center"><img src="docs/screenshots/dark.png" width="250" alt="A Riddle found in the dark theme: six clues, the attempts 50 lower, 20 higher and 30, the line That's the number., and the card with 30 written large, 2 × 3 × 5, Found in 3 attempts, with 4 clues."><br><sub><b>Light and dark</b></sub></td>
+    <td align="center"><img src="docs/screenshots/dark.png" width="250" alt="A Riddle found in the dark theme: six clues, the attempts 50 lower, 20 higher and 31, the line That's the number., and the card with 31 written large, a prime, Found in 3 attempts, with 4 clues."><br><sub><b>Light and dark</b></sub></td>
     <td align="center"><img src="docs/screenshots/start.png" width="250" alt="The start page on Wednesday 23 December 2026: the name in wide capitals, the subtitle A number to build, a number to find., the date, and the card of today's numbers, #6: Target at the intermediate level, found; Riddle at the intermediate level, under way, 2 of 5; the button Take up Riddle in the app's peacock blue; the streaks, 6 for Target and 1 for Riddle, with Win today's to keep them going.; under it the calendar of December 2026, two small marks under each day played"><br><sub><b>The start page</b>: today's two games, the streaks, the calendar</sub></td>
   </tr>
 </table>
@@ -88,8 +88,8 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   shows a whole way.
 - 🔎 **Riddle**: a hidden number in a range and a few attempts. Every attempt missed says higher
   or lower and brings the next clue ("It is even.", "Its digits add up to 9."). An attempt the
-  directions already rule out is said and costs nothing. From 1 to 100 in six attempts to 100 to
-  999 in five.
+  directions already rule out is said and costs nothing. From 1 to 100 to 100 to 999, in five
+  attempts.
 - 🔢 **A board that folds**: at the first two levels the numbers are touched on a board of the
   range, which folds away what the directions rule out; cross numbers out by hand as you think.
   At the advanced level the number is typed, on the keypad or on a hardware keyboard.

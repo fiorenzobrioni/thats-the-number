@@ -37,9 +37,9 @@ Notebook (from the games, in pages of a hundred), the backup file, sharing, vers
 (the milestones' table, the first migration), the notes, eight steps; `tools/reference/facts.py` gives
 the card's tests their values and `tools/measure/notebook.py` the Notebook's figures. Its measure found
 the Riddle's base level hiding 18 numbers, all multiples of 3 (PLANNING §4.9, Open 53). The owner took
-every proposal (Open 8 and 47 to 53) and accepted Phase 1 on a phone (20 Dec 2026). The variants of
-the mend are measured (`tools/measure/riddle_base.py`) and on the prototype. **Next**: the owner's
-choice between A and B (Open 54), the mend written into the code, then Phase 2's step 1, the domain. Nothing is tagged until the owner chooses
+every proposal (Open 8 and 47 to 53) and accepted Phase 1 on a phone (20 Dec 2026). The base level is
+mended as the owner chose on the prototype (Open 54, B): five attempts, and "not a multiple" and "a
+prime or not" among its clues, 98 numbers hidden. **Next**: Phase 2's step 1, the domain. Nothing is tagged until the owner chooses
 the first release, 1.0.0; the log is archived at it.
 What the first plan built and the new one keeps is changed in place, never written anew: the build, CI, the signing, the design
 system (the tile and the key as pieces, the accent, `ChoiceSegments`), the shell, `SeededRandom`,
