@@ -24,8 +24,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +60,8 @@ import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.Level
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 
 /*
  * What the two games' pages share (PLANNING.md §7.3, §7.4, §7.5): the top bar with the game's line,
@@ -135,7 +141,7 @@ internal fun DayLevels(level: Level, onLevel: (Level) -> Unit, modifier: Modifie
 /**
  * Whether to leave this free game (PLANNING.md §4.6, §7.5), asked in the play's place. "Keep
  * playing" puts the play back; "Leave it" ends the game as missed, and its end card says so.
- * TalkBack is told the question as it arrives.
+ * TalkBack is told the question by the page's [Voice].
  */
 @Composable
 internal fun LeaveQuestion(onLeave: () -> Unit, onKeep: () -> Unit, modifier: Modifier = Modifier) {
@@ -148,10 +154,7 @@ internal fun LeaveQuestion(onLeave: () -> Unit, onKeep: () -> Unit, modifier: Mo
             text = stringResource(R.string.leave_title),
             style = MaterialTheme.typography.titleLarge.balanced(),
             textAlign = TextAlign.Center,
-            modifier = Modifier.semantics {
-                heading()
-                liveRegion = LiveRegionMode.Polite
-            },
+            modifier = Modifier.semantics { heading() },
         )
         Text(
             text = stringResource(R.string.leave_text),
@@ -186,6 +189,16 @@ internal fun LeaveQuestion(onLeave: () -> Unit, onKeep: () -> Unit, modifier: Mo
 }
 
 /**
+ * The question whether to leave this free game, told by the page's voice as the page shows it
+ * (PLANNING.md §7.8): the page opens on it when a new one was asked for over a game with a move.
+ */
+@Composable
+internal fun TellQuestion(voice: Voice, asking: Boolean) {
+    val question = stringResource(R.string.leave_title)
+    LaunchedEffect(asking) { if (asking) voice.tell(question) }
+}
+
+/**
  * One of a row of quiet actions (PLANNING.md §7.3): on the keys' neutral ground and the page's
  * ink, never ink-filled, so they weigh less than what is played with; 48dp high at the least, the
  * words wrapping as they must. Quiet while it would do nothing: its words step back, and it takes
@@ -214,12 +227,12 @@ internal fun QuietAction(text: String, onClick: () -> Unit, modifier: Modifier =
 
 /**
  * The line (PLANNING.md §7.3, §7.4): what a moment says, or nothing, in two lines' room whether it
- * speaks or not, so nothing under it moves when it does. One node whose words change, so TalkBack
- * is told each as it is said; what is said on this page ([saidId], not the [saidAtStart]) arrives
- * in a fade, and on a page that scrolls it is brought into sight.
+ * speaks or not, so nothing under it moves when it does. What is said on this page ([saidId], not
+ * the [saidAtStart]) arrives in a fade, and on a page that scrolls it is brought into sight; the
+ * page's [Voice] tells TalkBack, and a swipe reads it as [read], its signs in words.
  */
 @Composable
-internal fun SaidLine(text: String, saidId: Int?, saidAtStart: Int?, reduced: Boolean) {
+internal fun SaidLine(text: String, saidId: Int?, saidAtStart: Int?, reduced: Boolean, read: String = text) {
     val style = MaterialTheme.typography.bodyMedium.balanced()
     val room = with(LocalDensity.current) { (style.lineHeight * 2).toDp() }
     val fresh = saidId != null && saidId != saidAtStart
@@ -245,24 +258,76 @@ internal fun SaidLine(text: String, saidId: Int?, saidAtStart: Int?, reduced: Bo
             modifier = Modifier
                 .testTag(GameTags.LINE)
                 .graphicsLayer { alpha = arrived.value.coerceIn(0f, 1f) }
-                .semantics { liveRegion = LiveRegionMode.Polite },
+                .semantics { if (read != text) contentDescription = read },
         )
     }
 }
 
-/** The page's own voice (PLANNING.md §7.8): a node that is always there, whose words change. */
-@Composable
-internal fun Announcer(words: String, modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .size(1.dp)
-            .testTag(GameTags.ANNOUNCER)
-            .semantics {
-                liveRegion = LiveRegionMode.Polite
-                if (words.isNotEmpty()) contentDescription = words
-            },
-    )
+/**
+ * What the page tells TalkBack (PLANNING.md §7.8), a sentence at a time and in the order its moments
+ * come: a step, its undoing, a refusal or the help, an attempt with the clue it brought, a lesson,
+ * the question, how the game ended, a milestone. The page tells its [Announcer], which says each.
+ */
+@Stable
+internal class Voice {
+    private val sentences = Channel<String>(Channel.UNLIMITED)
+
+    /** [words] said after what was told before them; nothing is said for no words. */
+    fun tell(words: String?) {
+        if (!words.isNullOrEmpty()) sentences.trySend(words)
+    }
+
+    internal suspend fun next(): String = sentences.receive()
 }
+
+@Composable
+internal fun rememberVoice(): Voice = remember { Voice() }
+
+/**
+ * The page's voice: nodes that are always there, whose words change (PLANNING.md §7.8). The phone
+ * looks at a page's words every tenth of a second and TalkBack speaks a polite live region whose
+ * words changed, as they are then: so the voice is seen silent first, each sentence is given a look
+ * of its own before the next comes, and each goes to the next of three nodes in turn, the others
+ * falling silent, so that the same sentence twice (one refusal made twice, "2 plus 2 makes 4"
+ * twice) is a change, and heard twice.
+ */
+@Composable
+internal fun Announcer(voice: Voice, modifier: Modifier = Modifier) {
+    var said by remember { mutableStateOf(Told("", 0)) }
+    LaunchedEffect(voice) {
+        // The phone has seen the voice silent before its first sentence: a node it never saw
+        // without words did not change, and would not be heard.
+        delay(LOOK_MILLIS)
+        while (true) {
+            val words = voice.next()
+            said = Told(words, said.count + 1)
+            delay(LOOK_MILLIS)
+        }
+    }
+    Box(modifier) {
+        for (slot in 0 until VOICES) {
+            val words = if (said.count % VOICES == slot) said.words else ""
+            Box(
+                Modifier
+                    .size(1.dp)
+                    .testTag(GameTags.ANNOUNCER)
+                    .semantics {
+                        liveRegion = LiveRegionMode.Polite
+                        if (words.isNotEmpty()) contentDescription = words
+                    },
+            )
+        }
+    }
+}
+
+/** The sentence the voice says now, and how many it has said. */
+private data class Told(val words: String, val count: Int)
+
+/** How many nodes the voice speaks from, in turn. */
+private const val VOICES = 3
+
+/** Long enough for the phone to see each sentence: it looks every 100 ms. */
+private const val LOOK_MILLIS = 200L
 
 /** What the tests find the pages' parts by. */
 object GameTags {

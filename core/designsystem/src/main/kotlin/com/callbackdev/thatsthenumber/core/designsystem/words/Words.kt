@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import com.callbackdev.thatsthenumber.core.designsystem.R
 import com.callbackdev.thatsthenumber.core.model.Clue
 import com.callbackdev.thatsthenumber.core.model.GameKind
@@ -56,6 +57,24 @@ fun levelLine(kind: GameKind, level: Level): Int = when (kind) {
 fun numberFormat(): NumberFormat {
     val locale = LocalConfiguration.current.locales[0]
     return remember(locale) { NumberFormat.getIntegerInstance(locale) }
+}
+
+/**
+ * A product as TalkBack reads it, its sign in words: "2 times 2 times 7", "2 per 2 per 7". Written,
+ * a product is the same in every language (2 × 2 × 7); said, the sign is a word of the language.
+ */
+@Composable
+fun factorsRead(factors: List<Number>): String {
+    val numbers = numberFormat()
+    val times = stringResource(R.string.card_times)
+    return factors.joinToString(" $times ") { numbers.format(it) }
+}
+
+/** Numbers as TalkBack reads a list of them, a pause between each: "1, 2, 4, 8". */
+@Composable
+fun numbersRead(values: List<Number>): String {
+    val numbers = numberFormat()
+    return values.joinToString(", ") { numbers.format(it) }
 }
 
 /** A clue's sentence (PLANNING.md §7.9), in the interface's language: "It is a multiple of 4." */

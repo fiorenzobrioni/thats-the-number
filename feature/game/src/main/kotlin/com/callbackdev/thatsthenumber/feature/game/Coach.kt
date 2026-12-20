@@ -17,14 +17,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -41,24 +41,34 @@ import com.callbackdev.thatsthenumber.core.domain.game.Lesson
  * shows when it is drawn is at rest. With no lesson to say (a game over, but for the guided win) the
  * rule stands there again.
  *
- * TalkBack hears each lesson as it arrives, from a node that stays while its words change (the
- * twin's `Coach`): a polite live region, so it comes after the move's own sentence.
+ * TalkBack hears each lesson as it arrives, told by the page's [voice] after the move's own
+ * sentence, and once: a lesson the page said already (the direction's again, once crossing out is
+ * off) stands in its place unsaid. A lesson on the page as it is drawn is at rest, said by nothing;
+ * one that comes with the number found ([waiting] while it lifts) is said after how the game ended.
  */
 @Composable
-internal fun RuleOrLesson(rule: String, lessons: List<String>, teaching: Boolean, reduced: Boolean) {
+internal fun RuleOrLesson(
+    rule: String,
+    lessons: List<String>,
+    teaching: Boolean,
+    reduced: Boolean,
+    voice: Voice,
+    waiting: Boolean = false,
+) {
     if (!teaching) {
         QuietRule(rule, Modifier)
         return
     }
     val said = if (lessons.isEmpty()) rule else lessons.joinToString(" ")
+    val told = remember { mutableSetOf(said) }
+    LaunchedEffect(lessons, waiting) {
+        if (!waiting && lessons.isNotEmpty() && told.add(said)) voice.tell(said)
+    }
     Box(
         Modifier
             .fillMaxWidth()
             .testTag(GameTags.LESSON)
-            .semantics {
-                contentDescription = said
-                if (lessons.isNotEmpty()) liveRegion = LiveRegionMode.Polite
-            },
+            .semantics { contentDescription = said },
     ) {
         AnimatedContent(
             targetState = lessons,

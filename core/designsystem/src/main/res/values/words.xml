@@ -73,6 +73,10 @@
     <string name="card_palindrome">A palindrome: it reads the same both ways.</string>
     <string name="card_roman">In Roman numerals</string>
     <string name="card_binary">In binary</string>
+    <!-- As TalkBack reads the card: a product in words ("2 times 2 times 7"), a way the number is
+         written with its label ("In Roman numerals: C, X, L, I, V"). -->
+    <string name="card_times">times</string>
+    <string name="card_written">%1$s: %2$s</string>
 
     <!-- The milestones (PLANNING.md §4.8, §7.17): a name and its line, on the end card and the
          progress page. -->

@@ -3,7 +3,6 @@ package com.callbackdev.thatsthenumber.feature.game.target
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
@@ -24,6 +23,7 @@ import com.callbackdev.thatsthenumber.core.testing.assertAccessible
 import com.callbackdev.thatsthenumber.core.testing.walkPage
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
 import com.callbackdev.thatsthenumber.feature.game.GameTags
+import com.callbackdev.thatsthenumber.feature.game.spoken
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.step
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
@@ -66,15 +66,13 @@ class GuidedScreenTest {
     private fun lesson(): String = compose.onNodeWithTag(GameTags.LESSON).fetchSemanticsNode().config
         .getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString()
 
-    private fun lessonLive(): LiveRegionMode? =
-        compose.onNodeWithTag(GameTags.LESSON).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
-
     @Test
     fun `as it opens - its top bar, and the goal in the rule's place`() {
         draw(TargetUiState.of(begun))
         compose.onNodeWithContentDescription("Target · First game").assertIsDisplayed()
         assertThat(lesson()).isEqualTo("Build 13 from these numbers. Two of them and an operation make a new one.")
-        assertThat(lessonLive()).isEqualTo(LiveRegionMode.Polite)
+        // A lesson on the page as it is drawn is at rest: the voice tells nothing of it.
+        assertThat(compose.spoken()).isNull()
         compose.onNodeWithTag(GameTags.LESSON_BOX).assertIsDisplayed()
         // The lesson stands where the rule stands in every other game: the rule is not said too.
         compose.onNodeWithText("Reach the target. Each number once; not all are needed.").assertDoesNotExist()
@@ -130,7 +128,7 @@ class GuidedScreenTest {
     fun `given up - the target and a way, no lesson, and the playing starts all the same`() {
         draw(TargetUiState.of(Target.giveUp(begun.step(7, Operation.TIMES, 8))))
         assertThat(lesson()).isEqualTo("Reach the target. Each number once; not all are needed.")
-        assertThat(lessonLive()).isNull()
+        assertThat(compose.spoken()).isNull()
         compose.onNodeWithText("The target was 13.").assertIsDisplayed()
         compose.onNodeWithTag(GameTags.NEXT_START).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag(GameTags.SHARE).assertDoesNotExist()

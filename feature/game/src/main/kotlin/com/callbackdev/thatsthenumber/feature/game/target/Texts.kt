@@ -58,6 +58,35 @@ internal fun equationRead(equation: Equation): String {
     )
 }
 
+/** A step without its result as TalkBack reads it: "8 times 7". */
+@Composable
+internal fun stepRead(equation: Equation): String {
+    val numbers = numberFormat()
+    return stringResource(
+        R.string.step_read_bare,
+        numbers.format(equation.larger),
+        stringResource(operationName(equation.operation)),
+        numbers.format(equation.smaller),
+    )
+}
+
+/** What the line says as TalkBack reads it: its signs in words, "Try 25 plus 6.". */
+@Composable
+internal fun lineRead(line: TargetLine): String {
+    val numbers = numberFormat()
+    return when (line) {
+        is TargetLine.NotWhole -> stringResource(
+            R.string.target_not_whole_read,
+            numbers.format(line.larger),
+            numbers.format(line.smaller),
+        )
+
+        is TargetLine.Help -> stringResource(R.string.target_help, stepRead(line.equation))
+
+        else -> lineText(line)
+    }
+}
+
 /** What the line says. */
 @Composable
 internal fun lineText(line: TargetLine): String {

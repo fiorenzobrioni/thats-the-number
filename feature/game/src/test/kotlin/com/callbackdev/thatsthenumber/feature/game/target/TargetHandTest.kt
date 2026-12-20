@@ -33,9 +33,11 @@ import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
 import com.callbackdev.thatsthenumber.feature.game.GameTags
 import com.callbackdev.thatsthenumber.feature.game.Said
+import com.callbackdev.thatsthenumber.feature.game.spoken
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.places
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.start
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.step
+import com.callbackdev.thatsthenumber.feature.game.voiceIsPolite
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Rule
@@ -127,8 +129,7 @@ class TargetHandTest {
 
     private fun felt(): Int = shadowOf(view).lastHapticFeedbackPerformed()
 
-    private fun announced(): String? = compose.onNodeWithTag(GameTags.ANNOUNCER).fetchSemanticsNode().config
-        .getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
+    private fun announced(): String? = compose.spoken()
 
     /** Where the tile [key] stands now, as it is drawn. */
     private fun tile(key: String): Rect = compose.onNodeWithTag(GameTags.tile(key)).fetchSemanticsNode().boundsInRoot
@@ -187,13 +188,10 @@ class TargetHandTest {
         draw(TargetUiState.of(game))
         assertThat(announced()).isNull()
         give(afterStep(game))
-        frame()
+        // The page's voice is seen silent for a look before it says its first sentence.
+        pass(VOICE_MILLIS)
         assertThat(announced()).isEqualTo("25 plus 6 makes 31")
-        assertThat(
-            compose.onNodeWithTag(
-                GameTags.ANNOUNCER,
-            ).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion),
-        ).isEqualTo(LiveRegionMode.Polite)
+        assertThat(compose.voiceIsPolite()).isTrue()
         openAgain()
         frame()
         assertThat(announced()).isNull()
@@ -451,5 +449,10 @@ class TargetHandTest {
         assertThat(heard).isEmpty()
         assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.KEYBOARD_TAP)
         assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.REJECT)
+    }
+
+    private companion object {
+        /** The page's voice says its first sentence after one look of the phone's, silent. */
+        const val VOICE_MILLIS = 250L
     }
 }

@@ -23,7 +23,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,11 +40,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -57,6 +59,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
 import com.callbackdev.thatsthenumber.core.designsystem.words.Notes
+import com.callbackdev.thatsthenumber.core.designsystem.words.factorsRead
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
 import com.callbackdev.thatsthenumber.core.designsystem.words.milestoneLine
 import com.callbackdev.thatsthenumber.core.designsystem.words.milestoneName
@@ -116,13 +119,11 @@ internal fun EndCard(
             style = MaterialTheme.typography.headlineSmall.balanced(),
             color = if (won) accent().ink else MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
-            // TalkBack is told how the game ended as the line arrives (PLANNING.md §7.8).
+            // TalkBack is told how the game ended by the page's voice, as the line arrives
+            // (PLANNING.md §7.8): a node that appears is not heard.
             modifier = lineModifier
                 .testTag(GameTags.END_LINE)
-                .semantics {
-                    heading()
-                    liveRegion = LiveRegionMode.Polite
-                },
+                .semantics { heading() },
         )
         for (milestone in milestones) MilestoneNote(milestone, arriving)
         Spacer(Modifier.height(20.dp))
@@ -148,11 +149,13 @@ internal fun EndCard(
                     modifier = Modifier.fillMaxWidth().testTag(GameTags.END_NUMBER),
                 )
                 if (factors.isNotEmpty()) {
+                    val read = factorsRead(factors)
                     Text(
                         text = factors.joinToString(FACTORS_BETWEEN) { numbers.format(it) },
                         style = MaterialTheme.typography.titleMedium.tabular().balanced(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics { contentDescription = read },
                     )
                 }
             }
@@ -180,7 +183,8 @@ internal fun EndCard(
 /**
  * A milestone this game reached (PLANNING.md §4.8, §7.5): its eyebrow in the pavone (§7.13: the
  * app's own moment), its name and line; it arrives after the end's line, a light crossing it once,
- * and TalkBack is told. Said on the page where the game ended, never again.
+ * and the page's voice tells TalkBack ([milestoneSaid]). Said on the page where the game ended,
+ * never again.
  */
 @Composable
 private fun MilestoneNote(milestone: Milestone, arriving: Boolean) {
@@ -198,7 +202,7 @@ private fun MilestoneNote(milestone: Milestone, arriving: Boolean) {
     val eyebrow = stringResource(R.string.milestone_eyebrow)
     val name = stringResource(milestoneName(milestone))
     val line = stringResource(milestoneLine(milestone))
-    val said = stringResource(R.string.milestone_said, eyebrow, name) + ". " + line
+    val said = milestoneSaid(milestone)
     Column(
         Modifier
             .padding(top = 12.dp)
@@ -228,10 +232,7 @@ private fun MilestoneNote(milestone: Milestone, arriving: Boolean) {
             }
             // The tag outside what is cleared: one node, said whole, found by the tests.
             .testTag(GameTags.milestone(milestone.name))
-            .clearAndSetSemantics {
-                contentDescription = said
-                liveRegion = LiveRegionMode.Polite
-            }
+            .clearAndSetSemantics { contentDescription = said }
             .padding(horizontal = 16.dp, vertical = 14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -244,6 +245,35 @@ private fun MilestoneNote(milestone: Milestone, arriving: Boolean) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+/** A milestone as TalkBack hears it: "Milestone: Both in a day. Target and Riddle won on the same day." */
+@Composable
+internal fun milestoneSaid(milestone: Milestone): String {
+    val name = stringResource(milestoneName(milestone))
+    return stringResource(R.string.milestone_said, stringResource(R.string.milestone_eyebrow), name) + ". " +
+        stringResource(milestoneLine(milestone))
+}
+
+/**
+ * How a game that ended on this page is told (PLANNING.md §7.8): once the end has come ([ending]),
+ * its [line], then each milestone it reached, as the database answers with them. A page opened on a
+ * game over ([endedHere] false) tells nothing.
+ */
+@Composable
+internal fun TellEnd(voice: Voice, ending: Boolean, endedHere: Boolean, line: String?, milestones: List<Milestone>) {
+    val said = milestones.map { milestoneSaid(it) }
+    var lineTold by remember { mutableStateOf(false) }
+    var milestonesTold by remember { mutableIntStateOf(0) }
+    LaunchedEffect(ending, said.size) {
+        if (!ending || !endedHere) return@LaunchedEffect
+        if (!lineTold) {
+            voice.tell(line)
+            lineTold = true
+        }
+        said.drop(milestonesTold).forEach(voice::tell)
+        milestonesTold = said.size
     }
 }
 
