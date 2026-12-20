@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_progress">Passo %1$d di %2$d</string>
+    <string name="onboarding_subtitle">Un numero da costruire, uno da trovare.</string>
+    <string name="onboarding_promise_daily">Due numeri al giorno</string>
+    <string name="onboarding_promise_daily_line">Uno da costruire, uno da trovare, uguali per tutti su tre livelli.</string>
+    <string name="onboarding_promise_true">Qualcosa di vero su ciascuno</string>
+    <string name="onboarding_promise_true_line">Ogni numero trovato ha la sua scheda: i fattori, che cos’è, a volte una storia.</string>
+    <string name="onboarding_promise_nothing">Nient’altro</string>
+    <string name="onboarding_promise_nothing_line">Nessun account, nessuna pubblicità. That’s The Number non invia nulla.</string>
+    <string name="onboarding_level_title">Da dove cominciamo?</string>
+    <string name="onboarding_level_body">Per tutti e due i giochi. Ognuno si potrà cambiare poi, da solo.</string>
+    <string name="onboarding_level_base_line">Numeri piccoli e partite brevi: un primo passo.</string>
+    <string name="onboarding_level_intermediate_line">Il gioco di tutti i giorni.</string>
+    <string name="onboarding_level_advanced_line">Numeri più grandi, per una mano esperta.</string>
+    <string name="onboarding_first_title">La tua prima partita</string>
+    <string name="onboarding_first_body">Un Bersaglio al livello base. Ogni regola te la dice quando la incontri.</string>
+    <string name="onboarding_begin">Cominciamo</string>
+    <string name="onboarding_continue">Continua</string>
+    <string name="onboarding_play_first">Gioca la prima partita</string>
+    <string name="onboarding_skip">So già come si gioca</string>
+</resources>

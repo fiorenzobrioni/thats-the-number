@@ -23,6 +23,7 @@ import com.callbackdev.thatsthenumber.feature.game.riddle.RiddleRoute
 import com.callbackdev.thatsthenumber.feature.game.target.TargetRoute
 import com.callbackdev.thatsthenumber.feature.home.HomeRoute
 import com.callbackdev.thatsthenumber.feature.notebook.NotebookRoute
+import com.callbackdev.thatsthenumber.feature.onboarding.OnboardingRoute
 import com.callbackdev.thatsthenumber.feature.progress.ProgressRoute
 import com.callbackdev.thatsthenumber.feature.settings.data.DataRoute
 import kotlinx.serialization.Serializable
@@ -33,6 +34,13 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 data object StartKey : NavKey
+
+/**
+ * The first run (`:feature:onboarding`, PLANNING.md §4.17, §7.20): the shell's first page on a phone
+ * that has not been through it, which the start page replaces once it is done.
+ */
+@Serializable
+data object OnboardingKey : NavKey
 
 /**
  * Target's game by its id; [askToLeave] when its page opens asking whether to leave it (PLANNING.md
@@ -68,11 +76,16 @@ data object DataKey : NavKey
 
 /**
  * The app's pages (Navigation 3). Each page's view models live as long as its entry on the back
- * stack; predictive back pops it.
+ * stack; predictive back pops it. [firstRunDue] opens the first run, once, before the start page.
  */
 @Composable
-fun ThatsTheNumberRoot() {
-    val backStack = rememberNavBackStack(StartKey)
+fun ThatsTheNumberRoot(firstRunDue: Boolean = false) {
+    val backStack = rememberNavBackStack(if (firstRunDue) OnboardingKey else StartKey)
+
+    // The start page in place of everything above it: the guided game over ("Start playing").
+    fun backToStart() {
+        while (backStack.size > 1 && backStack.lastOrNull() != StartKey) backStack.removeLastOrNull()
+    }
     val reduced = reducedMotion()
     Surface(Modifier.fillMaxSize()) {
         NavDisplay(
@@ -86,6 +99,17 @@ fun ThatsTheNumberRoot() {
             popTransitionSpec = { pageTransition(reduced, forward = false) },
             predictivePopTransitionSpec = { pageTransition(reduced, forward = false) },
             entryProvider = entryProvider {
+                entry<OnboardingKey> {
+                    // The run done, the start page is the first page, and the guided game, when
+                    // begun, stands over it: Back from it is the start page (PLANNING.md §4.17).
+                    OnboardingRoute(
+                        onDone = { guided ->
+                            backStack.clear()
+                            backStack.add(StartKey)
+                            if (guided != null) backStack.add(TargetKey(guided))
+                        },
+                    )
+                }
                 entry<StartKey> {
                     // One page at a time: a second touch before the first has opened its page finds
                     // the start page no longer on top, and opens nothing.
@@ -124,6 +148,7 @@ fun ThatsTheNumberRoot() {
                             val at = backStack.lastIndexOf(key)
                             if (at >= 0) backStack[at] = TargetKey(next.id, next.askToLeave)
                         },
+                        onStartPlaying = { backToStart() },
                     )
                 }
                 entry<RiddleKey> { key ->

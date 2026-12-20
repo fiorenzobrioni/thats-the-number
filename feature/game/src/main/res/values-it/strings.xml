@@ -5,6 +5,7 @@
     <string name="line_daily">%1$s · #%2$d</string>
     <string name="line_practice">%1$s · #%2$d · esercizio</string>
     <string name="line_free">%1$s · %2$s</string>
+    <string name="line_guided">%1$s · Prima partita</string>
 
     <string name="target_rule">Raggiungi il bersaglio. Ogni numero una volta; non serve usarli tutti.</string>
     <string name="target_word">Bersaglio</string>
@@ -104,6 +105,7 @@
     <string name="next_practice">Rigiocalo, per esercizio</string>
     <string name="next_level">Gioca %1$s</string>
     <string name="next_another">Un’altra</string>
+    <string name="next_start_playing">Inizia a giocare</string>
 
     <string name="leave_title">Lasciare questa partita?</string>
     <string name="leave_text">Conta come mancata. Vedrai la risposta, e una nuova sarà a un tocco.</string>
@@ -129,4 +131,17 @@
         <item quantity="one">con un aiuto</item>
         <item quantity="other">con %d aiuti</item>
     </plurals>
+
+    <string name="lesson_goal">Costruisci %s con questi numeri. Due di loro e un’operazione ne fanno uno nuovo.</string>
+    <string name="lesson_operation">Ora un’operazione, poi un secondo numero.</string>
+    <string name="lesson_step">I due sono diventati uno, al loro posto. Ogni numero si usa una volta.</string>
+    <string name="lesson_refused">Un passo rifiutato non costa nulla.</string>
+    <string name="lesson_far">Da qui %s è a più di un passo. Annulla torna indietro di un passo; Aiuto te ne mostra uno.</string>
+    <string name="lesson_unused">Non servivano tutti i numeri.</string>
+    <string name="lesson_done">È tutto qui. Due numeri al giorno: uno da costruire, uno da trovare.</string>
+    <string name="lesson_riddle_goal">C’è un numero nascosto da %1$s a %2$s, e gli indizi parlano di lui. Provane uno: ogni tentativo sbagliato dice se è più alto o più basso.</string>
+    <string name="lesson_direction">I numeri che esclude diventano grigi, e una riga tutta esclusa si ripiega.</string>
+    <string name="lesson_range">Sopra i tasti restano i numeri ancora possibili, tra due limiti.</string>
+    <string name="lesson_clue">Ogni tentativo sbagliato porta anche un indizio. Tutti insieme lasciano un numero solo.</string>
+    <string name="lesson_cross">Un numero escluso a mano è un promemoria per te, mai un tentativo.</string>
 </resources>

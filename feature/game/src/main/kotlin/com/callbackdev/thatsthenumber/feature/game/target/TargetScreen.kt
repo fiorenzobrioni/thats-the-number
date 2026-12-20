@@ -80,10 +80,12 @@ import com.callbackdev.thatsthenumber.feature.game.LeaveQuestion
 import com.callbackdev.thatsthenumber.feature.game.QuietAction
 import com.callbackdev.thatsthenumber.feature.game.R
 import com.callbackdev.thatsthenumber.feature.game.RisingEnd
+import com.callbackdev.thatsthenumber.feature.game.RuleOrLesson
 import com.callbackdev.thatsthenumber.feature.game.SETTLE_MILLIS
 import com.callbackdev.thatsthenumber.feature.game.SaidLine
 import com.callbackdev.thatsthenumber.feature.game.TopBar
 import com.callbackdev.thatsthenumber.feature.game.gameLine
+import com.callbackdev.thatsthenumber.feature.game.lessonText
 import com.callbackdev.thatsthenumber.feature.game.share.ShareSheet
 import kotlinx.coroutines.delay
 
@@ -101,6 +103,8 @@ class TargetActions(
     val onKeep: () -> Unit = {},
     val onPractice: () -> Unit = {},
     val onAnother: () -> Unit = {},
+    /** The guided game over: the start page in its place (PLANNING.md §4.17). */
+    val onStartPlaying: () -> Unit = {},
 )
 
 /**
@@ -197,12 +201,12 @@ fun TargetScreen(state: TargetUiState, actions: TargetActions, modifier: Modifie
                         )
                         Spacer(Modifier.height(14.dp))
                     }
-                    Text(
-                        text = stringResource(R.string.target_rule),
-                        style = MaterialTheme.typography.bodyMedium.balanced(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
+                    // The guided game says the moment's rule in the rule's place (PLANNING.md §7.21).
+                    RuleOrLesson(
+                        rule = stringResource(R.string.target_rule),
+                        lessons = state.lessons.map { lessonText(it, target = state.target) },
+                        teaching = state.guided,
+                        reduced = reduced,
                     )
                     Spacer(Modifier.height(12.dp))
                     TargetPanel(state.target, celebrating && !reduced)
@@ -413,6 +417,7 @@ private fun End(state: TargetUiState, endedHere: Boolean, reduced: Boolean, acti
             modifier = modifier,
             onShare = { sharing = true },
             arriving = endedHere,
+            onStartPlaying = actions.onStartPlaying,
         )
     }
     if (sharing && state.shareable) ShareSheet(state.game, onDismiss = { sharing = false })

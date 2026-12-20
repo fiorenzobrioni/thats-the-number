@@ -10,6 +10,7 @@
     <string name="line_daily">%1$s · #%2$d</string>
     <string name="line_practice">%1$s · #%2$d · practice</string>
     <string name="line_free">%1$s · %2$s</string>
+    <string name="line_guided">%1$s · First game</string>
 
     <!-- Target (PLANNING.md §7.3). -->
     <string name="target_rule">Reach the target. Each number once; not all are needed.</string>
@@ -122,6 +123,7 @@
     <string name="next_practice">Play it again, as practice</string>
     <string name="next_level">Play %1$s</string>
     <string name="next_another">Another one</string>
+    <string name="next_start_playing">Start playing</string>
 
     <!-- A free game with a move, asked about when a new one is wanted, in the operations' place. -->
     <string name="leave_title">Leave this one?</string>
@@ -149,4 +151,18 @@
         <item quantity="one">with one help</item>
         <item quantity="other">with %d helps</item>
     </plurals>
+
+    <!-- The guided game's lessons and the first Riddle's, in the rule's place (PLANNING.md §7.21). -->
+    <string name="lesson_goal">Build %s from these numbers. Two of them and an operation make a new one.</string>
+    <string name="lesson_operation">Now an operation, then a second number.</string>
+    <string name="lesson_step">The two became one, in their place. Each number is used once.</string>
+    <string name="lesson_refused">A step refused costs nothing.</string>
+    <string name="lesson_far">From here %s is more than a step away. Undo takes a step back; Help shows one.</string>
+    <string name="lesson_unused">Not every number was needed.</string>
+    <string name="lesson_done">That is all there is to it. Two numbers a day: one to build, one to find.</string>
+    <string name="lesson_riddle_goal">A number is hidden from %1$s to %2$s, and the clues speak of it. Try one: each attempt missed says higher or lower.</string>
+    <string name="lesson_direction">The numbers it rules out are greyed, and a row all ruled out folds away.</string>
+    <string name="lesson_range">The numbers still possible stand above the keys, between two bounds.</string>
+    <string name="lesson_clue">Each attempt missed brings a clue too. All together they leave one number only.</string>
+    <string name="lesson_cross">A number crossed out is a note for you, never an attempt.</string>
 </resources>

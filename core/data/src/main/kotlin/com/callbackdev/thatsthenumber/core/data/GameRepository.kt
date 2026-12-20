@@ -146,6 +146,9 @@ class GameRepository @Inject constructor(
     /** Whether any game is kept: a phone that has one is past the first run (PLANNING.md §4.17). */
     suspend fun hasGames(): Boolean = dao.hasGames()
 
+    /** Whether a game of [kind] has ended on this phone, in any mode. */
+    suspend fun hasEnded(kind: GameKind): Boolean = dao.hasEnded(Stored.of(kind), PLAYING)
+
     /** The counted games of [month]'s dates, both games' at every level, as they are played: for the calendar. */
     fun month(month: YearMonth): Flow<List<CountedGame>> = counted(month.atDay(1), month.atEndOfMonth())
 

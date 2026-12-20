@@ -18,6 +18,13 @@ whichever phase the owner chooses, its section saying what the app is by then.
 - **Sounds.** Short and soft, made for the game: a tick under each touch, two notes as numbers
   meet, higher or lower as an attempt misses, a bell for the clue it brings, a rising arpeggio
   for a number found and bells for a milestone. Silent whenever the phone is.
+- **A first run.** At the first launch, three pages: what the app is, the level to start both
+  games at, and a first game. A phone that already holds games goes straight to its start page.
+- **A guided first game.** A Target on 2, 3, 7 and 8, its rules said one at a time as you meet
+  them, where the rule stands. It counts nowhere: no streak, no statistic, no number in the
+  Notebook.
+- **Your first Riddle says its rules too**, each when it comes: the hidden number, what an attempt
+  missed rules out, the clues, crossing out. Once, and never again after it ends.
 
 ## [0.20.0] - 2026-12-20
 

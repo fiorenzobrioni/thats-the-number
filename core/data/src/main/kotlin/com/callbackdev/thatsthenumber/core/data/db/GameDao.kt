@@ -94,6 +94,13 @@ interface GameDao {
     @Query("SELECT EXISTS(SELECT 1 FROM games)")
     suspend fun hasGames(): Boolean
 
+    /**
+     * Whether a game of [kind] has ended on this phone: a phone that has played a Riddle to its end
+     * is past the first Riddle's lines (PLANNING.md §4.17).
+     */
+    @Query("SELECT EXISTS(SELECT 1 FROM games WHERE kind = :kind AND status != :playing)")
+    suspend fun hasEnded(kind: String, playing: String): Boolean
+
     /** The counted games of the dates from [from] to [to], each with how many moves it has. */
     @Query(
         "SELECT kind, level, daily_date AS dailyDate, started_on AS startedOn, status, " +

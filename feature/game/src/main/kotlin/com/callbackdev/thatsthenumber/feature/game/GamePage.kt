@@ -62,12 +62,17 @@ import com.callbackdev.thatsthenumber.core.model.Level
  * the day's three levels, the question whether to leave a free game, and the page's voice.
  */
 
-/** The game's line (PLANNING.md §7.9): "Target · #12", "Target · #12 · practice", "Target · Advanced". */
+/**
+ * The game's line (PLANNING.md §7.9, §7.21): "Target · #12", "Target · #12 · practice", "Target ·
+ * Advanced", the guided game's "Target · First game".
+ */
 @Composable
 internal fun gameLine(setup: GameSetup, practice: Boolean): String {
     val name = stringResource(gameName(setup.kind))
     val number = setup.dailyNumber
     return when {
+        setup.mode == GameMode.GUIDED -> stringResource(R.string.line_guided, name)
+
         setup.mode == GameMode.FREE || number == null -> stringResource(
             R.string.line_free,
             name,
@@ -279,6 +284,9 @@ object GameTags {
     const val NEXT_LEVEL = "game_next_level"
     const val NEXT_PRACTICE = "game_next_practice"
     const val NEXT_ANOTHER = "game_next_another"
+    const val NEXT_START = "game_next_start"
+    const val LESSON = "game_lesson"
+    const val LESSON_BOX = "game_lesson_box"
     const val LEAVE = "game_leave"
     const val LEAVE_YES = "game_leave_yes"
     const val LEAVE_NO = "game_leave_no"

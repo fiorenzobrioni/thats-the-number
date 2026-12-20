@@ -40,6 +40,7 @@ internal fun TargetEndCard(
     cardModifier: Modifier = Modifier,
     onShare: (() -> Unit)? = null,
     arriving: Boolean = false,
+    onStartPlaying: () -> Unit = {},
 ) {
     val target = numberFormat().format(end.target)
     EndCard(
@@ -58,6 +59,7 @@ internal fun TargetEndCard(
         milestones = state.milestones,
         arriving = arriving,
         onShare = onShare.takeIf { state.shareable },
+        onStartPlaying = onStartPlaying,
     ) {
         How(end)
         end.way?.let { Way(it, won = end.won) }

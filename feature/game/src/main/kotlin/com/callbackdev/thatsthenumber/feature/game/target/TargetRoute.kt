@@ -15,6 +15,8 @@ import com.callbackdev.thatsthenumber.feature.game.NextGame
  *   §7.5): "A new one" touched over a game with a step.
  * @param onNext the game this page began (a level of the day, a practice, another one), to take
  *   this one's place on the back stack.
+ * @param onStartPlaying the guided game over, "Start playing" touched: the start page in its place
+ *   (PLANNING.md §4.17).
  */
 @Composable
 fun TargetRoute(
@@ -23,6 +25,7 @@ fun TargetRoute(
     modifier: Modifier = Modifier,
     askToLeave: Boolean = false,
     onNext: (NextGame) -> Unit = {},
+    onStartPlaying: () -> Unit = onBack,
 ) {
     val viewModel = hiltViewModel<TargetViewModel, TargetViewModel.Factory>(
         key = "target-$gameId",
@@ -49,6 +52,7 @@ fun TargetRoute(
             onKeep = viewModel::keep,
             onPractice = viewModel::playPractice,
             onAnother = viewModel::playAnother,
+            onStartPlaying = onStartPlaying,
         ),
         modifier = modifier,
     )
