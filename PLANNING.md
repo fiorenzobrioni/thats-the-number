@@ -51,7 +51,8 @@
 - **Built**: Phase 3's step 5, Settings (§15, 20 Dec 2026, «Phase 3, step 5: Settings»): `:feature:settings`' page with how to play and its two pictures, the licences page, the start page's door; "Play the first game again".
 - **Built**: Phase 3's step 6, the card (§15, 20 Dec 2026, «Phase 3, step 6: the card»): `:widget` on Glance, «Today's numbers» in its three forms on the family's grounds and finishes, its settings page with the real card, the pin request in Settings, a row opening its game of today, redrawn by a move that changes it, at midnight and by the exempt broadcasts.
 - **Built**: Phase 3's step 7, TalkBack, and version 0.30.0 (§15, 20 Dec 2026, «Phase 3, step 7: TalkBack, and version 0.30.0»): a whole game of each kind walked by what TalkBack hears, and what the walk found mended (the end, the milestone and the question said where they were silent, an undo and a start again said, a sentence twice heard twice, signs read as words, the number's card read with its labels); `CHANGELOG.md`'s 0.30.0, the README's features, roadmap and pictures. **Phase 3 is built.**
-- **Next**: the owner's acceptance of Phase 3, on a phone with CI's APK of 0.30.0 (§11); then Phase 4, planned in a session of its own after Slide's prototype (Open 9, 32).
+- **Accepted**: Phase 3, on the owner's phone with CI's APK of 0.30.0 (§11; §15, 20 Dec 2026, «Phase 3 accepted»).
+- **Next**: Phase 4, Slide: its prototype played by the owner (Open 32), then its planning session (How it is made), which answers Open 9.
 
 ---
 
@@ -1074,11 +1075,11 @@ Planned to the detail a session builds from (§15, 20 Dec 2026, «Phase 3 planne
 - [x] **Step 7, TalkBack and version 0.30.0** (20 Dec 2026; §15, «Phase 3, step 7: TalkBack, and version 0.30.0»). A whole game of each kind walked by its spoken sentences in a test (every move's live region, the end card, the card's rows read), what it finds mended; `thatsthenumber.versionName` to 0.30.0; `CHANGELOG.md`'s 0.30.0 section; the README's features, roadmap and pictures (the first run, Settings, the card).
 
 **Acceptance:**
-- [ ] Somebody who has never seen the app, on a clean install, goes through the first run and wins the guided Target without reading a rule; then plays a first Riddle and hears its lines once.
-- [ ] An update over 0.20.0 with games on the phone shows no first run; a copy saved and brought back keeps the feel and leaves the first run and the cards' looks as the phone had them.
-- [ ] The sounds at the phone's volume, silent in silent mode, each switch turning its own off; "less" and "full" against the phone's own setting; the per-app language page opened and back.
-- [ ] At twice the text size and on an open foldable nothing is cut, on the first run, the guided game, Settings, how to play and the card's settings page; every form of the card at the reference sizes in the three languages.
-- [ ] On a phone: the card placed from the picker and from Settings, at its sizes, beside the twin's, the two reading as one family's; a game found redraws it at once; midnight turns it to the new day with the screen off (`dumpsys alarm`); a row opens its game; TalkBack reads its rows. TalkBack through a whole game of each kind. The owner's, on CI's APK of 0.30.0.
+- [x] Somebody who has never seen the app, on a clean install, goes through the first run and wins the guided Target without reading a rule; then plays a first Riddle and hears its lines once.
+- [x] An update over 0.20.0 with games on the phone shows no first run; a copy saved and brought back keeps the feel and leaves the first run and the cards' looks as the phone had them.
+- [x] The sounds at the phone's volume, silent in silent mode, each switch turning its own off; "less" and "full" against the phone's own setting; the per-app language page opened and back.
+- [x] At twice the text size and on an open foldable nothing is cut, on the first run, the guided game, Settings, how to play and the card's settings page; every form of the card at the reference sizes in the three languages.
+- [x] On a phone: the card placed from the picker and from Settings, at its sizes, beside the twin's, the two reading as one family's; a game found redraws it at once; midnight turns it to the new day with the screen off (`dumpsys alarm`); a row opens its game; TalkBack reads its rows. TalkBack through a whole game of each kind. The owner's, on CI's APK of 0.30.0.
 
 ### Phase 4 — Slide (0.40.0)
 
@@ -1230,3 +1231,9 @@ The log until «Open 24 to 31 closed, and the later games kept» (18 and 19 Dec 
   - **The middle dot** of the top bar («Target · #28»), the card's eyebrow and its streaks is read as written, as the twin's; the phone's acceptance hears whether the voice reads it.
 - **Phase 3 is built.** Its acceptance (§11) is the owner's, on a phone with CI's APK of 0.30.0: the first run on a clean install, an update over 0.20.0, the sounds and the switches, the pages at twice the text size and on a foldable, the card on the home screen beside the twin's, TalkBack through a whole game of each kind and the card's rows. Nothing is tagged: 0.30.0 is not published (§11).
 - **Next**: the owner's acceptance of Phase 3; then Phase 4, Slide, after its prototype (Open 9, 32), planned in a session of its own.
+
+### 20 Dec 2026 — Phase 3 accepted (owner: "Fatto merge, provata la fase 3 sul telefono: accettazione ok")
+
+- **Ticked**, on the owner's word: Phase 3's acceptance whole (§11), on a phone with CI's APK of 0.30.0: the first run and the guided game, an update over 0.20.0 with no first run, the sounds and the switches, the pages at twice the text size and on a foldable, the card on the home screen, TalkBack through a whole game of each kind and the card's rows. With it the three things step 7 left to the phone (a number chosen and one crossed out said by the node touched, the middle dot read as written, the question said as its page opens) stand as built.
+- **Not yet**: a tag of 0.30.0, pushed only when the owner asks (§11); the first release, 1.0.0, after whichever phase the owner chooses.
+- **Next**: Phase 4, Slide. A game is played on a prototype before its phase is planned (Open 32): Slide's prototype first, for the owner to play; then the planning session, which brings §4.10 and its pages to Phase 1's detail and answers Open 9 (the problems' entry rule, the day's game's length, the undo).
