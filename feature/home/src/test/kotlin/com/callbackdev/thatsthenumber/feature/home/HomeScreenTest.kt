@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.feature.home
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assert
@@ -59,6 +60,7 @@ class HomeScreenTest {
     private val takenUp = mutableListOf<GameKind>()
     private val newFree = mutableListOf<GameKind>()
     private var notebooks = 0
+    private var progress = 0
 
     private fun draw(state: HomeUiState = state(), dark: Boolean = false) {
         compose.setContent {
@@ -72,6 +74,7 @@ class HomeScreenTest {
                     onTakeUpFree = { takenUp += it },
                     onNewFree = { newFree += it },
                     onNotebook = { notebooks++ },
+                    onProgress = { progress++ },
                 )
             }
         }
@@ -141,8 +144,10 @@ class HomeScreenTest {
         compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Play Target"))
         compose.onAllNodesWithText("To play", useUnmergedTree = true).assertCountEquals(2)
         assertThat(said(HomeTags.today(GameKind.RIDDLE))).isEqualTo("Riddle, Advanced. To play.")
-        compose.onNodeWithContentDescription("Target: 0 days").assertExists()
-        compose.onNodeWithText("No streak running. Win a game on its own day, and one begins.").assertExists()
+        assertThat(said(HomeTags.STREAKS)).isEqualTo(
+            "Days in a row, each won on its day. Target: 0 days, Riddle: 0 days. " +
+                "No streak running. Win a game on its own day, and one begins.",
+        )
         compose.onNodeWithText("No game played this month yet.").performScrollTo()
         compose.walkPage(page, "home-none")
     }
@@ -171,14 +176,18 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `the streaks are two numbers over their games, and say what keeps them going`() {
+    fun `the streaks are two numbers over their games, say what keeps them going, and open the progress page`() {
         draw()
-        compose.onNodeWithText("Days in a row, each won on its day").assertExists()
-        compose.onNodeWithContentDescription("Target: 8 days").assertExists()
-        compose.onNodeWithContentDescription("Riddle: 5 days").assertExists()
-        compose.onNodeWithText("Win today’s to keep them going.").assertExists()
-        // The foot is not a button: nothing is behind it yet.
-        compose.onNodeWithTag(HomeTags.STREAKS).assertHasNoClickAction()
+        compose.onNodeWithText("Days in a row, each won on its day", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Win today’s to keep them going.", useUnmergedTree = true).assertExists()
+        // The whole foot is one button, heard as one sentence, its action said.
+        assertThat(said(HomeTags.STREAKS)).isEqualTo(
+            "Days in a row, each won on its day. Target: 8 days, Riddle: 5 days. Win today’s to keep them going.",
+        )
+        val foot = compose.onNodeWithTag(HomeTags.STREAKS).assertHasClickAction()
+        assertThat(foot.fetchSemanticsNode().config[SemanticsActions.OnClick].label).isEqualTo("See your progress")
+        foot.performClick()
+        assertThat(progress).isEqualTo(1)
     }
 
     @Test
@@ -302,8 +311,7 @@ class HomeScreenTest {
     @Test
     fun `the start page, as the README shows it`() {
         draw(readme)
-        compose.onNodeWithContentDescription("Target: 6 days").assertExists()
-        compose.onNodeWithContentDescription("Riddle: 1 day").assertExists()
+        assertThat(said(HomeTags.STREAKS)).contains("Target: 6 days, Riddle: 1 day.")
         compose.writeScreenshot("home-readme")
         compose.walkPage(page, "home")
     }

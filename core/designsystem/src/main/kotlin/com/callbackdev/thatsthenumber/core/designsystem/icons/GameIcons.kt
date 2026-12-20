@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The few icons the game draws, on Material's 24 grid, in rounded strokes like the family's: drawn
- * here rather than pulled from an icon library for three shapes. Tinted by their caller.
+ * here rather than pulled from an icon library for a handful of shapes. Tinted by their caller.
  */
 object GameIcons {
     private fun icon(name: String, block: PathBuilder.() -> Unit): ImageVector =
@@ -64,6 +64,15 @@ object GameIcons {
             moveTo(11f, 6f)
             lineTo(5f, 12f)
             lineTo(11f, 18f)
+        }
+    }
+
+    /** A milestone reached: the check on its badge. */
+    val Check: ImageVector by lazy {
+        icon("Check") {
+            moveTo(5f, 12.5f)
+            lineTo(10f, 17.5f)
+            lineTo(19f, 7f)
         }
     }
 

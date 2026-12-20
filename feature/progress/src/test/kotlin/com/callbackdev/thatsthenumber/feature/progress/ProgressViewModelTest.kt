@@ -1,0 +1,199 @@
+package com.callbackdev.thatsthenumber.feature.progress
+
+import android.content.Context
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.SavedStateHandle
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.callbackdev.thatsthenumber.core.data.DayTicker
+import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.ProgressRepository
+import com.callbackdev.thatsthenumber.core.data.SettingsRepository
+import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
+import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
+import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
+import com.callbackdev.thatsthenumber.core.domain.target.Solver
+import com.callbackdev.thatsthenumber.core.domain.target.Target
+import com.callbackdev.thatsthenumber.core.domain.target.TargetPlay
+import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.GameState
+import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
+import com.callbackdev.thatsthenumber.core.model.RiddleState
+import com.callbackdev.thatsthenumber.core.model.StatisticsRow
+import com.callbackdev.thatsthenumber.core.model.TargetState
+import com.callbackdev.thatsthenumber.core.model.TargetStep
+import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import java.io.File
+import java.time.Clock
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+/**
+ * The progress page's model through the real engines and Room (PLANNING.md §4.8, §7.17, §11 Phase
+ * 2 step 7): a game played to its end is in the statistics and the streaks at once, a milestone it
+ * unlocks is kept with its day, a practice changes nothing, and the game and level looked at are
+ * kept in the page's saved state.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
+class ProgressViewModelTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val rome = ZoneId.of("Europe/Rome")
+    private val first = LocalDate.of(2026, 12, 18)
+    private val clock: Clock = Clock.fixed(LocalDateTime.parse("2026-12-19T21:30").atZone(rome).toInstant(), rome)
+    private lateinit var database: ThatsTheNumberDatabase
+
+    @get:Rule val folder = TemporaryFolder()
+    private val settingsScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val settings by lazy {
+        SettingsRepository(
+            PreferenceDataStoreFactory.create(scope = settingsScope) { File(folder.root, "settings.preferences_pb") },
+        )
+    }
+
+    @Before
+    fun open() {
+        // The database answers on the thread that asks, so each call's state is there when it returns.
+        Dispatchers.setMain(Dispatchers.Unconfined)
+        database = Room.inMemoryDatabaseBuilder(context, ThatsTheNumberDatabase::class.java)
+            .allowMainThreadQueries()
+            .setQueryExecutor(Runnable::run)
+            .setTransactionExecutor(Runnable::run)
+            .build()
+    }
+
+    @After
+    fun close() {
+        database.close()
+        settingsScope.cancel()
+        Dispatchers.resetMain()
+    }
+
+    private val games by lazy { GameRepository(database) { DailyCalendar(clock) } }
+
+    private fun page(saved: SavedStateHandle = SavedStateHandle()) = ProgressViewModel(
+        DayTicker { DailyCalendar(clock) },
+        ProgressRepository(database),
+        settings,
+        { DailyCalendar(clock) },
+        saved,
+    )
+
+    private fun ProgressViewModel.await(until: (ProgressUiState) -> Boolean = { true }): ProgressUiState =
+        runBlocking { withTimeout(10_000) { state.filterNotNull().first(until) } }
+
+    private fun state(id: Long): GameState = checkNotNull(runBlocking { games.load(id) }).state
+
+    private fun move(id: Long, move: (GameState) -> GameState) = runBlocking { games.save(id, move(state(id))) }
+
+    /** Target's next step along a shortest way from the table as it stands. */
+    private fun step(target: TargetState): GameState {
+        val rules = Target.rules(target.setup)
+        val way =
+            checkNotNull(Solver.shortest(target.table, target.puzzle.target, target.table.size - 1, rules.operations))
+        val next = way.first()
+        val larger = target.table.indexOf(next.larger)
+        val smaller = target.table.indices.first { it != larger && target.table[it] == next.smaller }
+        return (Target.play(target, TargetStep(larger, next.operation, smaller)) as TargetPlay.Accepted).state
+    }
+
+    /** [id] played to its end: won along a shortest way or at once, or missed. */
+    private fun playOut(id: Long, won: Boolean) {
+        while (state(id).status == GameStatus.PLAYING) {
+            move(id) {
+                when (it) {
+                    is TargetState -> if (won) step(it) else Target.giveUp(it)
+
+                    is RiddleState -> {
+                        val x = if (won) it.puzzle.number else Riddle.bounds(it).first { n -> n != it.puzzle.number }
+                        (Riddle.play(it, x) as RiddlePlay.Accepted).state
+                    }
+                }
+            }
+        }
+    }
+
+    private fun daily(kind: GameKind, date: LocalDate, won: Boolean, level: Level = Level.INTERMEDIATE) =
+        playOut(runBlocking { games.dailyGame(kind, level, date) }, won)
+
+    @Test
+    fun `a game played to its end is counted at once, and a milestone it unlocks is kept with its day`() {
+        val today = first.plusDays(1)
+        val progress = page()
+        val empty = progress.await()
+        assertThat(empty.nothingPlayed).isTrue()
+        assertThat(empty.reached).isEqualTo(0)
+        daily(GameKind.TARGET, today, won = true)
+        val one = progress.await { !it.nothingPlayed }
+        assertThat(one.statistics.played).isEqualTo(1)
+        assertThat(one.statistics.shortest).isEqualTo(1)
+        assertThat(one.rows.single { it.latest }.count).isEqualTo(1)
+        assertThat(one.streaks.first()).isEqualTo(StreakUi(GameKind.TARGET, current = 1, longest = 1))
+        // Today's Riddle won too: both in a day, reached today.
+        daily(GameKind.RIDDLE, today, won = true)
+        val both = progress.await { it.reached == 1 }
+        val milestone = both.milestones.single { it.reached }
+        assertThat(milestone.milestone).isEqualTo(Milestone.BOTH_IN_A_DAY)
+        assertThat(milestone.reachedOn).isEqualTo(today)
+        // Yesterday's Target caught up today is played and counted, but never in the streak.
+        daily(GameKind.TARGET, first, won = true)
+        val caughtUp = progress.await { it.statistics.played == 2 }
+        assertThat(caughtUp.streaks.first()).isEqualTo(StreakUi(GameKind.TARGET, current = 1, longest = 1))
+        assertThat(caughtUp.statistics.dailies).isEqualTo(2)
+    }
+
+    @Test
+    fun `a Target given up is not found, and a practice changes nothing`() {
+        daily(GameKind.TARGET, first, won = false)
+        val progress = page()
+        val lost = progress.await { !it.nothingPlayed }
+        assertThat(lost.statistics.played).isEqualTo(1)
+        assertThat(lost.statistics.won).isEqualTo(0)
+        assertThat(lost.rows.single { it.latest }.row).isEqualTo(StatisticsRow.NotFound)
+        // The same day played again as a practice, and won: nothing on the page moves.
+        playOut(runBlocking { games.practiceGame(GameKind.TARGET, Level.INTERMEDIATE, first) }, won = true)
+        assertThat(progress.await().statistics).isEqualTo(lost.statistics)
+    }
+
+    @Test
+    fun `the page opens at the player's level, and the game and level chosen come back with its saved state`() {
+        runBlocking { settings.setLevel(GameKind.TARGET, Level.ADVANCED) }
+        daily(GameKind.TARGET, first, won = true, level = Level.ADVANCED)
+        val saved = SavedStateHandle()
+        val progress = page(saved)
+        val opened = progress.await { it.statistics.played == 1 }
+        assertThat(opened.kind).isEqualTo(GameKind.TARGET)
+        assertThat(opened.level).isEqualTo(Level.ADVANCED)
+        progress.showKind(GameKind.RIDDLE)
+        // The Riddle at its own level, the player's, until a level is chosen.
+        assertThat(progress.await { it.kind == GameKind.RIDDLE }.level).isEqualTo(Level.INTERMEDIATE)
+        progress.showLevel(Level.BASE)
+        assertThat(progress.await { it.level == Level.BASE }.levelEmpty).isTrue()
+        // The page the system took away, made again on the same saved state.
+        val again = page(saved).await()
+        assertThat(again.kind).isEqualTo(GameKind.RIDDLE)
+        assertThat(again.level).isEqualTo(Level.BASE)
+    }
+}

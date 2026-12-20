@@ -1,0 +1,26 @@
+package com.callbackdev.thatsthenumber.feature.progress
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
+/**
+ * The progress page on screen, from its view model (PLANNING.md §7.17); [onBack] leaves it. Its
+ * state is collected in the page's lifecycle, so the ticker that sees the change of day runs only
+ * while the page is seen (§9).
+ */
+@Composable
+fun ProgressRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
+    val viewModel = hiltViewModel<ProgressViewModel>()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val current = state ?: return
+    ProgressScreen(
+        state = current,
+        onBack = onBack,
+        onKind = viewModel::showKind,
+        onLevel = viewModel::showLevel,
+        modifier = modifier,
+    )
+}

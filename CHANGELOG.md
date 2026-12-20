@@ -27,6 +27,10 @@ whichever phase the owner chooses, its section saying what the app is by then.
   found with help or missed; a number opened shows how often it was met and its card. A number
   can be looked for by typing it, and the card's facts (primes, squares, cubes and the rest) light
   up where they fall on each hundred. The start page opens it on the number met last.
+- **Your progress.** The streaks at the foot of today's card open a page of their own: each game's
+  streak with the longest there has been; a game's statistics at each level, the share of the
+  numbers found and how many steps or attempts they took, the latest game lit; and the milestones,
+  each with the day it was reached or how near it is.
 
 ## [0.10.0] - 2026-12-19
 

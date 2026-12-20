@@ -33,6 +33,7 @@
     <string name="home_streaks">Giorni di fila, ciascuno vinto nel suo giorno</string>
     <string name="home_streaks_keep">Vinci quelli di oggi per tenerle vive.</string>
     <string name="home_streaks_none">Nessuna serie in corso. Vinci una partita nel suo giorno, e comincia.</string>
+    <string name="home_progress_open">Vedi i tuoi progressi</string>
     <plurals name="home_streak_said">
         <item quantity="one">%1$s: %2$d giorno</item>
         <item quantity="many">%1$s: %2$d giorni</item>
