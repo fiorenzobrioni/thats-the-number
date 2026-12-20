@@ -22,7 +22,7 @@ proposal of Open 35 to 40 (PLANNING §15, «The vision approved, Open 35 to 40 c
 Open 41 (what the app is between step 2 and step 6); the owner took its proposal before step 2, and step 6
 took the provisional page away.
 
-**State (20 Dec 2026): Phase 2, what a game leaves, version 0.20.0, is built, waiting for the owner's acceptance on a phone. Phase 1, the new daily, version 0.10.0 (built as 1.0.0), is built and accepted**, in six steps (PLANNING §11):
+**State (20 Dec 2026): Phase 3, the daily whole, version 0.30.0, is planned, every question answered (PLANNING §15, «Open 12 and 58 to 64 closed»: Glance approved, no reminder). Phase 2, what a game leaves, version 0.20.0, is built and accepted. Phase 1, the new daily, version 0.10.0 (built as 1.0.0), is built and accepted**, in six steps (PLANNING §11):
 the domain, the data, a board the owner looked at, Target's page, the Riddle's page, the start page
 (`:core:model`'s and `:core:domain`'s Target and Riddle, every value of the reference and every figure
 of PLANNING §4.9 pinned in a test; version 1 of the database written anew for the two games,
@@ -50,8 +50,12 @@ Notebook»). Step 7, the progress page, is built: `:feature:progress`'s streaks,
 milestones, and the start page's streaks made its door (PLANNING §15, «Phase 2, step 7: the progress
 page»). Step 8, Your data, and version 0.20.0 are built: `:feature:settings`' `data/`, the copy saved
 and brought back, the changelog's 0.20.0 and the README (PLANNING §15, «Phase 2, step 8: Your data,
-and version 0.20.0»). **Phase 2 is built. Next**: its acceptance on the owner's phone, then Phase 3 is
-planned. Nothing is tagged until the owner chooses
+and version 0.20.0»). **Phase 2 is built and accepted** on the owner's phone (PLANNING §15, «Phase 2 accepted»). **Phase 3 is
+planned** (PLANNING §15, «Phase 3 planned»): the first run and the guided first game (2, 3, 7, 8 → 13,
+a `guided` game counted nowhere), the Riddle's first lines, Settings with how to play, the sounds
+(`tools/make_sounds.py`, eight), the home-screen card on Glance (`:widget`), seven steps; no version
+of the database. `tools/measure/guided.py` chose the guided puzzle and `tools/measure/card_colour.py`
+the card's colour. **Next**: Phase 3's step 1, the domain and the data. Nothing is tagged until the owner chooses
 the first release, 1.0.0; the log is archived at it.
 What the first plan built and the new one keeps is changed in place, never written anew: the build, CI, the signing, the design
 system (the tile and the key as pieces, the accent, `ChoiceSegments`), the shell, `SeededRandom`,
@@ -80,12 +84,12 @@ and the problems are pinned for good when the app is whole (Phase 8).
 **A phase is planned before it is built, and a game is played on a prototype before it is planned**
 (PLANNING §15, Open 32). Each phase is built in its own sessions, and a session knows only what this
 repository says. A phase opens with a session that builds nothing and brings its part of PLANNING §4
-to §7 to the detail Phase 1 has; the building sessions follow, one step each. Phases 1 and 2 are
-planned; Phases 3 to 8 are not planned yet. What a session needs and does not find here is asked, not
-guessed. Still open (PLANNING §15), each for the phase that needs it: the notes, Slide's problems,
-the Lattice's second sign, a daily reminder. Phase 3 brings one home-screen card, «Today's numbers»,
-the twin's made for the two games (PLANNING §8; the owner, 20 Dec 2026), on Glance once the owner
-approves it. The launcher mark and the app's colour were chosen by
+to §7 to the detail Phase 1 has; the building sessions follow, one step each. Phases 1 to 3 are
+planned; Phases 4 to 8 are not planned yet. What a session needs and does not find here is asked, not
+guessed. Still open (PLANNING §15), each for the phase that needs it: Slide's problems,
+the Lattice's second sign (a daily reminder was answered: none, Open 12). Phase 3 brings one home-screen
+card, «Today's numbers», the twin's made for the two games (PLANNING §8; the owner, 20 Dec 2026), on
+Glance, approved by the owner (Open 58). The launcher mark and the app's colour were chosen by
 the owner on boards (PLANNING §7.10): the product, 2 and 3 with the 6 they make, now Target's gesture
 (19 Dec 2026), on the pavone, a peacock blue (20 Dec 2026: the viola first chosen stood too near the
 twin's berry on the phone); the launcher's label stays the whole name. The name stays (Open 4, in the archive).
