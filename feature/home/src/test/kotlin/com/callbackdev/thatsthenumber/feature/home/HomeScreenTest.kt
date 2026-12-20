@@ -157,8 +157,8 @@ class HomeScreenTest {
     fun `a day not begun shows its two to play, and how a streak begins`() {
         draw(state(games = emptyList(), settings = at(GameKind.RIDDLE, Level.ADVANCED)))
         compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Play Target"))
-        compose.onAllNodesWithText("To play", useUnmergedTree = true).assertCountEquals(2)
-        assertThat(said(HomeTags.today(GameKind.RIDDLE))).isEqualTo("Riddle, Advanced. To play.")
+        compose.onAllNodesWithText("Waiting", useUnmergedTree = true).assertCountEquals(2)
+        assertThat(said(HomeTags.today(GameKind.RIDDLE))).isEqualTo("Riddle, Advanced. Waiting.")
         assertThat(said(HomeTags.STREAKS)).isEqualTo(
             "Days in a row, each won on its day. Target: 0 days, Riddle: 0 days. " +
                 "No streak running. Win a game on its own day, and one begins.",

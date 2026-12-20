@@ -13,7 +13,7 @@
     <string name="widget_initial_riddle">R</string>
 
     <!-- How a game of today stands at the player's level, as the start page says it (PLANNING.md §7.9). -->
-    <string name="widget_row_to_play">To play</string>
+    <string name="widget_row_to_play">Waiting</string>
     <string name="widget_row_found">Found</string>
     <string name="widget_row_found_help">Found with help</string>
     <string name="widget_row_missed">Missed</string>
@@ -25,7 +25,7 @@
 
     <!-- What TalkBack reads for a row, which opens its game: "Target, Intermediate: found with help." -->
     <string name="widget_row_said">%1$s, %2$s: %3$s.</string>
-    <string name="widget_said_to_play">to play</string>
+    <string name="widget_said_to_play">waiting</string>
     <string name="widget_said_found">found</string>
     <string name="widget_said_found_help">found with help</string>
     <string name="widget_said_missed">missed</string>

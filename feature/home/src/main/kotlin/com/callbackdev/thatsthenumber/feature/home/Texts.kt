@@ -61,7 +61,7 @@ internal fun monthTitle(month: YearMonth): String {
 }
 
 /**
- * How a day's game stands at its row's end (PLANNING.md §7.9): "To play", "Under way · 3 steps",
+ * How a day's game stands at its row's end (PLANNING.md §7.9): "Waiting", "Under way · 3 steps",
  * "Under way · 2 of 5", "Found", "Found with help", "Missed"; a game of another day not played,
  * "Not played"; one caught up from the archive, "Missed, later".
  */

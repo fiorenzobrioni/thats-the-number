@@ -9,7 +9,7 @@
     <string name="widget_initial_target">D</string>
     <string name="widget_initial_riddle">A</string>
 
-    <string name="widget_row_to_play">Por jugar</string>
+    <string name="widget_row_to_play">Te espera</string>
     <string name="widget_row_found">Encontrado</string>
     <string name="widget_row_found_help">Encontrado con ayuda</string>
     <string name="widget_row_missed">Fallado</string>
@@ -21,7 +21,7 @@
     <string name="widget_row_of">En curso · %1$d de %2$d</string>
 
     <string name="widget_row_said">%1$s, %2$s: %3$s.</string>
-    <string name="widget_said_to_play">por jugar</string>
+    <string name="widget_said_to_play">te espera</string>
     <string name="widget_said_found">encontrado</string>
     <string name="widget_said_found_help">encontrado con ayuda</string>
     <string name="widget_said_missed">fallado</string>

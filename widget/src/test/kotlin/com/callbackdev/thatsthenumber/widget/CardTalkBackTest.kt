@@ -111,8 +111,8 @@ class CardTalkBackTest {
     }
 
     @Test
-    fun `nothing played yet, each row says its game is to play`() {
-        val rows = listOf("Target, Intermediate: to play.", "Riddle, Intermediate: to play.")
+    fun `nothing played yet, each row says its game is waiting`() {
+        val rows = listOf("Target, Intermediate: waiting.", "Riddle, Intermediate: waiting.")
         assertThat(read(Grants.FourByTwo)).containsExactly("Today’s numbers · #13", *rows.toTypedArray()).inOrder()
         assertThat(read(Grants.FourByOne)).containsExactlyElementsIn(rows).inOrder()
         assertThat(read(Grants.OneByOne)).containsExactlyElementsIn(rows).inOrder()
@@ -124,7 +124,7 @@ class CardTalkBackTest {
         assertThat(read(Grants.FourByTwo)).containsExactly(
             "Today’s numbers · #13",
             "Target, Intermediate: under way, 1 step made.",
-            "Riddle, Intermediate: to play.",
+            "Riddle, Intermediate: waiting.",
         ).inOrder()
 
         playTarget(steps = 10)
@@ -132,7 +132,7 @@ class CardTalkBackTest {
         assertThat(read(Grants.FourByTwo)).containsExactly(
             "Today’s numbers · #13",
             found,
-            "Riddle, Intermediate: to play.",
+            "Riddle, Intermediate: waiting.",
             "In a row: Target 1 · Riddle 0",
         ).inOrder()
 

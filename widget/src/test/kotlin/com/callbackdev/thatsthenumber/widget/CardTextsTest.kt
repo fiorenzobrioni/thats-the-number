@@ -54,7 +54,7 @@ class CardTextsTest {
         val texts = texts()
         fun row(kind: GameKind, result: DayResult, moves: Int = 0, helped: Boolean = false) =
             DayRow(kind, Level.BASE, result, moves = moves, attempts = 5, helped = helped, today = true)
-        assertThat(texts.standing(row(GameKind.TARGET, DayResult.NOT_PLAYED))).isEqualTo("To play")
+        assertThat(texts.standing(row(GameKind.TARGET, DayResult.NOT_PLAYED))).isEqualTo("Waiting")
         assertThat(texts.standing(row(GameKind.TARGET, DayResult.UNDER_WAY, moves = 1))).isEqualTo("Under way · 1 step")
         assertThat(
             texts.standing(row(GameKind.TARGET, DayResult.UNDER_WAY, moves = 3)),
@@ -62,7 +62,7 @@ class CardTextsTest {
         assertThat(texts.standing(row(GameKind.TARGET, DayResult.WON))).isEqualTo("Found")
         assertThat(texts.standing(row(GameKind.RIDDLE, DayResult.LOST, moves = 5))).isEqualTo("Missed")
         assertThat(texts.rowDescription(row(GameKind.RIDDLE, DayResult.NOT_PLAYED)))
-            .isEqualTo("Riddle, Base: to play.")
+            .isEqualTo("Riddle, Base: waiting.")
         assertThat(texts.rowDescription(row(GameKind.TARGET, DayResult.UNDER_WAY, moves = 1)))
             .isEqualTo("Target, Base: under way, 1 step made.")
         assertThat(texts.rowDescription(row(GameKind.TARGET, DayResult.LOST, moves = 2)))

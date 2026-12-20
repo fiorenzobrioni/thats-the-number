@@ -4,7 +4,7 @@
     <!-- The door to Settings, in the page's upper corner: TalkBack's name for the icon. -->
     <string name="home_settings">Ajustes</string>
     <string name="home_today">Los números de hoy · #%1$d</string>
-    <string name="home_row_to_play">Por jugar</string>
+    <string name="home_row_to_play">Te espera</string>
     <string name="home_row_not_played">Sin jugar</string>
     <string name="home_row_found">Encontrado</string>
     <string name="home_row_found_help">Encontrado con ayuda</string>

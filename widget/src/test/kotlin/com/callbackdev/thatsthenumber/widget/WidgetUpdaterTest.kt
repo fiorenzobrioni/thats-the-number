@@ -91,7 +91,7 @@ class WidgetUpdaterTest {
             updater.redraws().test(timeout = 10.seconds) {
                 // What the card drew first is read before anything changes: it is never a redraw.
                 settled()
-                // Today's Riddle at the player's level, begun with no move: still "To play".
+                // Today's Riddle at the player's level, begun with no move: still "Waiting".
                 val counted = games.dailyGame(GameKind.RIDDLE, Level.INTERMEDIATE, today)
                 settled()
                 expectNoEvents()
