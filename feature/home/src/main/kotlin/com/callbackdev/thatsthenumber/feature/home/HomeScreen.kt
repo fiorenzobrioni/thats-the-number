@@ -199,7 +199,7 @@ private fun TodayCard(today: TodayUi, state: HomeUiState, onDaily: (GameKind, Le
         val next = today.next
         if (next != null) {
             val name = stringResource(gameName(next.kind))
-            // The one button of the page that wears the viola (PLANNING.md §7.13): there only while
+            // The one button of the page that wears the pavone (PLANNING.md §7.13): there only while
             // a game of today is to play or to take up.
             Button(
                 onClick = { onDaily(next.kind, next.level, today.date) },

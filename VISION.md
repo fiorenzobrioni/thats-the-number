@@ -227,7 +227,7 @@ Note: these are informed assessments, not legal advice.
 ## 16. Open questions
 
 1. **The name's availability.** The stores and the trademark registers must be checked by hand before the first release, and the marks of §13 confirmed on the registers. Answered on 19 December 2026 (The owner's answers, 7): the name stays.
-2. **The mark and the app's colour**, both placeholders. Answered on 19 December 2026 (The owner's answers, 8): the product, on the viola.
+2. **The mark and the app's colour**, both placeholders. Answered on 19 December 2026 (The owner's answers, 8): the product, on the viola; the colour changed on 20 December 2026 to the pavone, a peacock blue (The owner's answers, 11).
 3. **The notes on the cards**: how many, and which numbers.
 
 ## The owner's answers (18 and 19 Dec 2026)
@@ -243,6 +243,7 @@ Note: these are informed assessments, not legal advice.
 
 9. **The new daily, 19 Dec 2026**: the first daily tried and found too hard and not engaging ("troppo difficile e non appassiona"); two games chosen on a prototype, Target and Riddle ("Tutti e due i giochi mi fanno venire voglia di giocare"), Target's levels right and the Riddle's made harder ("Quelli di Indovinello un po semplici"), the three scripts left out ("possono restare fuori dal gioco"); then every proposal of the change taken ("Ok a tutte le tue proposte"): the daily's shape, the rules, Bridge and Count off the road, no Hard, the names and the subtitle (PLANNING.md §15, Open 24 to 31).
 10. **The later games kept, 19 Dec 2026** ("li vorrei tenere"): Slide, the Lattice, Rule and Line; each played on a prototype before its phase is planned, Slide without its Lenses, Rule kept only if its prototype plays as a game of its own ("Ok alle tre proposte"; PLANNING.md §15, Open 32 to 34).
+11. **The app's colour, 20 Dec 2026**: the viola, seen on the phone beside the twin's berry, too near ("è troppo simile a That's the word e vicino non stanno bene"); chosen on a board in its place, on the icon and inside the app, a peacock blue, the pavone ("facciamo petrolio ovunque, icona e in app"; PLANNING.md §7.10, §7.13 and §15). The launcher's label stays the whole name.
 
 ## References
 

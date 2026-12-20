@@ -10,7 +10,7 @@ The mark is THE PRODUCT (the owner's choice on a board of four, 19 Dec 2026; PLA
 smallest case: a number is the primes that compose it, and the last tile to land is the number.
 
 The series' rules, the same in every app of the family:
-- the badge's ground is the app's own colour, here the viola, from its light tone at the upper left
+- the badge's ground is the app's own colour, here the pavone, from its light tone at the upper left
   to its deep tone at the lower right; the symbol is white with one amber accent;
 - every shape is lit from the upper left: a linear ramp from its light tone at the upper left of
   its box to a darker one at the lower right, over the box's larger side; no shadow (the store and
@@ -42,10 +42,11 @@ RES = ROOT / "app/src/main/res/drawable"
 CENTRE = 54.0
 KEYLINE = 28.0  # the symbol's reach from the centre: measured 27.9
 
-# The family's palette, the tones this mark uses: (light, base, deep). VIOLA is the app's colour:
-# the amber's complement, between the family's indigo and its berry (PLANNING.md §7.10;
-# tools/measure/app_colour.py).
-VIOLA = ("A064DB", "853DC2", "5E218F")
+# The family's palette, the tones this mark uses: (light, base, deep). PAVONE is the app's colour, a
+# peacock blue: the owner's, on a second board (20 Dec 2026), where the first, a viola, stood too near
+# the berry beside it (PLANNING.md §7.10; tools/measure/app_colour.py). Its light and deep tones are
+# the base's, moved along OKLab's lightness as the family's are.
+PAVONE = ("40859B", "0A6880", "004558")
 SUN = ("FFD36A", "FDB528", "F28C17")
 WHITE = ("FFFFFF", "F4F7FB", "E3EAF4")
 
@@ -206,8 +207,8 @@ def whites():
 
 
 def background():
-    body = f'<path android:pathData="M 0,0 H 108 V 108 H 0 Z">\n{ramp("fillColor", (0, 0, 108, 108), VIOLA[0], VIOLA[2])}</path>\n'
-    return HEADER.format(what="The badge's ground: the app's viola, lit from the upper left.") + vector(body)
+    body = f'<path android:pathData="M 0,0 H 108 V 108 H 0 Z">\n{ramp("fillColor", (0, 0, 108, 108), PAVONE[0], PAVONE[2])}</path>\n'
+    return HEADER.format(what="The badge's ground: the app's pavone, lit from the upper left.") + vector(body)
 
 
 def foreground():

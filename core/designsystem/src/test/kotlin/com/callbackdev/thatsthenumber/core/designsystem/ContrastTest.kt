@@ -91,7 +91,7 @@ class ContrastTest {
     }
 
     /**
-     * The viola inside the app (PLANNING.md §7.13): its words on a button's ground, a line in its ink
+     * The pavone inside the app (PLANNING.md §7.13): its words on a button's ground, a line in its ink
      * on every ground of the page it is set on, and on a dark page the button 3:1 from the card it
      * lies on, so it reads as a button and not as a hole.
      */
@@ -119,9 +119,9 @@ class ContrastTest {
                 )
                 assertWithMessage(
                     "${dress.name}: the dark tones",
-                ).that(accent.ground).isEqualTo(AccentColors.ViolaBright)
+                ).that(accent.ground).isEqualTo(AccentColors.PavoneBright)
             } else {
-                assertWithMessage("${dress.name}: the light tone").that(accent.ink).isEqualTo(AccentColors.Viola)
+                assertWithMessage("${dress.name}: the light tone").that(accent.ink).isEqualTo(AccentColors.Pavone)
             }
         }
     }
