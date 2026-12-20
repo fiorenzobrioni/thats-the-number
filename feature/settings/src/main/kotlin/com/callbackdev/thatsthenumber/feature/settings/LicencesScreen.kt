@@ -69,6 +69,8 @@ internal val LIBRARIES = listOf(
     R.string.licences_datastore to BuildConfig.VERSION_DATASTORE,
     R.string.licences_hilt to BuildConfig.VERSION_HILT,
     R.string.licences_hilt_androidx to BuildConfig.VERSION_HILT_ANDROIDX,
+    R.string.licences_glance to BuildConfig.VERSION_GLANCE,
+    R.string.licences_work to BuildConfig.VERSION_WORK,
 ).map { (name, version) -> Credit(name, Gives.Version(version), R.string.licences_apache) }
 
 /**

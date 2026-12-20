@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.R
 import com.callbackdev.thatsthenumber.core.data.SETTINGS_FILE
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
+import com.callbackdev.thatsthenumber.widget.WidgetLookStore
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,6 +51,15 @@ class BackupRulesTest {
         assertThat(rules().keys).containsExactly("cloud-backup", "device-transfer")
         assertThat(rules().getValue("cloud-backup")).containsExactlyElementsIn(carried)
         assertThat(rules().getValue("device-transfer")).containsExactlyElementsIn(carried)
+    }
+
+    @Test
+    fun `the home-screen cards' looks are never carried`() {
+        // A restore renews the cards' ids: a look kept under an old id would dress nothing, or the
+        // wrong card (PLANNING.md §5, the `widgets` file).
+        val named = rules().values.flatten()
+        assertThat(named.filter { WidgetLookStore.FILE_NAME in it }).isEmpty()
+        assertThat(WidgetLookStore.FILE_NAME).isNotEqualTo(SETTINGS_FILE)
     }
 
     @Test

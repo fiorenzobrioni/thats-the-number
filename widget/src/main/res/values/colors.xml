@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The picker preview's default dress: the azure card, its white inks and the pieces' colours
+         (the only place these are written outside `WidgetPalette.kt` and `Pieces.kt`, because a
+         static layout cannot call Kotlin; `WidgetProviderTest` checks they agree). -->
+    <color name="widget_preview_card">#FF0F5580</color>
+    <color name="widget_preview_ink">#FFFFFFFF</color>
+    <color name="widget_preview_ink_dim">#BFFFFFFF</color>
+    <color name="widget_preview_found">#FF9DB0EA</color>
+    <color name="widget_preview_amber">#FFFDB528</color>
+</resources>

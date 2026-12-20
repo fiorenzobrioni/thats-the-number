@@ -3,6 +3,7 @@ package com.callbackdev.thatsthenumber.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.HomeScreenCards
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
@@ -21,7 +22,8 @@ import javax.inject.Inject
 /**
  * The settings page's model (PLANNING.md §7.22): what the player chose, read from the settings
  * file the whole app reads, and every choice written there at once. The app's language is the
- * system's (its per-app page, opened by the route), never kept here.
+ * system's (its per-app page, opened by the route), never kept here; the home-screen card is the
+ * launcher's, asked through [HomeScreenCards] (PLANNING.md §8).
  *
  * Its state is collected only while the page is (`WhileSubscribed`): nothing runs for a page that
  * is not seen (PLANNING.md §9).
@@ -30,6 +32,7 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val games: GameRepository,
+    private val cards: HomeScreenCards,
 ) : ViewModel() {
     val state: StateFlow<UserSettings?> = settings.settings
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
@@ -59,6 +62,18 @@ class SettingsViewModel @Inject constructor(
      */
     fun playGuided(open: (Long) -> Unit) {
         viewModelScope.launch { open(games.guidedGame()) }
+    }
+
+    /** Where the home-screen card stands now: asked again each time the page comes back. */
+    fun homeCard(): HomeCard = when {
+        cards.placed() -> HomeCard.PLACED
+        cards.canPin() -> HomeCard.ADD
+        else -> HomeCard.BY_HAND
+    }
+
+    /** "Add the card": the launcher asked to place it; it asks the player, and says nothing back here. */
+    fun addCard() {
+        cards.pin()
     }
 
     private companion object {

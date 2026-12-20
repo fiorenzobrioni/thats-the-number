@@ -9,7 +9,9 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -87,10 +89,29 @@ data object LicencesKey : NavKey
 /**
  * The app's pages (Navigation 3). Each page's view models live as long as its entry on the back
  * stack; predictive back pops it. [firstRunDue] opens the first run, once, before the start page.
+ *
+ * [todayRequest] is a game whose daily of today a row of the home-screen card asked for (PLANNING.md
+ * §8): it is opened at the player's level over the start page, whatever page was open, and
+ * [onTodayRequestHandled] clears it, so it is opened once. During the first run it waits for the
+ * run's end: the level is the run's to choose first, and no game is begun before it.
  */
 @Composable
-fun ThatsTheNumberRoot(firstRunDue: Boolean = false) {
+fun ThatsTheNumberRoot(
+    firstRunDue: Boolean = false,
+    todayRequest: GameKind? = null,
+    onTodayRequestHandled: () -> Unit = {},
+) {
     val backStack = rememberNavBackStack(if (firstRunDue) OnboardingKey else StartKey)
+    val shell = hiltViewModel<ShellViewModel>()
+    val inFirstRun = backStack.firstOrNull() == OnboardingKey
+    LaunchedEffect(todayRequest, inFirstRun) {
+        val kind = todayRequest ?: return@LaunchedEffect
+        if (inFirstRun) return@LaunchedEffect
+        val id = shell.openToday(kind)
+        while (backStack.size > 1) backStack.removeLastOrNull()
+        backStack.add(gameKey(kind, id))
+        onTodayRequestHandled()
+    }
 
     // The start page in place of everything above it: the guided game over ("Start playing").
     fun backToStart() {

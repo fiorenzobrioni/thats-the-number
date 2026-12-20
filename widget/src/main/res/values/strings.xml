@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The home-screen card «Today's numbers» (PLANNING.md §8): its name and line in the launcher's picker. -->
+    <string name="widget_label">Today’s numbers</string>
+    <string name="widget_desc">Which of today’s games are done, and your streaks.</string>
+
+    <!-- The card's eyebrow, drawn in capitals; its short form on a narrow card, and on one cell. -->
+    <string name="widget_eyebrow">Today’s numbers · #%1$d</string>
+    <string name="widget_eyebrow_short">#%1$d</string>
+
+    <!-- A game's initial, on a card too narrow for its name. -->
+    <string name="widget_initial_target">T</string>
+    <string name="widget_initial_riddle">R</string>
+
+    <!-- How a game of today stands at the player's level, as the start page says it (PLANNING.md §7.9). -->
+    <string name="widget_row_to_play">To play</string>
+    <string name="widget_row_found">Found</string>
+    <string name="widget_row_found_help">Found with help</string>
+    <string name="widget_row_missed">Missed</string>
+    <plurals name="widget_row_steps">
+        <item quantity="one">Under way · %d step</item>
+        <item quantity="other">Under way · %d steps</item>
+    </plurals>
+    <string name="widget_row_of">Under way · %1$d of %2$d</string>
+
+    <!-- What TalkBack reads for a row, which opens its game: "Target, Intermediate: found with help." -->
+    <string name="widget_row_said">%1$s, %2$s: %3$s.</string>
+    <string name="widget_said_to_play">to play</string>
+    <string name="widget_said_found">found</string>
+    <string name="widget_said_found_help">found with help</string>
+    <string name="widget_said_missed">missed</string>
+    <plurals name="widget_said_steps">
+        <item quantity="one">under way, %d step made</item>
+        <item quantity="other">under way, %d steps made</item>
+    </plurals>
+    <plurals name="widget_said_of">
+        <item quantity="one">under way, %1$d attempt of %2$d used</item>
+        <item quantity="other">under way, %1$d attempts of %2$d used</item>
+    </plurals>
+
+    <!-- The streaks: the line under the games, its short form, and a one-row card's column (the
+         figures over their word). -->
+    <string name="widget_streak_line">In a row: %1$s %2$d · %3$s %4$d</string>
+    <string name="widget_streak_short">In a row: %1$d · %2$d</string>
+    <string name="widget_streak_figures" translatable="false">%1$d · %2$d</string>
+    <string name="widget_streak_word">In a row</string>
+
+    <!-- The card that could not read the games, and the one that could not be drawn: said, never waited on. -->
+    <string name="widget_unavailable_title">Today’s games cannot be read now.</string>
+    <string name="widget_unavailable_hint">Open the app.</string>
+    <string name="widget_failure_title">The card cannot be drawn.</string>
+
+    <!-- The card's settings (the launcher's long press, and when it is placed). -->
+    <string name="widget_config_title">The card</string>
+    <string name="widget_config_back">Back</string>
+    <string name="widget_config_preview_desc">The card, as it stands on the home screen</string>
+    <string name="widget_config_size_placed">As placed</string>
+    <string name="widget_config_resize_hint">To change its size, hold the card on the home screen and drag its edges.</string>
+    <string name="widget_config_background">What it stands on</string>
+    <string name="widget_bg_light">Light</string>
+    <string name="widget_bg_dark">Dark</string>
+    <string name="widget_bg_system">As the phone</string>
+    <string name="widget_bg_color">A colour</string>
+    <string name="widget_color_blue">Blue</string>
+    <string name="widget_color_azure">Azure</string>
+    <string name="widget_color_green">Green</string>
+    <string name="widget_color_teal">Teal</string>
+    <string name="widget_color_plum">Plum</string>
+    <string name="widget_color_clay">Clay</string>
+    <string name="widget_color_ochre">Ochre</string>
+    <string name="widget_config_finish">Finish</string>
+    <string name="widget_finish_flat">Flat</string>
+    <string name="widget_finish_glow">Glow</string>
+    <string name="widget_finish_glass">Glass</string>
+    <string name="widget_finish_aurora">Aurora</string>
+    <string name="widget_config_content">What it says</string>
+    <string name="widget_config_show_streak">The streaks</string>
+    <string name="widget_config_show_streak_note">Their line under the games, or their column at the end of a one-row card. Shown where the card has room for it.</string>
+    <string name="widget_config_show_date">The date</string>
+    <string name="widget_config_show_date_note">Under the card’s name, on a card two rows tall or more. Shown where it has room.</string>
+    <string name="widget_config_opacity">Opacity</string>
+    <string name="widget_opacity_full">Solid</string>
+    <string name="widget_opacity_transparent">See-through</string>
+    <string name="widget_opacity_percent">%1$d%%</string>
+    <string name="widget_config_opacity_note">Below half, the words take their colour from the wallpaper.</string>
+    <string name="widget_config_reset">Reset this card</string>
+    <string name="widget_config_done">Done</string>
+
+    <!-- The picker's static preview (below Android 15): a sample day, written out. -->
+    <string name="widget_preview_eyebrow">Today’s numbers · #13</string>
+    <string name="widget_preview_streak">In a row: Target 6 · Riddle 2</string>
+    <string name="widget_preview_riddle">Under way · 2 of 5</string>
+</resources>

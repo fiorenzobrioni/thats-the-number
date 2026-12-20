@@ -58,6 +58,13 @@
     <string name="settings_back">Atrás</string>
     <string name="settings_games">Los juegos</string>
     <string name="settings_games_line">El nivel en que se abre la partida de hoy, y el del juego libre.</string>
+    <string name="settings_card_section">Pantalla de inicio</string>
+    <string name="settings_card_add">Añadir la tarjeta</string>
+    <string name="settings_card_add_line">Los números de hoy, hechos y por jugar, y tus rachas, en tu pantalla de inicio.</string>
+    <string name="settings_card_placed">La tarjeta está en tu pantalla de inicio</string>
+    <string name="settings_card_placed_line">Mantenla pulsada para elegir sobre qué está.</string>
+    <string name="settings_card_by_hand">Los números de hoy, en la pantalla de inicio</string>
+    <string name="settings_card_by_hand_line">Añádela desde los widgets de la pantalla de inicio: mantén pulsado un espacio vacío y luego Widgets.</string>
     <string name="settings_language_section">Idioma de la app</string>
     <string name="settings_language_now">Español</string>
     <string name="settings_language_line">Lo hablan todas las páginas. La elección queda en los ajustes de idioma del teléfono.</string>

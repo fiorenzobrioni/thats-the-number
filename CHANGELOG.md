@@ -30,6 +30,11 @@ whichever phase the owner chooses, its section saying what the app is by then.
   vibration and motion; the theme, the colours and the typeface; your data; what the app is, whose
   it is and its licence; and a page that credits every library and typeface with its version and
   its licence.
+- **A card on the home screen**, «Today's numbers»: which of today's two games are done, still to
+  play or under way, at your level, and your streaks; never a number of the day. A game's row
+  opens it. From one cell to as large as you like, on the light or dark ground, the phone's, or
+  one of seven colours, flat or with a finish; added from Settings or from the launcher's widgets,
+  and dressed from its own settings. It changes when a move changes it, and at midnight.
 
 ## [0.20.0] - 2026-12-20
 

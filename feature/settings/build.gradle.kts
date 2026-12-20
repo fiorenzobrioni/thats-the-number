@@ -27,6 +27,8 @@ android {
             "DATASTORE" to libs.versions.datastore,
             "HILT" to libs.versions.hilt,
             "HILT_ANDROIDX" to libs.versions.hiltAndroidx,
+            "GLANCE" to libs.versions.glance,
+            "WORK" to libs.versions.work,
         ).forEach { (name, version) ->
             buildConfigField("String", "VERSION_$name", "\"${version.get()}\"")
         }

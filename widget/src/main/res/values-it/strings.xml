@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">I numeri di oggi</string>
+    <string name="widget_desc">Quali partite di oggi hai fatto, e le tue serie.</string>
+
+    <string name="widget_eyebrow">I numeri di oggi · #%1$d</string>
+    <string name="widget_eyebrow_short">#%1$d</string>
+
+    <string name="widget_initial_target">B</string>
+    <string name="widget_initial_riddle">I</string>
+
+    <string name="widget_row_to_play">Da giocare</string>
+    <string name="widget_row_found">Trovato</string>
+    <string name="widget_row_found_help">Trovato con aiuto</string>
+    <string name="widget_row_missed">Mancato</string>
+    <plurals name="widget_row_steps">
+        <item quantity="one">In corso · %d passo</item>
+        <item quantity="many">In corso · %d passi</item>
+        <item quantity="other">In corso · %d passi</item>
+    </plurals>
+    <string name="widget_row_of">In corso · %1$d su %2$d</string>
+
+    <string name="widget_row_said">%1$s, %2$s: %3$s.</string>
+    <string name="widget_said_to_play">da giocare</string>
+    <string name="widget_said_found">trovato</string>
+    <string name="widget_said_found_help">trovato con aiuto</string>
+    <string name="widget_said_missed">mancato</string>
+    <plurals name="widget_said_steps">
+        <item quantity="one">in corso, %d passo fatto</item>
+        <item quantity="many">in corso, %d passi fatti</item>
+        <item quantity="other">in corso, %d passi fatti</item>
+    </plurals>
+    <plurals name="widget_said_of">
+        <item quantity="one">in corso, %1$d tentativo su %2$d</item>
+        <item quantity="many">in corso, %1$d tentativi su %2$d</item>
+        <item quantity="other">in corso, %1$d tentativi su %2$d</item>
+    </plurals>
+
+    <string name="widget_streak_line">Di fila: %1$s %2$d · %3$s %4$d</string>
+    <string name="widget_streak_short">Di fila: %1$d · %2$d</string>
+    <string name="widget_streak_word">Di fila</string>
+
+    <string name="widget_unavailable_title">Le partite di oggi ora non si leggono.</string>
+    <string name="widget_unavailable_hint">Apri l’app.</string>
+    <string name="widget_failure_title">La scheda non si può disegnare.</string>
+
+    <string name="widget_config_title">La scheda</string>
+    <string name="widget_config_back">Indietro</string>
+    <string name="widget_config_preview_desc">La scheda, come sta nella schermata Home</string>
+    <string name="widget_config_size_placed">Come posata</string>
+    <string name="widget_config_resize_hint">Per cambiarne la misura, tieni premuta la scheda nella schermata Home e trascinane i bordi.</string>
+    <string name="widget_config_background">Su che cosa sta</string>
+    <string name="widget_bg_light">Chiaro</string>
+    <string name="widget_bg_dark">Scuro</string>
+    <string name="widget_bg_system">Come il telefono</string>
+    <string name="widget_bg_color">Un colore</string>
+    <string name="widget_color_blue">Blu</string>
+    <string name="widget_color_azure">Azzurro</string>
+    <string name="widget_color_green">Verde</string>
+    <string name="widget_color_teal">Petrolio</string>
+    <string name="widget_color_plum">Prugna</string>
+    <string name="widget_color_clay">Terracotta</string>
+    <string name="widget_color_ochre">Ocra</string>
+    <string name="widget_config_finish">Finitura</string>
+    <string name="widget_finish_flat">Piatta</string>
+    <string name="widget_finish_glow">Luce</string>
+    <string name="widget_finish_glass">Vetro</string>
+    <string name="widget_finish_aurora">Aurora</string>
+    <string name="widget_config_content">Che cosa dice</string>
+    <string name="widget_config_show_streak">Le serie</string>
+    <string name="widget_config_show_streak_note">La loro riga sotto i giochi, o la loro colonna in fondo alla scheda di una riga. Dove la scheda ha spazio.</string>
+    <string name="widget_config_show_date">La data</string>
+    <string name="widget_config_show_date_note">Sotto il nome della scheda, se è alta due righe o più. Dove c’è spazio.</string>
+    <string name="widget_config_opacity">Opacità</string>
+    <string name="widget_opacity_full">Piena</string>
+    <string name="widget_opacity_transparent">Trasparente</string>
+    <string name="widget_opacity_percent">%1$d%%</string>
+    <string name="widget_config_opacity_note">Sotto la metà, le parole prendono il colore dallo sfondo.</string>
+    <string name="widget_config_reset">Ripristina questa scheda</string>
+    <string name="widget_config_done">Fatto</string>
+
+    <string name="widget_preview_eyebrow">I numeri di oggi · #13</string>
+    <string name="widget_preview_streak">Di fila: Bersaglio 6 · Indovinello 2</string>
+    <string name="widget_preview_riddle">In corso · 2 su 5</string>
+</resources>
