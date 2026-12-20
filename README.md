@@ -164,8 +164,8 @@ every decision and its reason, is in [PLANNING.md](./PLANNING.md):
   tag.*
 - **Phase 2** (1.10.0), what a game leaves: the number's card, the Notebook, your progress, your
   data, sharing. *To come.*
-- **Phase 3** (1.20.0), the daily whole: a guided first game, settings, sound. *To come; its mark
-  and its colour are chosen already.*
+- **Phase 3** (1.20.0), the daily whole: a guided first game, settings, sound, and a home-screen
+  card with today's games. *To come; its mark and its colour are chosen already.*
 - **Phase 4** (1.30.0), Slide: a sliding game of merging tiles, with its problems and a game of
   the day. *To come.*
 - **Phase 5** (1.40.0), the Lattice: a grid whose symbols are a number's divisors. *To come.*
