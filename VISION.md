@@ -179,7 +179,7 @@ Every game ends on a number, and every number has a card: its factors, its divis
 
 - **Statistics** per game and level: games, the share won, the distribution of attempts and steps, the use of help.
 - **Daily streak**, per game: a day counts when its daily was won at any level. Only the numbers found on their own day count: the dailies caught up from the Archive enter the statistics and the calendar but do not mend a broken streak.
-- **Milestones**: "7 dailies in a row", "both games won on the same day", "100 numbers in the Notebook", "the first 512 tile".
+- **Milestones**: "7 dailies in a row", "both games won on the same day", "90 numbers in the Notebook" (100 would leave the base level out, PLANNING.md Open 55), "the first 512 tile".
 - **Nothing to unlock**: milestones are a recognition, not a key.
 - **Backup**: export and import of statistics, milestones and the Notebook to a file, since there are no accounts.
 - **Sharing** a result without revealing the number, in a graphic format of the app's own.
