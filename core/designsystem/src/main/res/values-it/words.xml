@@ -43,4 +43,39 @@
     <string name="clue_palindrome">Si legge uguale nei due versi.</string>
     <string name="clue_distinct">Ha le cifre tutte diverse.</string>
     <string name="clue_repeated">Ha almeno due cifre uguali.</string>
+
+    <!-- La scheda del numero (PLANNING.md §7.15). -->
+    <string name="card_of">La scheda di %s</string>
+    <string name="card_unit">1 divide ogni numero, e non è né primo né composto.</string>
+    <string name="card_prime">Un numero primo: si divide solo per 1 e per sé stesso.</string>
+    <plurals name="card_divisors">
+        <item quantity="one">Un divisore</item>
+        <item quantity="other">%d divisori</item>
+    </plurals>
+    <string name="card_abundant">Quelli sotto %1$s fanno %2$s: più di %1$s, quindi è abbondante.</string>
+    <string name="card_perfect">Quelli sotto %1$s fanno proprio %1$s: è perfetto.</string>
+    <string name="card_deficient">Quelli sotto %1$s fanno %2$s: meno di %1$s, quindi è difettivo.</string>
+    <string name="card_square">Un quadrato: %1$s × %1$s.</string>
+    <string name="card_cube">Un cubo: %1$s × %1$s × %1$s.</string>
+    <string name="card_triangular">Triangolare: 1 + 2 + … + %s.</string>
+    <string name="card_fibonacci">Un numero di Fibonacci: %1$s + %2$s, i due che lo precedono.</string>
+    <plurals name="card_power_of_two">
+        <item quantity="one">Una potenza di 2: 2 stesso.</item>
+        <item quantity="other">Una potenza di 2: %d due moltiplicati tra loro.</item>
+    </plurals>
+    <string name="card_palindrome">Palindromo: si legge uguale nei due versi.</string>
+    <string name="card_roman">In numeri romani</string>
+    <string name="card_binary">In binario</string>
+
+    <!-- I traguardi (PLANNING.md §4.8, §7.17). -->
+    <string name="milestone_seven_in_a_row">Sette di fila</string>
+    <string name="milestone_seven_in_a_row_line">Una partita vinta nel suo giorno, sette giorni di fila.</string>
+    <string name="milestone_both_in_a_day">Tutti e due in un giorno</string>
+    <string name="milestone_both_in_a_day_line">Bersaglio e Indovinello vinti nello stesso giorno.</string>
+    <string name="milestone_whole_day">Il giorno intero</string>
+    <string name="milestone_whole_day_line">Tutte e sei le partite di un giorno vinte: i due giochi, ogni livello.</string>
+    <string name="milestone_ninety_numbers">Novanta numeri</string>
+    <string name="milestone_ninety_numbers_line">Novanta numeri incontrati, tenuti nel tuo quaderno.</string>
+    <string name="milestone_shortest_way">La via più corta</string>
+    <string name="milestone_shortest_way_line">Un Bersaglio avanzato costruito sulla via più corta, senza aiuto.</string>
 </resources>

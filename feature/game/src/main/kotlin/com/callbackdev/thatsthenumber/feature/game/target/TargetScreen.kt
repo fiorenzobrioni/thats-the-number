@@ -32,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -79,6 +80,7 @@ import com.callbackdev.thatsthenumber.feature.game.SETTLE_MILLIS
 import com.callbackdev.thatsthenumber.feature.game.SaidLine
 import com.callbackdev.thatsthenumber.feature.game.TopBar
 import com.callbackdev.thatsthenumber.feature.game.gameLine
+import com.callbackdev.thatsthenumber.feature.game.share.ShareSheet
 import kotlinx.coroutines.delay
 
 /** What a touch on Target's page asks of its view model. */
@@ -375,10 +377,14 @@ private fun Steps(state: TargetUiState) {
     }
 }
 
-/** The end, in the play's place: its line arrives first and from near, the card rises behind it. */
+/**
+ * The end, in the play's place: its line arrives first and from near, the card rises behind it.
+ * "Share the result" opens the sheet (PLANNING.md §7.19), kept open through a turn of the phone.
+ */
 @Composable
 private fun End(state: TargetUiState, endedHere: Boolean, reduced: Boolean, actions: TargetActions) {
     val end = state.end ?: return
+    var sharing by rememberSaveable { mutableStateOf(false) }
     RisingEnd(endedHere, reduced) { modifier ->
         TargetEndCard(
             state = state,
@@ -387,8 +393,11 @@ private fun End(state: TargetUiState, endedHere: Boolean, reduced: Boolean, acti
             onPractice = actions.onPractice,
             onAnother = actions.onAnother,
             modifier = modifier,
+            onShare = { sharing = true },
+            arriving = endedHere,
         )
     }
+    if (sharing && state.shareable) ShareSheet(state.game, onDismiss = { sharing = false })
 }
 
 /** Whether a line is a refusal, felt as one. */

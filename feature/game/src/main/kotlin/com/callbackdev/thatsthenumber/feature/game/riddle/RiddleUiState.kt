@@ -8,6 +8,7 @@ import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.RiddleRefusal
 import com.callbackdev.thatsthenumber.core.model.RiddleState
 import com.callbackdev.thatsthenumber.feature.game.Said
@@ -94,8 +95,11 @@ data class RiddleEnd(
  * @property crossOut whether a touch on the board crosses a number out instead of playing it.
  * @property said the refusal the line speaks for, if one does, with the number refused in its places.
  * @property bounds what the directions leave: "Between 551 and 999".
+ * @property game the game itself: what a shared result is made of (PLANNING.md §4.16).
+ * @property milestones what this page's moves unlocked, said on the end card (§7.5).
  */
 data class RiddleUiState(
+    val game: RiddleState,
     val setup: GameSetup,
     val range: IntRange,
     val attemptsTotal: Int,
@@ -111,7 +115,11 @@ data class RiddleUiState(
     val practice: Boolean,
     val asking: Boolean,
     val end: RiddleEnd?,
+    val milestones: List<Milestone> = emptyList(),
 ) {
+    /** Whether the end card offers to share it: a counted game, a day's or a free one, never a practice. */
+    val shareable: Boolean get() = finished && !practice
+
     val finished: Boolean get() = status.finished
     val daily: Boolean get() = setup.mode == GameMode.DAILY
     val level: Level get() = setup.level
@@ -147,6 +155,7 @@ data class RiddleUiState(
             practice: Boolean = false,
             asking: Boolean = false,
             dayToPlay: Level? = null,
+            milestones: List<Milestone> = emptyList(),
         ): RiddleUiState {
             val rules = Riddle.rules(game.setup)
             val finished = game.status.finished
@@ -154,6 +163,7 @@ data class RiddleUiState(
             val attempts = game.attempts.map { AttemptUi(it, Riddle.direction(puzzle, it)) }
             val bounds = Riddle.bounds(game)
             return RiddleUiState(
+                game = game,
                 setup = game.setup,
                 range = rules.range,
                 attemptsTotal = rules.attempts,
@@ -169,6 +179,7 @@ data class RiddleUiState(
                 practice = practice,
                 asking = asking && !finished,
                 end = if (finished) endOf(game, practice, dayToPlay) else null,
+                milestones = if (finished) milestones else emptyList(),
             )
         }
 

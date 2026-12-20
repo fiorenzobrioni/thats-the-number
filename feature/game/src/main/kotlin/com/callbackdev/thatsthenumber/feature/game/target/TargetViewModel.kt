@@ -55,7 +55,8 @@ class TargetViewModel @AssistedInject constructor(
         said,
         asking,
         dayToPlay,
-    ) { (game, chosen, operation), said, asking, dayToPlay ->
+        reached,
+    ) { (game, chosen, operation), said, asking, dayToPlay, milestones ->
         game?.let {
             TargetUiState.of(
                 game = it.state,
@@ -65,6 +66,7 @@ class TargetViewModel @AssistedInject constructor(
                 practice = it.practice,
                 asking = asking,
                 dayToPlay = dayToPlay,
+                milestones = milestones,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)

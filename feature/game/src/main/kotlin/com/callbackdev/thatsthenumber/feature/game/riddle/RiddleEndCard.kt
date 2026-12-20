@@ -23,6 +23,8 @@ internal fun RiddleEndCard(
     onPractice: () -> Unit,
     onAnother: () -> Unit,
     modifier: Modifier = Modifier,
+    onShare: (() -> Unit)? = null,
+    arriving: Boolean = false,
 ) {
     EndCard(
         line = if (end.won) {
@@ -39,6 +41,9 @@ internal fun RiddleEndCard(
         onPractice = onPractice,
         onAnother = onAnother,
         modifier = modifier,
+        milestones = state.milestones,
+        arriving = arriving,
+        onShare = onShare.takeIf { state.shareable },
     ) {
         EndHow(
             when {

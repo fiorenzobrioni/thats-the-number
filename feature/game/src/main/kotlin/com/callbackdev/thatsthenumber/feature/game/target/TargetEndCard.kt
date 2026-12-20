@@ -38,6 +38,8 @@ internal fun TargetEndCard(
     modifier: Modifier = Modifier,
     lineModifier: Modifier = Modifier,
     cardModifier: Modifier = Modifier,
+    onShare: (() -> Unit)? = null,
+    arriving: Boolean = false,
 ) {
     val target = numberFormat().format(end.target)
     EndCard(
@@ -53,6 +55,9 @@ internal fun TargetEndCard(
         modifier = modifier,
         lineModifier = lineModifier,
         cardModifier = cardModifier,
+        milestones = state.milestones,
+        arriving = arriving,
+        onShare = onShare.takeIf { state.shareable },
     ) {
         How(end)
         end.way?.let { Way(it, won = end.won) }

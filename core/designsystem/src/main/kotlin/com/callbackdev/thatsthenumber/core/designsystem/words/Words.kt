@@ -10,6 +10,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.R
 import com.callbackdev.thatsthenumber.core.model.Clue
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import java.text.NumberFormat
 
 /*
@@ -85,4 +86,24 @@ fun clueSentence(resources: Resources, clue: Clue, numbers: NumberFormat): Strin
     Clue.Palindrome -> resources.getString(R.string.clue_palindrome)
     Clue.DistinctDigits -> resources.getString(R.string.clue_distinct)
     Clue.RepeatedDigit -> resources.getString(R.string.clue_repeated)
+}
+
+/** A milestone's name (PLANNING.md §4.8, §7.17): "Both in a day". */
+@StringRes
+fun milestoneName(milestone: Milestone): Int = when (milestone) {
+    Milestone.SEVEN_IN_A_ROW -> R.string.milestone_seven_in_a_row
+    Milestone.BOTH_IN_A_DAY -> R.string.milestone_both_in_a_day
+    Milestone.WHOLE_DAY -> R.string.milestone_whole_day
+    Milestone.NINETY_NUMBERS -> R.string.milestone_ninety_numbers
+    Milestone.SHORTEST_WAY -> R.string.milestone_shortest_way
+}
+
+/** What a milestone asks, in a sentence: "Target and Riddle won on the same day." */
+@StringRes
+fun milestoneLine(milestone: Milestone): Int = when (milestone) {
+    Milestone.SEVEN_IN_A_ROW -> R.string.milestone_seven_in_a_row_line
+    Milestone.BOTH_IN_A_DAY -> R.string.milestone_both_in_a_day_line
+    Milestone.WHOLE_DAY -> R.string.milestone_whole_day_line
+    Milestone.NINETY_NUMBERS -> R.string.milestone_ninety_numbers_line
+    Milestone.SHORTEST_WAY -> R.string.milestone_shortest_way_line
 }
