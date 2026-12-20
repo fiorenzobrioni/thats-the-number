@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Il quaderno (PLANNING.md §7.16). -->
+    <string name="notebook_title">Quaderno</string>
+    <string name="notebook_back">Indietro</string>
+    <plurals name="notebook_count">
+        <item quantity="one">%d numero</item>
+        <item quantity="many">%d numeri</item>
+        <item quantity="other">%d numeri</item>
+    </plurals>
+    <string name="notebook_line">I numeri su cui sono finite le tue partite, ognuno con la sua scheda.</string>
+    <string name="notebook_empty">Ancora nessun numero. Qui si raccolgono quelli delle tue partite.</string>
+
+    <string name="notebook_find">Trova un numero</string>
+    <string name="notebook_not_met">%s non è ancora nel tuo quaderno.</string>
+
+    <string name="notebook_hundred_previous">Centinaio precedente</string>
+    <string name="notebook_hundred_next">Centinaio successivo</string>
+    <plurals name="notebook_met">
+        <item quantity="one">%d incontrato</item>
+        <item quantity="many">%d incontrati</item>
+        <item quantity="other">%d incontrati</item>
+    </plurals>
+
+    <string name="notebook_lens_prime">Primi</string>
+    <string name="notebook_lens_square">Quadrati</string>
+    <string name="notebook_lens_cube">Cubi</string>
+    <string name="notebook_lens_triangular">Triangolari</string>
+    <string name="notebook_lens_fibonacci">Fibonacci</string>
+    <string name="notebook_lens_power_of_two">Potenze di 2</string>
+    <string name="notebook_lens_perfect">Perfetti</string>
+    <string name="notebook_lens_abundant">Abbondanti</string>
+    <string name="notebook_lens_palindrome">Palindromi</string>
+    <plurals name="notebook_lens_sentence">
+        <item quantity="one">%1$s da %2$s a %3$s: %4$d, di cui %5$d incontrato.</item>
+        <item quantity="many">%1$s da %2$s a %3$s: %4$d, di cui %5$d incontrati.</item>
+        <item quantity="other">%1$s da %2$s a %3$s: %4$d, di cui %5$d incontrati.</item>
+    </plurals>
+    <string name="notebook_lens_none">%1$s da %2$s a %3$s: in questo centinaio non ce ne sono.</string>
+
+    <plurals name="notebook_history_met">
+        <item quantity="one">Incontrato una volta, il %2$s.</item>
+        <item quantity="many">Incontrato %1$d volte dal %2$s.</item>
+        <item quantity="other">Incontrato %1$d volte dal %2$s.</item>
+    </plurals>
+    <string name="notebook_history_found">Trovato: %d</string>
+    <string name="notebook_history_with_help">Con aiuto: %d</string>
+    <string name="notebook_history_missed">Mancato: %d</string>
+</resources>

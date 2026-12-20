@@ -78,4 +78,14 @@
     <string name="milestone_ninety_numbers_line">Noventa números vistos, guardados en tu cuaderno.</string>
     <string name="milestone_shortest_way">El camino más corto</string>
     <string name="milestone_shortest_way_line">Una Diana avanzada construida por el camino más corto, sin ayuda.</string>
+
+    <!-- Cómo está un número en el cuaderno (PLANNING.md §4.14, §7.16). -->
+    <string name="standing_found">Encontrado</string>
+    <string name="standing_found_with_help">Encontrado con ayuda</string>
+    <string name="standing_missed">Fallado</string>
+    <string name="standing_not_met">Aún no visto</string>
+    <string name="standing_said_found">%s, encontrado</string>
+    <string name="standing_said_found_with_help">%s, encontrado con ayuda</string>
+    <string name="standing_said_missed">%s, fallado</string>
+    <string name="standing_said_not_met">%s, aún no visto</string>
 </resources>

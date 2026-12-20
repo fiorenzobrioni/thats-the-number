@@ -6,10 +6,13 @@ import androidx.lifecycle.viewModelScope
 import com.callbackdev.thatsthenumber.core.data.DayTicker
 import com.callbackdev.thatsthenumber.core.data.GameRepository
 import com.callbackdev.thatsthenumber.core.data.NewFree
+import com.callbackdev.thatsthenumber.core.data.ProgressRepository
 import com.callbackdev.thatsthenumber.core.data.SavedGame
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
+import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.Level
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -33,7 +36,8 @@ import javax.inject.Inject
  *
  * The change of day is seen live by [DayTicker], collected only while the page is on screen
  * (`WhileSubscribed`): nothing runs while it is not (PLANNING.md §9), and at midnight the page is
- * the new day's, drawn at rest. The calendar's month and the day opened are kept in
+ * the new day's, drawn at rest. The Notebook's card is read from the counted games, so a number
+ * met is on it when the player comes back (§7.11). The calendar's month and the day opened are kept in
  * [SavedStateHandle], so a page the system took away comes back on them.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,6 +46,7 @@ class HomeViewModel @Inject constructor(
     ticker: DayTicker,
     private val games: GameRepository,
     private val settings: SettingsRepository,
+    progress: ProgressRepository,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
     /** The month turned to, and the day opened with its counted games. */
@@ -54,10 +59,15 @@ class HomeViewModel @Inject constructor(
             played.map { Calendar(month, opened, it) }
         }
 
-    /** What free play reads: each game's free game under way, and the kind begun last. */
-    private val free = combine(games.freeUnderWay(), games.latestFreeKind()) { underWay, latest ->
-        underWay.mapValues { it.value.state } to latest
-    }
+    /**
+     * What free play reads, each game's free game under way and the kind begun last; and the
+     * Notebook, for its card.
+     */
+    private val kept: Flow<Kept> = combine(
+        games.freeUnderWay(),
+        games.latestFreeKind(),
+        progress.games,
+    ) { underWay, latest, records -> Kept(underWay.mapValues { it.value.state }, latest, Notebook.of(records)) }
 
     /** The page; null until what is kept is read. */
     val state: StateFlow<HomeUiState?> = ticker.dates
@@ -68,19 +78,20 @@ class HomeViewModel @Inject constructor(
                 games.counted(Dailies.FIRST, date),
                 games.dailies(date),
                 settings.settings,
-                free,
+                kept,
                 calendar,
-            ) { counted, todays, settings, (underWay, latest), calendar ->
+            ) { counted, todays, settings, kept, calendar ->
                 HomeUiState.of(
                     date = date,
                     counted = counted,
                     todays = todays,
                     settings = settings,
-                    freeUnderWay = underWay,
-                    latestFree = latest,
+                    freeUnderWay = kept.underWay,
+                    latestFree = kept.latest,
                     month = calendar.month,
                     opened = calendar.opened,
                     openedGames = calendar.games,
+                    notebook = kept.notebook,
                 )
             }
         }
@@ -135,6 +146,8 @@ class HomeViewModel @Inject constructor(
         if (opening?.isActive == true) return
         opening = viewModelScope.launch { block() }
     }
+
+    private data class Kept(val underWay: Map<GameKind, GameState>, val latest: GameKind?, val notebook: Notebook)
 
     private data class Calendar(val month: YearMonth?, val opened: LocalDate?, val games: List<SavedGame>)
 

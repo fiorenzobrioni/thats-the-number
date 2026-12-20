@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.data.DayTicker
 import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.ProgressRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
@@ -23,6 +24,7 @@ import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.NumberStanding
 import com.callbackdev.thatsthenumber.core.model.RiddleState
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.core.model.TargetStep
@@ -105,7 +107,7 @@ class HomeViewModelTest {
     private val games by lazy { GameRepository(database) { DailyCalendar(clock) } }
 
     private fun page(saved: SavedStateHandle = SavedStateHandle()) =
-        HomeViewModel(DayTicker { DailyCalendar(clock) }, games, settings, saved)
+        HomeViewModel(DayTicker { DailyCalendar(clock) }, games, settings, ProgressRepository(database), saved)
 
     private fun HomeViewModel.await(until: (HomeUiState) -> Boolean = { true }): HomeUiState =
         runBlocking { withTimeout(10_000) { state.filterNotNull().first(until) } }
@@ -187,6 +189,26 @@ class HomeViewModelTest {
         assertThat(page.month.month).isEqualTo(YearMonth.of(2026, 12))
         assertThat(page.free.first).isEqualTo(GameKind.TARGET)
         assertThat(page.free.underWay).isEmpty()
+    }
+
+    @Test
+    fun `the Notebook's card comes with the first number met, and shows the number met last`() {
+        val start = page()
+        assertThat(start.await().notebook).isNull()
+        val riddle = start.daily(GameKind.RIDDLE, Level.INTERMEDIATE)
+        oneMove(riddle)
+        // A game under way leaves nothing in the notebook.
+        assertThat(start.await { it.row(GameKind.RIDDLE).moves == 1 }.notebook).isNull()
+        win(riddle)
+        val hidden = (state(riddle) as RiddleState).puzzle.number
+        val card = checkNotNull(start.await { it.notebook != null }.notebook)
+        assertThat(card).isEqualTo(NotebookCardUi(1, hidden, NumberStanding.FOUND))
+        val target = start.daily(GameKind.TARGET, Level.INTERMEDIATE)
+        lose(target)
+        val made = (state(target) as TargetState).puzzle.target
+        val after = checkNotNull(start.await { it.notebook?.latest == made }.notebook)
+        assertThat(after.standing).isEqualTo(NumberStanding.MISSED)
+        assertThat(after.size).isEqualTo(if (made == hidden) 1 else 2)
     }
 
     @Test

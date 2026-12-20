@@ -120,4 +120,12 @@
     <string name="home_free_play">Play</string>
     <string name="home_free_take_up">Take it up</string>
     <string name="home_free_new">A new one, at %1$s</string>
+
+    <!-- The Notebook's card (PLANNING.md §7.11, §7.16). -->
+    <string name="home_notebook">Notebook</string>
+    <plurals name="home_notebook_line">
+        <item quantity="one">%d number met, with its card.</item>
+        <item quantity="other">%d numbers met, each with its card.</item>
+    </plurals>
+    <string name="home_notebook_open">Open the notebook</string>
 </resources>
