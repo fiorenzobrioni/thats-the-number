@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "reference"))
 import facts  # noqa: E402
 import games  # noqa: E402
 
+GOALS = (50, 60, 70, 80, 90, 95, 100)  # Open 55: how many numbers the milestone could ask
 DAYS = int(sys.argv[sys.argv.index("--days") + 1]) if "--days" in sys.argv else 3650
 
 # Open 8's candidates: numbers up to 999 with a story (PLANNING §15). A proposal, not a promise.
@@ -57,7 +58,7 @@ def free_of_day(d, per_day, level):
 def play(days, keys, free=None):
     """A player who plays the games `keys` of every day, and `free[d]` besides: the notebook's growth."""
     met, first_hundred, hundred_on, all_hundred_on, again = set(), set(), None, None, collections.Counter()
-    sizes = {}
+    sizes, reached = {}, {}
     for d, day in enumerate(days):
         for n in [day[key] for key in keys] + (free[d] if free else []):
             year = d // 365
@@ -71,7 +72,10 @@ def play(days, keys, free=None):
             all_hundred_on = d + 1
         if d + 1 in (30, 365, 3650):
             sizes[d + 1] = len(met)
-    return sizes, hundred_on, all_hundred_on, again
+        for goal in GOALS:
+            if goal not in reached and len(met) >= goal:
+                reached[goal] = d + 1
+    return sizes, hundred_on, all_hundred_on, again, reached
 
 
 def main():
@@ -94,12 +98,13 @@ def main():
         free = [free_of_day(d, 2, level) for d in range(DAYS)]
         plays[f"both, {level}, 2 free of each"] = ([("target", level), ("riddle", level)], free)
     for name, (keys, free) in plays.items():
-        sizes, hundred_on, all_hundred_on, again = play(days, keys, free)
+        sizes, hundred_on, all_hundred_on, again, reached = play(days, keys, free)
         first_year = again[(0, True)] / (again[(0, True)] + again[(0, False)])
         tenth = again[(9, True)] / max(1, again[(9, True)] + again[(9, False)])
         print(f"  {name:34} {sizes.get(30)}, {sizes.get(365)}, {sizes.get(3650)}; 100 on day {hundred_on};"
               f" 1 to 100 on day {all_hundred_on}; met before: {first_year:.0%} the first year,"
               f" {tenth:.0%} the tenth")
+        print(f"  {'':34} the day it holds " + ", ".join(f"{g}: {reached.get(g, 'never')}" for g in GOALS))
 
     print("\nWhat the cards say, over the games of every level (the share of games whose number is so)")
     cards = {n: facts.card(n) for n in range(1, 1000)}
