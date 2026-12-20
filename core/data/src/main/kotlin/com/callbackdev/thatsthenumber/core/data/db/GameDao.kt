@@ -94,7 +94,59 @@ interface GameDao {
             "FROM games WHERE practice = 0 AND daily_date BETWEEN :from AND :to ORDER BY daily_date, id",
     )
     fun observeCounted(from: Long, to: Long): Flow<List<CountedRow>>
+
+    /** Every counted game (PLANNING.md §4.8): over, and not a practice, dailies and free games. */
+    @Query("$RECORDS ORDER BY id")
+    suspend fun records(): List<RecordRow>
+
+    /** Every counted game, as it changes: what the progress page and the Notebook read. */
+    @Query("$RECORDS ORDER BY id")
+    fun observeRecords(): Flow<List<RecordRow>>
+
+    /** Every game kept, practices and games under way among them, with its moves: what a copy holds. */
+    @Transaction
+    @Query("SELECT * FROM games ORDER BY id")
+    suspend fun everything(): List<GameWithMoves>
+
+    @Query("DELETE FROM games")
+    suspend fun deleteAll()
+
+    @Query("SELECT * FROM milestones")
+    suspend fun milestones(): List<MilestoneEntity>
+
+    @Query("SELECT * FROM milestones")
+    fun observeMilestones(): Flow<List<MilestoneEntity>>
+
+    @Insert
+    suspend fun insertMilestones(milestones: List<MilestoneEntity>)
+
+    @Query("DELETE FROM milestones")
+    suspend fun deleteMilestones()
 }
+
+/** The counted games' query: over (a status that is not `Stored`'s "playing") and not a practice. */
+private const val RECORDS = "SELECT id, kind, mode, level, daily_date AS dailyDate, started_on AS startedOn, number, " +
+    "numbers, status, `left`, helps, finished_at AS finishedAt, " +
+    "(SELECT COUNT(*) FROM steps WHERE game_id = games.id) + " +
+    "(SELECT COUNT(*) FROM attempts WHERE game_id = games.id) AS moves " +
+    "FROM games WHERE practice = 0 AND status != 'playing'"
+
+/** A counted game as the statistics, the Notebook and the milestones read it (PLANNING.md §4.8). */
+data class RecordRow(
+    val id: Long,
+    val kind: String,
+    val mode: String,
+    val level: Int,
+    val dailyDate: Long?,
+    val startedOn: Long,
+    val number: Int,
+    val numbers: String?,
+    val status: String,
+    val left: Boolean,
+    val helps: Int,
+    val finishedAt: Long?,
+    val moves: Int,
+)
 
 /** A counted game as the calendar and the streaks read it: no moves, only how many there are. */
 data class CountedRow(

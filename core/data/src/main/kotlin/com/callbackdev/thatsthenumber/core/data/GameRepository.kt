@@ -5,6 +5,7 @@ import com.callbackdev.thatsthenumber.core.data.db.AttemptEntity
 import com.callbackdev.thatsthenumber.core.data.db.CountedRow
 import com.callbackdev.thatsthenumber.core.data.db.GameEntity
 import com.callbackdev.thatsthenumber.core.data.db.GameWithMoves
+import com.callbackdev.thatsthenumber.core.data.db.MilestoneEntity
 import com.callbackdev.thatsthenumber.core.data.db.StepEntity
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.CountedGame
@@ -12,6 +13,7 @@ import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
 import com.callbackdev.thatsthenumber.core.domain.game.Games
 import com.callbackdev.thatsthenumber.core.domain.level.FreePlay
+import com.callbackdev.thatsthenumber.core.domain.progress.Milestones
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.GameKind
@@ -20,6 +22,7 @@ import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.RiddlePuzzle
 import com.callbackdev.thatsthenumber.core.model.RiddleState
 import com.callbackdev.thatsthenumber.core.model.TargetPuzzle
@@ -175,22 +178,31 @@ class GameRepository @Inject constructor(
      *
      * [state] must be game [id]'s: the same setup; for a riddle the attempts kept as its first; a
      * Target's helps never fewer; and a game kept as over is not played on.
+     *
+     * When [state] ends a counted game (PLANNING.md §4.8: not a practice), the milestones its games
+     * now reach are unlocked in the same transaction, once each with their instant, and answered,
+     * so the page that made the move says them (§7.5). Any other save answers none.
      */
-    suspend fun save(id: Long, state: GameState) = database.withTransaction {
+    suspend fun save(id: Long, state: GameState): Set<Milestone> = database.withTransaction {
         val kept = checkNotNull(dao.game(id)) { "there is no game $id to save" }
         val before = savedOf(kept).state
         require(before.setup == state.setup) { "game $id is another game: ${state.setup}" }
         if (before.status.finished) {
             require(before == state) { "game $id is over: it is not played on" }
-            return@withTransaction
+            return@withTransaction emptySet()
         }
         when (state) {
             is TargetState -> saveSteps(id, before as TargetState, state)
             is RiddleState -> saveAttempts(id, before as RiddleState, state)
         }
-        if (state.status.finished) {
-            dao.finish(id, Stored.of(state.status), calendar.get().now().toEpochMilli(), state.left)
-        }
+        if (!state.status.finished) return@withTransaction emptySet()
+        val now = calendar.get().now().toEpochMilli()
+        dao.finish(id, Stored.of(state.status), now, state.left)
+        if (kept.game.practice > 0) return@withTransaction emptySet()
+        val unlocked = dao.milestones().map { Stored.milestone(it.id) }.toSet()
+        val reached = Milestones.newlyReached(dao.records().map(::recordOf), unlocked)
+        dao.insertMilestones(reached.map { MilestoneEntity(Stored.of(it), now) })
+        reached
     }
 
     private suspend fun saveSteps(id: Long, before: TargetState, state: TargetState) {

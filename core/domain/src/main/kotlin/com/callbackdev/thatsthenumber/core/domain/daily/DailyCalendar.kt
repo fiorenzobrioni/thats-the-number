@@ -5,6 +5,7 @@ import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 /**
  * Which day it is (PLANNING.md §3, §4.5): the one place that reads the time, from an injected
@@ -20,6 +21,9 @@ class DailyCalendar(private val clock: Clock) {
 
     /** The local date now. */
     fun today(): LocalDate = LocalDate.now(clock)
+
+    /** The zone the phone is in now: a backup file says where its dates were read (PLANNING.md §4.15). */
+    fun zone(): ZoneId = clock.zone
 
     /** The local date of an [instant], in the clock's zone. */
     fun dateOf(instant: Instant): LocalDate = instant.atZone(clock.zone).toLocalDate()

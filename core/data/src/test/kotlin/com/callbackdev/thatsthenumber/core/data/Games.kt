@@ -22,7 +22,7 @@ import java.time.ZoneId
  * What the data's tests play with: the engine's own moves, so a game kept is a game the engine
  * would have made. The puzzles are the reference's (`tools/reference/games.py`): on 18 December
  * 2026, #1, the base Target is 3, 6, 7, 7 → 55 (7 × 7 = 49; 49 + 6 = 55) and the base riddle hides
- * 33; the intermediate Target is 5, 5, 5, 7, 15 → 93, the intermediate riddle hides 72.
+ * 50; the intermediate Target is 5, 5, 5, 7, 15 → 93, the intermediate riddle hides 72.
  */
 
 val ROME: ZoneId = ZoneId.of("Europe/Rome")
