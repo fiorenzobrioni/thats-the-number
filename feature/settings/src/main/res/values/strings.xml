@@ -59,6 +59,14 @@
     <string name="settings_back">Back</string>
     <string name="settings_games">The games</string>
     <string name="settings_games_line">The level today’s game opens at, and free play’s.</string>
+    <!-- Home screen (PLANNING.md §8): the card added by a touch, on the home screen, or added by hand. -->
+    <string name="settings_card_section">Home screen</string>
+    <string name="settings_card_add">Add the card</string>
+    <string name="settings_card_add_line">Today’s numbers, done and still to play, and your streaks, on your home screen.</string>
+    <string name="settings_card_placed">The card is on your home screen</string>
+    <string name="settings_card_placed_line">Hold it there to choose what it stands on.</string>
+    <string name="settings_card_by_hand">Today’s numbers, on the home screen</string>
+    <string name="settings_card_by_hand_line">Add it from the home screen’s widgets: hold an empty spot, then Widgets.</string>
     <string name="settings_language_section">Language of the app</string>
     <!-- The language this folder speaks, named in itself: the row's title, as the twin's. -->
     <string name="settings_language_now">English</string>
@@ -150,4 +158,6 @@
     <string name="licences_datastore" translatable="false">DataStore</string>
     <string name="licences_hilt" translatable="false">Dagger Hilt</string>
     <string name="licences_hilt_androidx" translatable="false">AndroidX Hilt</string>
+    <string name="licences_glance" translatable="false">Jetpack Glance</string>
+    <string name="licences_work" translatable="false">WorkManager</string>
 </resources>

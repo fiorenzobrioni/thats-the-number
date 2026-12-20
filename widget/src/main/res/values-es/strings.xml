@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Los números de hoy</string>
+    <string name="widget_desc">Qué partidas de hoy has hecho, y tus rachas.</string>
+
+    <string name="widget_eyebrow">Los números de hoy · #%1$d</string>
+    <string name="widget_eyebrow_short">#%1$d</string>
+
+    <string name="widget_initial_target">D</string>
+    <string name="widget_initial_riddle">A</string>
+
+    <string name="widget_row_to_play">Por jugar</string>
+    <string name="widget_row_found">Encontrado</string>
+    <string name="widget_row_found_help">Encontrado con ayuda</string>
+    <string name="widget_row_missed">Fallado</string>
+    <plurals name="widget_row_steps">
+        <item quantity="one">En curso · %d paso</item>
+        <item quantity="many">En curso · %d pasos</item>
+        <item quantity="other">En curso · %d pasos</item>
+    </plurals>
+    <string name="widget_row_of">En curso · %1$d de %2$d</string>
+
+    <string name="widget_row_said">%1$s, %2$s: %3$s.</string>
+    <string name="widget_said_to_play">por jugar</string>
+    <string name="widget_said_found">encontrado</string>
+    <string name="widget_said_found_help">encontrado con ayuda</string>
+    <string name="widget_said_missed">fallado</string>
+    <plurals name="widget_said_steps">
+        <item quantity="one">en curso, %d paso hecho</item>
+        <item quantity="many">en curso, %d pasos hechos</item>
+        <item quantity="other">en curso, %d pasos hechos</item>
+    </plurals>
+    <plurals name="widget_said_of">
+        <item quantity="one">en curso, %1$d intento de %2$d</item>
+        <item quantity="many">en curso, %1$d intentos de %2$d</item>
+        <item quantity="other">en curso, %1$d intentos de %2$d</item>
+    </plurals>
+
+    <string name="widget_streak_line">Seguidos: %1$s %2$d · %3$s %4$d</string>
+    <string name="widget_streak_short">Seguidos: %1$d · %2$d</string>
+    <string name="widget_streak_word">Seguidos</string>
+
+    <string name="widget_unavailable_title">Ahora no se pueden leer las partidas de hoy.</string>
+    <string name="widget_unavailable_hint">Abre la app.</string>
+    <string name="widget_failure_title">La tarjeta no se puede dibujar.</string>
+
+    <string name="widget_config_title">La tarjeta</string>
+    <string name="widget_config_back">Atrás</string>
+    <string name="widget_config_preview_desc">La tarjeta, tal como está en la pantalla de inicio</string>
+    <string name="widget_config_size_placed">Como está</string>
+    <string name="widget_config_resize_hint">Para cambiar su tamaño, mantén pulsada la tarjeta en la pantalla de inicio y arrastra sus bordes.</string>
+    <string name="widget_config_background">Sobre qué está</string>
+    <string name="widget_bg_light">Claro</string>
+    <string name="widget_bg_dark">Oscuro</string>
+    <string name="widget_bg_system">Como el teléfono</string>
+    <string name="widget_bg_color">Un color</string>
+    <string name="widget_color_blue">Azul</string>
+    <string name="widget_color_azure">Celeste</string>
+    <string name="widget_color_green">Verde</string>
+    <string name="widget_color_teal">Petróleo</string>
+    <string name="widget_color_plum">Ciruela</string>
+    <string name="widget_color_clay">Arcilla</string>
+    <string name="widget_color_ochre">Ocre</string>
+    <string name="widget_config_finish">Acabado</string>
+    <string name="widget_finish_flat">Plano</string>
+    <string name="widget_finish_glow">Luz</string>
+    <string name="widget_finish_glass">Cristal</string>
+    <string name="widget_finish_aurora">Aurora</string>
+    <string name="widget_config_content">Qué dice</string>
+    <string name="widget_config_show_streak">Las rachas</string>
+    <string name="widget_config_show_streak_note">Su línea bajo los juegos, o su columna al final de la tarjeta de una fila. Donde la tarjeta tiene sitio.</string>
+    <string name="widget_config_show_date">La fecha</string>
+    <string name="widget_config_show_date_note">Bajo el nombre de la tarjeta, si tiene dos filas o más. Donde hay sitio.</string>
+    <string name="widget_config_opacity">Opacidad</string>
+    <string name="widget_opacity_full">Opaca</string>
+    <string name="widget_opacity_transparent">Transparente</string>
+    <string name="widget_opacity_percent">%1$d%%</string>
+    <string name="widget_config_opacity_note">Por debajo de la mitad, las palabras toman su color del fondo.</string>
+    <string name="widget_config_reset">Restablecer esta tarjeta</string>
+    <string name="widget_config_done">Hecho</string>
+
+    <string name="widget_preview_eyebrow">Los números de hoy · #13</string>
+    <string name="widget_preview_streak">Seguidos: Diana 6 · Adivinanza 2</string>
+    <string name="widget_preview_riddle">En curso · 2 de 5</string>
+</resources>

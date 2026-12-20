@@ -111,6 +111,8 @@ dependencies {
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:progress"))
     implementation(project(":feature:settings"))
+    // The home-screen card (PLANNING.md §8): its receiver, its settings page and its Hilt module.
+    implementation(project(":widget"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

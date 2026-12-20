@@ -8,7 +8,9 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.AccentColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.PieceColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.accentOn
 import com.callbackdev.thatsthenumber.core.designsystem.theme.schemeFor
+import com.callbackdev.thatsthenumber.core.designsystem.theme.widgetCardContainer
 import com.callbackdev.thatsthenumber.core.model.AppPalette
+import com.callbackdev.thatsthenumber.core.model.WidgetCardColor
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Test
 
@@ -123,6 +125,21 @@ class ContrastTest {
             } else {
                 assertWithMessage("${dress.name}: the light tone").that(accent.ink).isEqualTo(AccentColors.Pavone)
             }
+        }
+    }
+
+    @Test
+    fun `the home-screen card's inks read on each of its colours`() {
+        // The card's colour grounds carry white, and its quiet ink at 75% (PLANNING.md §8).
+        for (color in WidgetCardColor.entries) {
+            val ground = widgetCardContainer(color)
+            expect("the $color card", "white", Color.White, ground)
+            expect("the $color card", "the quiet ink", Color.White.copy(alpha = 0.75f), ground)
+            // A number found's mark takes the ink blue's light tone on a dark card (the ink blue is
+            // as dark as the cards: `CardPalette.found`), 3:1 from the ground, the contrast a shape
+            // needs; and the amber of a game under way the same.
+            expect("the $color card", "a number found's mark", PieceColors.NumberRim, ground, atLeast = SHAPE_CONTRAST)
+            expect("the $color card", "a game under way's mark", PieceColors.Chosen, ground, atLeast = SHAPE_CONTRAST)
         }
     }
 

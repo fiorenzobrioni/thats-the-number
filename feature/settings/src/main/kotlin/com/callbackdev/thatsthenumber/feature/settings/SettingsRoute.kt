@@ -6,17 +6,21 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
  * Settings on screen, from its view model. The page reads what only the system knows (the app's
  * version) and opens the pages outside the app (PLANNING.md §10): the system's per-app language
  * page, and the licence's text and the source code in the phone's browser, through an intent,
- * nothing asked. [onPlayGuided] opens the guided game by its id.
+ * nothing asked; and asks the launcher to place the home-screen card. [onPlayGuided] opens the guided
+ * game by its id.
  */
 @Composable
 fun SettingsRoute(
@@ -29,6 +33,12 @@ fun SettingsRoute(
     val viewModel = hiltViewModel<SettingsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var homeCard by remember { mutableStateOf(viewModel.homeCard()) }
+    // Back from the system's pages (the language, the launcher's question about the card), read again.
+    LifecycleResumeEffect(Unit) {
+        homeCard = viewModel.homeCard()
+        onPauseOrDispose {}
+    }
     val current = state ?: return
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
@@ -47,6 +57,7 @@ fun SettingsRoute(
             data = onOpenData,
             licences = onOpenLicences,
             openLink = { url -> context.openOutside(SettingsIntents.browser(url)) },
+            addCard = viewModel::addCard,
         )
     }
     SettingsScreen(
@@ -55,6 +66,7 @@ fun SettingsRoute(
         actions = actions,
         version = version,
         modifier = modifier,
+        homeCard = homeCard,
     )
 }
 

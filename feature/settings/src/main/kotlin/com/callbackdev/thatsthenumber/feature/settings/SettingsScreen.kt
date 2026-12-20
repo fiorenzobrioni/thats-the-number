@@ -59,6 +59,7 @@ class SettingsActions(
     val data: () -> Unit = {},
     val licences: () -> Unit = {},
     val openLink: (String) -> Unit = {},
+    val addCard: () -> Unit = {},
 )
 
 /**
@@ -66,8 +67,9 @@ class SettingsActions(
  * how to play (§7.23), first, for whoever comes back after a while; the games' levels; the app's
  * language (the system's per-app page, opened, never copied); sound, touch and motion; the
  * appearance; the copies; about (what the app sends, nothing; its version, who makes it, whose it
- * is, its licence and where its code is); the credits, and the page with every source. The home
- * screen's card joins them with the card (Phase 3, step 6).
+ * is, its licence and where its code is); the credits, and the page with every source. [homeCard]
+ * is where the home-screen card stands (PLANNING.md §8, the pin request): its section comes after
+ * the games', and null draws none.
  *
  * The sections arrive one after another the first time the page is drawn, at rest under reduced
  * motion. [version] is the app's, read by the route; empty draws no row.
@@ -79,6 +81,7 @@ fun SettingsScreen(
     actions: SettingsActions,
     modifier: Modifier = Modifier,
     version: String = "",
+    homeCard: HomeCard? = null,
 ) {
     val arrived = rememberSaveable { mutableStateOf(false) }
     Surface(modifier.fillMaxSize()) {
@@ -101,7 +104,8 @@ fun SettingsScreen(
             ) {
                 HowToPlay(actions.playGuided, Modifier.arrive(0, arrived))
                 GamesSection(settings, actions, Modifier.arrive(1, arrived))
-                SettingsSection(stringResource(R.string.settings_language_section), Modifier.arrive(2, arrived)) {
+                homeCard?.let { HomeCardSection(it, actions, Modifier.arrive(2, arrived)) }
+                SettingsSection(stringResource(R.string.settings_language_section), Modifier.arrive(3, arrived)) {
                     LinkRow(
                         title = stringResource(R.string.settings_language_now),
                         line = stringResource(R.string.settings_language_line),
@@ -110,9 +114,9 @@ fun SettingsScreen(
                         external = true,
                     )
                 }
-                FeelSection(settings, actions, Modifier.arrive(3, arrived))
-                AppearanceSection(settings, actions, Modifier.arrive(4, arrived))
-                SettingsSection(stringResource(R.string.settings_copies), Modifier.arrive(5, arrived)) {
+                FeelSection(settings, actions, Modifier.arrive(4, arrived))
+                AppearanceSection(settings, actions, Modifier.arrive(5, arrived))
+                SettingsSection(stringResource(R.string.settings_copies), Modifier.arrive(6, arrived)) {
                     LinkRow(
                         title = stringResource(R.string.settings_data),
                         line = stringResource(R.string.settings_data_line),
@@ -120,8 +124,8 @@ fun SettingsScreen(
                         tag = SettingsTags.DATA,
                     )
                 }
-                AboutSection(version, actions, Modifier.arrive(6, arrived))
-                CreditsSection(actions, Modifier.arrive(7, arrived))
+                AboutSection(version, actions, Modifier.arrive(7, arrived))
+                CreditsSection(actions, Modifier.arrive(8, arrived))
             }
         }
     }
@@ -149,6 +153,39 @@ private fun GamesSection(settings: UserSettings, actions: SettingsActions, modif
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
         )
+    }
+}
+
+/**
+ * Where the home-screen card stands (PLANNING.md §8): one to add, in a touch, where the launcher takes
+ * the request; on a home screen already; or to be added from the launcher's own widgets, where it
+ * does not.
+ */
+enum class HomeCard { ADD, PLACED, BY_HAND }
+
+@Composable
+private fun HomeCardSection(card: HomeCard, actions: SettingsActions, modifier: Modifier = Modifier) {
+    SettingsSection(stringResource(R.string.settings_card_section), modifier) {
+        when (card) {
+            HomeCard.ADD -> LinkRow(
+                title = stringResource(R.string.settings_card_add),
+                line = stringResource(R.string.settings_card_add_line),
+                onClick = actions.addCard,
+                tag = SettingsTags.HOME_CARD,
+            )
+
+            HomeCard.PLACED -> TextRow(
+                title = stringResource(R.string.settings_card_placed),
+                line = stringResource(R.string.settings_card_placed_line),
+                tag = SettingsTags.HOME_CARD,
+            )
+
+            HomeCard.BY_HAND -> TextRow(
+                title = stringResource(R.string.settings_card_by_hand),
+                line = stringResource(R.string.settings_card_by_hand_line),
+                tag = SettingsTags.HOME_CARD,
+            )
+        }
     }
 }
 
@@ -367,6 +404,7 @@ object SettingsTags {
     const val RIDDLE_PICTURE = "settings_how_riddle"
     const val PLAY_GUIDED = "settings_play_guided"
     const val APP_LANGUAGE = "settings_app_language"
+    const val HOME_CARD = "settings_home_card"
     const val SOUND = "settings_sound"
     const val HAPTICS = "settings_haptics"
     const val DATA = "settings_data"

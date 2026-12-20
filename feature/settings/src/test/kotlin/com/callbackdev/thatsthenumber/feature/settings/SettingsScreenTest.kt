@@ -5,9 +5,11 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
@@ -66,6 +68,8 @@ class SettingsScreenTest {
     private val palettes = mutableListOf<AppPalette>()
     private val fonts = mutableListOf<AppFont>()
     private val links = mutableListOf<String>()
+    private var pins = 0
+    private val homeCard = mutableStateOf<HomeCard?>(HomeCard.ADD)
 
     private fun draw(
         settings: UserSettings = UserSettings(),
@@ -92,8 +96,10 @@ class SettingsScreenTest {
                             data = { data++ },
                             licences = { licences++ },
                             openLink = { links += it },
+                            addCard = { pins++ },
                         ),
                         version = version,
+                        homeCard = homeCard.value,
                     )
                 }
             }
@@ -137,6 +143,31 @@ class SettingsScreenTest {
         compose.onNodeWithTag(SettingsTags.level(GameKind.TARGET, Level.ADVANCED)).performClick()
         compose.onNodeWithTag(SettingsTags.level(GameKind.RIDDLE, Level.BASE)).performClick()
         assertThat(levels).containsExactly(GameKind.TARGET to Level.ADVANCED, GameKind.RIDDLE to Level.BASE).inOrder()
+    }
+
+    @Test
+    fun `the home screen's card - added by a touch, on the home screen, or added by hand`() {
+        draw()
+        compose.onNodeWithText("Add the card").performScrollTo().assertExists()
+        compose.onNodeWithText("Today’s numbers, done and still to play, and your streaks, on your home screen.")
+            .assertExists()
+        compose.onNodeWithTag(SettingsTags.HOME_CARD).assertHasClickAction().performClick()
+        assertThat(pins).isEqualTo(1)
+        compose.writeScreenshot("settings-home-card-add")
+
+        homeCard.value = HomeCard.PLACED
+        compose.waitForIdle()
+        compose.onNodeWithText("The card is on your home screen").performScrollTo().assertExists()
+        compose.onNodeWithText("Hold it there to choose what it stands on.").assertExists()
+        compose.onNodeWithTag(SettingsTags.HOME_CARD).assertHasNoClickAction()
+
+        homeCard.value = HomeCard.BY_HAND
+        compose.waitForIdle()
+        compose.onNodeWithText("Today’s numbers, on the home screen").performScrollTo().assertExists()
+        compose.onNodeWithText("Add it from the home screen’s widgets: hold an empty spot, then Widgets.")
+            .assertExists()
+        compose.onNodeWithTag(SettingsTags.HOME_CARD).assertHasNoClickAction()
+        compose.assertAccessible()
     }
 
     @Test
@@ -316,7 +347,12 @@ class SettingsScreenTest {
         compose.onNodeWithText("Licences and sources").assertExists()
         compose.onNodeWithText("GNU General Public License v3.0 or later").performScrollTo()
         compose.onNodeWithText("Inter, by Rasmus Andersson").performScrollTo()
-        assertThat(LIBRARIES).hasSize(11)
+        assertThat(LIBRARIES).hasSize(13)
+        // The home-screen card's two, with their versions from the catalog (PLANNING.md §1).
+        compose.onNodeWithText("Jetpack Glance").performScrollTo()
+        compose.onNodeWithText(BuildConfig.VERSION_GLANCE).assertExists()
+        compose.onNodeWithText("WorkManager").performScrollTo()
+        compose.onNodeWithText(BuildConfig.VERSION_WORK).assertExists()
         compose.onNodeWithText("Room").performScrollTo()
         compose.onNodeWithText(BuildConfig.VERSION_ROOM).assertExists()
         compose.onNodeWithText("Jetpack Compose, Material 3").performScrollTo()

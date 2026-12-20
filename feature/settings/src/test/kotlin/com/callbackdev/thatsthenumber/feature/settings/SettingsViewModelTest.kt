@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.HomeScreenCards
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
@@ -63,6 +64,22 @@ class SettingsViewModelTest {
     private lateinit var games: GameRepository
     private lateinit var model: SettingsViewModel
 
+    /** The launcher, as Settings sees it: whether it takes a pin request, and whether a card is placed. */
+    private class Launcher(var takesPins: Boolean = true, var cards: Int = 0) : HomeScreenCards {
+        var asked = 0
+
+        override fun canPin(): Boolean = takesPins
+
+        override fun pin(): Boolean {
+            asked++
+            return takesPins
+        }
+
+        override fun placed(): Boolean = cards > 0
+    }
+
+    private val launcher = Launcher()
+
     @Before
     fun open() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -73,7 +90,7 @@ class SettingsViewModelTest {
             PreferenceDataStoreFactory.create(scope = scope) { folder.root.resolve("settings.preferences_pb") },
         )
         games = GameRepository(database) { DailyCalendar(clock) }
-        model = SettingsViewModel(settings, games)
+        model = SettingsViewModel(settings, games, launcher)
         // The page collects its state; so does the test.
         scope.launch(Dispatchers.Main) { model.state.collect {} }
     }
@@ -178,6 +195,18 @@ class SettingsViewModelTest {
         val game = runBlocking { checkNotNull(games.load(again)) }
         assertThat(game.state.setup.mode).isEqualTo(GameMode.GUIDED)
         assertThat(game.state.status).isEqualTo(GameStatus.PLAYING)
+    }
+
+    @Test
+    fun `the home screen's card - added where the launcher takes the request, said once placed, by hand elsewhere`() {
+        assertThat(model.homeCard()).isEqualTo(HomeCard.ADD)
+        model.addCard()
+        assertThat(launcher.asked).isEqualTo(1)
+        launcher.cards = 1
+        assertThat(model.homeCard()).isEqualTo(HomeCard.PLACED)
+        launcher.cards = 0
+        launcher.takesPins = false
+        assertThat(model.homeCard()).isEqualTo(HomeCard.BY_HAND)
     }
 
     /** "Play the first game again" touched: the id the page is asked to open. */

@@ -58,6 +58,13 @@
     <string name="settings_back">Indietro</string>
     <string name="settings_games">I giochi</string>
     <string name="settings_games_line">Il livello a cui si apre la partita di oggi, e quello del gioco libero.</string>
+    <string name="settings_card_section">Schermata Home</string>
+    <string name="settings_card_add">Aggiungi la scheda</string>
+    <string name="settings_card_add_line">I numeri di oggi, fatti e da giocare, e le tue serie, nella schermata Home.</string>
+    <string name="settings_card_placed">La scheda è nella tua schermata Home</string>
+    <string name="settings_card_placed_line">Tienila premuta per scegliere su che cosa sta.</string>
+    <string name="settings_card_by_hand">I numeri di oggi, nella schermata Home</string>
+    <string name="settings_card_by_hand_line">Aggiungila dai widget della schermata Home: tieni premuto uno spazio vuoto, poi Widget.</string>
     <string name="settings_language_section">Lingua dell’app</string>
     <string name="settings_language_now">Italiano</string>
     <string name="settings_language_line">La parlano tutte le pagine. La scelta resta nelle impostazioni di lingua del telefono.</string>

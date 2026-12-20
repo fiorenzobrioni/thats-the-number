@@ -1,0 +1,92 @@
+package com.callbackdev.thatsthenumber.widget
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.callbackdev.thatsthenumber.core.model.WidgetCardColor
+import com.callbackdev.thatsthenumber.core.model.WidgetFinish
+import com.callbackdev.thatsthenumber.core.model.WidgetGround
+import com.callbackdev.thatsthenumber.core.model.WidgetLook
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.first
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * The file the cards' looks live in (PLANNING.md §5, `widgets`): outside the backup's allowlist on
+ * purpose, because a restore renews the cards' ids and a look kept under an old id would dress
+ * nothing, or the wrong card. Neither Android's backup nor the app's copy carries it.
+ */
+internal val Context.widgetLookDataStore by preferencesDataStore(name = WidgetLookStore.FILE_NAME)
+
+/**
+ * The looks, keyed by appWidgetId. Presentation only, so it lives with the card and not in
+ * `:core:data`; a removed card takes its look with it ([forget]). A name this version does not know
+ * reads as the default, never as a reason to stop.
+ */
+@Singleton
+class WidgetLookStore internal constructor(private val dataStore: DataStore<Preferences>) {
+    @Inject
+    constructor(@ApplicationContext context: Context) : this(context.widgetLookDataStore)
+
+    suspend fun lookFor(appWidgetId: Int): WidgetLook {
+        val prefs = dataStore.data.first()
+        val default = WidgetLook()
+        return WidgetLook(
+            ground = prefs[groundKey(appWidgetId)]
+                ?.let { name -> WidgetGround.entries.firstOrNull { it.name == name } }
+                ?: default.ground,
+            opacityPct = (prefs[opacityKey(appWidgetId)] ?: default.opacityPct).coerceIn(0, 100),
+            cardColor = prefs[colorKey(appWidgetId)]
+                ?.let { name -> WidgetCardColor.entries.firstOrNull { it.name == name } }
+                ?: default.cardColor,
+            finish = prefs[finishKey(appWidgetId)]
+                ?.let { name -> WidgetFinish.entries.firstOrNull { it.name == name } }
+                ?: default.finish,
+            showStreak = prefs[streakKey(appWidgetId)] ?: default.showStreak,
+            showDate = prefs[dateKey(appWidgetId)] ?: default.showDate,
+        )
+    }
+
+    suspend fun set(appWidgetId: Int, look: WidgetLook) {
+        dataStore.edit { prefs ->
+            prefs[groundKey(appWidgetId)] = look.ground.name
+            prefs[opacityKey(appWidgetId)] = look.opacityPct.coerceIn(0, 100)
+            prefs[colorKey(appWidgetId)] = look.cardColor.name
+            prefs[finishKey(appWidgetId)] = look.finish.name
+            prefs[streakKey(appWidgetId)] = look.showStreak
+            prefs[dateKey(appWidgetId)] = look.showDate
+        }
+    }
+
+    /** From the receiver's `onDeleted`: a removed card leaves nothing behind. */
+    suspend fun forget(appWidgetIds: IntArray) {
+        dataStore.edit { prefs ->
+            appWidgetIds.forEach { id ->
+                prefs.remove(groundKey(id))
+                prefs.remove(opacityKey(id))
+                prefs.remove(colorKey(id))
+                prefs.remove(finishKey(id))
+                prefs.remove(streakKey(id))
+                prefs.remove(dateKey(id))
+            }
+        }
+    }
+
+    private fun groundKey(id: Int) = stringPreferencesKey("ground_$id")
+    private fun opacityKey(id: Int) = intPreferencesKey("opacity_$id")
+    private fun colorKey(id: Int) = stringPreferencesKey("card_color_$id")
+    private fun finishKey(id: Int) = stringPreferencesKey("finish_$id")
+    private fun streakKey(id: Int) = booleanPreferencesKey("streak_$id")
+    private fun dateKey(id: Int) = booleanPreferencesKey("date_$id")
+
+    companion object {
+        /** The file's name: `datastore/widgets.preferences_pb`, which the backup's allowlist never names. */
+        const val FILE_NAME: String = "widgets"
+    }
+}
