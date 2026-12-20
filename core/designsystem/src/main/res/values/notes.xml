@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The notes on the numbers' cards (PLANNING.md §6.4): two or three sentences on a number with
+         a story, each under its source, read before it was written (Phase 2, step 4). A note says what
+         is true of its number and how we know; a legend is told as a legend. Read by the owner before
+         it ships. Notes.kt maps a number to its note, and NotesTest holds the three files together. -->
+
+    <!-- Source: https://en.wikipedia.org/wiki/Perfect_number (Euclid, Elements IX.36; Euler, the converse) -->
+    <string name="note_6">The first perfect number: the divisors below it, 1, 2 and 3, add up to 6, and multiply to 6 as well. Euclid gave a rule that makes even perfect numbers, and Euler showed that it makes them all.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Fibonacci_sequence (Bugeaud, Mignotte and Siksek, 2006) -->
+    <string name="note_8">8 = 2 × 2 × 2. Past 1, only two Fibonacci numbers are a whole number multiplied by itself two or more times: 8 and 144. Bugeaud, Mignotte and Siksek proved it in 2006.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Divisibility_rule -->
+    <string name="note_9">A number is a multiple of 9 exactly when its digits add up to a multiple of 9: 9 + 8 + 1 = 18, so 981 is one. It works because 10 is 9 + 1.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Tetractys -->
+    <string name="note_10">Ten is the base our numbers are written in: each place is worth ten times the one to its right. It is also 1 + 2 + 3 + 4, the triangle of ten points the Pythagoreans held sacred.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Divisibility_rule -->
+    <string name="note_11">To test a multiple of 11, add and subtract its digits in turn: for 918,082, 9 − 1 + 8 − 0 + 8 − 2 = 22, a multiple of 11, and so is 918,082. Also 11 × 11 = 121 and 111 × 111 = 12,321.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 12 is the smallest n whose divisors below it add up to more than n; https://oeis.org/A005101 -->
+    <string name="note_12">The first abundant number: 1 + 2 + 3 + 4 + 6 = 16, more than 12. A dozen shares out into halves, thirds, quarters and sixths.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Lo_Shu_Square; Checked by computation (Phase 2, step 4): the 3 × 3 magic square of 1 to 9 is one, up to turns and mirrors -->
+    <string name="note_15">Place 1 to 9 in a square of three by three so that every row, column and diagonal adds up to 15: there is one way, turned or mirrored. In China it is the Lo Shu, which legend says appeared on a turtle’s shell.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Heptadecagon; Checked by computation (Phase 2, step 4): 17 = 2⁴ + 1 -->
+    <string name="note_17">In 1796 Carl Friedrich Gauss showed that a regular polygon of 17 sides can be drawn with ruler and compass alone. 17 is 16 + 1: four twos multiplied together, plus one.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 3² + 4² = 5², and no smaller square is a sum of two squares above zero; Pythagoras’s theorem and its converse -->
+    <string name="note_25">3 × 3 + 4 × 4 = 5 × 5: 25 is the smallest square that is two squares added. So a triangle with sides 3, 4 and 5 has a right angle.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/26_(number) -->
+    <string name="note_26">26 sits between a square, 25, and a cube, 27, and it is the only number that does. The problem is linked to Pierre de Fermat’s name; the proof came later.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Perfect_number -->
+    <string name="note_28">The second perfect number: 1 + 2 + 4 + 7 + 14 = 28. The next are 496 and 8,128.</string>
+    <!-- Source: https://oeis.org/A048597 (very round numbers: 30 is the largest) -->
+    <string name="note_30">Every number below 30 with no factor in common with it, 1 apart, is a prime: 7, 11, 13, 17, 19, 23, 29. 30 is the largest number that can say so.</string>
+    <!-- Source: https://oeis.org/A001110 (square triangular numbers) -->
+    <string name="note_36">6 × 6, and 1 + 2 + … + 8: a square and a triangle at once. After 1 it is the first; the next is 1,225.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 37 × 3k = 111 × k for k from 1 to 9 -->
+    <string name="note_37">3 × 37 = 111. So 6 × 37 = 222, 9 × 37 = 333, and so on to 27 × 37 = 999.</string>
+    <!-- Source: https://oeis.org/A039595 (Luo Ming, Fibonacci Quarterly 27, 1989) -->
+    <string name="note_55">55 is a Fibonacci number and triangular, 1 + 2 + … + 10. Only 1, 3, 21 and 55 are both: Vern Hoggatt guessed it, and Luo Ming proved it in 1989.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Sexagesimal -->
+    <string name="note_60">The Sumerians counted in sixties, and the Babylonians after them. We still do, each time we read sixty minutes in an hour and sixty seconds in a minute.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Chessboard -->
+    <string name="note_64">8 × 8, 4 × 4 × 4 and six twos multiplied together: a square, a cube and a power of 2 at once. It is the number of squares on a chessboard.</string>
+    <!-- Source: https://oeis.org/A006037 (weird numbers: the smallest is 70) -->
+    <string name="note_70">Its divisors below it add up to 74, more than 70, yet no choice of them adds up to 70 exactly. That makes it the smallest weird number, as mathematicians call them.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): the long division of 1 by 81 -->
+    <string name="note_81">1 ÷ 81 = 0.012345679012345679…: the digits in order, but for the 8, again and again.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): the sum of F(k)/10^(k+1) equals 1/89 exactly -->
+    <string name="note_89">1 ÷ 89 = 0.011235955…: write the Fibonacci numbers 1, 1, 2, 3, 5, 8… each one place further right, add them all, and 1/89 is what you get.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 1 + 3 + … + 19 = 100 and 1³ + 2³ + 3³ + 4³ = 100 -->
+    <string name="note_100">The first ten odd numbers added make 100, 1 + 3 + … + 19; so do the first four cubes, 1 + 8 + 27 + 64.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Mil%C3%BC -->
+    <string name="note_113">355 ÷ 113 = 3.1415929…, the same as π to six decimal places. Zu Chongzhi found it in fifth-century China.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 5! = 120, and 120 = 1 + 2 + … + 15 -->
+    <string name="note_120">1 × 2 × 3 × 4 × 5 = 120: the ways to put five things in a row. It is triangular too, 1 + 2 + … + 15.</string>
+    <!-- Source: https://oeis.org/A000668 (Mersenne primes) -->
+    <string name="note_127">Seven twos multiplied together, less one: 128 − 1. A prime of that form is called a Mersenne prime, after Marin Mersenne.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Fibonacci_sequence (J. H. E. Cohn, 1964) -->
+    <string name="note_144">12 × 12, and a Fibonacci number, 55 + 89. It is the only square among the Fibonacci numbers past 1: J. H. E. Cohn proved it in 1964.</string>
+    <!-- Source: https://oeis.org/A005188 (Armstrong numbers) -->
+    <string name="note_153">1 × 1 × 1 + 5 × 5 × 5 + 3 × 3 × 3 = 153: the cubes of its digits make the number. Only four numbers of three digits can do it: 153, 370, 371 and 407.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Heegner_number -->
+    <string name="note_163">e raised to π times the square root of 163 is 262,537,412,640,768,743.99999999999925…, a hair from a whole number. Charles Hermite noticed it in 1859.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Lychrel_number -->
+    <string name="note_196">Reverse it and add, 196 + 691 = 887, and again, and again: no one has ever reached a number that reads the same both ways, not after a billion steps. 196 is the smallest number of which that is not known.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 2 × 3 × 5 × 7 = 210 = 1 + 2 + … + 20 -->
+    <string name="note_210">2 × 3 × 5 × 7: the first four primes multiplied together. It is triangular too, 1 + 2 + … + 20.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 3³ + 4³ + 5³ = 216 = 6³ -->
+    <string name="note_216">6 × 6 × 6, and three cubes added: 3 × 3 × 3 + 4 × 4 × 4 + 5 × 5 × 5 = 27 + 64 + 125.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Amicable_numbers -->
+    <string name="note_220">The divisors below 220 add up to 284, and the divisors below 284 add up to 220. The smallest pair of amicable numbers, known to the Pythagoreans.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 233 = 89 + 144 is a prime; the Fibonacci primes below 1000 are 2, 3, 5, 13, 89, 233 -->
+    <string name="note_233">A Fibonacci number, 89 + 144, and a prime. Primes are rare among the Fibonacci numbers: below a thousand there are only six, 2, 3, 5, 13, 89 and 233.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Byte -->
+    <string name="note_256">Eight twos multiplied together. A byte, eight bits, can hold 256 different values, from 0 to 255.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Amicable_numbers -->
+    <string name="note_284">The divisors below 284 add up to 220, and the divisors below 220 add up to 284. The smallest pair of amicable numbers, known to the Pythagoreans.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Degree_(angle); https://oeis.org/A002182 (highly composite numbers) -->
+    <string name="note_360">A full turn is 360 degrees. Why is not known for sure; one guess is that 360 is close to the days of a year. It divides in many ways: 24 divisors, more than any smaller number.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 10² + 11² + 12² = 365 = 13² + 14² -->
+    <string name="note_365">The days of a year: 10 × 10 + 11 × 11 + 12 × 12 = 365, and so do the next two squares, 13 × 13 + 14 × 14.</string>
+    <!-- Source: https://oeis.org/A005188 (Armstrong numbers) -->
+    <string name="note_370">3 × 3 × 3 + 7 × 7 × 7 + 0 × 0 × 0 = 370: the cubes of its digits make the number, as for 153, 371 and 407, the only others of three digits.</string>
+    <!-- Source: https://oeis.org/A005188 (Armstrong numbers) -->
+    <string name="note_371">3 × 3 × 3 + 7 × 7 × 7 + 1 × 1 × 1 = 371: the cubes of its digits make the number, as for 153, 370 and 407, the only others of three digits.</string>
+    <!-- Source: https://oeis.org/A005188 (Armstrong numbers) -->
+    <string name="note_407">4 × 4 × 4 + 0 × 0 × 0 + 7 × 7 × 7 = 407: the cubes of its digits make the number, as for 153, 370 and 371, the only others of three digits.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Kaprekar%27s_routine (495, the constant of three digits); Checked by computation (Phase 2, step 4): every three digits, not all the same, reach 495 within six steps -->
+    <string name="note_495">Take three digits, not all the same, and subtract the smallest number they make from the largest (981 − 189 = 792); do it again with what you get, a 0 in front counting as a digit. Within six steps you always reach 495, which gives itself back: 954 − 459 = 495.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Perfect_number -->
+    <string name="note_496">The third perfect number: its divisors below it add up to 496. It is 16 × 31, as Euclid’s rule makes it: 31 is a prime, one less than 32.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): the 100th prime is 541, the 1000th 7919 -->
+    <string name="note_541">The hundredth prime number. A hundred primes fit in the numbers up to 541; a thousand would need them up to 7,919.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Carmichael_number -->
+    <string name="note_561">561 = 3 × 11 × 17 is not a prime, yet it passes Fermat’s test for primes in every base with no factor in common with it. It is the smallest such number, published by Robert Carmichael in 1910.</string>
+    <!-- Source: https://en.wikipedia.org/wiki/Fermat_number -->
+    <string name="note_641">Fermat believed that 32 twos multiplied together, plus 1, made a prime. In 1732 Euler showed that 641 divides it: 4,294,967,297 = 641 × 6,700,417.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 1 + 2 + … + 36 = 666 = 2² + 3² + 5² + 7² + 11² + 13² + 17² -->
+    <string name="note_666">1 + 2 + … + 36: a triangular number. It is also the squares of the first seven primes added: 4 + 9 + 25 + 49 + 121 + 169 + 289.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 6! = 720 -->
+    <string name="note_720">1 × 2 × 3 × 4 × 5 × 6 = 720: the ways to put six things in a row. Seven things already have 5,040.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 3⁶ = 9³ = 27² = 729 -->
+    <string name="note_729">27 × 27, 9 × 9 × 9, and six threes multiplied together: a square, a cube and a power of 3 at once.</string>
+    <!-- Source: https://oeis.org/A005231 (odd abundant numbers: the first is 945) -->
+    <string name="note_945">The divisors below 945 add up to 975, more than 945: it is abundant. Every abundant number before it is even; it is the first odd one.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 987 = 377 + 610, the 16th Fibonacci number, the largest below 1000 -->
+    <string name="note_987">377 + 610: the largest Fibonacci number with three digits. The next, 1,597, already has four.</string>
+    <!-- Source: Checked by computation (Phase 2, step 4): 997 is prime, and 998 and 999 are not -->
+    <string name="note_997">The largest prime with three digits. After it, 998 and 999 are not primes, and 1000 begins the four-digit numbers.</string>
+</resources>

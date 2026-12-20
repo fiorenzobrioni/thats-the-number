@@ -41,7 +41,8 @@ every proposal (Open 8 and 47 to 53) and accepted Phase 1 on a phone (20 Dec 202
 mended as the owner chose on the prototype (Open 54, B): five attempts, and "not a multiple" and "a
 prime or not" among its clues, 98 numbers hidden. Phase 2's steps 1 and 2, the domain and the data, are built (PLANNING §15, «Phase 2, step 1: the
 domain», «Phase 2, step 2: the data»). Step 3's board was seen and approved, with Open 56 and 57 (PLANNING §15, «Phase 2, step 3: the board»).
-**Next**: step 4, the notes, for the owner's reading. Nothing is tagged until the owner chooses
+Step 4's fifty notes are written with their sources and read by the owner (PLANNING §15, «Phase 2,
+step 4: the notes read»). **Next**: step 5, the end page. Nothing is tagged until the owner chooses
 the first release, 1.0.0; the log is archived at it.
 What the first plan built and the new one keeps is changed in place, never written anew: the build, CI, the signing, the design
 system (the tile and the key as pieces, the accent, `ChoiceSegments`), the shell, `SeededRandom`,
