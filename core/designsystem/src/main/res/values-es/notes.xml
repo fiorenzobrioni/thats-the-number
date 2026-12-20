@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Las notas de las fichas de los números (PLANNING.md §6.4), escritas en español. Las fuentes
+         están sobre las notas inglesas (values/notes.xml). -->
+
+    <string name="note_6">El primer número perfecto: sus divisores menores, 1, 2 y 3, suman 6, y multiplicados también dan 6. Euclides dio una regla que construye números perfectos pares, y Euler demostró que los construye todos.</string>
+    <string name="note_8">8 = 2 × 2 × 2. Más allá del 1, solo dos números de Fibonacci son un número entero multiplicado por sí mismo dos o más veces: 8 y 144. Lo demostraron Bugeaud, Mignotte y Siksek en 2006.</string>
+    <string name="note_9">Un número es múltiplo de 9 justo cuando sus cifras suman un múltiplo de 9: 9 + 8 + 1 = 18, así que 981 lo es. Funciona porque 10 es 9 + 1.</string>
+    <string name="note_10">Diez es la base en que escribimos los números: cada lugar vale diez veces el de su derecha. También es 1 + 2 + 3 + 4, el triángulo de diez puntos sagrado para los pitagóricos.</string>
+    <string name="note_11">Para saber si un número es múltiplo de 11, se suman y restan sus cifras por turnos: en 918.082, 9 − 1 + 8 − 0 + 8 − 2 = 22, múltiplo de 11, y también lo es 918.082. Y 11 × 11 = 121, 111 × 111 = 12.321.</string>
+    <string name="note_12">El primer número abundante: 1 + 2 + 3 + 4 + 6 = 16, más que 12. Una docena se reparte en mitades, tercios, cuartos y sextos.</string>
+    <string name="note_15">Coloca del 1 al 9 en un cuadrado de tres por tres de modo que cada fila, columna y diagonal sume 15: hay una sola forma, salvo giros y reflejos. En China es el Lo Shu, que según la leyenda apareció en el caparazón de una tortuga.</string>
+    <string name="note_17">En 1796 Carl Friedrich Gauss demostró que un polígono regular de 17 lados se puede trazar solo con regla y compás. El 17 es 16 + 1: cuatro doses multiplicados entre sí, más uno.</string>
+    <string name="note_25">3 × 3 + 4 × 4 = 5 × 5: 25 es el cuadrado más pequeño que es suma de dos cuadrados. Por eso un triángulo de lados 3, 4 y 5 tiene un ángulo recto.</string>
+    <string name="note_26">El 26 está entre un cuadrado, 25, y un cubo, 27, y es el único número que lo hace. El problema está ligado al nombre de Pierre de Fermat; la demostración llegó después.</string>
+    <string name="note_28">El segundo número perfecto: 1 + 2 + 4 + 7 + 14 = 28. Los siguientes son 496 y 8128.</string>
+    <string name="note_30">Todo número menor que 30 sin factores comunes con él, salvo el 1, es primo: 7, 11, 13, 17, 19, 23, 29. El 30 es el mayor número del que se puede decir.</string>
+    <string name="note_36">6 × 6, y 1 + 2 + … + 8: cuadrado y triángulo a la vez. Después del 1 es el primero; el siguiente es 1225.</string>
+    <string name="note_37">3 × 37 = 111. Así que 6 × 37 = 222, 9 × 37 = 333, y así hasta 27 × 37 = 999.</string>
+    <string name="note_55">El 55 es un número de Fibonacci y es triangular, 1 + 2 + … + 10. Solo 1, 3, 21 y 55 son ambas cosas: lo intuyó Vern Hoggatt y lo demostró Luo Ming en 1989.</string>
+    <string name="note_60">Los sumerios contaban de sesenta en sesenta, y después los babilonios. Lo seguimos haciendo cada vez que una hora tiene sesenta minutos y un minuto sesenta segundos.</string>
+    <string name="note_64">8 × 8, 4 × 4 × 4 y seis doses multiplicados entre sí: cuadrado, cubo y potencia de 2 a la vez. Es el número de casillas de un tablero de ajedrez.</string>
+    <string name="note_70">Sus divisores menores suman 74, más que 70, y sin embargo ninguna elección de ellos suma exactamente 70. Es el menor de los números que los matemáticos llaman raros.</string>
+    <string name="note_81">1 ÷ 81 = 0,012345679012345679…: las cifras en orden, menos el 8, una y otra vez.</string>
+    <string name="note_89">1 ÷ 89 = 0,011235955…: escribe los números de Fibonacci 1, 1, 2, 3, 5, 8… cada uno un lugar más a la derecha, súmalos todos y obtienes 1/89.</string>
+    <string name="note_100">Los diez primeros impares suman 100, 1 + 3 + … + 19; y también los cuatro primeros cubos, 1 + 8 + 27 + 64.</string>
+    <string name="note_113">355 ÷ 113 = 3,1415929…, igual a π hasta la sexta cifra decimal. Lo halló Zu Chongzhi en la China del siglo V.</string>
+    <string name="note_120">1 × 2 × 3 × 4 × 5 = 120: las maneras de poner cinco cosas en fila. También es triangular, 1 + 2 + … + 15.</string>
+    <string name="note_127">Siete doses multiplicados entre sí, menos uno: 128 − 1. Un primo de esa forma se llama primo de Mersenne, por Marin Mersenne.</string>
+    <string name="note_144">12 × 12, y un número de Fibonacci, 55 + 89. Es el único cuadrado entre los números de Fibonacci más allá del 1: lo demostró J. H. E. Cohn en 1964.</string>
+    <string name="note_153">1 × 1 × 1 + 5 × 5 × 5 + 3 × 3 × 3 = 153: los cubos de sus cifras dan el número. Solo cuatro números de tres cifras lo logran: 153, 370, 371 y 407.</string>
+    <string name="note_163">e elevado a π por la raíz cuadrada de 163 da 262.537.412.640.768.743,99999999999925…, a un pelo de un número entero. Lo notó Charles Hermite en 1859.</string>
+    <string name="note_196">Dale la vuelta y suma, 196 + 691 = 887, y otra vez, y otra: nadie ha llegado nunca a un número que se lea igual en los dos sentidos, ni tras mil millones de pasos. El 196 es el menor número del que no se sabe.</string>
+    <string name="note_210">2 × 3 × 5 × 7: los cuatro primeros primos multiplicados entre sí. También es triangular, 1 + 2 + … + 20.</string>
+    <string name="note_216">6 × 6 × 6, y tres cubos sumados: 3 × 3 × 3 + 4 × 4 × 4 + 5 × 5 × 5 = 27 + 64 + 125.</string>
+    <string name="note_220">Los divisores menores que 220 suman 284, y los menores que 284 suman 220. Es la pareja más pequeña de números amigos, ya conocida por los pitagóricos.</string>
+    <string name="note_233">Un número de Fibonacci, 89 + 144, y un primo. Entre los números de Fibonacci los primos son raros: por debajo de mil solo hay seis, 2, 3, 5, 13, 89 y 233.</string>
+    <string name="note_256">Ocho doses multiplicados entre sí. Un byte, ocho bits, puede contener 256 valores distintos, del 0 al 255.</string>
+    <string name="note_284">Los divisores menores que 284 suman 220, y los menores que 220 suman 284. Es la pareja más pequeña de números amigos, ya conocida por los pitagóricos.</string>
+    <string name="note_360">Una vuelta completa tiene 360 grados. Por qué no se sabe con certeza; una hipótesis es que 360 está cerca de los días de un año. Se divide de muchas maneras: 24 divisores, más que cualquier número menor.</string>
+    <string name="note_365">Los días de un año: 10 × 10 + 11 × 11 + 12 × 12 = 365, y también los dos cuadrados siguientes, 13 × 13 + 14 × 14.</string>
+    <string name="note_370">3 × 3 × 3 + 7 × 7 × 7 + 0 × 0 × 0 = 370: los cubos de sus cifras dan el número, como en 153, 371 y 407, los únicos otros de tres cifras.</string>
+    <string name="note_371">3 × 3 × 3 + 7 × 7 × 7 + 1 × 1 × 1 = 371: los cubos de sus cifras dan el número, como en 153, 370 y 407, los únicos otros de tres cifras.</string>
+    <string name="note_407">4 × 4 × 4 + 0 × 0 × 0 + 7 × 7 × 7 = 407: los cubos de sus cifras dan el número, como en 153, 370 y 371, los únicos otros de tres cifras.</string>
+    <string name="note_495">Toma tres cifras, no todas iguales, y resta el menor número que forman del mayor (981 − 189 = 792); repítelo con el resultado, contando un 0 delante como una cifra. En seis pasos como mucho llegas siempre a 495, que se devuelve a sí mismo: 954 − 459 = 495.</string>
+    <string name="note_496">El tercer número perfecto: sus divisores menores suman 496. Es 16 × 31, como lo construye la regla de Euclides: 31 es primo, uno menos que 32.</string>
+    <string name="note_541">El centésimo número primo. Cien primos caben en los números hasta el 541; para mil harían falta los números hasta el 7919.</string>
+    <string name="note_561">561 = 3 × 11 × 17 no es primo, y sin embargo supera la prueba de Fermat para primos en toda base sin factores comunes con él. Es el menor número así, publicado por Robert Carmichael en 1910.</string>
+    <string name="note_641">Fermat creía que el producto de 32 doses, más 1, era un número primo. En 1732 Euler mostró que 641 lo divide: 4.294.967.297 = 641 × 6.700.417.</string>
+    <string name="note_666">1 + 2 + … + 36: un número triangular. También es la suma de los cuadrados de los siete primeros primos: 4 + 9 + 25 + 49 + 121 + 169 + 289.</string>
+    <string name="note_720">1 × 2 × 3 × 4 × 5 × 6 = 720: las maneras de poner seis cosas en fila. Con siete cosas ya son 5040.</string>
+    <string name="note_729">27 × 27, 9 × 9 × 9, y seis treses multiplicados entre sí: cuadrado, cubo y potencia de 3 a la vez.</string>
+    <string name="note_945">Los divisores menores que 945 suman 975, más que 945: es abundante. Todo número abundante anterior es par; él es el primero impar.</string>
+    <string name="note_987">377 + 610: el mayor número de Fibonacci de tres cifras. El siguiente, 1597, ya tiene cuatro.</string>
+    <string name="note_997">El mayor número primo de tres cifras. Después, 998 y 999 no son primos, y con el 1000 empiezan los números de cuatro cifras.</string>
+</resources>
