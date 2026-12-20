@@ -10,6 +10,7 @@ import androidx.sqlite.execSQL
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.callbackdev.thatsthenumber.core.data.db.Migration1To2
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
 import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
@@ -39,7 +40,8 @@ import java.time.YearMonth
  * Room's helper checks a file against the schemas' own files, never against the code, and Room
  * writes the current version's file anew at every build: so the code is asked here for its own
  * hash, and a file of version 1 is opened by the builder the app uses. Version 1 was written anew
- * for the two games before any release (PLANNING.md §5, Open 28): its hash is the only one.
+ * for the two games before any release (PLANNING.md §5, Open 28); version 2 adds the milestones
+ * (Phase 2), the first migration.
  *
  * The helper is given the database's file and a driver: asked for it by name, it compares the
  * file's path with the name by its `/`, which is no separator on every machine that builds this.
@@ -100,7 +102,7 @@ class SchemaTest {
     }
 
     @Test
-    fun `today's code opens a file of version 1, takes up a game kept in it, and plays it on`() = runTest {
+    fun `today's code takes a file of version 1 to version 2, takes up a game kept in it, and plays it on`() = runTest {
         helper.createDatabase(1).use { db ->
             // 18 December 2026 is epoch day 20805: the base Target of #1, 3 6 7 7 → 55, with 7 × 7 played.
             db.execSQL(
@@ -139,9 +141,31 @@ class SchemaTest {
                 .containsExactly(GameKind.TARGET to DayResult.WON, GameKind.RIDDLE to DayResult.UNDER_WAY)
                 .inOrder()
             assertThat(month.first().counts).isTrue()
-            assertThat(database.openHelper.readableDatabase.version).isEqualTo(1)
+            assertThat(database.openHelper.readableDatabase.version).isEqualTo(2)
+            // Version 2's table is there, empty: the game won reaches no milestone yet.
+            assertThat(database.games().milestones()).isEmpty()
         } finally {
             database.close()
+        }
+    }
+
+    @Test
+    fun `the migration from version 1 gives version 2's schema, and keeps every game and move`() {
+        helper.createDatabase(1).use { db ->
+            db.execSQL(
+                "INSERT INTO games (id, kind, mode, level, daily_date, numbers, number, clues, helps, status, " +
+                    "started_at, started_on, finished_at, `left`, practice) VALUES (1, 'riddle', 'free', 1, NULL, " +
+                    "NULL, 84, 'above:60 not_multiple:5', 0, 'lost', 1797625800000, 20805, 1797626800000, 1, 0)",
+            )
+            db.execSQL("INSERT INTO attempts (game_id, position, value) VALUES (1, 0, 50)")
+        }
+        helper.runMigrationsAndValidate(2, listOf(Migration1To2)).use { db ->
+            assertThat(db.list("SELECT id, status, `left` FROM games") { "${it.long("id")} ${it.text("status")}" })
+                .containsExactly("1 lost")
+            assertThat(db.list("SELECT value FROM attempts") { it.long("value") }).containsExactly(50L)
+            assertThat(db.list("PRAGMA table_info(`milestones`)", ::column))
+                .containsExactly("id TEXT", "unlocked_at INTEGER").inOrder()
+            assertThat(db.list("SELECT id FROM milestones") { it.text("id") }).isEmpty()
         }
     }
 
@@ -216,6 +240,9 @@ class SchemaTest {
         const val NAME = "schema-test.db"
 
         /** Every version's identity hash, as Room wrote it in the schema that was committed. */
-        val COMMITTED = mapOf(1 to "2329b90d88e06c6a5fbfafd181e15c03")
+        val COMMITTED = mapOf(
+            1 to "2329b90d88e06c6a5fbfafd181e15c03",
+            2 to "ac64f14a54a29535e60c4f9e022ce0fc",
+        )
     }
 }

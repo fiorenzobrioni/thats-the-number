@@ -100,3 +100,11 @@ data class GameWithMoves(
     @Relation(parentColumn = "id", entityColumn = "game_id") val steps: List<StepEntity>,
     @Relation(parentColumn = "id", entityColumn = "game_id") val attempts: List<AttemptEntity>,
 )
+
+/**
+ * A milestone reached (PLANNING.md §4.8, §5; version 2): its stored name and when, written in the
+ * transaction that ends the game that reached it. Never deleted but by a restore, which writes the
+ * file's in its place.
+ */
+@Entity(tableName = "milestones")
+data class MilestoneEntity(@PrimaryKey val id: String, @ColumnInfo(name = "unlocked_at") val unlockedAt: Long)

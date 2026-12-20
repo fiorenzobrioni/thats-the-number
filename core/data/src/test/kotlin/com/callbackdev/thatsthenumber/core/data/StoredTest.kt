@@ -7,6 +7,7 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.google.common.truth.Truth.assertThat
@@ -19,6 +20,24 @@ import org.junit.Test
  * pass: a name already given stays, and a new value takes a new one.
  */
 class StoredTest {
+    @Test
+    fun `every milestone by the name it is stored and copied under`() {
+        assertThat(Milestone.entries.associateWith { Stored.of(it) }).containsExactly(
+            Milestone.SEVEN_IN_A_ROW,
+            "seven_in_a_row",
+            Milestone.BOTH_IN_A_DAY,
+            "both_in_a_day",
+            Milestone.WHOLE_DAY,
+            "whole_day",
+            Milestone.NINETY_NUMBERS,
+            "ninety_numbers",
+            Milestone.SHORTEST_WAY,
+            "shortest_way",
+        )
+        for (milestone in Milestone.entries) assertThat(Stored.milestone(Stored.of(milestone))).isEqualTo(milestone)
+        assertThrows(IllegalStateException::class.java) { Stored.milestone("a_hundred_numbers") }
+    }
+
     @Test
     fun `every kind, mode, status and operation by the name it is stored under`() {
         assertThat(GameKind.entries.associateWith { Stored.of(it) })

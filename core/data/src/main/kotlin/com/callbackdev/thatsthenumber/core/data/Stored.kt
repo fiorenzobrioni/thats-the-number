@@ -8,6 +8,7 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 
@@ -51,6 +52,15 @@ internal object Stored {
         GameStatus.LOST -> "lost"
     }
 
+    /** A milestone (PLANNING.md §4.8), by the name the `milestones` table and a backup keep it under. */
+    fun of(milestone: Milestone): String = when (milestone) {
+        Milestone.SEVEN_IN_A_ROW -> "seven_in_a_row"
+        Milestone.BOTH_IN_A_DAY -> "both_in_a_day"
+        Milestone.WHOLE_DAY -> "whole_day"
+        Milestone.NINETY_NUMBERS -> "ninety_numbers"
+        Milestone.SHORTEST_WAY -> "shortest_way"
+    }
+
     fun of(operation: Operation): String = when (operation) {
         Operation.PLUS -> "+"
         Operation.MINUS -> "-"
@@ -80,6 +90,9 @@ internal object Stored {
     fun mode(name: String): GameMode = GameMode.entries.firstOrNull { of(it) == name } ?: unknown("mode", name)
 
     fun status(name: String): GameStatus = GameStatus.entries.firstOrNull { of(it) == name } ?: unknown("status", name)
+
+    fun milestone(name: String): Milestone =
+        Milestone.entries.firstOrNull { of(it) == name } ?: unknown("milestone", name)
 
     fun level(number: Int): Level = Level.entries.firstOrNull { of(it) == number } ?: unknown("level", "$number")
 

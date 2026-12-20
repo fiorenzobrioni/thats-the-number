@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.callbackdev.thatsthenumber.core.domain.backup.BackupSettings
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
@@ -75,6 +76,35 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
     /** The player's level at [kind] from now on: today's game opens at it, and free play is played at it. */
     suspend fun setLevel(kind: GameKind, level: Level) {
         store.edit { it[LEVELS.getValue(kind)] = Stored.setting(level) }
+    }
+
+    /** The choices as a copy carries them (PLANNING.md §4.15): the look and a level a game, by their stored names. */
+    suspend fun backup(): BackupSettings {
+        val current = current()
+        return BackupSettings(
+            theme = Stored.of(current.themeMode),
+            palette = Stored.of(current.palette),
+            font = Stored.of(current.font),
+            levels = GameKind.entries.associate { Stored.of(it) to Stored.setting(current.level(it)) },
+        )
+    }
+
+    /**
+     * The choices a copy brings back, in place of these. A name this version does not know is not
+     * written: its setting reads as its default, as it would from the file itself.
+     */
+    suspend fun restore(settings: BackupSettings) {
+        store.edit { preferences ->
+            fun put(key: Preferences.Key<String>, name: String?, known: (String) -> Boolean) {
+                if (name != null && known(name)) preferences[key] = name else preferences.remove(key)
+            }
+            put(THEME, settings.theme) { Stored.themeMode(it) != null }
+            put(PALETTE, settings.palette) { Stored.palette(it) != null }
+            put(FONT, settings.font) { Stored.font(it) != null }
+            for (kind in GameKind.entries) {
+                put(LEVELS.getValue(kind), settings.levels[Stored.of(kind)]) { Stored.levelSetting(it) != null }
+            }
+        }
     }
 
     private companion object {
