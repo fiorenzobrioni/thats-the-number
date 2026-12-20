@@ -33,6 +33,7 @@ data class GameRecord(
 ) {
     init {
         require(status.finished) { "a counted game is over" }
+        require(mode != GameMode.GUIDED) { "the guided game counts nowhere" }
         require((mode == GameMode.DAILY) == (date != null)) { "a daily has its date, a free game none" }
         require((kind == GameKind.TARGET) == (numbers != null)) { "a Target keeps its numbers, a riddle none" }
         require(!left || (mode == GameMode.FREE && status == GameStatus.LOST)) { "only a free game is left, as lost" }

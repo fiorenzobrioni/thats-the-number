@@ -8,6 +8,7 @@ import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
+import com.callbackdev.thatsthenumber.core.model.Motion
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.google.common.truth.Truth.assertThat
@@ -43,7 +44,7 @@ class StoredTest {
         assertThat(GameKind.entries.associateWith { Stored.of(it) })
             .containsExactly(GameKind.TARGET, "target", GameKind.RIDDLE, "riddle")
         assertThat(GameMode.entries.associateWith { Stored.of(it) })
-            .containsExactly(GameMode.DAILY, "daily", GameMode.FREE, "free")
+            .containsExactly(GameMode.DAILY, "daily", GameMode.FREE, "free", GameMode.GUIDED, "guided")
         assertThat(GameStatus.entries.associateWith { Stored.of(it) }).containsExactly(
             GameStatus.PLAYING,
             "playing",
@@ -88,6 +89,14 @@ class StoredTest {
             AppFont.SYSTEM,
             "system",
         )
+        assertThat(Motion.entries.associateWith { Stored.of(it) }).containsExactly(
+            Motion.SYSTEM,
+            "system",
+            Motion.LESS,
+            "less",
+            Motion.FULL,
+            "full",
+        )
     }
 
     @Test
@@ -117,6 +126,8 @@ class StoredTest {
         for (mode in ThemeMode.entries) assertThat(Stored.themeMode(Stored.of(mode))).isEqualTo(mode)
         for (palette in AppPalette.entries) assertThat(Stored.palette(Stored.of(palette))).isEqualTo(palette)
         for (font in AppFont.entries) assertThat(Stored.font(Stored.of(font))).isEqualTo(font)
+        for (motion in Motion.entries) assertThat(Stored.motion(Stored.of(motion))).isEqualTo(motion)
+        assertThat(Stored.motion("reduced")).isNull()
     }
 
     @Test

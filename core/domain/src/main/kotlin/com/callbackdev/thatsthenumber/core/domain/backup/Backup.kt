@@ -28,10 +28,13 @@ data class Backup(
 )
 
 /**
- * The choices the copy carries: the look and a level a game, by their stored names. Phase 3's
- * settings add theirs here, a field added and not a version raised.
+ * The choices the copy carries: the look, a level a game and the feel, by their stored names. Phase
+ * 3's feel came as fields added, not a version raised: a copy of 0.20.0 has none, and reads them as
+ * their defaults (PLANNING.md §5). The phone's own flags, the first run and the first Riddle's
+ * lines, are never in a copy.
  *
  * @property levels a game's level by its kind: `target` to `intermediate`, say.
+ * @property motion `system`, `less` or `full`.
  */
 @Serializable
 data class BackupSettings(
@@ -39,6 +42,9 @@ data class BackupSettings(
     val palette: String? = null,
     val font: String? = null,
     val levels: Map<String, String> = emptyMap(),
+    val sound: Boolean? = null,
+    val haptics: Boolean? = null,
+    val motion: String? = null,
 )
 
 /**

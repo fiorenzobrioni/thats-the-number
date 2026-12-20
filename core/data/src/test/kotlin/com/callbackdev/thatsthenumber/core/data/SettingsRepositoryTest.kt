@@ -7,10 +7,12 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
+import com.callbackdev.thatsthenumber.core.domain.backup.BackupSettings
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Motion
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.callbackdev.thatsthenumber.core.model.UserSettings
 import com.google.common.truth.Truth.assertThat
@@ -80,6 +82,77 @@ class SettingsRepositoryTest {
             )
         }
     }
+
+    @Test
+    fun `the feel - the sounds and the vibration on, the motion as the phone's, until chosen`() = runTest {
+        opened { settings, _ ->
+            val fresh = settings.current()
+            assertThat(fresh.sound).isTrue()
+            assertThat(fresh.haptics).isTrue()
+            assertThat(fresh.motion).isEqualTo(Motion.SYSTEM)
+            assertThat(fresh.firstRunDone).isFalse()
+            assertThat(fresh.riddleLessonsDone).isFalse()
+            settings.setSound(false)
+            settings.setHaptics(false)
+            settings.setMotion(Motion.LESS)
+            settings.setFirstRunDone()
+            settings.setRiddleLessonsDone()
+        }
+        opened { settings, store ->
+            val kept = settings.current()
+            assertThat(kept.sound).isFalse()
+            assertThat(kept.haptics).isFalse()
+            assertThat(kept.motion).isEqualTo(Motion.LESS)
+            assertThat(kept.firstRunDone).isTrue()
+            assertThat(kept.riddleLessonsDone).isTrue()
+            assertThat(store.data.first().asMap().mapKeys { it.key.name }).containsExactly(
+                "sound",
+                false,
+                "haptics",
+                false,
+                "motion",
+                "less",
+                "first_run_done",
+                true,
+                "riddle_lessons_done",
+                true,
+            )
+        }
+    }
+
+    @Test
+    fun `a motion this version does not know, or a flag of another kind, is nothing chosen`() = runTest {
+        opened { settings, store ->
+            store.edit {
+                it[stringPreferencesKey("motion")] = "reduced"
+                it[stringPreferencesKey("sound")] = "off"
+            }
+            assertThat(settings.current().motion).isEqualTo(Motion.SYSTEM)
+            assertThat(settings.current().sound).isTrue()
+        }
+    }
+
+    @Test
+    fun `a copy carries the feel, never the phone's two flags, and a copy without the feel reads its defaults`() =
+        runTest {
+            opened { settings, _ ->
+                settings.setSound(false)
+                settings.setMotion(Motion.FULL)
+                settings.setFirstRunDone()
+                val copy = settings.backup()
+                assertThat(copy.sound).isFalse()
+                assertThat(copy.haptics).isTrue()
+                assertThat(copy.motion).isEqualTo("full")
+                settings.restore(BackupSettings(theme = "dark"))
+                val back = settings.current()
+                assertThat(back.sound).isTrue()
+                assertThat(back.motion).isEqualTo(Motion.SYSTEM)
+                assertThat(back.firstRunDone).isTrue()
+                settings.restore(copy.copy(motion = "reduced"))
+                assertThat(settings.current().sound).isFalse()
+                assertThat(settings.current().motion).isEqualTo(Motion.SYSTEM)
+            }
+        }
 
     @Test
     fun `a choice is seen as it is made, and not again when nothing changed`() = runTest {

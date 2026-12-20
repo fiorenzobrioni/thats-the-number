@@ -19,7 +19,11 @@ object Seeds {
         }
         val free = when (mode) {
             GameMode.DAILY -> 0L
+
             GameMode.FREE -> 10L
+
+            // One fixed puzzle (PLANNING.md §4.17), drawn by nothing.
+            GameMode.GUIDED -> throw IllegalArgumentException("the guided game has no seed")
         }
         return game + free + level.ordinal + 1
     }

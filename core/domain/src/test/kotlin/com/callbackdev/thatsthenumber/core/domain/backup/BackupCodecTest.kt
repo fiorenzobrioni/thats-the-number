@@ -92,6 +92,38 @@ class BackupCodecTest {
     }
 
     @Test
+    fun `the feel travels in a copy, and a copy of 0_20_0 without it reads as nothing chosen`() {
+        val felt = backup.copy(settings = backup.settings.copy(sound = false, haptics = true, motion = "less"))
+        val text = BackupCodec.encode(felt)
+        assertThat(text).contains("\"motion\": \"less\"")
+        assertThat(BackupCodec.decode(text)).isEqualTo(BackupRead.Ok(felt))
+        val older = """{"format": "thatsthenumber-backup", "version": 1, "exportedAtMillis": 5, "zone": "UTC",""" +
+            """ "app": "0.20.0", "settings": {"theme": "dark", "levels": {}}}"""
+        val read = (BackupCodec.decode(older) as BackupRead.Ok).backup.settings
+        assertThat(read.theme).isEqualTo("dark")
+        assertThat(read.sound).isNull()
+        assertThat(read.haptics).isNull()
+        assertThat(read.motion).isNull()
+    }
+
+    @Test
+    fun `a guided game travels as any game, by its mode's name`() {
+        val guided = BackupGame(
+            kind = "target",
+            mode = "guided",
+            level = 1,
+            numbers = listOf(2, 3, 7, 8),
+            number = 13,
+            status = "playing",
+            startedAtMillis = 1_797_300_000_000,
+            startedOn = "2026-12-20",
+            steps = listOf(BackupStep(0, "+", 1)),
+        )
+        val copy = backup.copy(games = backup.games + guided)
+        assertThat(BackupCodec.decode(BackupCodec.encode(copy))).isEqualTo(BackupRead.Ok(copy))
+    }
+
+    @Test
     fun `a file that is not JSON, or JSON of another app, is no copy`() {
         assertThat(BackupCodec.decode("")).isEqualTo(BackupRead.NotABackup)
         assertThat(BackupCodec.decode("A shopping list: milk, bread.")).isEqualTo(BackupRead.NotABackup)

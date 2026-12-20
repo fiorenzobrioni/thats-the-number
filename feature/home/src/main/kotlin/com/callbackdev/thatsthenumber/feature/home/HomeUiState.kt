@@ -4,7 +4,9 @@ import com.callbackdev.thatsthenumber.core.data.SavedGame
 import com.callbackdev.thatsthenumber.core.domain.daily.ArchiveMonth
 import com.callbackdev.thatsthenumber.core.domain.daily.CountedGame
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
+import com.callbackdev.thatsthenumber.core.domain.daily.DayGame
 import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
+import com.callbackdev.thatsthenumber.core.domain.daily.DayRow
 import com.callbackdev.thatsthenumber.core.domain.daily.Streaks
 import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddleLevel
@@ -20,63 +22,18 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /**
- * A game of one day at the player's level, as a row draws it (PLANNING.md §7.11, §7.12): today's
- * card, or a day opened under the calendar.
- *
- * @property result how the level stands: the day's counted game at [level], not the best of the
- *   three, which is the calendar's mark.
- * @property moves the moves played: Target's steps, the Riddle's attempts.
- * @property attempts the Riddle's attempts at [level]; none for Target, which counts its steps.
- * @property helped a Target asked for help at least once.
- * @property caughtUp played, and begun on a later date than its own, from the archive.
- * @property today a row of today's card; a day opened is another day, or today seen from the calendar.
+ * A game of one day at the player's level, as a row draws it (PLANNING.md §7.11, §7.12): the
+ * domain's [DayRow], the rule the home-screen card reads too (§4.18).
  */
-data class DayRowUi(
-    val kind: GameKind,
-    val level: Level,
-    val result: DayResult,
-    val moves: Int = 0,
-    val attempts: Int = 0,
-    val helped: Boolean = false,
-    val caughtUp: Boolean = false,
-    val today: Boolean = false,
-) {
-    /** What a touch does to the day's game, in words: play it, take it up, or see how it went. */
-    val action: DayAction
-        get() = when (result) {
-            DayResult.NOT_PLAYED -> DayAction.PLAY
-            DayResult.UNDER_WAY -> DayAction.TAKE_UP
-            DayResult.WON, DayResult.LOST -> DayAction.SEE
-        }
+typealias DayRowUi = DayRow
 
-    companion object {
-        /**
-         * [kind]'s row of [date] at [level], from its counted [game] of that date at that level, if
-         * one was begun. A game opened with no move is still to play, as a Target given up with no
-         * step is lost.
-         */
-        fun of(kind: GameKind, level: Level, date: LocalDate, game: SavedGame?, today: Boolean): DayRowUi {
-            val state = game?.state
-            val result = when {
-                state == null -> DayResult.NOT_PLAYED
-                state.status == GameStatus.WON -> DayResult.WON
-                state.status == GameStatus.LOST -> DayResult.LOST
-                state.moves > 0 -> DayResult.UNDER_WAY
-                else -> DayResult.NOT_PLAYED
-            }
-            return DayRowUi(
-                kind = kind,
-                level = level,
-                result = result,
-                moves = state?.moves ?: 0,
-                attempts = if (kind == GameKind.RIDDLE) RiddleLevel.of(level).attempts else 0,
-                helped = ((state as? TargetState)?.helps ?: 0) > 0,
-                caughtUp = result != DayResult.NOT_PLAYED && game != null && game.startedOn.isAfter(date),
-                today = today,
-            )
-        }
+/** What a touch does to the day's game, in words: play it, take it up, or see how it went. */
+val DayRowUi.action: DayAction
+    get() = when (result) {
+        DayResult.NOT_PLAYED -> DayAction.PLAY
+        DayResult.UNDER_WAY -> DayAction.TAKE_UP
+        DayResult.WON, DayResult.LOST -> DayAction.SEE
     }
-}
 
 /** What a day's row opens (PLANNING.md §7.12): a game to play, one to take up, one over to see. */
 enum class DayAction { PLAY, TAKE_UP, SEE }
@@ -177,7 +134,7 @@ data class HomeUiState(
                         setup.kind == kind && setup.level == level && setup.mode == GameMode.DAILY &&
                             setup.date == day && it.practice == 0
                     }
-                    DayRowUi.of(kind, level, day, game, today)
+                    DayRow.of(kind, level, day, game?.let { DayGame(it.state, it.startedOn) }, today)
                 }
             val shown = ArchiveMonth.of(month ?: ArchiveMonth.last(date), counted, date)
             val openedDay = opened?.let { day -> shown.days.firstOrNull { it.date == day && it.playable } }

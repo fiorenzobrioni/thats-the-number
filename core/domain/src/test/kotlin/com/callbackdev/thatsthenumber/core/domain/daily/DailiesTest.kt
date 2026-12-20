@@ -70,7 +70,7 @@ class DailiesTest {
     @Test
     fun `the seeds are the plan's - 401 to 413 for Target, 501 to 513 for the Riddle`() {
         val bases = GameKind.entries.flatMap { kind ->
-            GameMode.entries.flatMap { mode -> Level.entries.map { Seeds.base(kind, mode, it) } }
+            listOf(GameMode.DAILY, GameMode.FREE).flatMap { mode -> Level.entries.map { Seeds.base(kind, mode, it) } }
         }
         assertThat(
             bases,

@@ -13,6 +13,7 @@ import com.callbackdev.thatsthenumber.core.domain.backup.BackupMilestone
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupStep
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.game.Guided
 import com.callbackdev.thatsthenumber.core.domain.riddle.Clues
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddleLevel
@@ -21,6 +22,7 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.RiddlePuzzle
 import com.callbackdev.thatsthenumber.core.model.TargetPuzzle
 import com.callbackdev.thatsthenumber.core.model.TargetStep
@@ -79,7 +81,9 @@ class BackupRepository @Inject constructor(
 
     /** What [backup] holds, as the question before a restore says it. */
     fun contentsOf(backup: Backup): DataContents {
-        val counted = backup.games.filter { it.practice == 0 && it.status != Stored.of(GameStatus.PLAYING) }
+        val counted = backup.games.filter {
+            it.practice == 0 && it.status != Stored.of(GameStatus.PLAYING) && it.mode != Stored.of(GameMode.GUIDED)
+        }
         return DataContents(counted.size, counted.map { it.number }.distinct().size, backup.milestones.size)
     }
 
@@ -150,6 +154,11 @@ class BackupRepository @Inject constructor(
             it.mode == Stored.of(GameMode.FREE) && it.status == Stored.of(GameStatus.PLAYING)
         }
         require(freeUnderWay.map { it.kind }.distinct().size == freeUnderWay.size) { "two free games under way" }
+        require(
+            backup.games.count {
+                it.mode == Stored.of(GameMode.GUIDED) && it.status == Stored.of(GameStatus.PLAYING)
+            } <= 1,
+        ) { "two guided games under way" }
 
         val milestones = backup.milestones.map { Stored.milestone(it.id) }
         require(milestones.distinct().size == milestones.size) { "a milestone twice" }
@@ -166,6 +175,12 @@ class BackupRepository @Inject constructor(
         require((mode == GameMode.DAILY) == (date != null)) { "a daily has its date, a free game none" }
         if (date != null) require(Dailies.has(date) && !date.isAfter(fileDay)) { "a daily of $date" }
         require(game.practice >= 0 && (mode == GameMode.DAILY || game.practice == 0)) { "a free game's practice" }
+        if (mode == GameMode.GUIDED) {
+            require(kind == GameKind.TARGET && level == Level.BASE) { "a guided game is a base Target" }
+            require(game.numbers == Guided.PUZZLE.numbers && game.number == Guided.PUZZLE.target) {
+                "a guided game on another puzzle"
+            }
+        }
         require((game.finishedAtMillis != null) == status.finished) { "an end without its instant" }
         val puzzle = when (kind) {
             GameKind.TARGET -> {

@@ -25,6 +25,12 @@ enum class GameMode {
 
     /** The n-th free game of a kind at a level, as many as the player likes (PLANNING.md §4.6). */
     FREE,
+
+    /**
+     * The guided first game (PLANNING.md §4.17): one fixed Target at the base level, each rule said
+     * as the game meets it. It belongs to no day and counts nowhere.
+     */
+    GUIDED,
 }
 
 /**
@@ -78,6 +84,9 @@ data class GameSetup(
         require(dailyNumber == null || dailyNumber >= 1) { "the first daily is number 1" }
         require(mode != GameMode.DAILY || date != null) { "a daily has its date" }
         require(mode != GameMode.FREE || date == null) { "a free game belongs to no day" }
+        require(mode != GameMode.GUIDED || (date == null && kind == GameKind.TARGET && level == Level.BASE)) {
+            "the guided game is a Target at the base level, of no day"
+        }
     }
 }
 

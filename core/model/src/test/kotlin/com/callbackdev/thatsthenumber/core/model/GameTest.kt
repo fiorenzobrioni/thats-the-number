@@ -16,7 +16,7 @@ class GameTest {
     fun `the kinds, the modes, the levels, the statuses and the operations keep their order`() {
         // The data names each one in its own words (Stored, PLANNING.md §5): the order is the pages'.
         assertThat(GameKind.entries).containsExactly(GameKind.TARGET, GameKind.RIDDLE).inOrder()
-        assertThat(GameMode.entries).containsExactly(GameMode.DAILY, GameMode.FREE).inOrder()
+        assertThat(GameMode.entries).containsExactly(GameMode.DAILY, GameMode.FREE, GameMode.GUIDED).inOrder()
         assertThat(Level.entries).containsExactly(Level.BASE, Level.INTERMEDIATE, Level.ADVANCED).inOrder()
         assertThat(
             Operation.entries,
