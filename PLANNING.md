@@ -21,16 +21,16 @@
 - **Done**: Phase 0, the foundations (17 Dec 2026, ADR 0001 and 0002): the build, the design system, CI, the debug key and the release key (pinned).
 - **Left**: the first daily, the three scripts (Factors, Digits, Numerals), planned on 18 Dec 2026 and built as 1.0.0 and 1.10.0 on 18 and 19 Dec 2026, never released. Trying them, the owner found them too hard and not engaging, and chose on a prototype two games in their place (§15, 19 Dec 2026, «The daily changes», in the archive). Their plan and log are archived (`docs/planning/01-2026-12-18-to-19.md`); their code was taken away by Phase 1's steps (§11), the last of it, the start page, by step 6, which set the version to 1.0.0.
 - **Chosen and drawn, ahead of its phase**: the launcher mark (19 Dec 2026, §7.10): the product, 2 and 3 with the 6 they make, now Target's gesture; and the app's colour, the pavone, a peacock blue, on the icon and inside the app (20 Dec 2026, §7.10, §7.13): the viola first chosen, seen on the owner's phone beside the twin's berry, stood too near it (§15, 20 Dec 2026, «The app's colour: the pavone»).
-- **Planned**: the new daily, **Target** and **Riddle**, each at three levels, six puzzles a day, as Phase 1, version 1.0.0 (§15, 19 Dec 2026, «The new daily planned»): the engines (§4.1 to §4.6), the streak and a day's result (§4.8, §4.13), the measures (§4.9), the data (§5), the seeds and the pool (§6), the pages (§7), six steps (§11). The vision is rewritten for it and approved by the owner. The later games are on the road to 1.70.0, each played on a prototype before it is planned (Open 32).
+- **Planned**: the new daily, **Target** and **Riddle**, each at three levels, six puzzles a day, as Phase 1, version 1.0.0, now 0.10.0 (§15, 19 Dec 2026, «The new daily planned»): the engines (§4.1 to §4.6), the streak and a day's result (§4.8, §4.13), the measures (§4.9), the data (§5), the seeds and the pool (§6), the pages (§7), six steps (§11). The vision is rewritten for it and approved by the owner. The later games are on the road to 1.70.0, each played on a prototype before it is planned (Open 32).
 - **Approved**: the vision, rewritten for the new daily, and Open 35 to 40, every proposal taken (§15, 19 Dec 2026, «The vision approved, Open 35 to 40 closed»).
 - **Built**: Phase 1's step 1, the domain (§15, 19 Dec 2026, «Phase 1, step 1: the domain»): Target and Riddle, their levels, generators and pool, the daily's six puzzles, free play, the streak and the calendar's month, every value of the reference and every figure of §4.9 pinned in a test. Step 2, the data (§15, 19 Dec 2026, «Phase 1, step 2: the data»): version 1 of the database written anew for the two games, `GameRepository`, `Stored`, the settings with the two levels. The scripts' domain and data are taken away; their two pages are out of the build, their sources waiting for steps 4 and 6, and the app opens on a page that says the new daily is being built (Open 41).
 - **Built and seen**: step 3, the board, its four questions answered (§15, 19 Dec 2026, «Phase 1, step 3: the board»).
 - **Built**: step 4, Target's page (§15, 19 Dec 2026, «Phase 1, step 4: Target's page»): `:feature:game` back in the build with Target's page, its view model and its end card; the provisional page opens today's Target at each level. The scripts' page, keyboards, grid and marks are taken away, and the last of the scripts' types with them.
 - **Built**: step 5, the Riddle's page (§15, 19 Dec 2026, «Phase 1, step 5: the Riddle's page»): its state, view model, board, keypad and end card, on the pieces the two pages now share; the clues' sentences in the three languages; the provisional page opens today's Riddle at each level too.
-- **Built**: step 6, the start page, and version 1.0.0 (§15, 19 Dec 2026, «Phase 1, step 6: the start page, and version 1.0.0»): `:feature:home` back in the build for the two games, today's card, the streaks, the calendar with two marks a day, free play; the provisional page taken away; `CHANGELOG.md`'s 1.0.0 written anew, its 1.10.0 taken away; the README's description, features, roadmap and pictures. **Phase 1 is built.**
-- **Planned**: Phase 2, What a game leaves, version 1.10.0 (§15, 20 Dec 2026, «Phase 2 planned»): the number's card (§4.7), the statistics, the longest streak and the milestones (§4.8), the Notebook (§4.14), the backup file (§4.15), sharing (§4.16), version 2 of the database (§5), the notes (§6.4), the pages (§7.15 to §7.19), eight steps (§11). Its measure found the Riddle's base level hiding 18 numbers (§4.9, Open 53). **Answered**: Open 8 and 47 to 53, every proposal taken (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»).
-- **Accepted**: Phase 1, on the owner's phone (§11; §15, 20 Dec 2026, «Phase 1 accepted»). The tag of 1.0.0 waits for the owner's word; the log is archived at the release (How it is made).
-- **Next**: the mend of Open 53, the Riddle's base level, in a session of its own (§11, Phase 2, before step 1); then Phase 2's step 1, the domain.
+- **Built**: step 6, the start page, and version 1.0.0, now 0.10.0 (§15, 19 Dec 2026, «Phase 1, step 6: the start page, and version 1.0.0»; §15, 20 Dec 2026, «The versions: 0.x until the first release»): `:feature:home` back in the build for the two games, today's card, the streaks, the calendar with two marks a day, free play; the provisional page taken away; `CHANGELOG.md`'s 1.0.0 written anew, its 1.10.0 taken away; the README's description, features, roadmap and pictures. **Phase 1 is built.**
+- **Planned**: Phase 2, What a game leaves, version 0.20.0 (§15, 20 Dec 2026, «Phase 2 planned»): the number's card (§4.7), the statistics, the longest streak and the milestones (§4.8), the Notebook (§4.14), the backup file (§4.15), sharing (§4.16), version 2 of the database (§5), the notes (§6.4), the pages (§7.15 to §7.19), eight steps (§11). Its measure found the Riddle's base level hiding 18 numbers (§4.9, Open 53). **Answered**: Open 8 and 47 to 53, every proposal taken (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»).
+- **Accepted**: Phase 1, on the owner's phone (§11; §15, 20 Dec 2026, «Phase 1 accepted»). **Nothing is published until the owner decides to**: every phase is a 0.x version, and the first release on GitHub is 1.0.0, whichever phase it comes after (§11; §15, 20 Dec 2026, «The versions: 0.x until the first release»); the log is archived at it (How it is made).
+- **Next**: the owner's choice between A and B on the prototype (Open 54), and the mend of the Riddle's base level written into the code (§11, Phase 2, before step 1); then Phase 2's step 1, the domain.
 
 ---
 
@@ -100,7 +100,7 @@ A module joins the build with its first code (ADR 0001). Features depend on `cor
 
 - **One engine per game, one shape for all.** A game in `:core:domain` is an immutable state and a function from a state and a move to the next state or a refusal. The view model holds the state, the page draws it, Room stores the puzzle and the moves and never the state: a game taken up again is its moves played anew.
 - **Two games of the day, one frame.** Target and Riddle (§4.2, §4.3) are two engines with their own moves and pages, under one frame: the kind of game, its level, its mode (a day's or free), its status, the daily's date and the archive, free play's count, the streak, the start page's rows and the calendar's marks. A game added to the day later would be one more kind in that frame, not a new frame.
-- **A puzzle is made, then kept.** The generators (§4.2, §4.3, §6) make a puzzle from a seed: a day's from its date, a free game's from its count. The puzzle is stored with its game (§5), so a game already begun is never changed by a generator that changes before 1.70.0 (Open 13).
+- **A puzzle is made, then kept.** The generators (§4.2, §4.3, §6) make a puzzle from a seed: a day's from its date, a free game's from its count. The puzzle is stored with its game (§5), so a game already begun is never changed by a generator that changes before the app is whole (Phase 8; Open 13).
 - **The number's facts are a pure function** of the number (§4.7), shared by the end card, the Notebook and every later game.
 - **The clock is injected.** Nothing reads the system's date but one class; the daily, the streak and the archive are tested at midnight, across a change of time zone and with the clock set back.
 
@@ -230,7 +230,7 @@ So **all the clues together leave n alone**, and every clue before the last leav
 
 ### 4.6 Free play
 
-- **The n-th free game of a kind at a level** (`FreePlay.setup(kind, level, n)`), `n` counted from 0: how many free games of the kind at the level the database holds, begun or ended, left ones included. Target's base level takes its free order (§6.2) at `n` modulo its size; the rest take the generator's puzzle with the seed `(base << 32) + n`, the free base being the level's own (§6.1). The same puzzles on every phone and in every version until 1.70.0, checked against the reference's first three of every level.
+- **The n-th free game of a kind at a level** (`FreePlay.setup(kind, level, n)`), `n` counted from 0: how many free games of the kind at the level the database holds, begun or ended, left ones included. Target's base level takes its free order (§6.2) at `n` modulo its size; the rest take the generator's puzzle with the seed `(base << 32) + n`, the free base being the level's own (§6.1). The same puzzles on every phone and in every version until the app is whole (Phase 8), checked against the reference's first three of every level.
 - **One free game under way for each kind**, whatever its level: the start page takes it up. **A new one** at the level chosen: a game with no move gives way at once and leaves no trace (deleted, so its `n` and its puzzle come again); a game with a move opens on its own page with the question "Leave this one?" (§7.5), and on the player's yes is left (§4.4), counted as missed.
 - **The end card of a free game** offers "Another one", at the kind's level as it is set now; the new game takes the finished one's place on the back stack, so Back lands on the start page.
 - A free game is never a day's: it is in no calendar and no streak. Phase 2 counts it in the statistics, by level.
@@ -311,7 +311,7 @@ Generated as the other two, the base level would repeat a puzzle on 1095 days of
 | Riddle, intermediate | 3.63, 5, none | 16% | 1.2, 6 | a multiple, the tens, the last digit, above, the sum |
 | Riddle, advanced | 3.94, 5, none | 4% | 1.0, 3 | a multiple, the hundreds, the divisors, the tens, the last digit |
 
-The reasoner keeps every clue shown and every direction given and plays the middle number still standing; a person needs more attempts. "The directions alone" never reads a clue: at 47% the base level's clues are needed one game in two, at 4% the advanced level's always. The first version of the prototype's base level, 1 to 50 in six attempts, was won by the directions alone every time (six directions find any of 63 numbers): why the owner found it easy (§15, 19 Dec 2026). Target's figures are a search's, not a person's: a person finds a way of more steps more often, and the end card shows the shortest. **These are the owner's to feel on a phone**; a level's numbers may still change until 1.70.0 (Open 13).
+The reasoner keeps every clue shown and every direction given and plays the middle number still standing; a person needs more attempts. "The directions alone" never reads a clue: at 47% the base level's clues are needed one game in two, at 4% the advanced level's always. The first version of the prototype's base level, 1 to 50 in six attempts, was won by the directions alone every time (six directions find any of 63 numbers): why the owner found it easy (§15, 19 Dec 2026). Target's figures are a search's, not a person's: a person finds a way of more steps more often, and the end card shows the shortest. **These are the owner's to feel on a phone**; a level's numbers may still change until the app is whole (Phase 8; Open 13).
 
 **The numbers the games end on** (20 Dec 2026, `tools/measure/notebook.py`, the same ten years, Phase 2's planning): what the Notebook will hold and what the cards will say. "Nothing past its divisors" is a number of no class of §4.7 (its card says its factors, its divisors and their sum, its numeral and binary form).
 
@@ -439,7 +439,7 @@ No version was released, so no phone holds a game to keep (Open 28): version 1 i
 
 | Table | Columns | Notes |
 |---|---|---|
-| `games` | `id`, `kind`, `mode`, `level`, `daily_date` (epoch day, for a daily), `numbers` (Target: the puzzle's numbers in the order shown, with a space between; NULL for Riddle), `number` (Target's target, Riddle's hidden number), `clues` (Riddle: the clue ids in the order given, with a space between; NULL for Target), `helps` (Target: how many; 0 for Riddle), `status`, `started_at`, `started_on` (the local date it was started on, an epoch day), `finished_at`, `left` (1 for a free game left, §4.4), `practice` (0 for the counted game; 1, 2… for a finished day's replays) | The puzzle is stored with its game, so a game already begun keeps its puzzle if a generator changes before 1.70.0 (Open 13). A day's counted game is one per kind, level and date: a unique index on `(kind, level, daily_date, practice)` |
+| `games` | `id`, `kind`, `mode`, `level`, `daily_date` (epoch day, for a daily), `numbers` (Target: the puzzle's numbers in the order shown, with a space between; NULL for Riddle), `number` (Target's target, Riddle's hidden number), `clues` (Riddle: the clue ids in the order given, with a space between; NULL for Target), `helps` (Target: how many; 0 for Riddle), `status`, `started_at`, `started_on` (the local date it was started on, an epoch day), `finished_at`, `left` (1 for a free game left, §4.4), `practice` (0 for the counted game; 1, 2… for a finished day's replays) | The puzzle is stored with its game, so a game already begun keeps its puzzle if a generator changes before the app is whole (Phase 8; Open 13). A day's counted game is one per kind, level and date: a unique index on `(kind, level, daily_date, practice)` |
 | `steps` | `game_id`, `position`, `first`, `operation`, `second` (Target: the places on the table as it stood, and the operation) | Cascade on the game's delete. The line as it stands: undo deletes the last, start again all of them |
 | `attempts` | `game_id`, `position`, `value` (Riddle) | Cascade on the game's delete |
 
@@ -449,7 +449,7 @@ No version was released, so no phone holds a game to keep (Open 28): version 1 i
 
 **The names on disk** are written out one by one (`Stored`, pinned by `StoredTest`), never an enum's own name: a kind `target` or `riddle`; a mode `daily` or `free`; a level `1`, `2` or `3`; a status `playing`, `won` or `lost`; an operation `+`, `-`, `*` or `/`; a clue its id (§4.3). `started_at` and `finished_at` are milliseconds from the epoch. A game written with a name this version does not know, or with moves that cannot be its own, is an error and never a game made up.
 
-**Version 2 (Phase 2; §15, 20 Dec 2026, «Phase 2 planned»)**: one table more, the first migration, since the database is a contract from 1.0.0 and the owner's phone holds 1.0.0's games (Open 13):
+**Version 2 (Phase 2; §15, 20 Dec 2026, «Phase 2 planned»)**: one table more, the first migration, since the database is a contract from Phase 1's version, 0.10.0, and the owner's phone holds its games (Open 13):
 
 | Table | Columns | Notes |
 |---|---|---|
@@ -487,7 +487,7 @@ The pool of §4.2, 6334 puzzles in ascending order of the numbers and then the t
 
 ### 6.3 The generators as a contract
 
-A generator is not a file: it is its rule (§4.2, §4.3), its seed and `SeededRandom`, pinned by the tests against `tools/reference/games.py`. Until 1.70.0 a rule or a seed may still change, a version that changes one saying so in its `CHANGELOG.md` section; from then on they never change (Open 13). A game already begun keeps its puzzle, which is stored with it.
+A generator is not a file: it is its rule (§4.2, §4.3), its seed and `SeededRandom`, pinned by the tests against `tools/reference/games.py`. Until the app is whole (Phase 8's version) a rule or a seed may still change, a version that changes one saying so in its `CHANGELOG.md` section; from then on they never change (Open 13). A game already begun keeps its puzzle, which is stored with it.
 
 ### 6.4 The notes
 
@@ -842,7 +842,7 @@ None. `ForbiddenPermissions.kt` is the gate, and the build fails on the merged m
 
 ## 11. Delivery phases
 
-**Everything in VISION §8 is planned, in eight phases after the foundations, and each phase closes a version** (the owner, §15, 18 Dec 2026, «The versions from 1.0»; the road redrawn on 19 Dec 2026, Open 27 and 35): the first is 1.0.0, then 1.10.0, 1.20.0, and so on to 1.70.0, the app whole. The steps of ten leave room: a phase added between two takes a number between them (1.35.0), and a mend after a phase is a patch (1.10.1). The version is `thatsthenumber.versionName`, bumped in the phase's last PR with its `CHANGELOG.md` section; the version code follows from it (1.10.0 is 11000). Every version is an ordinary one for `release.yml`, which stays as it is; a tag is pushed only when the owner asks.
+**Everything in VISION §8 is planned, in eight phases after the foundations, and each phase closes a version** (the owner, §15, 18 Dec 2026, «The versions from 1.0»; the road redrawn on 19 Dec 2026, Open 27 and 35; **the numbers moved under 1.0 on 20 Dec 2026**, «The versions: 0.x until the first release»): Phase 1 is 0.10.0, then 0.20.0, 0.30.0, and so on to 0.80.0, the app whole. The steps of ten leave room: a phase added between two takes a number between them (0.45.0), and a mend after a phase is a patch (0.10.1). **1.0.0 is the first release published on GitHub**, after whichever phase the owner chooses, and the phases after it go on from there (1.1.0, 1.2.0…, settled then); its `CHANGELOG.md` section says what the app is, the 0.x sections staying as the road that led to it. The version is `thatsthenumber.versionName`, bumped in the phase's last PR with its `CHANGELOG.md` section; the version code follows from it (0.20.0 is 2000, 1.0.0 is 10000), so every version installs over the one before. Every version is an ordinary one for `release.yml`, which stays as it is; a tag is pushed only when the owner asks.
 
 Each phase ends with a merged PR, green CI, its acceptance met and something new to play: no version is a phase of plumbing alone. The phases need **a look on a physical device**.
 
@@ -853,14 +853,14 @@ Each phase ends with a merged PR, green CI, its acceptance met and something new
 | Phase | Version | What can be played when it ends |
 |---|---|---|
 | 0 | 0.1.0 | Nothing: the foundations and the plan |
-| 1 | 1.0.0 | Target and Riddle: today's at three levels, the archive and its calendar, free play, the streak |
-| 2 | 1.10.0 | What a game leaves: the number's card, the Notebook, Progress, your data, sharing |
-| 3 | 1.20.0 | The daily whole: first run, settings, sound, the home-screen card |
-| 4 | 1.30.0 | Slide |
-| 5 | 1.40.0 | The Lattice |
-| 6 | 1.50.0 | Rule, if its prototype plays as a game of its own (Open 34) |
-| 7 | 1.60.0 | Line |
-| 8 | 1.70.0 | Everything, looked at again as one app |
+| 1 | 0.10.0 | Target and Riddle: today's at three levels, the archive and its calendar, free play, the streak |
+| 2 | 0.20.0 | What a game leaves: the number's card, the Notebook, Progress, your data, sharing |
+| 3 | 0.30.0 | The daily whole: first run, settings, sound, the home-screen card |
+| 4 | 0.40.0 | Slide |
+| 5 | 0.50.0 | The Lattice |
+| 6 | 0.60.0 | Rule, if its prototype plays as a game of its own (Open 34) |
+| 7 | 0.70.0 | Line |
+| 8 | 0.80.0 | Everything, looked at again as one app |
 
 The first plan's Phases 1 and 2 (the three scripts, 1.0.0 and 1.10.0, built 18 and 19 Dec 2026 and never released) are archived with their log in `docs/planning/01-2026-12-18-to-19.md`; their code is taken away by the new Phase 1's steps 1 and 2.
 
@@ -869,7 +869,7 @@ The first plan's Phases 1 and 2 (the three scripts, 1.0.0 and 1.10.0, built 18 a
 - [x] The build, the design system, CI, the keys, a placeholder page (17 Dec 2026, ADR 0001 and 0002)
 - [x] The vision and this plan (18 Dec 2026); rewritten for the new daily (19 Dec 2026, §15)
 
-### Phase 1 — The new daily (1.0.0)
+### Phase 1 — The new daily (0.10.0; built as 1.0.0)
 
 Planned to the detail a session builds from (§15, 19 Dec 2026, «The new daily planned»): §4.1 to §4.6, §4.8, §4.9, §4.12, §4.13, §5, §6.1 to §6.3, §7.1 to §7.13. Open 35 to 40 were answered by the owner, who took every proposal (§15, 19 Dec 2026): nothing waits for an answer. Six steps, each a session and a PR, in this order; step 3 stops for the owner's look. What the first plan built and this one keeps (the build, the shell, the start page's frame, the calendar's frame, `DayTicker`, the settings, `SeededRandom`, `DailyCalendar`, the tile's thickness, the accent, `ChoiceSegments`) is changed in place, never written anew.
 
@@ -887,11 +887,11 @@ Planned to the detail a session builds from (§15, 19 Dec 2026, «The new daily 
 - [x] At twice the text size and on an open foldable nothing is cut, on the start page and on both games' pages at every level; six numbers whole on a 320 dp phone.
 - [x] On a phone: the start page across midnight, a game of each kind at each level, TalkBack through a Target and a Riddle. The owner's, on CI's APK of 1.0.0, after the trial's APK is uninstalled (the owner's word, 20 Dec 2026).
 
-### Phase 2 — What a game leaves (1.10.0)
+### Phase 2 — What a game leaves (0.20.0)
 
 Planned to the detail a session builds from (§15, 20 Dec 2026, «Phase 2 planned»): §4.7, §4.8, §4.9's third and fourth tables, §4.12's Phase 2 cases, §4.14 to §4.16, §5's version 2 and backup, §6.4, §7.5's additions, §7.11's two doors, §7.15 to §7.19. Open 8 and 47 to 53 were answered by the owner, who took every proposal (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): nothing waits for an answer. Step 1 begins after the mend of Open 53, below. No new dependency: kotlinx.serialization is in the catalog (the shell's), and `:core:domain` takes it for the backup file; the `FileProvider` is AndroidX core's (`androidx-core-ktx`, in the catalog and the build already). Eight steps, each a session and a PR, in this order; step 3 stops for the owner's look, step 4 for the owner's reading.
 
-- [ ] **Before step 1, the Riddle's base level mended** (Open 53; a Phase 1 rule, in a session of its own). `tools/measure/riddle_base.py` measures the variants of Open 53 and a few more over ten years (the numbers hidden and how often each, the reasoner, the directions alone, the draws); the prototype's base Riddle (`tools/prototype/index.html`) plays the two best; **the owner plays them and chooses**. The rule chosen is written into §4.3 and §4.9, `tools/reference/games.py` and its printed values, `Reference.kt` and `MeasuresTest`, and `tools/measure/notebook.py`'s figures in §4.9 and §4.8 measured again; the base dailies already stored keep their puzzles. Its line in `CHANGELOG.md` says the base Riddle changed (§6.3).
+- [ ] **Before step 1, the Riddle's base level mended** (Open 53; a Phase 1 rule, in a session of its own). Measured and on the prototype (20 Dec 2026): `tools/measure/riddle_base.py` measures ten variants over ten years, and the prototype's base Riddle plays the two best, A and B, beside the level as it was (Open 54). **The owner plays them and chooses** (Open 54). The rule chosen is written into §4.3 and §4.9, `tools/reference/games.py` and its printed values, `Reference.kt` and `MeasuresTest`, and `tools/measure/notebook.py`'s figures in §4.9 and §4.8 measured again; the base dailies already stored keep their puzzles. Its line in `CHANGELOG.md` says the base Riddle changed (§6.3).
 - [ ] **Step 1, the domain.** `:core:model`'s `NumberCard`, `NumberKind`, `Abundance`, `NumberFact`, `NotebookEntry`, `NumberStanding`, `Milestone`, `Statistics`; `:core:domain`'s `facts/NumberCard` (§4.7), `notebook/Notebook` (§4.14), `progress/Statistics`, `Milestones` and `Streaks.longest` (§4.8), `backup/Backup` and `BackupCodec` (§4.15, kotlinx.serialization, the plugin and the library from the catalog), `share/ShareText` (§4.16). Tested: every fact from 1 to 9999 against `tools/reference/facts.py` (`FactsReference.kt`: the counts, the checksums, the twenty cards whole), every case of §4.12's Phase 2 lines but the backup's checks against the database (step 2's) and the picture (step 5's). No Android in either module.
 - [ ] **Step 2, the data.** `ThatsTheNumberDatabase` version 2: `milestones`, `Migration1To2` and its test, `SchemaTest`'s `COMMITTED` with version 2's hash and a version 1 file with games taken through it (§5); `GameDao.observeCounted()`; `GameRepository.save` checking the milestones in the transaction that ends a game and answering the ones reached; `ProgressRepository` (the counted games, the milestones); `BackupRepository` (the copy, `fits`, the restore in one transaction, then the settings); `Stored` for the milestones' names, pinned by `StoredTest`. Tested on Robolectric: a game that ends unlocking a milestone once and never again; a practice and a game under way unlocking nothing; the round trip of a phone with every kind of game through a file and a clean database; every `Damaged` case of §4.12 leaving the database as it was.
 - [ ] **Step 3, the board.** The end card with its card and a milestone, the share sheet and both pictures, the Notebook (the first hundred with every standing, a lens, a number opened, a number not met), the progress page (Target and the Riddle, a level with nothing played, the milestones some reached), Your data with its question and a refusal, and the start page with its two doors, drawn with the real components on a 360 dp phone, light and dark, in English and Italian, from a month of games played by the engine (as Phase 1's step 3). **The owner looks**, says yes or asks for a change; what changes is recorded in §15 and written into §7.
@@ -899,7 +899,7 @@ Planned to the detail a session builds from (§15, 20 Dec 2026, «Phase 2 planne
 - [ ] **Step 5, the end page.** `:feature:game`: the card under the end card (`NumberCardView`, §7.15, in `:core:designsystem`), the milestone said (§7.5), "Share the result", its sheet, `ResultPicture` and the `FileProvider` (§7.19); their words. Tests from states at the three levels of both games (a prime, a square and a Fibonacci number, a note, 840's divisors on a 320 dp phone, twice the text size, an open foldable, `assertAccessible()` and `walkPage()`), the milestone's arrival with the clock stopped (as `TargetHandTest`), the picture drawn and read (no numeral of the puzzle), the share text through the view model; `:app:checkForbiddenPermissions` with the provider in.
 - [ ] **Step 6, the Notebook.** `:feature:notebook` (§7.16): `NotebookUiState.of(entries, hundred, opened, lens, query)`, its view model (the counted games read, the hundred, the number opened, the lens and the field in the saved state), the page, the hundred's cells; the start page's card (§7.11) and the shell's `NotebookKey`. Tests from states, the view model through Room and the real engine (a game played to its end, its number in the Notebook at once), `assertAccessible()`, `walkPage()`, the three languages.
 - [ ] **Step 7, the progress page.** `:feature:progress` (§7.17): `ProgressUiState.of(games, milestones, settings, today, kind, level)`, its view model, the page, the distribution's rows, the milestones; the start page's foot made its door; the shell's `ProgressKey`. Tests as step 6's, with a level of nothing played and every milestone reached and not.
-- [ ] **Step 8, Your data, and version 1.10.0.** `:feature:settings`' `data/` (§7.18): its view model on the Storage Access Framework, the question, the outcomes; the shell's `DataKey`, from the progress page. Tests: `DataViewModelTest` on real files (saved, read, refused for each reason, restored), the page in its states and the three languages. `thatsthenumber.versionName` to 1.10.0; `CHANGELOG.md`'s 1.10.0 section; the README's features, roadmap and pictures (the Notebook, the progress page, the end card with its card).
+- [ ] **Step 8, Your data, and version 0.20.0.** `:feature:settings`' `data/` (§7.18): its view model on the Storage Access Framework, the question, the outcomes; the shell's `DataKey`, from the progress page. Tests: `DataViewModelTest` on real files (saved, read, refused for each reason, restored), the page in its states and the three languages. `thatsthenumber.versionName` to 0.20.0; `CHANGELOG.md`'s 0.20.0 section; the README's features, roadmap and pictures (the Notebook, the progress page, the end card with its card).
 
 **Acceptance:**
 - [ ] Every fact on a card tested over its whole range (1 to 9999 against the reference), and every note's source read by the owner.
@@ -907,9 +907,9 @@ Planned to the detail a session builds from (§15, 20 Dec 2026, «Phase 2 planne
 - [ ] A copy saved, the app's data cleared, the copy brought back with every game, number and milestone, every game under way taken up where it was (on the JVM, then on a phone); a damaged copy, a newer one and another app's file refused with nothing changed.
 - [ ] A result shared as a picture and as text, from a daily and a free game, and neither says the number.
 - [ ] At twice the text size and on an open foldable nothing is cut, on the Notebook, the progress page, Your data and the end page with its card; the share sheet and the question too.
-- [ ] On a phone: the Notebook after a week of play, the progress page, a copy saved and brought back across an uninstall, TalkBack through a card and a hundred. The owner's, on CI's APK of 1.10.0.
+- [ ] On a phone: the Notebook after a week of play, the progress page, a copy saved and brought back across an uninstall, TalkBack through a card and a hundred. The owner's, on CI's APK of 0.20.0.
 
-### Phase 3 — The daily, whole (1.20.0)
+### Phase 3 — The daily, whole (0.30.0)
 
 - [ ] `:feature:onboarding` and the guided first game, in Target at the base level
 - [ ] `:feature:settings`; the sounds, from a script
@@ -919,7 +919,7 @@ Planned to the detail a session builds from (§15, 20 Dec 2026, «Phase 2 planne
 
 **Acceptance:** somebody who has never seen the app wins their first Target without reading a rule; the daily lacks nothing the vision promises for it; on a phone, the card beside the twin's reads as the same family's, says after a game which of today's games are done, and turns to the new day at midnight without the app opened.
 
-### Phase 4 — Slide (1.30.0)
+### Phase 4 — Slide (0.40.0)
 
 - [ ] A prototype played by the owner (Open 32), Problems' entry rule settled on it (Open 9)
 - [ ] The engine with §4.12's cases; the measure of §4.10 taken again on it
@@ -927,22 +927,22 @@ Planned to the detail a session builds from (§15, 20 Dec 2026, «Phase 2 planne
 - [ ] `:feature:slide`: Classic with its milestones, the Game of the day, Problems; its tables in the database, with the migration and its test
 - [ ] Signs and Quotients as prototypes, shown to the owner, built only on the owner's word
 
-### Phase 5 — The Lattice (1.40.0)
+### Phase 5 — The Lattice (0.50.0)
 
 - [ ] A prototype played by the owner (Open 32), with Open 10 tried on it
 - [ ] The solver by reasoning and the generator; the ladder's first hundred grids, frozen and tested
 - [ ] `:feature:lattice`: the grid, notes in a cell, the sign, the end card
 
-### Phase 6 — Rule (1.50.0)
+### Phase 6 — Rule (0.60.0)
 
 - [ ] A prototype played by the owner (Open 32, 34): if it plays as the Riddle again, Rule leaves and the road ends a phase sooner
 - [ ] Planned in its own entry of the log before it is built: the rules' list by level, how many tests a game allows, the exam, the board of the hundred numbers
 
-### Phase 7 — Line (1.60.0)
+### Phase 7 — Line (0.70.0)
 
 - [ ] A prototype played by the owner (Open 32); planned in its own entry of the log. The smallest game and the last to come: if the road has grown long when it is reached, it is the first the owner can leave out
 
-### Phase 8 — Everything, as one app (1.70.0)
+### Phase 8 — Everything, as one app (0.80.0)
 
 - [ ] The start page with every game on it, looked at again as a whole; the guided first game and the settings reread for the games that came after them
 - [ ] The Baseline Profile; the README's pictures, drawn by a test
@@ -976,13 +976,13 @@ Not scheduled.
 
 | Risk | Mitigation |
 |---|---|
-| Too many games, each half done | One phase, one game, one version: a game is whole before the next begins, and the daily is whole (1.20.0) before any other (§11) |
+| Too many games, each half done | One phase, one game, one version: a game is whole before the next begins, and the daily is whole (0.30.0) before any other (§11) |
 | A game right on paper and dry in the hand | The first daily was: so every game is played on a prototype before it is planned (Open 32), and its levels are the owner's to feel on a phone |
-| Target too easy or too hard for a person | The levels' steps are a search's (§4.9); the owner found the prototype's right; the help shows a step without playing it; the levels may change until 1.70.0 |
+| Target too easy or too hard for a person | The levels' steps are a search's (§4.9); the owner found the prototype's right; the help shows a step without playing it; the levels may change until the app is whole |
 | A Riddle that cannot be won | It cannot happen: every clue set leaves its number alone, and a year of every level is checked in a test (§4.3, §12) |
 | The whole app far away, and nothing in the owner's hands meanwhile | Every phase ends on something to play and on a version that can be installed |
 | A wrong fact on a card or in a clue | Facts and clues computed and tested over whole ranges; notes with a checked source, read by the owner |
-| A generator that must change after the app is whole | It cannot: from 1.70.0 the rules and seeds are pinned (Open 13), and a game begun keeps its puzzle |
+| A generator that must change after the app is whole | It cannot: from Phase 8 the rules and seeds are pinned (Open 13), and a game begun keeps its puzzle |
 | Problems that are not puzzles | Nothing is shipped until the entry rule is settled on a prototype (Open 9) |
 | A name or a look too near another's | Own names and own look throughout; the registers checked by hand before the release (Open 4, done 19 Dec 2026) |
 | A new session builds on what it guesses | A phase is planned before it is built, in the repository; `tools/reference/` gives the engine's tests values that do not come from the engine |
@@ -1031,6 +1031,8 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - [x] **51. Where Your data stands before the settings** (§7.18). The settings page is Phase 3's. Proposal, the twin's own path: **`:feature:settings` comes in Phase 2 with its first page, Your data**, reached from the progress page's last card; Phase 3's settings page gives it a second door. The alternative: Your data waits for Phase 3, and Phase 2's acceptance loses its copy brought back. **Closed by the owner** (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): the proposal taken.
 - [x] **52. The card on the end page** (§7.5, §7.15). The end card holds the line, the number, its factors, how it went and what comes next. Proposal: **the number's card under the end card**, its own card, read by scrolling, so the next touch stays where it was; the board (step 3) shows it on a 640 dp phone. The alternative: the card inside the end card, between the number and how it went, pushing what comes next down. **Closed by the owner** (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): the proposal taken.
 - [x] **53. The Riddle's base level hides 18 numbers** (§4.9's third table, found by Phase 2's measure; a Phase 1 rule, not Phase 2's). Every base Riddle of ten years, daily or free, hides a multiple of 3 from 12 to 60, or 90: with six clues that must each keep fewer numbers, at most 85% of them, and the last exactly one, only those numbers have six such clues among the base level's (§4.3). A player who plays the base level meets 51 numbers in all, and soon learns that the number is a multiple of 3. Measured on a year of base dailies (the reference, varied by hand): as it stands, 18 numbers, the reasoner's 3.12 attempts, the directions alone win 43%; **five clues in all**, 63 numbers from 10 to 99, 2.72 attempts, 55%; **six clues with "not a multiple of 3, 4, 5" at the base level**, 88 numbers from 10 to 99, 3.24 attempts, 64%; six clues with "a prime" and "not a prime" at the base level, 63 numbers, 3.20 attempts, 57%. Each changes how the level feels, and the owner found the prototype's base level a little simple (Open 26). Proposal: **a mend of Phase 1 in a session of its own, before Phase 2's step 1**: `tools/measure/riddle_base.py` measures these and a few more over ten years (the numbers hidden, how often each, the reasoner, the directions alone), the prototype's base Riddle plays the two best for the owner, and the one the owner chooses is written into §4.3, the reference and its pinned values (the generator may change until 1.70.0, §6.3; no game kept changes, its puzzle being stored). The version that carries it says so in its `CHANGELOG.md` section. The alternative: the level as it is, a known narrowness. **Closed by the owner** (§15, 20 Dec 2026, «Open 8 and 47 to 53 closed»): the proposal taken.
+
+- [ ] **54. The Riddle's base level: A or B** (Open 53's mend, measured; §15, 20 Dec 2026, «The Riddle's base level measured, and on the prototype»). `tools/measure/riddle_base.py` plays the reference's generator, as it is, over ten years of base dailies with the level changed one way at a time. With the hidden numbers spread over 1 to 100, the directions alone win about 63% in six attempts whatever the clues (six halvings find 63 numbers of 100) and about 30% in five: today's 47% was low only because the same 18 numbers came back. The best two, on the prototype's base Riddle beside the level as it was ("Com'era · A · B"): **A**, the base level may also give "It is not a multiple of 3", "…of 4", "…of 5" and "It is a prime" or "It is not a prime" (clues the other levels give already, their sentences written, §7.9): 98 numbers hidden, from 1 to 100 (never 4 or 8), the most frequent 66 times in ten years where today's comes 313, a multiple of 3 one day in three; the reasoner 3.22 attempts, 5 at the most, never lost; the directions alone win 63%; 1.4 draws. **B**, A in five attempts: the same riddles; the directions alone win 29%, between the base level as the owner first found it on the prototype (46%) and the intermediate (16%). Others measured and set aside: five clues in all (65 numbers, never 1 to 9; 2.73 attempts), "not a multiple" alone (90 numbers, never 1 to 9 nor 100), "a prime or not" alone (66 numbers), digits all different or not (49), the multiples to 12 (33), a prime or not with digits different or not (88, never 1 to 9 nor 100). **Proposal: A**, the smaller change (the level's line, "A number from 1 to 100, in 6 attempts.", stays true) and the gentler first step; B if A plays too easy in the owner's hand. The owner plays the two on the prototype (`tools/prototype/index.html`, its own generator: the same rules, not the same puzzles) and chooses.
 
 ### Log since 19 Dec 2026
 
@@ -1168,3 +1170,16 @@ The log until «Open 24 to 31 closed, and the later games kept» (18 and 19 Dec 
 
 - **Ticked**, on the owner's word: today's Target and Riddle at each level played, closed and taken up on a phone; the start page across midnight, a game of each kind at each level, TalkBack through a Target and a Riddle, on CI's APK of 1.0.0. Phase 1's acceptance is whole.
 - **Not yet**: the tag of 1.0.0, pushed only when the owner asks; at that release the log is archived (How it is made).
+
+### 20 Dec 2026 — The versions: 0.x until the first release (owner: "La release 1.0 non la pubblico. Vorrei fare prima le altre fasi. [...] preferisco fare versioni 0.x per ogni fase e lasciare la 1.0 solo nel momento che decido di pubblicare una release su github.")
+
+- **Asked**: whether to keep the phases' numbers (1.0.0 to 1.70.0) and decide at the first release between "1.0" and the phase's own number, or to number the phases 0.x and keep 1.0.0 for the first release published.
+- **Claude's advice, taken**: 0.x. A version code is derived from the name (§11) and must only grow, so a phone installs each version over the one before: had a phase shipped as 1.40.0 and the first release then been called 1.0.0, its code would go down (14000 to 10000), the owner's own phone could not update without being cleared, and five `CHANGELOG.md` sections would be rewritten. Under 1.0 every phase's number is below the release's, whichever phase it follows; and SemVer reads 0.x as what it is, the road before the first release. The one cost is now: the owner's phone holds 1.0.0 (10000), and 0.10.0 (1000) installs only after it is uninstalled, once.
+- **Changed**: Phase 1 is 0.10.0 (built as 1.0.0: `thatsthenumber.versionName` and `CHANGELOG.md`'s section renamed, nothing else in it changed), then 0.20.0 to 0.80.0, the app whole; 1.0.0 is the first release published, after whichever phase the owner chooses, the phases after it numbered then. What was tied to 1.0.0 is tied to Phase 1's 0.10.0 (the database a contract, `Stored`'s names), what was tied to 1.70.0 to the app whole, Phase 8 (the generators and the rest pinned). §11 and its table, the State, §4, §5, §6.3, §14; VISION §7, §8 and §15 and the owner's answers (13); CLAUDE.md, the README, `CHANGELOG.md`, the code's comments. This changes the archive's «The versions from 1.0» (`docs/planning/01-2026-12-18-to-19.md`) and Open 13 and 35 for the numbers, not for the rhythm of a version a phase.
+- **For the owner**: CI's APK of this branch is 0.10.0; to install it, the 1.0.0 on the phone is uninstalled first, and its games go with it.
+
+### 20 Dec 2026 — The Riddle's base level measured, and on the prototype (owner: "Poi parti con la correzione dell'indovinello base. Se non ci sono problemi facciamole su questo ramo.")
+
+- **Measured**: `tools/measure/riddle_base.py` plays the reference's generator unchanged over ten years of base dailies, the level given other clue kinds or other counts one way at a time (a variant is a list of the catalog's kinds and a count; the reference is not changed). The finding beside the variants: with the numbers spread over 1 to 100, the directions alone win about 63% in six attempts, whatever the clues.
+- **On the prototype**: the base Riddle (`tools/prototype/index.html`) chooses among "Com'era", A and B (Open 54); its own generator confirms the finding (18 numbers as it was; 98 with A and B). Also on the owner's claude.ai as a private page, «Prototipi del numero». `tools/measure/prototype.mjs` reads the page again on a CRLF copy (its pattern stopped at the `\r`).
+- **Asked of the owner**: Open 54, A or B, played on the prototype. When it is answered, the same branch writes the rule into §4.3 and §4.9, the reference and its printed values, `Clues`, `RiddleGenerator`, `RiddleLevel`, `Reference.kt`, `MeasuresTest`, and measures `tools/measure/notebook.py` again for §4.8 and §4.9.

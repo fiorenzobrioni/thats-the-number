@@ -4,13 +4,16 @@ All notable changes to That's The Number are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+Every phase is a 0.x version, never published; 1.0.0 will be the first release on GitHub, after
+whichever phase the owner chooses, its section saying what the app is by then.
+
 `release.yml` reads the section whose heading matches the tag being pushed (`## [1.0.0]` for
 `v1.0.0`) and uses it as the body of the GitHub Release, so a version's entry is written
 **before** its tag, and kept to what somebody arriving at that page wants to read.
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-19
+## [0.10.0] - 2026-12-19
 
 The first version: a number to build, a number to find, every day.
 

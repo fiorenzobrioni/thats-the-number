@@ -315,7 +315,7 @@ class GameRepositoryTest {
     @Test
     fun `a game keeps the puzzle it was begun with, whatever the day's says now`() = runTest {
         val id = repository().dailyGame(GameKind.TARGET, Level.BASE, first)
-        // As if a generator had changed before 1.70.0: the game's own puzzle is what is played.
+        // As if a generator had changed before it is pinned: the game's own puzzle is what is played.
         database.openHelper.writableDatabase.execSQL("UPDATE games SET numbers = '2 6 6 8', number = 54 WHERE id = $id")
         val kept = target(id)
         assertThat(kept.puzzle.numbers).containsExactly(2, 6, 6, 8).inOrder()

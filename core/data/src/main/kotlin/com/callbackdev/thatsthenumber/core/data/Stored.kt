@@ -14,7 +14,7 @@ import com.callbackdev.thatsthenumber.core.model.ThemeMode
 /**
  * The names things have on disk, in the database and in the settings file: written out one by one
  * and never an enum's own name, so that a name changed in the code cannot change what a phone has
- * already saved, or what a backup carries. Each is a contract from 1.0.0 (`StoredTest` pins them):
+ * already saved, or what a backup carries. Each is a contract from 0.10.0 (`StoredTest` pins them):
  * a new value takes a new name, and a name once given is never given to another.
  */
 internal object Stored {

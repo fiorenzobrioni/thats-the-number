@@ -20,11 +20,12 @@ internet at all.
 
 </div>
 
-> **Status: version 1.0.0 is built and not yet released.** It holds the two games of the day,
+> **Status: version 0.10.0 is built and not yet released.** It holds the two games of the day,
 > Target and Riddle, each at three levels, with the start page, its streaks, the calendar of every
-> day with its archive and practice, and free play. Every move is saved on the phone. What it
-> still waits for is to be tried on a phone, before its tag. The seven versions after it are
-> planned, one game at a time. There is nothing to install yet: see [Roadmap](#roadmap).
+> day with its archive and practice, and free play. Every move is saved on the phone, and it
+> has been tried on one. The seven versions after it are planned, one game at a time, and the
+> first release, 1.0.0, comes when the owner chooses. There is nothing to install yet: see
+> [Roadmap](#roadmap).
 
 ## What That's The Number is
 
@@ -129,7 +130,7 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
 
 ## Install
 
-Android 14 (API 34) or newer. There is no release yet: the first comes with 1.0.0 (see
+Android 14 (API 34) or newer. There is no release yet: the first will be 1.0.0 (see
 [Roadmap](#roadmap)).
 
 When it comes:
@@ -155,24 +156,24 @@ one and keep your games.
 ## Roadmap
 
 Everything in the vision is planned, in eight phases after the foundations, and each phase
-closes a version. Every game is played on a prototype before its phase is planned. The plan, with
+closes a version, from 0.10.0 to 0.80.0; the first release published will be 1.0.0, after
+whichever phase it comes. Every game is played on a prototype before its phase is planned. The plan, with
 every decision and its reason, is in [PLANNING.md](./PLANNING.md):
 
 - **Phase 0**, foundations: the build, the design system, CI, the keys. *Done.*
-- **Phase 1** (1.0.0), the new daily: Target and Riddle at three levels, the start page, the
-  archive and its calendar, free play, the streaks. *Built; to be tried on a phone before its
-  tag.*
-- **Phase 2** (1.10.0), what a game leaves: the number's card, the Notebook, your progress, your
+- **Phase 1** (0.10.0), the new daily: Target and Riddle at three levels, the start page, the
+  archive and its calendar, free play, the streaks. *Done.*
+- **Phase 2** (0.20.0), what a game leaves: the number's card, the Notebook, your progress, your
   data, sharing. *To come.*
-- **Phase 3** (1.20.0), the daily whole: a guided first game, settings, sound, and a home-screen
+- **Phase 3** (0.30.0), the daily whole: a guided first game, settings, sound, and a home-screen
   card with today's games. *To come; its mark and its colour are chosen already.*
-- **Phase 4** (1.30.0), Slide: a sliding game of merging tiles, with its problems and a game of
+- **Phase 4** (0.40.0), Slide: a sliding game of merging tiles, with its problems and a game of
   the day. *To come.*
-- **Phase 5** (1.40.0), the Lattice: a grid whose symbols are a number's divisors. *To come.*
-- **Phase 6** (1.50.0), Rule: a hidden rule on the numbers from 1 to 100, found by asking, if its
+- **Phase 5** (0.50.0), the Lattice: a grid whose symbols are a number's divisors. *To come.*
+- **Phase 6** (0.60.0), Rule: a hidden rule on the numbers from 1 to 100, found by asking, if its
   prototype plays as a game of its own. *To come.*
-- **Phase 7** (1.60.0), Line: where a number stands between two ends. *To come.*
-- **Phase 8** (1.70.0), everything, looked at again as one app. *To come.*
+- **Phase 7** (0.70.0), Line: where a number stands between two ends. *To come.*
+- **Phase 8** (0.80.0), everything, looked at again as one app. *To come.*
 
 A phase is planned in a session of its own before it is built, and no version is a phase of
 plumbing alone: each ends with something new to play.

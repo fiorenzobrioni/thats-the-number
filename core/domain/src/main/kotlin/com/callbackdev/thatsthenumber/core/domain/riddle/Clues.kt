@@ -17,7 +17,7 @@ import com.callbackdev.thatsthenumber.core.model.Clue
  *
  * A riddle is given at most two clues of the group [Group.MULTIPLE] and one of every other group.
  * The catalog's order breaks every tie of the generator: it is the reference's
- * (`tools/reference/games.py`), and never changes before 1.70.0 without a version that says so.
+ * (`tools/reference/games.py`), and never changes before Phase 8 without a version that says so.
  */
 object Clues {
     /** What a clue says about, for the generator's limit of one or two a riddle. */
