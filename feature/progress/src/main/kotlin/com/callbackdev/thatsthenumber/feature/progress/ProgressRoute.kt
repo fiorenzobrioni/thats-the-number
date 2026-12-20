@@ -7,12 +7,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /**
- * The progress page on screen, from its view model (PLANNING.md §7.17); [onBack] leaves it. Its
+ * The progress page on screen, from its view model (PLANNING.md §7.17); [onBack] leaves it,
+ * [onOpenData] opens Your data (§7.18). Its
  * state is collected in the page's lifecycle, so the ticker that sees the change of day runs only
  * while the page is seen (§9).
  */
 @Composable
-fun ProgressRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun ProgressRoute(onBack: () -> Unit, onOpenData: () -> Unit, modifier: Modifier = Modifier) {
     val viewModel = hiltViewModel<ProgressViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val current = state ?: return
@@ -21,6 +22,7 @@ fun ProgressRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
         onBack = onBack,
         onKind = viewModel::showKind,
         onLevel = viewModel::showLevel,
+        onData = onOpenData,
         modifier = modifier,
     )
 }

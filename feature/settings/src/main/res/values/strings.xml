@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Your data (PLANNING.md §7.18). Sentence case: the page draws its capitals. -->
+    <string name="data_title">Your data</string>
+    <string name="data_back">Back</string>
+    <string name="data_intro">That’s The Number sends nothing: no account, no server. Your games stay on this phone, in Android’s own backup when it is on, and in any copy you save.</string>
+
+    <!-- What this phone holds, as a list in the language's own way. -->
+    <string name="data_phone">On this phone</string>
+    <string name="data_phone_nothing">No game played yet.</string>
+    <plurals name="data_games">
+        <item quantity="one">one game played</item>
+        <item quantity="other">%d games played</item>
+    </plurals>
+    <plurals name="data_numbers">
+        <item quantity="one">one number in the notebook</item>
+        <item quantity="other">%d numbers in the notebook</item>
+    </plurals>
+    <plurals name="data_milestones">
+        <item quantity="one">one milestone</item>
+        <item quantity="other">%d milestones</item>
+    </plurals>
+
+    <!-- Keep a copy, bring one back. -->
+    <string name="data_keep">Keep a copy</string>
+    <string name="data_keep_line">Your games, your milestones and your choices, in one file you keep where you like.</string>
+    <string name="data_keep_button">Save a copy</string>
+    <string name="data_bring">Bring one back</string>
+    <string name="data_bring_line">Open a copy saved before. It takes the place of what this phone holds, once you say yes.</string>
+    <string name="data_bring_button">Open a copy</string>
+    <string name="data_saving">Saving the copy…</string>
+    <string name="data_reading">Reading the copy…</string>
+    <string name="data_restoring">Bringing it back…</string>
+
+    <!-- The question before a copy takes the phone's place. -->
+    <string name="data_question_title">Bring back this copy?</string>
+    <string name="data_question_holds">Saved on %1$s, it holds %2$s.</string>
+    <string name="data_question_holds_choices">Saved on %1$s, it holds your choices, and no game.</string>
+    <string name="data_question_replaces">It will take the place of what this phone holds: %1$s.</string>
+    <string name="data_question_nothing_lost">This phone holds nothing yet: nothing is lost.</string>
+    <string name="data_question_yes">Bring it back</string>
+    <string name="data_question_no">Not now</string>
+
+    <!-- What a copy came to, or why not. -->
+    <string name="data_failed_not_a_backup">That file is not a copy of That’s The Number.</string>
+    <string name="data_failed_too_new">That copy comes from a newer That’s The Number. Update the app, then open it again.</string>
+    <string name="data_failed_damaged">That copy is damaged, and cannot be brought back. Nothing was changed.</string>
+    <string name="data_failed_write">The copy could not be written there. Try another place.</string>
+    <string name="data_failed_read">That file could not be opened.</string>
+    <string name="data_failed_restore">The copy could not be brought back. Nothing was changed.</string>
+    <string name="data_saved_as">Copy saved as %1$s.</string>
+    <string name="data_saved">Copy saved.</string>
+    <string name="data_restored">The copy is back: %1$s.</string>
+    <string name="data_restored_choices">The copy is back: your choices, and no game.</string>
+    <string name="data_close">Close</string>
+</resources>

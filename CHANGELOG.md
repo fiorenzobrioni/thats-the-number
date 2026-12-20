@@ -13,6 +13,10 @@ whichever phase the owner chooses, its section saying what the app is by then.
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-20
+
+What a game leaves: every number met, with what is true of it, your progress, and your data.
+
 ### Added
 
 - **The number's card.** Under the end card, the number found as a card: what it is, its
@@ -31,6 +35,19 @@ whichever phase the owner chooses, its section saying what the app is by then.
   streak with the longest there has been; a game's statistics at each level, the share of the
   numbers found and how many steps or attempts they took, the latest game lit; and the milestones,
   each with the day it was reached or how near it is.
+- **Your data.** A copy of your games, milestones and choices saved to a file you keep where you
+  like, and brought back on this phone or another: read whole and checked first, it takes the
+  place of what the phone holds only after you say yes, and every game under way is found where
+  it was left. A file that is no copy, a newer one or a damaged one is refused, and nothing is
+  changed. No permission is asked: the system's file picker hands the file over. Open it from the
+  last card of your progress.
+
+### Changed
+
+- **The base Riddle** hides its number in five attempts, where it had six, and may also say that
+  the number is not a multiple of 3, 4 or 5, or whether it is a prime: it hides almost every
+  number from 1 to 100, where it kept coming back to a few. The days already played keep their
+  puzzles.
 
 ## [0.10.0] - 2026-12-19
 

@@ -20,12 +20,13 @@ internet at all.
 
 </div>
 
-> **Status: version 0.10.0 is built and not yet released.** It holds the two games of the day,
+> **Status: version 0.20.0 is built and not yet released.** It holds the two games of the day,
 > Target and Riddle, each at three levels, with the start page, its streaks, the calendar of every
-> day with its archive and practice, and free play. Every move is saved on the phone, and it
-> has been tried on one. The seven versions after it are planned, one game at a time, and the
-> first release, 1.0.0, comes when the owner chooses. There is nothing to install yet: see
-> [Roadmap](#roadmap).
+> day with its archive and practice, and free play; and what a game leaves: the number's card,
+> the Notebook, your progress with its milestones, a result to share, and a copy of your data to
+> keep. Every move is saved on the phone. The six versions after it are planned, one game at a
+> time, and the first release, 1.0.0, comes when the owner chooses. There is nothing to install
+> yet: see [Roadmap](#roadmap).
 
 ## What That's The Number is
 
@@ -46,8 +47,9 @@ A Target can always be reached, and a Riddle's clues together always leave one n
 the last attempt can be right.
 
 What sets the game apart is that a game leaves something: the end of every game writes the
-number with its prime factors, and a Target shows a shorter way when there was one. It is a
-pastime, not a mathematics course: the game is the teacher, and it never looks like school.
+number with its prime factors and its card, what is true of it and why, and a Target shows a
+shorter way when there was one. Every number met is kept in a notebook. It is a pastime, not a
+mathematics course: the game is the teacher, and it never looks like school.
 
 Around the daily a small set of number games is planned, each in its own version: see
 [Roadmap](#roadmap).
@@ -63,7 +65,12 @@ Around the daily a small set of number games is planned, each in its own version
   <tr>
     <td align="center"><img src="docs/screenshots/target-found.png" width="250" alt="Target 176 reached: the tile 176 in amber beside the 10 left over, the steps 25 + 6 = 31, 31 × 6 = 186 and 186 - 10 = 176, the line That's the number. in the app's colour, and the card with 176 written large, its factors 2 × 2 × 2 × 2 × 11, Built in 3 steps., Play Advanced and Play it again, as practice"><br><sub><b>That's the number.</b> The way, and the number's factors</sub></td>
     <td align="center"><img src="docs/screenshots/dark.png" width="250" alt="A Riddle found in the dark theme: six clues, the attempts 50 lower, 20 higher and 31, the line That's the number., and the card with 31 written large, a prime, Found in 3 attempts, with 4 clues."><br><sub><b>Light and dark</b></sub></td>
-    <td align="center"><img src="docs/screenshots/start.png" width="250" alt="The start page on Wednesday 23 December 2026: the name in wide capitals, the subtitle A number to build, a number to find., the date, and the card of today's numbers, #6: Target at the intermediate level, found; Riddle at the intermediate level, under way, 2 of 5; the button Take up Riddle in the app's peacock blue; the streaks, 6 for Target and 1 for Riddle, with Win today's to keep them going.; under it the calendar of December 2026, two small marks under each day played"><br><sub><b>The start page</b>: today's two games, the streaks, the calendar</sub></td>
+    <td align="center"><img src="docs/screenshots/start.png" width="250" alt="The start page on Wednesday 23 December 2026: the name in wide capitals, the subtitle A number to build, a number to find., the date, and the card of today's numbers, #6: Target at the intermediate level, found; Riddle at the intermediate level, under way, 2 of 5; the button Take up Riddle in the app's peacock blue; the streaks, 6 for Target and 1 for Riddle, with Win today's to keep them going. and a chevron to the progress page; under it the calendar of December 2026, two small marks under each day played"><br><sub><b>The start page</b>: today's two games, the streaks, the calendar</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/card.png" width="250" alt="Target 176 reached: the line That's the number., the milestone Both in a day, Target and Riddle won on the same day., the end card with 176 and its factors 2 × 2 × 2 × 2 × 11, Built in 3 steps., Play Advanced, Play it again, as practice and Share the result; under it the card of 176: 10 divisors from 1 to 176, below 176 they add up to 196, so it is abundant; CLXXVI in Roman numerals and 10110000 in binary"><br><sub><b>The number's card</b>: what is true of it, and why</sub></td>
+    <td align="center"><img src="docs/screenshots/notebook.png" width="250" alt="The Notebook, 14 numbers: a field to find a number, the lenses Primes, Squares, Cubes and Triangular, and the hundred from 1 to 100 with 10 met: 5, 36, 81, 89 and 97 found in ink blue, 28 and 45 found with help, 17 and 64 missed, 12 ringed in amber and opened under the key with its factors and its history"><br><sub><b>The Notebook</b>: every number met, a hundred at a time</sub></td>
+    <td align="center"><img src="docs/screenshots/progress.png" width="250" alt="Your progress: the days in a row, Target 9 (longest 13) and Riddle 5 (longest 6); Target at the intermediate level, 28 numbers found out of 30, 93%, of them 27 of the day and 3 free; built in 3 steps 24 games, the latest lit in ink blue, in 4 steps 4, not found 2; with help 2, on a shortest way 24"><br><sub><b>Your progress</b>: the streaks, each level's statistics, the milestones</sub></td>
   </tr>
 </table>
 
@@ -95,6 +102,24 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   At the advanced level the number is typed, on the keypad or on a hardware keyboard.
 - 🃏 **The end of a game**: the number written large with its prime factors, how the game went,
   and for a Target a shorter way when there was one.
+- 🪪 **The number's card**, under the end card: what the number is and what shows it, its
+  divisors and what those below it add up to (perfect, abundant or deficient), whether it is a
+  square, a cube, triangular, a Fibonacci number, a power of 2 or a palindrome, its Roman numeral
+  and its binary. Fifty numbers carry a note on what makes them worth meeting, each checked
+  against its source.
+- 📓 **The Notebook**: every number a game ended on, in pages of a hundred, each found, found with
+  help or missed, with how often it was met and its card. A number is found by typing it, and the
+  card's facts (primes, squares, cubes and the rest) light up where they fall on each hundred.
+- 📈 **Your progress**: each game's streak and the longest there has been; each game's statistics
+  at each level, the share of numbers found and how many steps or attempts they took; and five
+  milestones, each said once on the end card of the game that reached it and kept with its day.
+  Recognition, never a key: nothing is locked.
+- 📤 **Share a result**, as a picture of the game's own pieces or as a line of text, showing how
+  the game went and never the number.
+- 🗂️ **Your data**: a copy of your games, milestones and choices saved to a file you keep where you
+  like, and brought back on this phone or another, read whole and checked before it takes the
+  place of anything, and only after you say yes. No permission is asked: the system's own file
+  picker hands the file over.
 - 💾 **A game is kept as it is played**: every move is saved the moment it is made, so a game
   closed in the middle is found where it was left. It is kept on the phone and nowhere else.
 - 🏠 **A start page** with today's Target and Riddle at your level and how each stands, one button
@@ -164,7 +189,7 @@ every decision and its reason, is in [PLANNING.md](./PLANNING.md):
 - **Phase 1** (0.10.0), the new daily: Target and Riddle at three levels, the start page, the
   archive and its calendar, free play, the streaks. *Done.*
 - **Phase 2** (0.20.0), what a game leaves: the number's card, the Notebook, your progress, your
-  data, sharing. *To come.*
+  data, sharing. *Done.*
 - **Phase 3** (0.30.0), the daily whole: a guided first game, settings, sound, and a home-screen
   card with today's games. *To come; its mark and its colour are chosen already.*
 - **Phase 4** (0.40.0), Slide: a sliding game of merging tiles, with its problems and a game of
@@ -213,7 +238,8 @@ then publishes the signed APK, its checksum and the R8 mapping, with the matchin
 - **Kotlin** 2.4, **Jetpack Compose** with Material 3, Gradle 9.9 and AGP 9.5, minSdk **34**
   (Android 14), target and compile SDK **37**
 - **Room** (the games, move by move), **DataStore** (settings), **Hilt**, **Coroutines** and
-  **Flow**, **Navigation 3**
+  **Flow**, **Navigation 3**, **kotlinx.serialization** (the copy of your data), the **Storage
+  Access Framework** (where a copy goes, with no permission)
 - The game engine in pure Kotlin, apart from the interface: its arithmetic is exact or throws,
   and its tests walk whole pools and whole ranges, not samples
 - No data shipped: a day's numbers come from their rule, a seed and a shuffle, pinned by tests
@@ -232,13 +258,16 @@ thats-the-number/
 ├── app/                    # Application, MainActivity, the shell, DI
 ├── core/
 │   ├── model/              # pure Kotlin data classes
-│   ├── domain/             # pure Kotlin: Target and Riddle, their levels, the daily
-│   ├── data/               # Room and DataStore: the games kept, the settings, the clock
+│   ├── domain/             # pure Kotlin: Target and Riddle, the daily, the number's card, the progress
+│   ├── data/               # Room and DataStore: the games and milestones kept, the copy, the settings
 │   ├── designsystem/       # theme, type, shapes, motion; the game's tiles and keys
 │   └── testing/            # shared UI test helpers (accessibility, page walks)
 ├── feature/
-│   ├── game/               # Target's page and the Riddle's at their levels, the end card
-│   └── home/               # the start page: today's games, the streaks, the calendar, free play
+│   ├── game/               # Target's page and the Riddle's at their levels, the end card, sharing
+│   ├── home/               # the start page: today's games, the streaks, the calendar, free play
+│   ├── notebook/           # the Notebook: every number met, a hundred at a time, with its card
+│   ├── progress/           # your progress: the streaks, the statistics, the milestones
+│   └── settings/           # your data: a copy saved and brought back
 ├── build-logic/            # convention plugins, the forbidden-permission check
 ├── tools/                  # the launcher icon, the plan's measures, the daily's reference
 ├── docs/                   # the architecture decision records, this page's pictures

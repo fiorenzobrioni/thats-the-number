@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -22,6 +23,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +49,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
+import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
 import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
@@ -58,7 +61,7 @@ import com.callbackdev.thatsthenumber.core.model.Level
 
 /**
  * The progress page (PLANNING.md §7.17), drawn from [state]: the top bar, the streaks, a game's
- * statistics at a level, the milestones. One column that scrolls, centred on an open foldable.
+ * statistics at a level, the milestones, and the way to your data. One column that scrolls, centred on an open foldable.
  * Nothing moves when it is drawn: a game or a level chosen changes the distribution in place, its
  * bars growing or shrinking into the new ones; under reduced motion the new figures fade in.
  */
@@ -68,6 +71,7 @@ fun ProgressScreen(
     onBack: () -> Unit,
     onKind: (GameKind) -> Unit,
     onLevel: (Level) -> Unit,
+    onData: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier.fillMaxSize()) {
@@ -91,6 +95,7 @@ fun ProgressScreen(
                 StreaksCard(state.streaks)
                 StatisticsCard(state, onKind, onLevel)
                 MilestonesCard(state)
+                DataCard(onData)
             }
         }
     }
@@ -340,6 +345,30 @@ private fun MilestonesCard(state: ProgressUiState) {
     }
 }
 
+/** The way to your data (PLANNING.md §7.17, §7.18): a copy to keep, or one to bring back. */
+@Composable
+private fun DataCard(onData: () -> Unit) {
+    Group(Modifier.testTag(ProgressTags.DATA)) {
+        Eyebrow(stringResource(R.string.progress_data))
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.progress_data_line),
+            style = MaterialTheme.typography.bodyLarge.balanced(),
+        )
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = onData,
+            colors = inkButtonColors(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .testTag(ProgressTags.OPEN_DATA),
+        ) {
+            Text(stringResource(R.string.progress_data_open), style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
 /** What the tests find the page's parts by. */
 object ProgressTags {
     const val PAGE = "progress_page"
@@ -353,6 +382,8 @@ object ProgressTags {
     const val DISTRIBUTION = "progress_distribution"
     const val APART = "progress_apart"
     const val MILESTONES = "progress_milestones"
+    const val DATA = "progress_data"
+    const val OPEN_DATA = "progress_open_data"
 
     fun streak(kind: GameKind) = "progress_streak_${kind.name.lowercase()}"
 

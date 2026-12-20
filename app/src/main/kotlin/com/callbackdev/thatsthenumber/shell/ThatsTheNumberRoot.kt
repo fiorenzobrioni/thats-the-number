@@ -24,11 +24,12 @@ import com.callbackdev.thatsthenumber.feature.game.target.TargetRoute
 import com.callbackdev.thatsthenumber.feature.home.HomeRoute
 import com.callbackdev.thatsthenumber.feature.notebook.NotebookRoute
 import com.callbackdev.thatsthenumber.feature.progress.ProgressRoute
+import com.callbackdev.thatsthenumber.feature.settings.data.DataRoute
 import kotlinx.serialization.Serializable
 
 /**
  * Where the shell can go, saved with the activity's state: the start page (`:feature:home`), and the
- * games' pages, the Notebook and the progress page above it.
+ * games' pages, the Notebook, the progress page and Your data above it.
  */
 @Serializable
 data object StartKey : NavKey
@@ -57,6 +58,13 @@ data object NotebookKey : NavKey
  */
 @Serializable
 data object ProgressKey : NavKey
+
+/**
+ * Your data (`:feature:settings`, `data/`), from the progress page's last card (PLANNING.md §7.18;
+ * Open 51); Phase 3's settings page gives it a second door.
+ */
+@Serializable
+data object DataKey : NavKey
 
 /**
  * The app's pages (Navigation 3). Each page's view models live as long as its entry on the back
@@ -95,7 +103,14 @@ fun ThatsTheNumberRoot() {
                     NotebookRoute(onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
                 }
                 entry<ProgressKey> {
-                    ProgressRoute(onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
+                    ProgressRoute(
+                        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                        // One page at a time, as from the start page.
+                        onOpenData = { if (backStack.lastOrNull() == ProgressKey) backStack.add(DataKey) },
+                    )
+                }
+                entry<DataKey> {
+                    DataRoute(onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
                 }
                 entry<TargetKey> { key ->
                     TargetRoute(

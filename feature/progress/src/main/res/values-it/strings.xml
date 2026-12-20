@@ -50,4 +50,8 @@
     <string name="progress_reached_on">Raggiunto il %1$s</string>
     <string name="progress_near">%1$d su %2$d</string>
     <string name="progress_not_yet">Non ancora</string>
+
+    <string name="progress_data">I tuoi dati</string>
+    <string name="progress_data_line">Le tue partite e i tuoi traguardi, copiati in un file da tenere, o ripresi da uno.</string>
+    <string name="progress_data_open">Apri i tuoi dati</string>
 </resources>
