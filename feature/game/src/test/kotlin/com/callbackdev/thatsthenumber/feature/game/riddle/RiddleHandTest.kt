@@ -2,6 +2,7 @@ package com.callbackdev.thatsthenumber.feature.game.riddle
 
 import android.view.HapticFeedbackConstants
 import android.view.View
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -15,7 +16,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.callbackdev.thatsthenumber.core.designsystem.sound.Feel
+import com.callbackdev.thatsthenumber.core.designsystem.sound.GameSound
+import com.callbackdev.thatsthenumber.core.designsystem.sound.LocalFeel
+import com.callbackdev.thatsthenumber.core.designsystem.sound.LocalSoundPlayer
+import com.callbackdev.thatsthenumber.core.designsystem.sound.SoundPlayer
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.RiddleState
@@ -50,16 +57,27 @@ class RiddleHandTest {
     private var onPage: RiddleUiState? = null
     private lateinit var view: View
 
-    private fun draw(first: RiddleUiState, reduced: Boolean = false) {
+    /** What the page asked to be heard, in order (PLANNING.md §6.6). */
+    private val heard = mutableListOf<GameSound>()
+
+    /** The page of [first], under the motion [reduced] says ("less" or "full") and the switches of [feel]. */
+    private fun draw(first: RiddleUiState, reduced: Boolean = false, feel: Feel = Feel()) {
         state = first
         compose.mainClock.autoAdvance = false
         compose.setContent {
             view = LocalView.current
             ThatsTheNumberTheme(reducedMotion = reduced) {
-                key(drawing) {
-                    val current = checkNotNull(state)
-                    SideEffect { onPage = current }
-                    RiddleScreen(current, RiddleActions())
+                CompositionLocalProvider(
+                    LocalFeel provides feel,
+                    LocalSoundPlayer provides SoundPlayer {
+                        heard += it
+                    },
+                ) {
+                    key(drawing) {
+                        val current = checkNotNull(state)
+                        SideEffect { onPage = current }
+                        RiddleScreen(current, RiddleActions())
+                    }
                 }
             }
         }
@@ -239,5 +257,83 @@ class RiddleHandTest {
         assertThat(exists(GameTags.BOARD)).isFalse()
         assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.CONFIRM)
         assertThat(announced()).isNull()
+    }
+
+    @Test
+    fun `a cell touched is felt and heard as a key`() {
+        draw(RiddleUiState.of(opening()))
+        compose.onNodeWithTag(GameTags.cell(50)).performClick()
+        frame()
+        assertThat(felt()).isEqualTo(HapticFeedbackConstants.KEYBOARD_TAP)
+        assertThat(heard).containsExactly(GameSound.KEY)
+    }
+
+    @Test
+    fun `an attempt missed is heard by its direction, then the clue it brought`() {
+        val game = opening()
+        draw(RiddleUiState.of(game))
+        give(RiddleUiState.of(game.tried(50)))
+        assertThat(heard).containsExactly(GameSound.LOWER)
+        pass(300)
+        assertThat(heard).containsExactly(GameSound.LOWER, GameSound.CLUE).inOrder()
+        give(RiddleUiState.of(game.tried(50, 20)))
+        pass(300)
+        assertThat(heard).containsExactly(GameSound.LOWER, GameSound.CLUE, GameSound.HIGHER, GameSound.CLUE).inOrder()
+        openAgain()
+        pass(300)
+        assertWithMessage("a page opened anew is at rest, and silent").that(heard).hasSize(4)
+    }
+
+    @Test
+    fun `the last attempt missed is heard by its direction alone`() {
+        val game = opening().tried(50, 20, 40, 25)
+        draw(RiddleUiState.of(game))
+        give(RiddleUiState.of(game.tried(35)))
+        pass(1_500)
+        assertThat(heard).containsExactly(GameSound.LOWER)
+    }
+
+    @Test
+    fun `a refusal is heard each time it is refused`() {
+        val game = opening().tried(50)
+        draw(RiddleUiState.of(game))
+        give(RiddleUiState.of(game, said = Said(RiddleLine.Tried(45), 1, listOf(45))))
+        give(RiddleUiState.of(game, said = Said(RiddleLine.Tried(45), 2, listOf(45))))
+        assertThat(heard).containsExactly(GameSound.REFUSAL, GameSound.REFUSAL)
+    }
+
+    @Test
+    fun `under full motion the number found is heard once it has lifted`() {
+        val game = opening().tried(50, 20)
+        draw(RiddleUiState.of(game), reduced = false)
+        give(RiddleUiState.of(game.tried(31)))
+        assertThat(heard).isEmpty()
+        pass(1_100)
+        assertThat(heard).containsExactly(GameSound.WIN)
+    }
+
+    @Test
+    fun `under less motion the number found is heard at once`() {
+        val game = opening().tried(50, 20)
+        draw(RiddleUiState.of(game), reduced = true)
+        give(RiddleUiState.of(game.tried(31)))
+        frame()
+        assertThat(heard).containsExactly(GameSound.WIN)
+        assertThat(felt()).isEqualTo(HapticFeedbackConstants.CONFIRM)
+    }
+
+    @Test
+    fun `with the switches off nothing is heard and nothing is felt`() {
+        val game = opening()
+        draw(RiddleUiState.of(game), feel = Feel(sound = false, haptics = false))
+        compose.onNodeWithTag(GameTags.cell(50)).performClick()
+        frame()
+        give(RiddleUiState.of(game.tried(50)))
+        pass(300)
+        give(RiddleUiState.of(game.tried(50), said = Said(RiddleLine.Tried(50), 1, listOf(50))))
+        frame()
+        assertThat(heard).isEmpty()
+        assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.KEYBOARD_TAP)
+        assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.REJECT)
     }
 }

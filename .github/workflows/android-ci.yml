@@ -52,6 +52,11 @@ jobs:
       - name: Formatting
         run: ./gradlew spotlessCheck
 
+      # The sounds are tools/make_sounds.py's output, never edited by hand (PLANNING.md §6.6): a
+      # file that is not what the script writes turns this red.
+      - name: Sounds
+        run: python3 tools/make_sounds.py --check
+
       # Privacy is enforced, not promised: the merged manifest of every variant must hold no
       # network, location, exact-alarm, battery-exemption, advertising-id, camera, microphone,
       # SMS, contacts, calendar, storage or installed-apps permission. A library that brings one

@@ -63,6 +63,9 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.callbackdev.thatsthenumber.core.designsystem.sound.GameSound
+import com.callbackdev.thatsthenumber.core.designsystem.sound.rememberHaptics
+import com.callbackdev.thatsthenumber.core.designsystem.sound.rememberSounds
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
@@ -75,6 +78,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
 import com.callbackdev.thatsthenumber.core.designsystem.words.clueText
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
 import com.callbackdev.thatsthenumber.core.model.Clue
+import com.callbackdev.thatsthenumber.core.model.Direction
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.feature.game.Announcer
@@ -121,11 +125,13 @@ class RiddleActions(
 @Composable
 fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifier = Modifier) {
     val reduced = reducedMotion()
-    val view = LocalView.current
-    // The view's own constants (PLANNING.md §7.7): the phone's setting for touch feedback is
-    // followed, and no permission is asked.
-    val haptic: (Int) -> Unit = { view.performHapticFeedback(it) }
-    val tap: () -> Unit = { haptic(HapticFeedbackConstants.KEYBOARD_TAP) }
+    // The view's own constants (PLANNING.md §7.7), and the sounds (§6.6), each under its switch.
+    val haptic = rememberHaptics()
+    val sound = rememberSounds()
+    val tap: () -> Unit = {
+        haptic(HapticFeedbackConstants.KEYBOARD_TAP)
+        sound(GameSound.KEY)
+    }
 
     // What the page saw when it was drawn: the moments after it are played here.
     val attemptsAtStart = remember { state.attempts.size }
@@ -146,7 +152,10 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
                 celebrating = true
                 delay(LIFT_MILLIS)
             }
-            if (won) haptic(HapticFeedbackConstants.CONFIRM)
+            if (won) {
+                haptic(HapticFeedbackConstants.CONFIRM)
+                sound(GameSound.WIN)
+            }
             ending = true
         }
     }
@@ -159,15 +168,25 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
     val lastRead = last?.let { attemptRead(it) }
     val newClue = state.clues.lastOrNull()?.let { stringResource(R.string.riddle_new_clue, clueText(it)) }
     LaunchedEffect(state.attempts.size) {
-        if (state.attempts.size > attemptsAtStart && last?.direction != null && lastRead != null) {
-            val brought = !state.finished && state.clues.size > cluesBefore
-            announcement = if (brought && newClue != null) "$lastRead $newClue" else lastRead
-        }
+        val direction = last?.direction
+        val brought = !state.finished && state.clues.size > cluesBefore
         cluesBefore = state.clues.size
+        if (state.attempts.size > attemptsAtStart && direction != null && lastRead != null) {
+            announcement = if (brought && newClue != null) "$lastRead $newClue" else lastRead
+            // The direction is heard, and the clue it brought a moment after (PLANNING.md §6.6).
+            sound(if (direction == Direction.HIGHER) GameSound.HIGHER else GameSound.LOWER)
+            if (brought) {
+                delay(CLUE_SOUND_MILLIS)
+                sound(GameSound.CLUE)
+            }
+        }
     }
     LaunchedEffect(state.said?.id) {
         val said = state.said
-        if (said != null && said.id != saidAtStart) haptic(HapticFeedbackConstants.REJECT)
+        if (said != null && said.id != saidAtStart) {
+            haptic(HapticFeedbackConstants.REJECT)
+            sound(GameSound.REFUSAL)
+        }
     }
 
     val typing = state.keypad && !ending && !state.asking
@@ -524,5 +543,8 @@ private val PAD_KEYS = listOf(
 
 /** Between two attempts on the line where the player stands. */
 private const val BETWEEN = " \u00B7 "
+
+/** How long after an attempt's direction its clue is heard: the two never sound as one. */
+private const val CLUE_SOUND_MILLIS = 180L
 private val CLUE_NUMBER = 24.dp
 private val CLUE_RISE = 24.dp

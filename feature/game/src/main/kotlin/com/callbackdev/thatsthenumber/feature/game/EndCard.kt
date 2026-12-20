@@ -46,6 +46,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.callbackdev.thatsthenumber.core.designsystem.components.NumberCardView
+import com.callbackdev.thatsthenumber.core.designsystem.sound.GameSound
+import com.callbackdev.thatsthenumber.core.designsystem.sound.rememberSounds
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
@@ -63,6 +65,7 @@ import com.callbackdev.thatsthenumber.core.domain.facts.of
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.NumberCard
+import kotlinx.coroutines.delay
 
 /**
  * The end of a game (PLANNING.md §7.5), the same card for both games: the [line], "That's the
@@ -97,6 +100,15 @@ internal fun EndCard(
     how: @Composable ColumnScope.() -> Unit,
 ) {
     val numbers = numberFormat()
+    // A milestone reached here is heard once as its note arrives (PLANNING.md §6.6): it comes when
+    // the database has answered the move that ended the game, after the win.
+    val sound = rememberSounds()
+    LaunchedEffect(milestones.isNotEmpty()) {
+        if (arriving && milestones.isNotEmpty()) {
+            delay(MILESTONE_SOUND_MILLIS)
+            sound(GameSound.MILESTONE)
+        }
+    }
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = line,
@@ -336,6 +348,9 @@ private fun Next(next: WhatNext, onLevel: (Level) -> Unit, onPractice: () -> Uni
 private const val FACTORS_BETWEEN = " \u00D7 "
 
 private val HERO_MIN = 28.sp
+
+/** How long after its note begins to rise a milestone's bells are heard. */
+private const val MILESTONE_SOUND_MILLIS = 250L
 
 /** A milestone's note: its corner, how far it rises from, and its light's crossing. */
 private val MilestoneShape = RoundedCornerShape(16.dp)

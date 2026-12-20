@@ -13,6 +13,12 @@ whichever phase the owner chooses, its section saying what the app is by then.
 
 ## [Unreleased]
 
+### Added
+
+- **Sounds.** Short and soft, made for the game: a tick under each touch, two notes as numbers
+  meet, higher or lower as an attempt misses, a bell for the clue it brings, a rising arpeggio
+  for a number found and bells for a milestone. Silent whenever the phone is.
+
 ## [0.20.0] - 2026-12-20
 
 What a game leaves: every number met, with what is true of it, your progress, and your data.
