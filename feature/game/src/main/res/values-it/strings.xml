@@ -109,4 +109,24 @@
     <string name="leave_text">Conta come mancata. Vedrai la risposta, e una nuova sarà a un tocco.</string>
     <string name="leave_yes">Lasciala</string>
     <string name="leave_no">Continua a giocare</string>
+
+    <!-- Un traguardo raggiunto da questa partita (PLANNING.md §7.5). -->
+    <string name="milestone_eyebrow">Traguardo</string>
+    <string name="milestone_said">%1$s: %2$s</string>
+
+    <!-- Condividere un risultato (PLANNING.md §4.16, §7.19): senza il numero. -->
+    <string name="end_share">Condividi il risultato</string>
+    <string name="share_sheet_line">La tua partita, senza il numero.</string>
+    <string name="share_picture">Condividi l’immagine</string>
+    <string name="share_as_text">Condividi come testo</string>
+    <string name="share_picture_description">L’immagine da condividere: la tua partita, senza il numero.</string>
+    <string name="share_free_play">Gioco libero</string>
+    <plurals name="share_steps">
+        <item quantity="one">un passo</item>
+        <item quantity="other">%d passi</item>
+    </plurals>
+    <plurals name="share_helps">
+        <item quantity="one">con un aiuto</item>
+        <item quantity="other">con %d aiuti</item>
+    </plurals>
 </resources>

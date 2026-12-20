@@ -11,6 +11,7 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -54,6 +55,16 @@ abstract class GameModel<S : GameState>(
     private var opening = false
     private val saving = Mutex()
     private var moments = 0
+
+    /**
+     * The milestones this page's moves unlocked (PLANNING.md §4.8, §7.5), said on its end card;
+     * kept through a turn of the phone, and gone with the page: a game opened later says none.
+     */
+    protected val reached = MutableStateFlow(
+        savedState.get<ArrayList<String>>(MILESTONES).orEmpty().mapNotNull { name ->
+            Milestone.entries.firstOrNull { it.name == name }
+        },
+    )
 
     /** The day's nearest level still to play, once the game is read and while it is a daily. */
     protected val dayToPlay: Flow<Level?> = game.map { it?.state?.setup }.flatMapLatest { setup ->
@@ -151,10 +162,18 @@ abstract class GameModel<S : GameState>(
         save(state)
     }
 
-    /** A move is kept even if the page is left before it is written, and the moves are written in order. */
+    /**
+     * A move is kept even if the page is left before it is written, and the moves are written in
+     * order. The milestones the move unlocked, when it ended the game, are kept to be said.
+     */
     protected fun save(state: S) {
         viewModelScope.launch {
-            withContext(NonCancellable) { saving.withLock { games.save(gameId, state) } }
+            val unlocked = withContext(NonCancellable) { saving.withLock { games.save(gameId, state) } }
+            if (unlocked.isNotEmpty()) {
+                val all = (reached.value + unlocked).distinct().sortedBy { it.ordinal }
+                reached.value = all
+                savedState[MILESTONES] = ArrayList(all.map { it.name })
+            }
         }
     }
 
@@ -188,6 +207,7 @@ abstract class GameModel<S : GameState>(
 
     private companion object {
         const val ASKING = "asking"
+        const val MILESTONES = "milestones"
     }
 }
 

@@ -293,6 +293,13 @@ object GameTags {
     const val TYPED = "game_typed"
     const val DELETE = "game_delete"
     const val TRY = "game_try"
+    const val SHARE = "game_share"
+    const val SHEET = "game_share_sheet"
+    const val PICTURE = "game_share_picture"
+    const val SHARE_PICTURE = "game_share_picture_button"
+    const val SHARE_TEXT = "game_share_text_button"
+
+    fun milestone(name: String) = "game_milestone_${name.lowercase()}"
 
     fun level(level: Level) = "game_level_${level.name.lowercase()}"
 

@@ -55,7 +55,8 @@ class RiddleViewModel @AssistedInject constructor(
         said,
         asking,
         dayToPlay,
-    ) { hand, said, asking, dayToPlay ->
+        reached,
+    ) { hand, said, asking, dayToPlay, milestones ->
         hand.game?.let {
             RiddleUiState.of(
                 game = it.state,
@@ -66,6 +67,7 @@ class RiddleViewModel @AssistedInject constructor(
                 practice = it.practice,
                 asking = asking,
                 dayToPlay = dayToPlay,
+                milestones = milestones,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)

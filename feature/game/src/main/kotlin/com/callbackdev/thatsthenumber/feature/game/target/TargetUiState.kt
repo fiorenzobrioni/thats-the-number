@@ -7,6 +7,7 @@ import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.TargetRefusal
 import com.callbackdev.thatsthenumber.core.model.TargetState
@@ -79,8 +80,11 @@ data class TargetEnd(
  * @property practice a day's replay: its line says so, and its end card.
  * @property asking whether the page asks if this free game is to be left (PLANNING.md §7.5).
  * @property dayToPlay the day's nearest level still to play, for the end card; null for a free game.
+ * @property game the game itself: what a shared result is made of (PLANNING.md §4.16).
+ * @property milestones what this page's moves unlocked, said on the end card (§7.5).
  */
 data class TargetUiState(
+    val game: TargetState,
     val setup: GameSetup,
     val target: Int,
     val tiles: List<TileUi>,
@@ -95,7 +99,11 @@ data class TargetUiState(
     val practice: Boolean,
     val asking: Boolean,
     val end: TargetEnd?,
+    val milestones: List<Milestone> = emptyList(),
 ) {
+    /** Whether the end card offers to share it: a counted game, a day's or a free one, never a practice. */
+    val shareable: Boolean get() = finished && !practice
+
     val finished: Boolean get() = status.finished
     val daily: Boolean get() = setup.mode == GameMode.DAILY
     val level: Level get() = setup.level
@@ -123,6 +131,7 @@ data class TargetUiState(
             practice: Boolean = false,
             asking: Boolean = false,
             dayToPlay: Level? = null,
+            milestones: List<Milestone> = emptyList(),
         ): TargetUiState {
             val finished = game.status.finished
             val place = chosen?.takeIf { !finished && it in game.table.indices }
@@ -130,6 +139,7 @@ data class TargetUiState(
             val keys = keysOf(game)
             val made = if (won) keys.getOrNull(madeAt(game)) else null
             return TargetUiState(
+                game = game,
                 setup = game.setup,
                 target = game.puzzle.target,
                 tiles = game.table.mapIndexed { index, value ->
@@ -146,6 +156,7 @@ data class TargetUiState(
                 practice = practice,
                 asking = asking && !finished,
                 end = if (finished) endOf(game, practice, dayToPlay) else null,
+                milestones = if (finished) milestones else emptyList(),
             )
         }
 

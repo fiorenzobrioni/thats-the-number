@@ -13,9 +13,9 @@
     <string name="note_17">En 1796 Carl Friedrich Gauss demostró que un polígono regular de 17 lados se puede trazar solo con regla y compás. El 17 es 16 + 1: cuatro doses multiplicados entre sí, más uno.</string>
     <string name="note_25">3 × 3 + 4 × 4 = 5 × 5: 25 es el cuadrado más pequeño que es suma de dos cuadrados. Por eso un triángulo de lados 3, 4 y 5 tiene un ángulo recto.</string>
     <string name="note_26">El 26 está entre un cuadrado, 25, y un cubo, 27, y es el único número que lo hace. El problema está ligado al nombre de Pierre de Fermat; la demostración llegó después.</string>
-    <string name="note_28">El segundo número perfecto: 1 + 2 + 4 + 7 + 14 = 28. Los siguientes son 496 y 8128.</string>
+    <string name="note_28">El segundo número perfecto: 1 + 2 + 4 + 7 + 14 = 28. Los siguientes son 496 y 8.128.</string>
     <string name="note_30">Todo número menor que 30 sin factores comunes con él, salvo el 1, es primo: 7, 11, 13, 17, 19, 23, 29. El 30 es el mayor número del que se puede decir.</string>
-    <string name="note_36">6 × 6, y 1 + 2 + … + 8: cuadrado y triángulo a la vez. Después del 1 es el primero; el siguiente es 1225.</string>
+    <string name="note_36">6 × 6, y 1 + 2 + … + 8: cuadrado y triángulo a la vez. Después del 1 es el primero; el siguiente es 1.225.</string>
     <string name="note_37">3 × 37 = 111. Así que 6 × 37 = 222, 9 × 37 = 333, y así hasta 27 × 37 = 999.</string>
     <string name="note_55">El 55 es un número de Fibonacci y es triangular, 1 + 2 + … + 10. Solo 1, 3, 21 y 55 son ambas cosas: lo intuyó Vern Hoggatt y lo demostró Luo Ming en 1989.</string>
     <string name="note_60">Los sumerios contaban de sesenta en sesenta, y después los babilonios. Lo seguimos haciendo cada vez que una hora tiene sesenta minutos y un minuto sesenta segundos.</string>
@@ -44,13 +44,13 @@
     <string name="note_407">4 × 4 × 4 + 0 × 0 × 0 + 7 × 7 × 7 = 407: los cubos de sus cifras dan el número, como en 153, 370 y 371, los únicos otros de tres cifras.</string>
     <string name="note_495">Toma tres cifras, no todas iguales, y resta el menor número que forman del mayor (981 − 189 = 792); repítelo con el resultado, contando un 0 delante como una cifra. En seis pasos como mucho llegas siempre a 495, que se devuelve a sí mismo: 954 − 459 = 495.</string>
     <string name="note_496">El tercer número perfecto: sus divisores menores suman 496. Es 16 × 31, como lo construye la regla de Euclides: 31 es primo, uno menos que 32.</string>
-    <string name="note_541">El centésimo número primo. Cien primos caben en los números hasta el 541; para mil harían falta los números hasta el 7919.</string>
+    <string name="note_541">El centésimo número primo. Cien primos caben en los números hasta el 541; para mil harían falta los números hasta el 7.919.</string>
     <string name="note_561">561 = 3 × 11 × 17 no es primo, y sin embargo supera la prueba de Fermat para primos en toda base sin factores comunes con él. Es el menor número así, publicado por Robert Carmichael en 1910.</string>
     <string name="note_641">Fermat creía que el producto de 32 doses, más 1, era un número primo. En 1732 Euler mostró que 641 lo divide: 4.294.967.297 = 641 × 6.700.417.</string>
     <string name="note_666">1 + 2 + … + 36: un número triangular. También es la suma de los cuadrados de los siete primeros primos: 4 + 9 + 25 + 49 + 121 + 169 + 289.</string>
-    <string name="note_720">1 × 2 × 3 × 4 × 5 × 6 = 720: las maneras de poner seis cosas en fila. Con siete cosas ya son 5040.</string>
+    <string name="note_720">1 × 2 × 3 × 4 × 5 × 6 = 720: las maneras de poner seis cosas en fila. Con siete cosas ya son 5.040.</string>
     <string name="note_729">27 × 27, 9 × 9 × 9, y seis treses multiplicados entre sí: cuadrado, cubo y potencia de 3 a la vez.</string>
     <string name="note_945">Los divisores menores que 945 suman 975, más que 945: es abundante. Todo número abundante anterior es par; él es el primero impar.</string>
-    <string name="note_987">377 + 610: el mayor número de Fibonacci de tres cifras. El siguiente, 1597, ya tiene cuatro.</string>
+    <string name="note_987">377 + 610: el mayor número de Fibonacci de tres cifras. El siguiente, 1.597, ya tiene cuatro.</string>
     <string name="note_997">El mayor número primo de tres cifras. Después, 998 y 999 no son primos, y con el 1000 empiezan los números de cuatro cifras.</string>
 </resources>

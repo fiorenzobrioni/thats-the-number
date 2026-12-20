@@ -43,4 +43,39 @@
     <string name="clue_palindrome">Se lee igual en los dos sentidos.</string>
     <string name="clue_distinct">Sus cifras son todas distintas.</string>
     <string name="clue_repeated">Al menos dos de sus cifras son iguales.</string>
+
+    <!-- La ficha del número (PLANNING.md §7.15). -->
+    <string name="card_of">La ficha del %s</string>
+    <string name="card_unit">El 1 divide a todos los números, y no es ni primo ni compuesto.</string>
+    <string name="card_prime">Un número primo: solo lo dividen el 1 y él mismo.</string>
+    <plurals name="card_divisors">
+        <item quantity="one">Un divisor</item>
+        <item quantity="other">%d divisores</item>
+    </plurals>
+    <string name="card_abundant">Los menores que %1$s suman %2$s: más que %1$s, así que es abundante.</string>
+    <string name="card_perfect">Los menores que %1$s suman justo %1$s: es perfecto.</string>
+    <string name="card_deficient">Los menores que %1$s suman %2$s: menos que %1$s, así que es deficiente.</string>
+    <string name="card_square">Un cuadrado: %1$s × %1$s.</string>
+    <string name="card_cube">Un cubo: %1$s × %1$s × %1$s.</string>
+    <string name="card_triangular">Triangular: 1 + 2 + … + %s.</string>
+    <string name="card_fibonacci">Un número de Fibonacci: %1$s + %2$s, los dos anteriores.</string>
+    <plurals name="card_power_of_two">
+        <item quantity="one">Una potencia de 2: el propio 2.</item>
+        <item quantity="other">Una potencia de 2: %d doses multiplicados entre sí.</item>
+    </plurals>
+    <string name="card_palindrome">Capicúa: se lee igual en los dos sentidos.</string>
+    <string name="card_roman">En números romanos</string>
+    <string name="card_binary">En binario</string>
+
+    <!-- Los hitos (PLANNING.md §4.8, §7.17). -->
+    <string name="milestone_seven_in_a_row">Siete seguidos</string>
+    <string name="milestone_seven_in_a_row_line">Una partida ganada en su día, siete días seguidos.</string>
+    <string name="milestone_both_in_a_day">Los dos en un día</string>
+    <string name="milestone_both_in_a_day_line">Diana y Adivinanza ganadas el mismo día.</string>
+    <string name="milestone_whole_day">El día entero</string>
+    <string name="milestone_whole_day_line">Las seis partidas de un día ganadas: los dos juegos, cada nivel.</string>
+    <string name="milestone_ninety_numbers">Noventa números</string>
+    <string name="milestone_ninety_numbers_line">Noventa números vistos, guardados en tu cuaderno.</string>
+    <string name="milestone_shortest_way">El camino más corto</string>
+    <string name="milestone_shortest_way_line">Una Diana avanzada construida por el camino más corto, sin ayuda.</string>
 </resources>

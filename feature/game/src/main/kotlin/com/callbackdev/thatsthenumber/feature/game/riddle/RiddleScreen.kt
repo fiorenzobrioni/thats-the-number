@@ -33,6 +33,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,6 +88,7 @@ import com.callbackdev.thatsthenumber.feature.game.SETTLE_MILLIS
 import com.callbackdev.thatsthenumber.feature.game.SaidLine
 import com.callbackdev.thatsthenumber.feature.game.TopBar
 import com.callbackdev.thatsthenumber.feature.game.gameLine
+import com.callbackdev.thatsthenumber.feature.game.share.ShareSheet
 import kotlinx.coroutines.delay
 
 /** What a touch, or a key, on the Riddle's page asks of its view model. */
@@ -130,6 +132,8 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
     val cluesAtStart = remember { state.clues.size }
     val saidAtStart = remember { state.said?.id }
     val endedHere = remember { !state.finished } && state.finished
+    // "Share the result" opens the sheet (PLANNING.md §7.19), kept open through a turn of the phone.
+    var sharing by rememberSaveable { mutableStateOf(false) }
     val won = state.status == GameStatus.WON
 
     // The play leaves when the end card arrives: a number found here lifts first.
@@ -230,6 +234,8 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
                                     onPractice = actions.onPractice,
                                     onAnother = actions.onAnother,
                                     modifier = place,
+                                    onShare = { sharing = true },
+                                    arriving = endedHere,
                                 )
                             }
                         }
@@ -292,6 +298,7 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
             }
         }
     }
+    if (sharing && state.shareable) ShareSheet(state.game, onDismiss = { sharing = false })
 }
 
 /** The rule, one sentence: "A number from 1 to 100, in 6 attempts. …", read with the page's heading. */

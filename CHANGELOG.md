@@ -13,6 +13,17 @@ whichever phase the owner chooses, its section saying what the app is by then.
 
 ## [Unreleased]
 
+### Added
+
+- **The number's card.** Under the end card, the number found as a card: what it is, its
+  divisors and their sum, whether it is a square, a cube, triangular, a Fibonacci number or a
+  power of 2, a palindrome, its Roman numeral and its binary; fifty numbers carry a note on what
+  makes them worth meeting.
+- **Milestones.** Seven days in a row, both games in a day, the whole day, ninety numbers met and
+  the shortest way: each said once, on the end card of the game that reaches it.
+- **Share the result.** A counted game is shared as a picture or as text, showing the game's shape
+  and never the number.
+
 ## [0.10.0] - 2026-12-19
 
 The first version: a number to build, a number to find, every day.

@@ -20,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
@@ -281,5 +282,48 @@ class TargetHandTest {
         assertThat(exists(GameTags.OPERATIONS)).isFalse()
         assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.CONFIRM)
         assertThat(announced()).isNull()
+    }
+
+    @Test
+    fun `a milestone reached rises into its place and is told, and a page opened anew shows it at rest`() {
+        val game = opening().step(25, Operation.PLUS, 6).step(31, Operation.TIMES, 6)
+        draw(TargetUiState.of(game, chosen = game.table.indexOf(186), operation = Operation.MINUS))
+        val won = game.step(186, Operation.MINUS, 10)
+        give(TargetUiState.of(won, dayToPlay = Level.ADVANCED))
+        pass(3_000)
+        // The milestone comes when the database has answered the move: after the end, on a page at rest.
+        val note = GameTags.milestone(Milestone.BOTH_IN_A_DAY.name)
+        give(TargetUiState.of(won, dayToPlay = Level.ADVANCED, milestones = listOf(Milestone.BOTH_IN_A_DAY)))
+        val coming = compose.onNodeWithTag(note).fetchSemanticsNode().boundsInRoot
+        compose.writeScreenshot("hand-milestone-coming")
+        pass(2_000)
+        val atRest = compose.onNodeWithTag(note).fetchSemanticsNode().boundsInRoot
+        assertWithMessage("the note rises into its place").that(coming.top).isGreaterThan(atRest.top + 1.5f)
+        compose.writeScreenshot("hand-milestone-at-rest")
+        // Opened anew the page may stand scrolled elsewhere: the note is read against the card under it.
+        val gap = cardTop() - atRest.top
+        openAgain()
+        val reopened = compose.onNodeWithTag(note).fetchSemanticsNode().boundsInRoot
+        assertWithMessage("a page opened anew shows the note where it rests")
+            .that(near(cardTop() - reopened.top, gap)).isTrue()
+    }
+
+    private fun cardTop(): Float = compose.onNodeWithTag(GameTags.END_CARD).fetchSemanticsNode().boundsInRoot.top
+
+    @Test
+    fun `under reduced motion a milestone does not move`() {
+        val won = Targets.intermediateWon()
+        val game = opening().step(25, Operation.PLUS, 6).step(31, Operation.TIMES, 6)
+        draw(TargetUiState.of(game), reduced = true)
+        give(TargetUiState.of(won))
+        pass(3_000)
+        val note = GameTags.milestone(Milestone.WHOLE_DAY.name)
+        give(TargetUiState.of(won, milestones = listOf(Milestone.WHOLE_DAY)))
+        val coming = compose.onNodeWithTag(note).fetchSemanticsNode().boundsInRoot
+        pass(2_000)
+        val atRest = compose.onNodeWithTag(note).fetchSemanticsNode().boundsInRoot
+        assertWithMessage(
+            "under reduced motion the note fades in where it rests",
+        ).that(near(coming.top, atRest.top)).isTrue()
     }
 }
