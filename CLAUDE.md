@@ -22,7 +22,7 @@ proposal of Open 35 to 40 (PLANNING §15, «The vision approved, Open 35 to 40 c
 Open 41 (what the app is between step 2 and step 6); the owner took its proposal before step 2, and step 6
 took the provisional page away.
 
-**State (19 Dec 2026): Phase 1, the new daily, version 1.0.0, is built**, in six steps (PLANNING §11):
+**State (20 Dec 2026): Phase 1, the new daily, version 1.0.0, is built and accepted**, in six steps (PLANNING §11):
 the domain, the data, a board the owner looked at, Target's page, the Riddle's page, the start page
 (`:core:model`'s and `:core:domain`'s Target and Riddle, every value of the reference and every figure
 of PLANNING §4.9 pinned in a test; version 1 of the database written anew for the two games,
@@ -31,9 +31,16 @@ Riddle's, on the parts they share; `:feature:home`, the start page, with today's
 the calendar with two marks a day and free play). The first plan's code is all taken away: the three
 scripts are in the history and in the archive (`docs/planning/01-2026-12-18-to-19.md`, frozen;
 `docs/planning/README.md` indexes it, written by `tools/planning_index.py`). `CHANGELOG.md`'s 1.0.0 is
-written; the README describes the two games, with the tests' pictures. **Next**: Phase 1's acceptance
-on a phone, the owner's, on CI's APK of 1.0.0; the tag only when the owner asks, and the log archived at
-the release; then Phase 2's planning session.
+written; the README describes the two games, with the tests' pictures. **Phase 2 is planned**
+(20 Dec 2026, PLANNING §15, «Phase 2 planned»): the number's card, the statistics and milestones, the
+Notebook (from the games, in pages of a hundred), the backup file, sharing, version 2 of the database
+(the milestones' table, the first migration), the notes, eight steps; `tools/reference/facts.py` gives
+the card's tests their values and `tools/measure/notebook.py` the Notebook's figures. Its measure found
+the Riddle's base level hiding 18 numbers, all multiples of 3 (PLANNING §4.9, Open 53). The owner took
+every proposal (Open 8 and 47 to 53) and accepted Phase 1 on a phone (20 Dec 2026). **Next**: the mend
+of Open 53 in a session of its own (the variants measured, the owner choosing on the prototype), then
+Phase 2's step 1, the domain. The tag of 1.0.0 only when the owner asks, and the log archived at the
+release.
 What the first plan built and the new one keeps is changed in place, never written anew: the build, CI, the signing, the design
 system (the tile and the key as pieces, the accent, `ChoiceSegments`), the shell, `SeededRandom`,
 `DailyCalendar`, `DayTicker`, the settings, the start page's and the calendar's frame. The database's
@@ -59,8 +66,8 @@ the grids and the problems are pinned for good at 1.70.0.
 **A phase is planned before it is built, and a game is played on a prototype before it is planned**
 (PLANNING §15, Open 32). Each phase is built in its own sessions, and a session knows only what this
 repository says. A phase opens with a session that builds nothing and brings its part of PLANNING §4
-to §7 to the detail Phase 1 has; the building sessions follow, one step each. Phase 1 is planned;
-Phases 2 to 8 are not planned yet. What a session needs and does not find here is asked, not
+to §7 to the detail Phase 1 has; the building sessions follow, one step each. Phases 1 and 2 are
+planned; Phases 3 to 8 are not planned yet. What a session needs and does not find here is asked, not
 guessed. Still open (PLANNING §15), each for the phase that needs it: the notes, Slide's problems,
 the Lattice's second sign, a daily reminder. Phase 3 brings one home-screen card, «Today's numbers»,
 the twin's made for the two games (PLANNING §8; the owner, 20 Dec 2026), on Glance once the owner
