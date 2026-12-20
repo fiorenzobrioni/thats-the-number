@@ -51,6 +51,8 @@
     <string name="home_streaks">Days in a row, each won on its day</string>
     <string name="home_streaks_keep">Win today’s to keep them going.</string>
     <string name="home_streaks_none">No streak running. Win a game on its own day, and one begins.</string>
+    <!-- The streaks are the door to the progress page: what TalkBack says a touch does. -->
+    <string name="home_progress_open">See your progress</string>
     <plurals name="home_streak_said">
         <item quantity="one">%1$s: %2$d day</item>
         <item quantity="other">%1$s: %2$d days</item>

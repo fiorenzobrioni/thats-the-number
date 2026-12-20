@@ -1,0 +1,209 @@
+package com.callbackdev.thatsthenumber.feature.progress
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
+import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
+import com.callbackdev.thatsthenumber.core.model.UserSettings
+import com.callbackdev.thatsthenumber.core.testing.assertAccessible
+import com.callbackdev.thatsthenumber.core.testing.walkPage
+import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
+import com.google.common.truth.Truth.assertThat
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * The progress page drawn from its states (PLANNING.md §7.17): the streaks, Target's and the
+ * Riddle's statistics, a level with nothing played, nothing played at all, the milestones reached and
+ * not; what each touch asks for; in the three languages, both themes and the sizes every page is
+ * held to.
+ */
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "en-rGB-w411dp-h891dp-xxhdpi")
+class ProgressScreenTest {
+    @get:Rule val compose = createComposeRule()
+
+    private val kinds = mutableListOf<GameKind>()
+    private val levels = mutableListOf<Level>()
+    private var backs = 0
+
+    private fun draw(state: ProgressUiState = Scenes.page(), dark: Boolean = false) {
+        compose.setContent {
+            ThatsTheNumberTheme(darkTheme = dark) {
+                ProgressScreen(
+                    state = state,
+                    onBack = { backs++ },
+                    onKind = { kinds += it },
+                    onLevel = { levels += it },
+                )
+            }
+        }
+    }
+
+    private val page = hasTestTag(ProgressTags.PAGE)
+
+    private fun said(tag: String): String? = compose.onNodeWithTag(tag).fetchSemanticsNode()
+        .config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
+
+    @Test
+    fun `the streaks say each game's running and longest, as one sentence a game`() {
+        draw()
+        compose.onNodeWithText("Your progress").assertExists()
+        compose.onNodeWithContentDescription("Days in a row").assertExists()
+        assertThat(
+            said(ProgressTags.streak(GameKind.TARGET)),
+        ).isEqualTo("Target: 9, current streak. 13, longest streak.")
+        assertThat(
+            said(ProgressTags.streak(GameKind.RIDDLE)),
+        ).isEqualTo("Riddle: 5, current streak. 6, longest streak.")
+        compose.onNodeWithText("longest 13", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag(ProgressTags.BACK).performClick()
+        assertThat(backs).isEqualTo(1)
+        compose.assertAccessible()
+        compose.walkPage(page, "progress")
+    }
+
+    @Test
+    fun `Target's statistics at the player's level, its latest row lit and its games counted apart`() {
+        draw()
+        compose.onNodeWithTag(ProgressTags.kind(GameKind.TARGET)).assertIsSelected()
+        compose.onNodeWithTag(ProgressTags.level(Level.INTERMEDIATE)).assertIsSelected()
+        compose.onNodeWithText("Target, Intermediate: 28 numbers found out of 30.").assertExists()
+        assertThat(said(ProgressTags.SHARE)).isEqualTo("93%, of the numbers found")
+        compose.onNodeWithText("Of them, 27 of the day and 3 free.").assertExists()
+        compose.onNodeWithContentDescription("Built in").performScrollTo()
+        assertThat(said(ProgressTags.row(3))).isEqualTo("In 3 steps: 24 games. Your latest game.")
+        assertThat(said(ProgressTags.row(4))).isEqualTo("In 4 steps: 4 games.")
+        assertThat(said(ProgressTags.row(null))).isEqualTo("Not found: 2 games.")
+        compose.onNodeWithTag(ProgressTags.APART).performScrollTo()
+        compose.onNodeWithText("With help: 2 · On a shortest way: 24").assertExists()
+        compose.writeScreenshot("progress-target")
+    }
+
+    @Test
+    fun `a game or a level touched asks for its statistics`() {
+        draw()
+        compose.onNodeWithTag(ProgressTags.kind(GameKind.RIDDLE)).performClick()
+        compose.onNodeWithTag(ProgressTags.level(Level.ADVANCED)).performClick()
+        assertThat(kinds).containsExactly(GameKind.RIDDLE)
+        assertThat(levels).containsExactly(Level.ADVANCED)
+    }
+
+    @Test
+    fun `the Riddle's rows are its attempts, and a single kind of game is not counted apart`() {
+        draw(Scenes.page(kind = GameKind.RIDDLE))
+        compose.onNodeWithText("Riddle, Intermediate: 11 numbers found out of 12.").assertExists()
+        compose.onNodeWithTag(ProgressTags.MODES).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Found in").performScrollTo()
+        assertThat(said(ProgressTags.row(1))).isEqualTo("In one attempt: one game.")
+        assertThat(said(ProgressTags.row(4))).isEqualTo("In 4 attempts: 2 games. Your latest game.")
+        assertThat(said(ProgressTags.row(5))).isEqualTo("In 5 attempts: 0 games.")
+        compose.onNodeWithTag(ProgressTags.APART).assertDoesNotExist()
+        compose.walkPage(page, "progress-riddle")
+    }
+
+    @Test
+    fun `a level with nothing played keeps its rows, empty, and says so`() {
+        draw(Scenes.page(kind = GameKind.RIDDLE, level = Level.ADVANCED))
+        compose.onNodeWithText("Nothing played at this level yet.").assertExists()
+        compose.onNodeWithTag(ProgressTags.SHARE).assertDoesNotExist()
+        assertThat(said(ProgressTags.row(null))).isEqualTo("Not found: 0 games.")
+        compose.writeScreenshot("progress-level-empty")
+    }
+
+    @Test
+    fun `with nothing played the statistics say how they gather, and no milestone is reached`() {
+        draw(ProgressUiState.of(emptyList(), emptyMap(), UserSettings(), Scenes.TODAY))
+        compose.onNodeWithText("Nothing played yet. Your statistics gather here, one game after another.")
+            .assertExists()
+        compose.onNodeWithTag(ProgressTags.kind(GameKind.TARGET)).assertDoesNotExist()
+        compose.onNodeWithText("None reached yet. Each one stays, once it is.").performScrollTo()
+        compose.walkPage(page, "progress-nothing")
+    }
+
+    @Test
+    fun `the milestones say the day each was reached, or how near it is`() {
+        draw()
+        compose.onNodeWithText("2 of 5 reached. They stay for good.").performScrollTo()
+        compose.onNodeWithTag(ProgressTags.milestone(Milestone.SEVEN_IN_A_ROW.name)).performScrollTo()
+        compose.onNodeWithText("Reached on 24 December 2026", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("2 of 6", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("13 of 90", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Not yet", useUnmergedTree = true).assertExists()
+        // A milestone is one phrase for TalkBack: its name, its line and its day together.
+        compose.onNodeWithTag(ProgressTags.milestone(Milestone.SEVEN_IN_A_ROW.name))
+            .assert(hasText("Seven in a row") and hasText("Reached on 24 December 2026"))
+        compose.writeScreenshot("progress-milestones")
+    }
+
+    @Test
+    fun `the page in the dark`() {
+        draw(dark = true)
+        compose.walkPage(page, "progress-dark")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `in Italian`() {
+        draw()
+        compose.onNodeWithText("I tuoi progressi").assertExists()
+        assertThat(said(ProgressTags.streak(GameKind.TARGET)))
+            .isEqualTo("Bersaglio: 9, la serie in corso. 13, la più lunga.")
+        compose.onNodeWithText("Bersaglio, Intermedio: 28 numeri trovati su 30.").assertExists()
+        compose.onNodeWithText("Di cui 27 del giorno e 3 dal gioco libero.").assertExists()
+        assertThat(said(ProgressTags.row(3))).isEqualTo("In 3 passi: 24 partite. La tua ultima partita.")
+        compose.onNodeWithText("2 su 5 raggiunti. Restano per sempre.").performScrollTo()
+        compose.onNodeWithText("Raggiunto il 24 dicembre 2026", useUnmergedTree = true).performScrollTo()
+        compose.walkPage(page, "progress-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
+    fun `in Spanish`() {
+        draw(Scenes.page(kind = GameKind.RIDDLE))
+        compose.onNodeWithText("Tu progreso").assertExists()
+        compose.onNodeWithText("Adivinanza, Intermedio: 11 números encontrados de 12.").assertExists()
+        assertThat(said(ProgressTags.row(1))).isEqualTo("En un intento: una partida.")
+        compose.onNodeWithText("2 de 5 alcanzados. Se quedan para siempre.").performScrollTo()
+        compose.onNodeWithText("Alcanzado el 20 de diciembre de 2026", useUnmergedTree = true).performScrollTo()
+        compose.walkPage(page, "progress-es")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h640dp-xhdpi", fontScale = 2f)
+    fun `at twice the text size the words wrap and the rows keep their tiles`() {
+        draw()
+        compose.walkPage(page, "progress-large-text", maxScreens = 30)
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w320dp-h568dp-xhdpi")
+    fun `on a narrow phone the segments and the bars fit`() {
+        draw(Scenes.page(kind = GameKind.RIDDLE))
+        compose.walkPage(page, "progress-320", maxScreens = 20)
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w841dp-h701dp-xxhdpi")
+    fun `on an open foldable the page is a centred column`() {
+        draw()
+        compose.walkPage(page, "progress-foldable")
+    }
+}

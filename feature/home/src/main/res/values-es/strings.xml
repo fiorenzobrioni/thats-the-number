@@ -33,6 +33,7 @@
     <string name="home_streaks">Días seguidos, cada uno ganado en su día</string>
     <string name="home_streaks_keep">Gana los de hoy para no cortarlas.</string>
     <string name="home_streaks_none">Ninguna racha en curso. Gana una partida en su día, y empieza.</string>
+    <string name="home_progress_open">Ver tu progreso</string>
     <plurals name="home_streak_said">
         <item quantity="one">%1$s: %2$d día</item>
         <item quantity="many">%1$s: %2$d días</item>

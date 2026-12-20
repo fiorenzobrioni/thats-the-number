@@ -79,6 +79,7 @@ import java.time.YearMonth
 /**
  * The start page (PLANNING.md §7.11), drawn from [state]: the name, today's card with its streaks,
  * the calendar (§7.12), free play and the Notebook's card, one column in a scrolling page, centred on an open foldable.
+ * The streaks are the door to the progress page ([onProgress]).
  * Nothing on it moves when it is drawn: a number found in a game is found here at rest; what moves
  * is what is touched.
  *
@@ -95,6 +96,7 @@ fun HomeScreen(
     onTakeUpFree: (GameKind) -> Unit,
     onNewFree: (GameKind) -> Unit,
     onNotebook: () -> Unit,
+    onProgress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier.fillMaxSize()) {
@@ -110,7 +112,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
         ) {
             Header(state.date)
-            state.today?.let { TodayCard(it, state, onDaily) }
+            state.today?.let { TodayCard(it, state, onDaily, onProgress) }
             Calendar(state, onMonth, onDay, onDaily)
             FreeCard(state.free, onLevel, onTakeUpFree, onNewFree)
             state.notebook?.let { NotebookCard(it, onNotebook) }
@@ -187,7 +189,12 @@ internal fun Eyebrow(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun TodayCard(today: TodayUi, state: HomeUiState, onDaily: (GameKind, Level, LocalDate) -> Unit) {
+private fun TodayCard(
+    today: TodayUi,
+    state: HomeUiState,
+    onDaily: (GameKind, Level, LocalDate) -> Unit,
+    onProgress: () -> Unit,
+) {
     Group(Modifier.testTag(HomeTags.TODAY), horizontal = 12.dp) {
         Eyebrow(stringResource(R.string.home_today, today.number))
         Spacer(Modifier.height(12.dp))
@@ -234,8 +241,8 @@ private fun TodayCard(today: TodayUi, state: HomeUiState, onDaily: (GameKind, Le
         }
         Spacer(Modifier.height(20.dp))
         HorizontalDivider(Modifier.padding(horizontal = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
-        Spacer(Modifier.height(16.dp))
-        Streaks(state)
+        Spacer(Modifier.height(8.dp))
+        Streaks(state, onProgress)
     }
 }
 
@@ -307,62 +314,89 @@ internal fun DayRow(row: DayRowUi, withAction: Boolean, onClick: () -> Unit, mod
 
 /**
  * The streaks, at today's card's foot (PLANNING.md §4.8, §7.11): one sentence, the two numbers over
- * their games' names, a 0 drawn quiet, and under them what keeps them going or how one begins. Not
- * a button: the progress page is Phase 2's.
+ * their games' names, a 0 drawn quiet, and under them what keeps them going or how one begins. The
+ * whole foot is the door to the progress page (Phase 2), a chevron at its end: TalkBack hears its
+ * sentences as one, and "See your progress" as the action.
  */
 @Composable
-private fun Streaks(state: HomeUiState) {
-    Column(Modifier.testTag(HomeTags.STREAKS), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = stringResource(R.string.home_streaks),
-            style = MaterialTheme.typography.titleSmall.balanced(),
-            textAlign = TextAlign.Center,
+private fun Streaks(state: HomeUiState, onProgress: () -> Unit) {
+    val heading = stringResource(R.string.home_streaks)
+    val counts = GameKind.entries.mapIndexed { i, kind ->
+        pluralStringResource(
+            R.plurals.home_streak_said,
+            state.streaks[i],
+            stringResource(gameName(kind)),
+            state.streaks[i],
         )
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth()) {
-            GameKind.entries.forEachIndexed { i, kind ->
-                val n = state.streaks[i]
-                val name = stringResource(gameName(kind))
-                val said = pluralStringResource(R.plurals.home_streak_said, n, name, n)
-                Column(
-                    Modifier
-                        .weight(1f)
-                        .clearAndSetSemantics { contentDescription = said },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = numberFormat().format(n),
-                        style = ThatsTheNumberTheme.type.heroNumber.copy(fontSize = 36.sp, lineHeight = 40.sp),
-                        color = if (n == 0) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                    )
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
+    }
+    val line = when {
+        state.keepGoing -> R.string.home_streaks_keep
+        !state.streakRunning -> R.string.home_streaks_none
+        else -> null
+    }?.let { stringResource(it) }
+    val said = listOfNotNull(heading, counts.joinToString(", "), line).joinToString(". ")
+    val action = stringResource(R.string.home_progress_open)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .testTag(HomeTags.STREAKS)
+            .semantics { contentDescription = said }
+            .clickable(role = Role.Button, onClickLabel = action, onClick = onProgress)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // The foot says its sentences as one: its figures are not read a second time.
+        Column(
+            Modifier
+                .weight(1f)
+                .clearAndSetSemantics {},
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = heading,
+                style = MaterialTheme.typography.titleSmall.balanced(),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth()) {
+                GameKind.entries.forEachIndexed { i, kind ->
+                    val n = state.streaks[i]
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = numberFormat().format(n),
+                            style = ThatsTheNumberTheme.type.heroNumber.copy(fontSize = 36.sp, lineHeight = 40.sp),
+                            color = if (n == 0) {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                        )
+                        Text(
+                            text = stringResource(gameName(kind)),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
+            if (line != null) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = line,
+                    style = MaterialTheme.typography.bodySmall.balanced(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
-        val line = when {
-            state.keepGoing -> R.string.home_streaks_keep
-            !state.streakRunning -> R.string.home_streaks_none
-            else -> null
-        }
-        if (line != null) {
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = stringResource(line),
-                style = MaterialTheme.typography.bodySmall.balanced(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 8.dp),
-            )
-        }
+        Icon(
+            GameIcons.Open,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 

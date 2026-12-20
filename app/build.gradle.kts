@@ -108,6 +108,7 @@ dependencies {
     implementation(project(":feature:game"))
     implementation(project(":feature:home"))
     implementation(project(":feature:notebook"))
+    implementation(project(":feature:progress"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

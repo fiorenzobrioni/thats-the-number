@@ -23,11 +23,12 @@ import com.callbackdev.thatsthenumber.feature.game.riddle.RiddleRoute
 import com.callbackdev.thatsthenumber.feature.game.target.TargetRoute
 import com.callbackdev.thatsthenumber.feature.home.HomeRoute
 import com.callbackdev.thatsthenumber.feature.notebook.NotebookRoute
+import com.callbackdev.thatsthenumber.feature.progress.ProgressRoute
 import kotlinx.serialization.Serializable
 
 /**
  * Where the shell can go, saved with the activity's state: the start page (`:feature:home`), and the
- * games' pages and the Notebook above it.
+ * games' pages, the Notebook and the progress page above it.
  */
 @Serializable
 data object StartKey : NavKey
@@ -49,6 +50,13 @@ data class RiddleKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
  */
 @Serializable
 data object NotebookKey : NavKey
+
+/**
+ * The progress page (`:feature:progress`), from the streaks at today's card's foot (PLANNING.md
+ * §7.11, §7.17): it opens on Target at the player's level, so it needs no argument.
+ */
+@Serializable
+data object ProgressKey : NavKey
 
 /**
  * The app's pages (Navigation 3). Each page's view models live as long as its entry on the back
@@ -80,10 +88,14 @@ fun ThatsTheNumberRoot() {
                         onOpenGame = { kind, id -> open(gameKey(kind, id)) },
                         onAskToLeave = { kind, id -> open(gameKey(kind, id, askToLeave = true)) },
                         onOpenNotebook = { open(NotebookKey) },
+                        onOpenProgress = { open(ProgressKey) },
                     )
                 }
                 entry<NotebookKey> {
                     NotebookRoute(onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
+                }
+                entry<ProgressKey> {
+                    ProgressRoute(onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
                 }
                 entry<TargetKey> { key ->
                     TargetRoute(

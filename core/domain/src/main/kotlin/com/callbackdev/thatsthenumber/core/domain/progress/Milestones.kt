@@ -67,7 +67,12 @@ object Milestones {
 
     private fun dailiesWon(games: Collection<GameRecord>): Map<LocalDate, List<GameRecord>> =
         games.filter { it.mode == GameMode.DAILY && it.won }.groupBy { checkNotNull(it.date) }
-
-    private fun GameRecord.counted(): CountedGame =
-        CountedGame(kind, level, checkNotNull(date), startedOn, status, moves)
 }
+
+/**
+ * A counted daily as the streaks read it (PLANNING.md §4.8): the progress page's streaks and the
+ * milestones' are computed from the same games, the same way.
+ *
+ * @throws IllegalStateException for a free game, which has no date and is never in a streak.
+ */
+fun GameRecord.counted(): CountedGame = CountedGame(kind, level, checkNotNull(date), startedOn, status, moves)

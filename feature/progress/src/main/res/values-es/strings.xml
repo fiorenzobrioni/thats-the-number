@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tu progreso (PLANNING.md §7.17). -->
+    <string name="progress_title">Tu progreso</string>
+    <string name="progress_back">Atrás</string>
+
+    <string name="progress_streaks">Días seguidos</string>
+    <string name="progress_longest">la más larga %d</string>
+    <string name="progress_streak_said">%1$s: %2$d, la racha actual. %3$d, la más larga.</string>
+
+    <string name="progress_nothing">Aún no has jugado. Tus estadísticas se reúnen aquí, partida tras partida.</string>
+    <string name="progress_level_nothing">Aún no hay partidas en este nivel.</string>
+    <plurals name="progress_sentence">
+        <item quantity="one">%1$s, %2$s: %3$d número encontrado de %4$d.</item>
+        <item quantity="many">%1$s, %2$s: %3$d números encontrados de %4$d.</item>
+        <item quantity="other">%1$s, %2$s: %3$d números encontrados de %4$d.</item>
+    </plurals>
+    <string name="progress_share">de los números encontrados</string>
+    <string name="progress_modes">De ellos, %1$d del día y %2$d del juego libre.</string>
+    <string name="progress_built_in">Construidos en</string>
+    <string name="progress_found_in">Encontrados en</string>
+    <plurals name="progress_row_steps">
+        <item quantity="one">En %d paso</item>
+        <item quantity="many">En %d pasos</item>
+        <item quantity="other">En %d pasos</item>
+    </plurals>
+    <plurals name="progress_row_attempts">
+        <item quantity="one">En un intento</item>
+        <item quantity="many">En %d intentos</item>
+        <item quantity="other">En %d intentos</item>
+    </plurals>
+    <string name="progress_row_not_found">No encontrados</string>
+    <plurals name="progress_row_games">
+        <item quantity="one">una partida</item>
+        <item quantity="many">%d partidas</item>
+        <item quantity="other">%d partidas</item>
+    </plurals>
+    <string name="progress_row">%1$s: %2$s.</string>
+    <string name="progress_row_latest">%1$s Tu última partida.</string>
+    <string name="progress_apart">Contados aparte</string>
+    <string name="progress_apart_line">Con ayuda: %1$d · Por el camino más corto: %2$d</string>
+
+    <string name="progress_milestones">Hitos</string>
+    <string name="progress_milestones_none">Aún ninguno. Cada uno se queda, una vez alcanzado.</string>
+    <plurals name="progress_milestones_sentence">
+        <item quantity="one">%1$d de %2$d alcanzado. Se queda para siempre.</item>
+        <item quantity="many">%1$d de %2$d alcanzados. Se quedan para siempre.</item>
+        <item quantity="other">%1$d de %2$d alcanzados. Se quedan para siempre.</item>
+    </plurals>
+    <string name="progress_reached_on">Alcanzado el %1$s</string>
+    <string name="progress_near">%1$d de %2$d</string>
+    <string name="progress_not_yet">Todavía no</string>
+</resources>
