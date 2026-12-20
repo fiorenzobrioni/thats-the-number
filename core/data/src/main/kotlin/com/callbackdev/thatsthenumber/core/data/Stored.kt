@@ -9,6 +9,7 @@ import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
+import com.callbackdev.thatsthenumber.core.model.Motion
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 
@@ -27,6 +28,7 @@ internal object Stored {
     fun of(mode: GameMode): String = when (mode) {
         GameMode.DAILY -> "daily"
         GameMode.FREE -> "free"
+        GameMode.GUIDED -> "guided"
     }
 
     /** A game's level, as the database keeps it (PLANNING.md §5): a number written out, never the enum's place. */
@@ -79,6 +81,12 @@ internal object Stored {
         AppPalette.VIVID -> "vivid"
     }
 
+    fun of(motion: Motion): String = when (motion) {
+        Motion.SYSTEM -> "system"
+        Motion.LESS -> "less"
+        Motion.FULL -> "full"
+    }
+
     fun of(font: AppFont): String = when (font) {
         AppFont.GOOGLE_SANS -> "google_sans"
         AppFont.INTER -> "inter"
@@ -105,6 +113,8 @@ internal object Stored {
     fun palette(name: String): AppPalette? = AppPalette.entries.firstOrNull { of(it) == name }
 
     fun font(name: String): AppFont? = AppFont.entries.firstOrNull { of(it) == name }
+
+    fun motion(name: String): Motion? = Motion.entries.firstOrNull { of(it) == name }
 
     fun levelSetting(name: String): Level? = Level.entries.firstOrNull { setting(it) == name }
 

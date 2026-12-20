@@ -12,6 +12,7 @@ import com.callbackdev.thatsthenumber.core.domain.daily.CountedGame
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
 import com.callbackdev.thatsthenumber.core.domain.game.Games
+import com.callbackdev.thatsthenumber.core.domain.game.Guided
 import com.callbackdev.thatsthenumber.core.domain.level.FreePlay
 import com.callbackdev.thatsthenumber.core.domain.progress.Milestones
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
@@ -133,6 +134,18 @@ class GameRepository @Inject constructor(
         }
     }
 
+    /**
+     * The guided first game (PLANNING.md §4.17): the one under way, taken up; with none, begun anew
+     * on its fixed puzzle, also after one is over. It counts nowhere: no streak, statistic, Notebook
+     * entry or milestone reads it.
+     */
+    suspend fun guidedGame(): Long = database.withTransaction {
+        dao.guidedUnderWayId(GUIDED, PLAYING) ?: dao.insertGame(entityOf(Guided.setup, calendar.get(), practice = 0))
+    }
+
+    /** Whether any game is kept: a phone that has one is past the first run (PLANNING.md §4.17). */
+    suspend fun hasGames(): Boolean = dao.hasGames()
+
     /** The counted games of [month]'s dates, both games' at every level, as they are played: for the calendar. */
     fun month(month: YearMonth): Flow<List<CountedGame>> = counted(month.atDay(1), month.atEndOfMonth())
 
@@ -179,9 +192,10 @@ class GameRepository @Inject constructor(
      * [state] must be game [id]'s: the same setup; for a riddle the attempts kept as its first; a
      * Target's helps never fewer; and a game kept as over is not played on.
      *
-     * When [state] ends a counted game (PLANNING.md §4.8: not a practice), the milestones its games
-     * now reach are unlocked in the same transaction, once each with their instant, and answered,
-     * so the page that made the move says them (§7.5). Any other save answers none.
+     * When [state] ends a counted game (PLANNING.md §4.8: not a practice, not the guided game), the
+     * milestones its games now reach are unlocked in the same transaction, once each with their
+     * instant, and answered, so the page that made the move says them (§7.5). Any other save
+     * answers none.
      */
     suspend fun save(id: Long, state: GameState): Set<Milestone> = database.withTransaction {
         val kept = checkNotNull(dao.game(id)) { "there is no game $id to save" }
@@ -198,7 +212,7 @@ class GameRepository @Inject constructor(
         if (!state.status.finished) return@withTransaction emptySet()
         val now = calendar.get().now().toEpochMilli()
         dao.finish(id, Stored.of(state.status), now, state.left)
-        if (kept.game.practice > 0) return@withTransaction emptySet()
+        if (kept.game.practice > 0 || state.setup.mode == GameMode.GUIDED) return@withTransaction emptySet()
         val unlocked = dao.milestones().map { Stored.milestone(it.id) }.toSet()
         val reached = Milestones.newlyReached(dao.records().map(::recordOf), unlocked)
         dao.insertMilestones(reached.map { MilestoneEntity(Stored.of(it), now) })
@@ -304,8 +318,8 @@ class GameRepository @Inject constructor(
         val date = when (mode) {
             GameMode.DAILY -> LocalDate.ofEpochDay(checkNotNull(game.dailyDate) { "a daily without its date" })
 
-            GameMode.FREE -> {
-                check(game.dailyDate == null) { "a free game with a date" }
+            GameMode.FREE, GameMode.GUIDED -> {
+                check(game.dailyDate == null) { "a $mode game with a date" }
                 null
             }
         }
@@ -346,6 +360,7 @@ class GameRepository @Inject constructor(
 
     private companion object {
         val FREE = Stored.of(GameMode.FREE)
+        val GUIDED = Stored.of(GameMode.GUIDED)
         val PLAYING = Stored.of(GameStatus.PLAYING)
     }
 }

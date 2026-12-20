@@ -86,6 +86,14 @@ interface GameDao {
     )
     suspend fun practiceUnderWayId(kind: String, level: Int, date: Long, playing: String): Long?
 
+    /** The guided game under way (PLANNING.md §4.17), the latest if a copy ever held two; null with none. */
+    @Query("SELECT id FROM games WHERE mode = :guided AND status = :playing ORDER BY id DESC LIMIT 1")
+    suspend fun guidedUnderWayId(guided: String, playing: String): Long?
+
+    /** Whether any game is kept: a phone that has one is past the first run (PLANNING.md §4.17). */
+    @Query("SELECT EXISTS(SELECT 1 FROM games)")
+    suspend fun hasGames(): Boolean
+
     /** The counted games of the dates from [from] to [to], each with how many moves it has. */
     @Query(
         "SELECT kind, level, daily_date AS dailyDate, started_on AS startedOn, status, " +
@@ -124,12 +132,15 @@ interface GameDao {
     suspend fun deleteMilestones()
 }
 
-/** The counted games' query: over (a status that is not `Stored`'s "playing") and not a practice. */
+/**
+ * The counted games' query: over (a status that is not `Stored`'s "playing"), not a practice, and
+ * not the guided game (`Stored`'s "guided", PLANNING.md §4.17), which counts nowhere.
+ */
 private const val RECORDS = "SELECT id, kind, mode, level, daily_date AS dailyDate, started_on AS startedOn, number, " +
     "numbers, status, `left`, helps, finished_at AS finishedAt, " +
     "(SELECT COUNT(*) FROM steps WHERE game_id = games.id) + " +
     "(SELECT COUNT(*) FROM attempts WHERE game_id = games.id) AS moves " +
-    "FROM games WHERE practice = 0 AND status != 'playing'"
+    "FROM games WHERE practice = 0 AND status != 'playing' AND mode != 'guided'"
 
 /** A counted game as the statistics, the Notebook and the milestones read it (PLANNING.md §4.8). */
 data class RecordRow(
