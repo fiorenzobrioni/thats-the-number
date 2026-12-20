@@ -59,7 +59,7 @@ the card's colour. Step 1, the domain and the data, is built (PLANNING §15, «P
 domain and the data»): the guided game and its lessons, the first run's gate, the card's day and
 forms (`CardFit`), the feel's settings. Step 2, the sounds and the feel, is built: eight sounds from
 `tools/make_sounds.py`, the two switches and the motion's three answers obeyed by the game pages.
-**Next**: step 3, the board (it stops for the owner's look). Nothing is tagged until the owner chooses
+Step 3's board was seen and approved, with Open 65 and 66 (PLANNING §15, «Phase 3, step 3: the board seen»); the log of 19 and 20 Dec 2026, with Phases 1 and 2, is archived in `docs/planning/02-2026-12-19-to-20.md` (frozen, indexed in `docs/planning/README.md`). **Next**: step 4, the first run and the guided game. Nothing is tagged until the owner chooses
 the first release, 1.0.0; the log is archived at it.
 What the first plan built and the new one keeps is changed in place, never written anew: the build, CI, the signing, the design
 system (the tile and the key as pieces, the accent, `ChoiceSegments`), the shell, `SeededRandom`,
