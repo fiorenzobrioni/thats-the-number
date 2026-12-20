@@ -48,11 +48,11 @@ import com.callbackdev.thatsthenumber.core.model.Level
 
 /**
  * The end of a game (PLANNING.md §7.5), the same card for both games: the [line], "That's the
- * number." in the viola when [won], in the page's ink otherwise; then the card, with the [number]
+ * number." in the pavone when [won], in the page's ink otherwise; then the card, with the [number]
  * large and its [factors] under it, and under a hairline how it went, each game's own ([how]),
  * what a practice is, and what comes next.
  *
- * Nothing here wears the dress's primary: on the game page a colour is a piece's. The viola greets
+ * Nothing here wears the dress's primary: on the game page a colour is a piece's. The pavone greets
  * the number found and is spent on nothing else here (PLANNING.md §7.13).
  */
 @Composable

@@ -20,7 +20,7 @@
 - **Released**: nothing yet.
 - **Done**: Phase 0, the foundations (17 Dec 2026, ADR 0001 and 0002): the build, the design system, CI, the debug key and the release key (pinned).
 - **Left**: the first daily, the three scripts (Factors, Digits, Numerals), planned on 18 Dec 2026 and built as 1.0.0 and 1.10.0 on 18 and 19 Dec 2026, never released. Trying them, the owner found them too hard and not engaging, and chose on a prototype two games in their place (§15, 19 Dec 2026, «The daily changes», in the archive). Their plan and log are archived (`docs/planning/01-2026-12-18-to-19.md`); their code was taken away by Phase 1's steps (§11), the last of it, the start page, by step 6, which set the version to 1.0.0.
-- **Chosen and drawn, ahead of its phase**: the launcher mark and the app's colour (19 Dec 2026, §7.10): the product, 2 and 3 with the 6 they make, on the viola, now Target's gesture. Not yet seen on a phone.
+- **Chosen and drawn, ahead of its phase**: the launcher mark (19 Dec 2026, §7.10): the product, 2 and 3 with the 6 they make, now Target's gesture; and the app's colour, the pavone, a peacock blue, on the icon and inside the app (20 Dec 2026, §7.10, §7.13): the viola first chosen, seen on the owner's phone beside the twin's berry, stood too near it (§15, 20 Dec 2026, «The app's colour: the pavone»).
 - **Planned**: the new daily, **Target** and **Riddle**, each at three levels, six puzzles a day, as Phase 1, version 1.0.0 (§15, 19 Dec 2026, «The new daily planned»): the engines (§4.1 to §4.6), the streak and a day's result (§4.8, §4.13), the measures (§4.9), the data (§5), the seeds and the pool (§6), the pages (§7), six steps (§11). The vision is rewritten for it and approved by the owner. The later games are on the road to 1.70.0, each played on a prototype before it is planned (Open 32).
 - **Approved**: the vision, rewritten for the new daily, and Open 35 to 40, every proposal taken (§15, 19 Dec 2026, «The vision approved, Open 35 to 40 closed»).
 - **Built**: Phase 1's step 1, the domain (§15, 19 Dec 2026, «Phase 1, step 1: the domain»): Target and Riddle, their levels, generators and pool, the daily's six puzzles, free play, the streak and the calendar's month, every value of the reference and every figure of §4.9 pinned in a test. Step 2, the data (§15, 19 Dec 2026, «Phase 1, step 2: the data»): version 1 of the database written anew for the two games, `GameRepository`, `Stored`, the settings with the two levels. The scripts' domain and data are taken away; their two pages are out of the build, their sources waiting for steps 4 and 6, and the app opens on a page that says the new daily is being built (Open 41).
@@ -45,7 +45,7 @@ The family's, as ADR 0001 records it, at its versions of 17 Dec 2026.
 | Persistence | Room for the games, their attempts, the notebook and the milestones (schema exported, every migration tested); DataStore (Preferences) for the settings |
 | The numbers | Computed in `:core:domain` from their rules: the daily's puzzles and free play's, from a seed or a frozen pool (§4.5, §6). The notes, the Lattice's grids and Slide's problems ship as small files written by scripts in `tools/` (Python, as the family's) |
 | Serialization | kotlinx.serialization: the navigation routes and the backup file |
-| Background | Nothing. A daily reminder, if the owner wants one, is one inexact alarm a day, as the twin's (Open 12) |
+| Background | Nothing but the home-screen card's change of day (Phase 3, §8): one inexact, non-wakeup alarm at midnight while a card is placed, as the twin's. A daily reminder, if the owner wants one, is one inexact alarm a day, as the twin's (Open 12) |
 | Navigation | Navigation 3 |
 | Time | `java.time`, local dates for the daily; an injected clock and zone |
 | Randomness | One seeded generator of the game's own in `:core:domain` (never `kotlin.random.Random`'s default, whose sequence is not a contract): the Game of the day and free play must give the same numbers on every phone and in every version |
@@ -79,6 +79,7 @@ thats-the-number/
 │   ├── onboarding/         # First run and the guided first game
 │   ├── slide/              # Phase 4
 │   └── lattice/            # Phase 5; then rule and line, each with its phase
+├── widget/                 # Phase 3: the home-screen card «Today's numbers» (§8)
 ├── tools/
 │   ├── draw_launcher_icon.py   # The launcher mark's three layers (§7.10)
 │   ├── planning_index.py   # The index of this plan's archive (How it is made)
@@ -428,7 +429,7 @@ Top to bottom, in the page's column (`pageGutter()` on each side):
 
 ### 7.5 The end card (Phase 1)
 
-- **The line**: "That's the number." in the viola (§7.13) when won; when lost, Target's "The target was %s." or Riddle's "It was %s.", in the page's ink.
+- **The line**: "That's the number." in the pavone (§7.13) when won; when lost, Target's "The target was %s." or Riddle's "It was %s.", in the page's ink.
 - **The number large**, in the `heroNumber` role, and under it its factors ("2 × 3 × 7"), the card's first form (§4.7; the card whole in Phase 2).
 - **How it went**, under a hairline: Target, "Built in 3 steps" (", with 1 help"); then, when the player's way was longer or the game was lost, a shortest way, its steps one a line. Riddle, "Found in 3 attempts, with 3 clues", or "All the clues together led only there.".
 - **What comes next**: a day's game over, counted or practice, "Play it again, as practice", and the day's other levels still to play as one button, "Play Advanced"; a free game over, "Another one". The new game takes the finished one's place on the back stack. A practice's card says "Practice: the day keeps its first result.".
@@ -523,9 +524,9 @@ The start page's sentences are §7.11's. In Italian and Spanish "the target" is 
 
 **The mark is the product**: two white tiles, 2 and 3, and on them the tile they make, 6, amber and still turned by 10 degrees, as if it had just been set down. It was Factors in its smallest case when it was chosen; it is Target's gesture now, two numbers and the one they make (Open 27), and the twin's gesture, the last tile landing, in a figure of its own. The tiles are the game's (§7.2: a corner 22% of the side, a symbol half the side high, Google Sans Bold's digits cut out of them so that the ground shows through), 20.5 units of the icon's 108 where the twin's are 18.4, 11% larger. The three stand inside the family's keyline, reaching 27.9 of its 28.
 
-**The app's colour is the viola**, a violet, `#853DC2`: the mark's ground runs from `#A064DB` at the upper left to `#5E218F` at the lower right. It is the amber's complement, 44.7 from it and the furthest of the board's four, and it stands between the family's indigo and its berry: 10.7 from the first and 11.5 from the second with normal sight (`tools/measure/app_colour.py`; OKLab's distance times 100, where about 2 is a difference just seen). No vivid hue was left free, and the family's own colours already stand as near: its green and its laguna at 10.3, its sky and its indigo at 12.8. Under protanopia the viola and the indigo are one colour (1.1): there the symbol tells the two apps apart, since nothing is said by colour alone. White on it is 6.1:1.
+**The app's colour is the pavone**, a peacock blue, `#0A6880` (the owner, §15, 20 Dec 2026): the mark's ground runs from `#40859B` at the upper left to `#004558` at the lower right, the base moved along OKLab's lightness as the family's tones are. The first choice, the viola (`#853DC2`, 19 Dec 2026), stood 11.5 from the twin's berry, at the same lightness and a few degrees of hue away: on the owner's phone, beside it, the two read as one colour. The pavone was chosen on a second board, five grounds drawn on the owner's own home screen: it is the vivid ground farthest from the berry, 24.2, so the twins stand warm and cool side by side; 41.4 from the amber, so the 6 stands off it; its nearest in the family the laguna, 13.0, and the indigo, 13.5 (`tools/measure/app_colour.py`; OKLab's distance times 100, where about 2 is a difference just seen), as near as the family's own green and laguna stand, 10.3, and its sky and indigo, 12.8. Under tritanopia it and the indigo come near (3.3): there the symbol tells the two apps apart, since nothing is said by colour alone. White on it is 6.4:1. The slate (`#445163`), the board's most distinct icon, was set aside because inside the app it could not be the accent: its button read as a disabled one, its line as plain text.
 
-**It is drawn in the family's series**: the ground in the app's colour, lit from the upper left; a white symbol with one amber accent, every shape lit the same way; no shadow; the themed icon the same tiles in one ink. `tools/draw_launcher_icon.py` writes the adaptive icon's three layers (`ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`): the script is the drawing, and the files are never edited by hand. Inside the app the viola is §7.13's.
+**It is drawn in the family's series**: the ground in the app's colour, lit from the upper left; a white symbol with one amber accent, every shape lit the same way; no shadow; the themed icon the same tiles in one ink. `tools/draw_launcher_icon.py` writes the adaptive icon's three layers (`ic_launcher_background.xml`, `ic_launcher_foreground.xml`, `ic_launcher_monochrome.xml`): the script is the drawing, and the files are never edited by hand. Inside the app the pavone is §7.13's.
 
 ### 7.11 The start page (Phase 1)
 
@@ -561,9 +562,9 @@ The first plan's calendar (the owner's choice A, §15, 19 Dec 2026, in `docs/pla
 - TalkBack hears a day as one sentence: "Saturday 19 December: Target found, Riddle missed later, from the archive". In Spanish the game and its result are set apart by a comma and the games by a semicolon ("Diana, encontrado; Adivinanza, fallado después, desde el archivo"), so the result never agrees in gender with the game's name. A day before the first is "before the first numbers".
 - The month's sentence counts the games found and missed over the month, the two kinds together, and those caught up later, as the first plan's did with three.
 
-### 7.13 The accent: the viola inside the app
+### 7.13 The accent: the pavone inside the app
 
-As the first plan's (§7.16 of `docs/planning/01-2026-12-18-to-19.md`, measured with `tools/measure/accent.py`): one step deeper where it stands on a page, in three tones (`AccentColors` with `Viola`, `ViolaBright` and `ViolaLight`, `accentOn(surface)`, `accent()`, `accentButtonColors()`, each pair pinned by `ContrastTest`): a button's ground `#7833B1` on a light page (white words 7.2:1), `#914ACF` on a dark one (5.1:1); a line's ink `#7833B1` on a light page (5.6:1 at the least), `#C198F0` on a dark one (5.3:1). **It is spent on three things, and on no other without the owner's word**: the start page's one button while a game of today is to play or to take up; the line a number found is greeted with, "That's the number.", in both games and every mode; a milestone the moment it is reached (Phase 2). The light tone stands 46.9 from the amber and 16.8 from the ink blue, so a piece is never taken for the accent.
+As the first plan's (§7.16 of `docs/planning/01-2026-12-18-to-19.md`), for the pavone (20 Dec 2026, measured with `tools/measure/accent.py`): one step deeper where it stands on a page, in three tones (`AccentColors` with `Pavone`, `PavoneBright` and `PavoneLight`, `accentOn(surface)`, `accent()`, `accentButtonColors()`, each pair pinned by `ContrastTest`): a button's ground `#026279` on a light page (white words 6.9:1), `#1F748C` on a dark one (5.3:1, and 3.1:1 from its card); a line's ink `#026279` on a light page (5.4:1 at the least), `#59B9D8` on a dark one (5.5:1). **It is spent on three things, and on no other without the owner's word**: the start page's one button while a game of today is to play or to take up; the line a number found is greeted with, "That's the number.", in both games and every mode; a milestone the moment it is reached (Phase 2). The light tone stands 42.9 from the amber and 12.1 from the ink blue, a blue of another hue and lightness, so a piece is never taken for the accent.
 
 ### 7.14 Later phases
 
@@ -574,11 +575,20 @@ As the first plan's (§7.16 of `docs/planning/01-2026-12-18-to-19.md`, measured 
 
 ## 8. Notifications and system surfaces
 
-None, unless the owner wants the twin's daily reminder (Open 12). No home-screen card is planned.
+**The home-screen card «Today's numbers»** (Phase 3; the owner, §15, 20 Dec 2026, Open 46): **one card**, the twin's «Today's word» made for the two games, so that the two apps' cards stand on a home screen as one family's and say the same thing: which of today's games are done and which are still to play. As the twin's (its PLANNING §7.8 and ADR 0004, which Phase 3's planning session reads and brings here to this plan's detail):
+
+- **The family's card**: the launcher's corner, the family's insets, its grounds (light, dark, as the phone, one of the family's colours), its finishes, its opacity and its ink rule, so that it reads beside the twin's; the pieces drawn as the app draws them (§7.2), the pavone spent on nothing the card does not earn (§7.13).
+- **What it shows**: today's date and number; a row a game, Target and Riddle, at the player's level (Open 37), with its standing as today's card says it (§7.11: to play, under way, found, found with help, missed); the two streaks. Its forms as the twin's, measured on the family's reference sizes: tall, then a row, each part given up in the order the card can best spare it. What a row shows beside its standing (Target's target, the Riddle's attempts left, the other levels' marks) is the planning session's, on a board.
+- **Touches**: a game's row opens that game of today at the player's level; the rest of the card, the start page.
+- **Pushed, never polled** (§9): redrawn after a move that changes what it shows, once the write is committed; at midnight, by one inexact, non-wakeup alarm armed while a card is placed and taken away with the last card; on the clock's, the zone's and the language's broadcasts and when the app is updated.
+- **Its settings page and the pin request**, as the twin's: the real card at its sizes, its ground, opacity and finish; Settings' row that asks the launcher to place it; the picker's preview drawn from a sample day.
+- **The library**: Glance (`androidx.glance:glance-appwidget`, Apache-2.0, the twin's), a new dependency: the owner's approval is asked by Phase 3's planning session before it is built.
+
+No other surface: no second card (the twin's notebook card has no counterpart until the owner asks), no notification but the reminder of Open 12, if the owner wants one.
 
 ## 9. Battery rules (non-negotiable)
 
-No service, no polling, no wakelock, no exact alarm, no periodic worker. A game is idle when it is not touched: no animation runs on a page at rest.
+No service, no polling, no wakelock, no exact alarm, no periodic worker. A game is idle when it is not touched: no animation runs on a page at rest. The home-screen card (§8) is redrawn when something tells it to, never on a timer: the one alarm it arms, at midnight, is inexact and does not wake the phone.
 
 ## 10. Permissions and manifest
 
@@ -601,7 +611,7 @@ Each phase ends with a merged PR, green CI, its acceptance met and something new
 | 0 | 0.1.0 | Nothing: the foundations and the plan |
 | 1 | 1.0.0 | Target and Riddle: today's at three levels, the archive and its calendar, free play, the streak |
 | 2 | 1.10.0 | What a game leaves: the number's card, the Notebook, Progress, your data, sharing |
-| 3 | 1.20.0 | The daily whole: first run, settings, sound |
+| 3 | 1.20.0 | The daily whole: first run, settings, sound, the home-screen card |
 | 4 | 1.30.0 | Slide |
 | 5 | 1.40.0 | The Lattice |
 | 6 | 1.50.0 | Rule, if its prototype plays as a game of its own (Open 34) |
@@ -649,8 +659,9 @@ Planned to the detail a session builds from (§15, 19 Dec 2026, «The new daily 
 - [ ] `:feature:settings`; the sounds, from a script
 - [x] The mark and the app's colour, chosen by the owner on a board (Open 6), ahead of its phase (19 Dec 2026, §7.10)
 - [ ] TalkBack through a whole game of each kind on a phone
+- [ ] `:widget`: the home-screen card «Today's numbers» (§8), as the twin's, with its settings page, the pin request and the picker's preview; Glance approved by the owner first
 
-**Acceptance:** somebody who has never seen the app wins their first Target without reading a rule; the daily lacks nothing the vision promises for it.
+**Acceptance:** somebody who has never seen the app wins their first Target without reading a rule; the daily lacks nothing the vision promises for it; on a phone, the card beside the twin's reads as the same family's, says after a game which of today's games are done, and turns to the new day at midnight without the app opened.
 
 ### Phase 4 — Slide (1.30.0)
 
@@ -731,6 +742,7 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - [ ] **9. Slide's Problems and Game of the day**: where a tile enters in a problem; the day's game's length; whether the classic has an undo. Proposals after the prototype; no undo.
 - [ ] **10. The Lattice's second sign and the boxes** (§4.11).
 - [ ] **12. A daily reminder**, as the twin's. Proposal: none.
+- [x] **46. A home-screen card** (§8). The plan had none. **Closed by the owner** (§15, 20 Dec 2026, «The home-screen card in Phase 3»): one card, «Today's numbers», as the twin's, in Phase 3.
 - [x] **13. What is a contract, and from when.** Closed by the owner (§15, 18 Dec 2026, «The versions from 1.0»), who took the proposals and then moved the versions: the version is bumped at every phase, and a tag is pushed only when the owner asks, as an ordinary release (`release.yml` unchanged); the database is a contract from 1.0.0, every change with its migration and its test, so that a phone that follows the versions never loses a game; the daily's orders, the grids and the problems may still change until 1.90.0, where they are pinned for good, a version that changes one saying so in its `CHANGELOG.md` section, and a game already played keeps its number because the number is stored with it. The road redrawn for the new daily ends at 1.70.0 (Open 35), where the same holds.
 - [x] **24. What the daily is, from now** (§15, 19 Dec 2026, «The daily changes»). The owner chose Target and Riddle on the prototype. Proposal, as the prototype plays them: **two games a day, each at the three levels**, the same for everyone at each level and changing at local midnight (six numbers a day); the start page shows today's two games, each opening at the player's level (a setting, Medium until changed) with the day's other levels one touch away; the archive and its calendar as now, a day marked per game; free play as now, without end at a chosen level; **the streak per game**, a day counting when its daily was won at any level on its own date. The alternative: one daily per game, at one level for everyone, and the levels in free play only. **Closed by the owner** (§15, 19 Dec 2026, «Open 24 to 31 closed»): the proposal taken.
 - [x] **25. Target's rules** (the prototype's «Bersaglio», whose levels the owner found right). Proposal, as the prototype: a target and a few numbers; two numbers and one of the four operations make a new number in their place; each number is used once, not all are needed; a result is always whole and above zero (a subtraction and a division are taken the larger first; a division that is not exact, or a subtraction that makes zero, is said and costs nothing); undo and start again at any time; **a help** that shows the next step of a shortest way from where the player stands, a game won with help counting for the streak and marked; giving up shows a shortest way. Base: four numbers from 1 to 9, + − ×, a target from 11 to 60 reached in two steps and never in one; Intermediate: four numbers from 1 to 10 and one of 10, 15, 20, 25, the four operations, a target from 40 to 200 reached in three steps and never in fewer; Advanced: four numbers from 1 to 10 and two of 25, 50, 75, 100, a target from 101 to 999 reached in three or four steps and never in fewer (`tools/measure/prototype.mjs`: 84% in three, 16% in four). No score beyond the steps taken; the end card shows a shortest way and the target's card. **Closed by the owner** (§15, 19 Dec 2026, «Open 24 to 31 closed»): the proposal taken.
@@ -856,3 +868,18 @@ The log until «Open 24 to 31 closed, and the later games kept» (18 and 19 Dec 
 - **Tested**: `HomeUiStateTest` (a month of January 2027 played: the rows at each level, the button's game, the streaks 8 and 5, the keep and none lines, the month's 23 found, 2 missed and 2 caught up, a day opened, the day before the first, free play's first game), `HomeScreenTest` (every state of the page, the three languages, dark, a day opened, free play under way, on a 320 dp phone, at twice the text size and on an open foldable, each with `assertAccessible()` and `walkPage()`; TalkBack's sentences for a row, a day and the streaks), `HomeViewModelTest` (Room, DataStore and the real engine: each game at each level opened from the page, left in the middle and taken up; the button's game; midnight passing with the page open; a day won at one level and lost at another; a missed day caught up without mending the streak; the calendar turned and kept in the saved state; a free game of each kind at each level played to its end, taken up and asked over). The screenshots looked at, in the three languages.
 - **Not yet**: Phase 1's acceptance on a phone (§11), the owner's: the start page across midnight, a game of each kind at each level, TalkBack through a Target and a Riddle, on CI's APK of 1.0.0. The tag waits for the owner's word; the log is archived at the release.
 - Nothing is asked of the owner but the look on a phone. Phase 1 is built.
+
+### 20 Dec 2026 — The app's colour: the pavone (owner: "A questo punto facciamo petrolio ovunque, icona e in app")
+
+- **Asked**: the owner, the PR of step 6 merged and the game tried ("La giocabilità ora è ottima"), saw the mark on the phone beside the twin's: "è troppo simile a That's the word e vicino non stanno bene". And whether the launcher's label, cut by the owner's launcher ("That's The Numb…"), should read "That's The Num".
+- **The colour**: a board of five grounds (petrol, moss, rust, slate, cocoa), each drawn by `tools/draw_launcher_icon.py`'s figure in the place of the mark on the owner's own home screen, with its distances (`tools/measure/app_colour.py`, the second board added) and its tones inside the app; then a board of two, petrol and slate, with the app's own pages drawn by its tests in each. The owner liked the slate; Claude advised against it inside the app (its button read as a disabled one, its line "That's the number." as plain text, 10.1 from the tiles' ink blue) and proposed the slate on the icon and the petrol inside, a departure from the family's rule. **The owner chose the petrol everywhere**, "così rimaniamo standard con l'utilizzo del colore dell'app come nelle altre app", and asked for another name than "petrolio", if one honestly fits: **the pavone**, peacock blue, the colour's own name (the other, "ottanio", is the fashion trade's).
+- **Changed**: §7.10 (the mark's ground `#40859B` to `#004558`, base `#0A6880`) and §7.13 (the accent's three tones, `#026279`, `#1F748C`, `#59B9D8`, from `tools/measure/accent.py`, the viola's rule kept); `tools/draw_launcher_icon.py` and the background it writes; `AccentColors` (`Pavone`, `PavoneBright`, `PavoneLight`) and `ContrastTest`; the README's badges and its three pictures that show the accent; VISION's answers (11). The viola's entry in the archive (`docs/planning/01-2026-12-18-to-19.md`, «The mark and the app's colour») is changed by this one for the colour; the mark stays.
+- **The label stays the name**: Claude advised against "That's The Num" ("Num" is a word in none of the three languages, it reads as a name cut without the dots that say so, and it breaks the twin's pair; the cut is the launcher's, its grid's and its text size's), and the owner agreed ("Sono d'accordo con te"). Nothing changes.
+- **Not yet**: the pavone on a phone, with Phase 1's acceptance (§11).
+
+### 20 Dec 2026 — The home-screen card in Phase 3 (owner: "Vorrei che pianifichi in fase 3 il widget")
+
+- **Asked**: the owner, looking at the twin's cards on the home screen ("messi sulla home sono omogenei e coerenti tra loro e da lì vedo quali partite di oggi ho fatto e devo ancora fare"), wants a card in Phase 3, perhaps one alone ("Magari basta un solo widget per questa app").
+- **Decided**: **one card, «Today's numbers»**, the twin's «Today's word» made for the two games (§8): a row a game at the player's level with its standing, the streaks, a touch on a row opening that game; on the family's card, so the two apps' cards read as one family's. One is enough: the twin's second card shows a word from its notebook, and this app's notebook (Phase 2) has no card to offer yet; a second is asked of the owner, never added. Open 46, written and closed.
+- **Changed**: §1 (the card's one alarm), §2 (`widget/`), §8 (the card), §9, §11 (Phase 3's table, its step and its acceptance); VISION §7 (the home screen); the README's roadmap.
+- **For Phase 3's planning session**: the card brought to this plan's detail from the twin's §7.8 and ADR 0004 (its forms on the reference sizes, what a row shows beside its standing, drawn on a board for the owner); Glance's approval, asked of the owner before it is built (CLAUDE.md: no new dependency without approval).

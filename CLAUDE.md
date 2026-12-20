@@ -62,9 +62,12 @@ repository says. A phase opens with a session that builds nothing and brings its
 to §7 to the detail Phase 1 has; the building sessions follow, one step each. Phase 1 is planned;
 Phases 2 to 8 are not planned yet. What a session needs and does not find here is asked, not
 guessed. Still open (PLANNING §15), each for the phase that needs it: the notes, Slide's problems,
-the Lattice's second sign, a daily reminder. The launcher mark and the app's colour were chosen by
-the owner on a board (PLANNING §7.10, 19 Dec 2026): the product, 2 and 3 with the 6 they make, on
-the viola, now Target's gesture; not yet seen on a phone. The name stays (Open 4, in the archive).
+the Lattice's second sign, a daily reminder. Phase 3 brings one home-screen card, «Today's numbers»,
+the twin's made for the two games (PLANNING §8; the owner, 20 Dec 2026), on Glance once the owner
+approves it. The launcher mark and the app's colour were chosen by
+the owner on boards (PLANNING §7.10): the product, 2 and 3 with the 6 they make, now Target's gesture
+(19 Dec 2026), on the pavone, a peacock blue (20 Dec 2026: the viola first chosen stood too near the
+twin's berry on the phone); the launcher's label stays the whole name. The name stays (Open 4, in the archive).
 What was decided before the plan is in `docs/adr/`.
 
 The names of other people's games (VISION §13) appear only in that section: never in a string, in
@@ -204,11 +207,11 @@ its pictures and in its test. On the game page a colour is a piece's: nothing th
 primary. A tile's numeral is sized by the tile, never by the text size.
 
 **The launcher mark** (PLANNING §7.10: two white tiles, 2 and 3, and on them the 6 they make, amber and
-turned as if just set down, on the app's viola, `#853DC2`: the owner's choice, 19 Dec 2026) is written by
+turned as if just set down, on the app's pavone, a peacock blue, `#0A6880`: the owner's choice, 20 Dec 2026) is written by
 `tools/draw_launcher_icon.py`, in the family's series (the app's colour as the ground, a white symbol
 with one amber accent, within the 28-unit keyline): change the script and re-run it, never the XML.
-Its digits are Google Sans Bold's outlines, written into the script. Inside the app the viola is spent
-on three things only, in the tones of PLANNING §7.16 (`AccentColors`, `accent()`, `accentButtonColors()`, pinned by `ContrastTest`): the start page's one button, the line a number found is greeted with, a milestone.
+Its digits are Google Sans Bold's outlines, written into the script. Inside the app the pavone is spent
+on three things only, in the tones of PLANNING §7.13 (`AccentColors`, `accent()`, `accentButtonColors()`, pinned by `ContrastTest`): the start page's one button, the line a number found is greeted with, a milestone.
 
 **Accessibility and foldables**, from the start: a screen's tests call `assertAccessible()` on what
 they draw, and walk the page at twice the text size and on an open foldable (`walkPage()`, which also

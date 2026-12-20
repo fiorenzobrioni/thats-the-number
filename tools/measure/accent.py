@@ -1,6 +1,6 @@
-"""The viola's tones inside the app, for Open 16 (PLANNING.md §7.10, §7.16; Phase 2).
+"""The pavone's tones inside the app (PLANNING.md §7.10, §7.13; the owner, §15, 20 Dec 2026).
 
-The mark's ground is the viola, `#853DC2`, lit from `#A064DB` to `#5E218F`. A page wears it in
+The mark's ground is the pavone, a peacock blue, `#0A6880`, lit from `#40859B` to `#004558`. A page wears it in
 three tones, each measured against every ground of the two generated dresses
 (`core/designsystem/.../theme/Scheme.kt`) with WCAG's contrast:
 
@@ -8,7 +8,7 @@ three tones, each measured against every ground of the two generated dresses
 - on a dark page, a button's ground under white words, standing 3:1 from the card it lies on;
 - on a dark page, a line's ink.
 
-The candidates are the viola moved along OKLab's lightness, its hue kept. The chosen three are
+The candidates are the pavone moved along OKLab's lightness, its hue kept. The chosen three are
 printed last, with their distance from the amber and from the right place's ink blue (OKLab's,
 times 100, as mark_colours.py: about 2 is a difference just seen).
 
@@ -18,7 +18,9 @@ import math
 
 from mark_colours import apart, contrast, linear, oklab
 
-VIOLA = "#853DC2"
+PAVONE = "#0A6880"
+# A line's ink on a dark page keeps the hue at this chroma, the most the lit tones hold inside the screen's range.
+LIT = 0.10
 WHITE = "#FFFFFF"
 LIGHT = {
     "Paper surface": "#FCF9F3", "Paper container": "#F1EDE8", "Paper high": "#EBE8E2",
@@ -34,7 +36,7 @@ DARK = {
 }
 # A button lies on a card, the dress's surfaceContainer.
 DARK_CARDS = {"Paper container": "#221F1B", "Vivid container": "#192028"}
-CHOSEN = {"light: button and ink": "#7833B1", "dark: button": "#914ACF", "dark: ink": "#C198F0"}
+CHOSEN = {"light: button and ink": "#026279", "dark: button": "#1F748C", "dark: ink": "#59B9D8"}
 
 
 def hexed(lab):
@@ -59,10 +61,10 @@ def least(colour, grounds):
 
 
 def main():
-    lightness, a, b = oklab(linear(VIOLA))
+    lightness, a, b = oklab(linear(PAVONE))
     chroma, hue = math.hypot(a, b), math.atan2(b, a)
-    print(f"The viola {VIOLA}: white on it {contrast(WHITE, VIOLA):.1f}:1, "
-          f"as an ink on the light grounds {least(VIOLA, LIGHT):.2f}:1 at the least")
+    print(f"The pavone {PAVONE}: white on it {contrast(WHITE, PAVONE):.1f}:1, "
+          f"as an ink on the light grounds {least(PAVONE, LIGHT):.2f}:1 at the least")
     print("\nDeeper, for a light page (a button's ground and a line's ink):")
     for step in (0, -0.02, -0.04, -0.06):
         tone = hexed((lightness + step, chroma * (1 + step) * math.cos(hue), chroma * (1 + step) * math.sin(hue)))
@@ -72,8 +74,8 @@ def main():
         tone = hexed((lightness + step, a, b))
         print(f"  {step:+.2f} {tone}: white {contrast(WHITE, tone):.2f}:1, from the card {least(tone, DARK_CARDS):.2f}:1")
     print("\nLit, a line's ink on a dark page:")
-    for level in (0.72, 0.75, 0.78):
-        tone = hexed((level, 0.13 * math.cos(hue), 0.13 * math.sin(hue)))
+    for level in (0.70, 0.72, 0.74, 0.76):
+        tone = hexed((level, LIT * math.cos(hue), LIT * math.sin(hue)))
         print(f"  L {level:.2f} {tone}: {least(tone, DARK):.2f}:1 on every dark ground")
     print("\nChosen:")
     for name, tone in CHOSEN.items():

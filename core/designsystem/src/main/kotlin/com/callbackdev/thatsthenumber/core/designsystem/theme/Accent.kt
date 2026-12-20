@@ -10,26 +10,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
 /**
- * The app's own colour inside the app (PLANNING.md §7.16; the owner, §15, 19 Dec 2026): the
- * launcher mark's viola, one step deeper where it stands on a page, its hue kept. Like the marks'
- * colours it follows neither the dress nor the wallpaper, and it is spent on three things only: the
- * start page's one button while a number of today is to play or to take up, the line a number found
- * is greeted with, and a milestone the moment it is reached. The tones are measured by
+ * The app's own colour inside the app (PLANNING.md §7.13; the owner, §15, 20 Dec 2026): the
+ * launcher mark's pavone, a peacock blue, one step deeper where it stands on a page, its hue kept.
+ * Like the pieces' colours it follows neither the dress nor the wallpaper, and it is spent on three
+ * things only: the start page's one button while a game of today is to play or to take up, the line
+ * a number found is greeted with, and a milestone the moment it is reached. The tones are measured by
  * `tools/measure/accent.py` and their pairs pinned by `ContrastTest`.
  */
 object AccentColors {
     /** On a light page: a button's ground under white, and the ink of a line set on the page. */
-    val Viola = Color(0xFF7833B1)
+    val Pavone = Color(0xFF026279)
 
     /**
-     * On a dark page a button's ground: the viola a step lighter. The light tone is too near a dark
+     * On a dark page a button's ground: the pavone a step lighter. The light tone is too near a dark
      * page to read as a button there; this stands 3:1 from the card under it and keeps its white
      * words above 4.5:1.
      */
-    val ViolaBright = Color(0xFF914ACF)
+    val PavoneBright = Color(0xFF1F748C)
 
-    /** On a dark page the ink of a line: the viola, lit, 4.5:1 on every dark ground. */
-    val ViolaLight = Color(0xFFC198F0)
+    /** On a dark page the ink of a line: the pavone, lit, 4.5:1 on every dark ground. */
+    val PavoneLight = Color(0xFF59B9D8)
 
     /** What is written on a button's ground, light or dark. */
     val OnAccent = Color.White
@@ -41,9 +41,9 @@ data class Accent(val ground: Color, val onGround: Color, val ink: Color)
 
 /** The accent for a page whose ground is [surface]: the dark tones where the page is dark. */
 fun accentOn(surface: Color): Accent = if (surface.luminance() < DARK_PAGE) {
-    Accent(AccentColors.ViolaBright, AccentColors.OnAccent, AccentColors.ViolaLight)
+    Accent(AccentColors.PavoneBright, AccentColors.OnAccent, AccentColors.PavoneLight)
 } else {
-    Accent(AccentColors.Viola, AccentColors.OnAccent, AccentColors.Viola)
+    Accent(AccentColors.Pavone, AccentColors.OnAccent, AccentColors.Pavone)
 }
 
 /** The accent for the page being drawn. */

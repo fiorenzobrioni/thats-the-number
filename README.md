@@ -9,14 +9,14 @@ attempt, each at three levels: a calm daily pastime that leaves you a little mor
 numbers. Free and open source, no account, no ads, no tracking, and no permission to use the
 internet at all.
 
-![Platform](https://img.shields.io/badge/platform-Android-5E218F?labelColor=FCFAF6)
-![Release](https://img.shields.io/github/v/release/fiorenzobrioni/thats-the-number?label=release&labelColor=FCFAF6&color=5E218F)
-![CI](https://img.shields.io/github/actions/workflow/status/fiorenzobrioni/thats-the-number/android-ci.yml?branch=main&label=CI&labelColor=FCFAF6&color=5E218F)
+![Platform](https://img.shields.io/badge/platform-Android-004558?labelColor=FCFAF6)
+![Release](https://img.shields.io/github/v/release/fiorenzobrioni/thats-the-number?label=release&labelColor=FCFAF6&color=004558)
+![CI](https://img.shields.io/github/actions/workflow/status/fiorenzobrioni/thats-the-number/android-ci.yml?branch=main&label=CI&labelColor=FCFAF6&color=004558)
 ![License](https://img.shields.io/badge/license-GPL--3.0--or--later-007DB6?labelColor=FCFAF6)
 ![minSdk](https://img.shields.io/badge/minSdk-34-70569C?labelColor=FCFAF6)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.4-F1A000?labelColor=FCFAF6)
 ![Compose](https://img.shields.io/badge/UI-Compose%20Material%203-007DB6?labelColor=FCFAF6)
-![Internet](https://img.shields.io/badge/INTERNET%20permission-none-5E218F?labelColor=FCFAF6)
+![Internet](https://img.shields.io/badge/INTERNET%20permission-none-004558?labelColor=FCFAF6)
 
 </div>
 
@@ -60,9 +60,9 @@ Around the daily a small set of number games is planned, each in its own version
     <td align="center" width="33%"><img src="docs/screenshots/riddle-typed.png" width="250" alt="Today's Riddle at the advanced level: three clues (It is greater than 770. It is a multiple of 3. It is a multiple of 4.), the attempts 550 higher and 950 lower, 3 of 5 left; above the keypad the line Between 551 and 949 and the digits 9 and 3 typed"><br><sub><b>The advanced Riddle</b>: from 100 to 999, typed</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/target-found.png" width="250" alt="Target 176 reached: the tile 176 in amber beside the 10 left over, the steps 25 + 6 = 31, 31 × 6 = 186 and 186 - 10 = 176, the line That's the number. in the app's viola, and the card with 176 written large, its factors 2 × 2 × 2 × 2 × 11, Built in 3 steps., Play Advanced and Play it again, as practice"><br><sub><b>That's the number.</b> The way, and the number's factors</sub></td>
+    <td align="center"><img src="docs/screenshots/target-found.png" width="250" alt="Target 176 reached: the tile 176 in amber beside the 10 left over, the steps 25 + 6 = 31, 31 × 6 = 186 and 186 - 10 = 176, the line That's the number. in the app's colour, and the card with 176 written large, its factors 2 × 2 × 2 × 2 × 11, Built in 3 steps., Play Advanced and Play it again, as practice"><br><sub><b>That's the number.</b> The way, and the number's factors</sub></td>
     <td align="center"><img src="docs/screenshots/dark.png" width="250" alt="A Riddle found in the dark theme: six clues, the attempts 50 lower, 20 higher and 30, the line That's the number., and the card with 30 written large, 2 × 3 × 5, Found in 3 attempts, with 4 clues."><br><sub><b>Light and dark</b></sub></td>
-    <td align="center"><img src="docs/screenshots/start.png" width="250" alt="The start page on Wednesday 23 December 2026: the name in wide capitals, the subtitle A number to build, a number to find., the date, and the card of today's numbers, #6: Target at the intermediate level, found; Riddle at the intermediate level, under way, 2 of 5; the viola button Take up Riddle; the streaks, 6 for Target and 1 for Riddle, with Win today's to keep them going.; under it the calendar of December 2026, two small marks under each day played"><br><sub><b>The start page</b>: today's two games, the streaks, the calendar</sub></td>
+    <td align="center"><img src="docs/screenshots/start.png" width="250" alt="The start page on Wednesday 23 December 2026: the name in wide capitals, the subtitle A number to build, a number to find., the date, and the card of today's numbers, #6: Target at the intermediate level, found; Riddle at the intermediate level, under way, 2 of 5; the button Take up Riddle in the app's peacock blue; the streaks, 6 for Target and 1 for Riddle, with Win today's to keep them going.; under it the calendar of December 2026, two small marks under each day played"><br><sub><b>The start page</b>: today's two games, the streaks, the calendar</sub></td>
   </tr>
 </table>
 
@@ -164,8 +164,8 @@ every decision and its reason, is in [PLANNING.md](./PLANNING.md):
   tag.*
 - **Phase 2** (1.10.0), what a game leaves: the number's card, the Notebook, your progress, your
   data, sharing. *To come.*
-- **Phase 3** (1.20.0), the daily whole: a guided first game, settings, sound. *To come; its mark
-  and its colour are chosen already.*
+- **Phase 3** (1.20.0), the daily whole: a guided first game, settings, sound, and a home-screen
+  card with today's games. *To come; its mark and its colour are chosen already.*
 - **Phase 4** (1.30.0), Slide: a sliding game of merging tiles, with its problems and a game of
   the day. *To come.*
 - **Phase 5** (1.40.0), the Lattice: a grid whose symbols are a number's divisors. *To come.*
