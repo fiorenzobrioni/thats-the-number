@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -56,6 +57,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.callbackdev.thatsthenumber.core.designsystem.components.GameKey
 import com.callbackdev.thatsthenumber.core.designsystem.components.KeyGap
+import com.callbackdev.thatsthenumber.core.designsystem.sound.GameSound
+import com.callbackdev.thatsthenumber.core.designsystem.sound.rememberHaptics
+import com.callbackdev.thatsthenumber.core.designsystem.sound.rememberSounds
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
@@ -115,17 +119,32 @@ class TargetActions(
 @Composable
 fun TargetScreen(state: TargetUiState, actions: TargetActions, modifier: Modifier = Modifier) {
     val reduced = reducedMotion()
-    val view = LocalView.current
-    // The view's own constants (PLANNING.md §7.7): the phone's setting for touch feedback is
-    // followed, and no permission is asked.
-    val haptic: (Int) -> Unit = { view.performHapticFeedback(it) }
-    val tap: () -> Unit = { haptic(HapticFeedbackConstants.KEYBOARD_TAP) }
+    // The view's own constants (PLANNING.md §7.7), and the sounds (§6.6), each under its switch.
+    val haptic = rememberHaptics()
+    val sound = rememberSounds()
+    val tap: () -> Unit = {
+        haptic(HapticFeedbackConstants.KEYBOARD_TAP)
+        sound(GameSound.KEY)
+    }
 
     // What the page saw when it was drawn: the moments after it are played here.
     val stepsAtStart = remember { state.equations.size }
     val saidAtStart = remember { state.said?.id }
     val endedHere = remember { !state.finished } && state.finished
     val won = state.status == GameStatus.WON
+
+    // What TalkBack is told (PLANNING.md §7.8): a step, as it is made. The line and the end say
+    // what they say in their own live regions.
+    var announcement by remember { mutableStateOf("") }
+    val lastStep = state.equations.lastOrNull()?.let { equationRead(it) }
+    var stepsSeen by remember { mutableIntStateOf(stepsAtStart) }
+    LaunchedEffect(state.equations.size) {
+        if (state.equations.size > stepsAtStart && lastStep != null) announcement = lastStep
+        // A step made here is heard as the two numbers meet, before the win it may make (so this
+        // comes before the end's effect); an undo or a start again is not a step.
+        if (state.equations.size > stepsSeen) sound(GameSound.STEP)
+        stepsSeen = state.equations.size
+    }
 
     // The play leaves when the end card arrives: a number found here lifts first.
     var ending by remember { mutableStateOf(state.finished) }
@@ -137,21 +156,20 @@ fun TargetScreen(state: TargetUiState, actions: TargetActions, modifier: Modifie
                 celebrating = true
                 delay(LIFT_MILLIS)
             }
-            if (won) haptic(HapticFeedbackConstants.CONFIRM)
+            if (won) {
+                haptic(HapticFeedbackConstants.CONFIRM)
+                sound(GameSound.WIN)
+            }
             ending = true
         }
     }
 
-    // What TalkBack is told (PLANNING.md §7.8): a step, as it is made. The line and the end say
-    // what they say in their own live regions.
-    var announcement by remember { mutableStateOf("") }
-    val lastStep = state.equations.lastOrNull()?.let { equationRead(it) }
-    LaunchedEffect(state.equations.size) {
-        if (state.equations.size > stepsAtStart && lastStep != null) announcement = lastStep
-    }
     LaunchedEffect(state.said?.id) {
         val said = state.said
-        if (said != null && said.id != saidAtStart && said.line.refuses) haptic(HapticFeedbackConstants.REJECT)
+        if (said != null && said.id != saidAtStart && said.line.refuses) {
+            haptic(HapticFeedbackConstants.REJECT)
+            sound(GameSound.REFUSAL)
+        }
     }
 
     Surface(modifier.fillMaxSize()) {

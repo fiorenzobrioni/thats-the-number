@@ -2,6 +2,7 @@ package com.callbackdev.thatsthenumber.feature.game.target
 
 import android.view.HapticFeedbackConstants
 import android.view.View
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -16,7 +17,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.callbackdev.thatsthenumber.core.designsystem.sound.Feel
+import com.callbackdev.thatsthenumber.core.designsystem.sound.GameSound
+import com.callbackdev.thatsthenumber.core.designsystem.sound.LocalFeel
+import com.callbackdev.thatsthenumber.core.designsystem.sound.LocalSoundPlayer
+import com.callbackdev.thatsthenumber.core.designsystem.sound.SoundPlayer
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.Level
@@ -63,18 +70,32 @@ class TargetHandTest {
     private var onPage: TargetUiState? = null
     private lateinit var view: View
 
-    /** The page of [first], the clock stopped: the test moves the time, and the page with [state]. */
-    private fun draw(first: TargetUiState, reduced: Boolean = false) {
+    /** What the page asked to be heard, in order (PLANNING.md §6.6). */
+    private val heard = mutableListOf<GameSound>()
+
+    /**
+     * The page of [first], the clock stopped: the test moves the time, and the page with [state].
+     * [reduced] is the motion the page is drawn under (the player's "less", true, or "full", false);
+     * [feel] the player's two switches.
+     */
+    private fun draw(first: TargetUiState, reduced: Boolean = false, feel: Feel = Feel()) {
         state = first
         compose.mainClock.autoAdvance = false
         compose.setContent {
             view = LocalView.current
             ThatsTheNumberTheme(reducedMotion = reduced) {
-                // A new drawing is a page opened anew: what it sees then is at rest.
-                key(drawing) {
-                    val current = checkNotNull(state)
-                    SideEffect { onPage = current }
-                    TargetScreen(current, TargetActions())
+                CompositionLocalProvider(
+                    LocalFeel provides feel,
+                    LocalSoundPlayer provides SoundPlayer {
+                        heard += it
+                    },
+                ) {
+                    // A new drawing is a page opened anew: what it sees then is at rest.
+                    key(drawing) {
+                        val current = checkNotNull(state)
+                        SideEffect { onPage = current }
+                        TargetScreen(current, TargetActions())
+                    }
                 }
             }
         }
@@ -325,5 +346,110 @@ class TargetHandTest {
         assertWithMessage(
             "under reduced motion the note fades in where it rests",
         ).that(near(coming.top, atRest.top)).isTrue()
+    }
+
+    @Test
+    fun `a number touched is felt and heard as a key`() {
+        draw(TargetUiState.of(opening()))
+        compose.onNodeWithTag(GameTags.tile("n0")).performClick()
+        frame()
+        assertThat(felt()).isEqualTo(HapticFeedbackConstants.KEYBOARD_TAP)
+        assertThat(heard).containsExactly(GameSound.KEY)
+    }
+
+    @Test
+    fun `a step is heard once as it is made, an undo never, a page opened anew not again`() {
+        val game = opening()
+        draw(TargetUiState.of(game))
+        give(afterStep(game))
+        assertThat(heard).containsExactly(GameSound.STEP)
+        give(TargetUiState.of(game))
+        openAgain()
+        give(afterStep(game))
+        assertThat(heard).containsExactly(GameSound.STEP, GameSound.STEP).inOrder()
+        openAgain()
+        frame()
+        assertThat(heard).hasSize(2)
+    }
+
+    @Test
+    fun `a refusal is heard each time, the win once its number has lifted, a game given up never`() {
+        val game = opening()
+        val (first, second) = game.places(25, 6)
+        draw(TargetUiState.of(game, chosen = first))
+        give(TargetUiState.of(game, chosen = first, said = Said(TargetLine.NotWhole(25, 6), 1, listOf(first, second))))
+        give(TargetUiState.of(game, chosen = first, said = Said(TargetLine.NotWhole(25, 6), 2, listOf(first, second))))
+        assertThat(heard).containsExactly(GameSound.REFUSAL, GameSound.REFUSAL)
+
+        heard.clear()
+        val near = game.step(25, Operation.PLUS, 6).step(31, Operation.TIMES, 6)
+        give(TargetUiState.of(near))
+        heard.clear()
+        give(TargetUiState.of(near.step(186, Operation.MINUS, 10)))
+        assertThat(heard).containsExactly(GameSound.STEP)
+        pass(1_100)
+        assertThat(heard).containsExactly(GameSound.STEP, GameSound.WIN).inOrder()
+    }
+
+    @Test
+    fun `a game given up is not heard as a win`() {
+        val game = opening().step(25, Operation.PLUS, 6)
+        draw(TargetUiState.of(game))
+        give(TargetUiState.of(Target.giveUp(game)))
+        pass(1_500)
+        assertThat(heard).isEmpty()
+    }
+
+    @Test
+    fun `under less motion the win is heard and felt at once`() {
+        val game = opening().step(25, Operation.PLUS, 6).step(31, Operation.TIMES, 6)
+        draw(TargetUiState.of(game), reduced = true)
+        give(TargetUiState.of(game.step(186, Operation.MINUS, 10)))
+        frame()
+        assertThat(heard).containsExactly(GameSound.STEP, GameSound.WIN).inOrder()
+        assertThat(felt()).isEqualTo(HapticFeedbackConstants.CONFIRM)
+    }
+
+    @Test
+    fun `under full motion the win is heard and felt once the number has lifted`() {
+        val game = opening().step(25, Operation.PLUS, 6).step(31, Operation.TIMES, 6)
+        draw(TargetUiState.of(game), reduced = false)
+        give(TargetUiState.of(game.step(186, Operation.MINUS, 10)))
+        frame()
+        assertThat(heard).containsExactly(GameSound.STEP)
+        pass(1_100)
+        assertThat(heard).containsExactly(GameSound.STEP, GameSound.WIN).inOrder()
+        assertThat(felt()).isEqualTo(HapticFeedbackConstants.CONFIRM)
+    }
+
+    @Test
+    fun `a milestone is heard once as its note arrives, and not on a page opened anew`() {
+        val won = Targets.intermediateWon()
+        val game = opening().step(25, Operation.PLUS, 6).step(31, Operation.TIMES, 6)
+        draw(TargetUiState.of(game), reduced = true)
+        give(TargetUiState.of(won))
+        pass(3_000)
+        heard.clear()
+        give(TargetUiState.of(won, milestones = listOf(Milestone.WHOLE_DAY, Milestone.BOTH_IN_A_DAY)))
+        pass(1_000)
+        assertThat(heard).containsExactly(GameSound.MILESTONE)
+        openAgain()
+        pass(1_000)
+        assertThat(heard).containsExactly(GameSound.MILESTONE)
+    }
+
+    @Test
+    fun `with the switches off nothing is heard and nothing is felt`() {
+        val game = opening()
+        val (first, second) = game.places(25, 6)
+        draw(TargetUiState.of(game), feel = Feel(sound = false, haptics = false))
+        compose.onNodeWithTag(GameTags.tile("n0")).performClick()
+        frame()
+        give(afterStep(game))
+        give(TargetUiState.of(game, chosen = first, said = Said(TargetLine.NotWhole(25, 6), 1, listOf(first, second))))
+        frame()
+        assertThat(heard).isEmpty()
+        assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.KEYBOARD_TAP)
+        assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.REJECT)
     }
 }
