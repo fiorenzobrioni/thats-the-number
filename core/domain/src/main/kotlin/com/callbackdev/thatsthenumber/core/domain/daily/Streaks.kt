@@ -121,4 +121,22 @@ object Streaks {
         }
         return run
     }
+
+    /**
+     * The longest run of consecutive days that count (PLANNING.md §4.8), of [kind] among the counted
+     * [games], wherever it lies: running today, or ended long ago. A day caught up never counts, so
+     * it never joins two runs.
+     */
+    fun longest(kind: GameKind, games: Collection<CountedGame>): Int {
+        val days = games.filter { it.kind == kind && it.counts }.map { it.date }.toSortedSet()
+        var longest = 0
+        var run = 0
+        var previous: LocalDate? = null
+        for (day in days) {
+            run = if (previous != null && previous.plusDays(1) == day) run + 1 else 1
+            longest = maxOf(longest, run)
+            previous = day
+        }
+        return longest
+    }
 }

@@ -131,4 +131,33 @@ class StreaksTest {
         assertThat(day(game(5, LOST, BASE, lateBy = 2), game(5, LOST)).caughtUp).isFalse()
         assertThat(day(game(5, PLAYING, moves = 0, lateBy = 1)).caughtUp).isFalse()
     }
+
+    @Test
+    fun `the longest run is wherever it lies - ended long ago, or running`() {
+        // Twelve to eight days ago, five days; four to two days ago, three; today and yesterday.
+        val games =
+            (8L..12).map { game(it, WON) } + (2L..4).map { game(it, WON, BASE) } + listOf(game(0, WON), game(1, WON))
+        assertThat(Streaks.longest(TARGET, games)).isEqualTo(5)
+        assertThat(Streaks.current(TARGET, games, today)).isEqualTo(5)
+        assertThat(Streaks.longest(TARGET, (0L..9).map { game(it, WON) })).isEqualTo(10)
+        assertThat(Streaks.longest(TARGET, emptyList())).isEqualTo(0)
+    }
+
+    @Test
+    fun `the longest run - a day caught up later breaks it, a day lost breaks it, the other game is its own`() {
+        val broken = listOf(game(5, WON), game(4, WON, lateBy = 1), game(3, WON), game(2, WON))
+        assertThat(Streaks.longest(TARGET, broken)).isEqualTo(2)
+        val lost = listOf(game(3, WON), game(2, LOST), game(2, LOST, BASE), game(1, WON))
+        assertThat(Streaks.longest(TARGET, lost)).isEqualTo(1)
+        val riddle = (0L..3).map { game(it, WON, kind = RIDDLE) }
+        assertThat(Streaks.longest(TARGET, riddle + game(9, WON))).isEqualTo(1)
+        assertThat(Streaks.longest(RIDDLE, riddle)).isEqualTo(4)
+    }
+
+    @Test
+    fun `the longest run reaches back to the first daily`() {
+        val first = LocalDate.of(2026, 12, 18)
+        val run = (0L..2).map { CountedGame(TARGET, BASE, first.plusDays(it), first.plusDays(it), WON, 2) }
+        assertThat(Streaks.longest(TARGET, run)).isEqualTo(3)
+    }
 }
