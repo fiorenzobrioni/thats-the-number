@@ -43,6 +43,7 @@ class ProgressScreenTest {
     private val kinds = mutableListOf<GameKind>()
     private val levels = mutableListOf<Level>()
     private var backs = 0
+    private var data = 0
 
     private fun draw(state: ProgressUiState = Scenes.page(), dark: Boolean = false) {
         compose.setContent {
@@ -52,6 +53,7 @@ class ProgressScreenTest {
                     onBack = { backs++ },
                     onKind = { kinds += it },
                     onLevel = { levels += it },
+                    onData = { data++ },
                 )
             }
         }
@@ -74,10 +76,11 @@ class ProgressScreenTest {
             said(ProgressTags.streak(GameKind.RIDDLE)),
         ).isEqualTo("Riddle: 5, current streak. 6, longest streak.")
         compose.onNodeWithText("longest 13", useUnmergedTree = true).assertExists()
-        compose.onNodeWithTag(ProgressTags.BACK).performClick()
-        assertThat(backs).isEqualTo(1)
         compose.assertAccessible()
         compose.walkPage(page, "progress")
+        // Touched last, so the pictures show the button at rest.
+        compose.onNodeWithTag(ProgressTags.BACK).performClick()
+        assertThat(backs).isEqualTo(1)
     }
 
     @Test
@@ -104,6 +107,15 @@ class ProgressScreenTest {
         compose.onNodeWithTag(ProgressTags.level(Level.ADVANCED)).performClick()
         assertThat(kinds).containsExactly(GameKind.RIDDLE)
         assertThat(levels).containsExactly(Level.ADVANCED)
+    }
+
+    @Test
+    fun `the last card opens your data`() {
+        draw()
+        compose.onNodeWithText("Your games and your milestones, copied to a file to keep, or brought back from one.")
+            .performScrollTo()
+        compose.onNodeWithTag(ProgressTags.OPEN_DATA).performScrollTo().performClick()
+        assertThat(data).isEqualTo(1)
     }
 
     @Test

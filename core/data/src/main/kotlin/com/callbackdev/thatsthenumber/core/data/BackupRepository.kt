@@ -37,7 +37,10 @@ import javax.inject.Provider
  * What a copy holds, and what a phone does (PLANNING.md §7.18): the counted games, the numbers in the
  * Notebook, the milestones.
  */
-data class DataContents(val games: Int, val numbers: Int, val milestones: Int)
+data class DataContents(val games: Int, val numbers: Int, val milestones: Int) {
+    /** No game, and so no number and no milestone: a copy of the choices alone, or a phone new. */
+    val empty: Boolean get() = games == 0 && numbers == 0 && milestones == 0
+}
 
 /**
  * The backup file's data (PLANNING.md §4.15): a phone's games, milestones and choices copied to a
