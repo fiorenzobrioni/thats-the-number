@@ -18,9 +18,11 @@
     <string name="tile_chosen">%1$s, elegido</string>
     <string name="operation_chosen">%1$s, elegida</string>
     <string name="step_read">%1$s %2$s %3$s da %4$s</string>
+    <string name="step_read_bare">%1$s %2$s %3$s</string>
 
     <string name="target_makes_zero">Daría cero.</string>
     <string name="target_not_whole">%1$s ÷ %2$s no da un número entero.</string>
+    <string name="target_not_whole_read">%1$s entre %2$s no da un número entero.</string>
     <string name="target_choose_first">Elige primero un número.</string>
     <string name="target_one_left">Queda un solo número. Deshaz un paso, o empieza de nuevo.</string>
     <string name="target_help">Prueba %1$s.</string>
@@ -28,6 +30,8 @@
 
     <string name="target_undo">Deshacer</string>
     <string name="target_start_again">Empezar de nuevo</string>
+    <string name="target_undone">Deshecho: %1$s.</string>
+    <string name="target_started_again">De nuevo desde el principio.</string>
     <string name="target_help_action">Ayuda</string>
     <string name="target_give_up">Me rindo</string>
 

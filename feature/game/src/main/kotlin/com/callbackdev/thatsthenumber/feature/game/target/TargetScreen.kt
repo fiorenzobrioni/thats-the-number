@@ -30,7 +30,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -83,9 +82,12 @@ import com.callbackdev.thatsthenumber.feature.game.RisingEnd
 import com.callbackdev.thatsthenumber.feature.game.RuleOrLesson
 import com.callbackdev.thatsthenumber.feature.game.SETTLE_MILLIS
 import com.callbackdev.thatsthenumber.feature.game.SaidLine
+import com.callbackdev.thatsthenumber.feature.game.TellEnd
+import com.callbackdev.thatsthenumber.feature.game.TellQuestion
 import com.callbackdev.thatsthenumber.feature.game.TopBar
 import com.callbackdev.thatsthenumber.feature.game.gameLine
 import com.callbackdev.thatsthenumber.feature.game.lessonText
+import com.callbackdev.thatsthenumber.feature.game.rememberVoice
 import com.callbackdev.thatsthenumber.feature.game.share.ShareSheet
 import kotlinx.coroutines.delay
 
@@ -132,22 +134,32 @@ fun TargetScreen(state: TargetUiState, actions: TargetActions, modifier: Modifie
     }
 
     // What the page saw when it was drawn: the moments after it are played here.
-    val stepsAtStart = remember { state.equations.size }
     val saidAtStart = remember { state.said?.id }
     val endedHere = remember { !state.finished } && state.finished
     val won = state.status == GameStatus.WON
 
-    // What TalkBack is told (PLANNING.md §7.8): a step, as it is made. The line and the end say
-    // what they say in their own live regions.
-    var announcement by remember { mutableStateOf("") }
-    val lastStep = state.equations.lastOrNull()?.let { equationRead(it) }
-    var stepsSeen by remember { mutableIntStateOf(stepsAtStart) }
+    // What TalkBack is told (PLANNING.md §7.8), by the page's voice, as it happens: a step as it is
+    // made, a step undone, a start again; the line's moments; how the game ended.
+    val voice = rememberVoice()
+    var stepsSeen by remember { mutableStateOf(state.equations) }
+    val stepMade = state.equations.lastOrNull()?.let { equationRead(it) }
+    val stepUndone = stepsSeen.lastOrNull()?.let { stringResource(R.string.target_undone, equationRead(it)) }
+    val startedAgain = stringResource(R.string.target_started_again)
     LaunchedEffect(state.equations.size) {
-        if (state.equations.size > stepsAtStart && lastStep != null) announcement = lastStep
-        // A step made here is heard as the two numbers meet, before the win it may make (so this
-        // comes before the end's effect); an undo or a start again is not a step.
-        if (state.equations.size > stepsSeen) sound(GameSound.STEP)
-        stepsSeen = state.equations.size
+        val before = stepsSeen.size
+        when {
+            // A step made here is heard as the two numbers meet, before the win it may make (so
+            // this comes before the end's effect).
+            state.equations.size > before -> {
+                voice.tell(stepMade)
+                sound(GameSound.STEP)
+            }
+
+            state.equations.size == before - 1 -> voice.tell(stepUndone)
+
+            state.equations.size < before -> voice.tell(startedAgain)
+        }
+        stepsSeen = state.equations
     }
 
     // The play leaves when the end card arrives: a number found here lifts first.
@@ -168,13 +180,39 @@ fun TargetScreen(state: TargetUiState, actions: TargetActions, modifier: Modifie
         }
     }
 
+    // The line's moment, said each time it comes though its words repeat; "One number left" as a
+    // step leaves it so.
+    val lineSaid = state.line?.let { lineRead(it) }
     LaunchedEffect(state.said?.id) {
         val said = state.said
-        if (said != null && said.id != saidAtStart && said.line.refuses) {
-            haptic(HapticFeedbackConstants.REJECT)
-            sound(GameSound.REFUSAL)
+        if (said != null && said.id != saidAtStart) {
+            voice.tell(lineSaid)
+            if (said.line.refuses) {
+                haptic(HapticFeedbackConstants.REJECT)
+                sound(GameSound.REFUSAL)
+            }
         }
     }
+    val oneLeft = state.said == null && state.line == TargetLine.OneLeft
+    var oneLeftSeen by remember { mutableStateOf(oneLeft) }
+    LaunchedEffect(oneLeft) {
+        if (oneLeft && !oneLeftSeen) voice.tell(lineSaid)
+        oneLeftSeen = oneLeft
+    }
+    TellEnd(
+        voice = voice,
+        ending = ending,
+        endedHere = endedHere,
+        line = state.end?.let { end ->
+            if (end.won) {
+                stringResource(R.string.end_found)
+            } else {
+                stringResource(R.string.target_lost, numberFormat().format(end.target))
+            }
+        },
+        milestones = state.milestones,
+    )
+    TellQuestion(voice, state.asking)
 
     Surface(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
@@ -207,6 +245,8 @@ fun TargetScreen(state: TargetUiState, actions: TargetActions, modifier: Modifie
                         lessons = state.lessons.map { lessonText(it, target = state.target) },
                         teaching = state.guided,
                         reduced = reduced,
+                        voice = voice,
+                        waiting = state.finished && !ending,
                     )
                     Spacer(Modifier.height(12.dp))
                     TargetPanel(state.target, celebrating && !reduced)
@@ -240,7 +280,7 @@ fun TargetScreen(state: TargetUiState, actions: TargetActions, modifier: Modifie
                         else -> Play(state, saidAtStart, reduced, tap, actions)
                     }
                 }
-                Announcer(announcement)
+                Announcer(voice)
             }
         }
     }
@@ -373,7 +413,14 @@ private fun Operations(state: TargetUiState, onOperation: (Operation) -> Unit) {
 /** The line (PLANNING.md §7.3): a refusal, the help's step, the table's one number left, or nothing. */
 @Composable
 private fun Line(state: TargetUiState, saidAtStart: Int?, reduced: Boolean) {
-    SaidLine(state.line?.let { lineText(it) }.orEmpty(), state.said?.id, saidAtStart, reduced)
+    val line = state.line
+    SaidLine(
+        text = line?.let { lineText(it) }.orEmpty(),
+        saidId = state.said?.id,
+        saidAtStart = saidAtStart,
+        reduced = reduced,
+        read = line?.let { lineRead(it) }.orEmpty(),
+    )
 }
 
 /** The steps made, one a line, in tabular figures: "8 × 7 = 56"; TalkBack reads each as a sentence. */

@@ -18,7 +18,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -143,7 +147,9 @@ private fun Digit(digit: Int, typed: String, onDigit: (Int) -> Unit, modifier: M
 
 /**
  * The number typed, in three places: a digit typed on the board's quiet ground, a place still
- * empty on the card's; the number found in the amber. TalkBack reads it whole, as it changes.
+ * empty on the card's; the number found in the amber. TalkBack reads it whole, as it changes, as a
+ * text field reads back what is typed in it: a digit typed, one deleted, the last deleted
+ * ("Nothing typed"). An attempt that empties it says nothing more than the attempt's sentence.
  */
 @Composable
 private fun Typed(typed: String, state: RiddleUiState, saidAtStart: Int?, celebrate: Boolean, reduced: Boolean) {
@@ -152,6 +158,11 @@ private fun Typed(typed: String, state: RiddleUiState, saidAtStart: Int?, celebr
     } else {
         stringResource(R.string.keypad_typed, typed)
     }
+    // The attempts there were when something was last typed: emptied with more, an attempt emptied it.
+    val attempts = state.attempts.size
+    var typedAt by remember { mutableIntStateOf(attempts) }
+    SideEffect { if (typed.isNotEmpty()) typedAt = attempts }
+    val readBack = typed.isNotEmpty() || typedAt == attempts
     val shake = state.said?.takeIf { it.id != saidAtStart }?.id
     val shaking = remember { Animatable(0f) }
     val velocity = with(LocalDensity.current) { SHAKE_VELOCITY.toPx() }
@@ -179,7 +190,7 @@ private fun Typed(typed: String, state: RiddleUiState, saidAtStart: Int?, celebr
             .testTag(GameTags.TYPED)
             .clearAndSetSemantics {
                 contentDescription = read
-                liveRegion = LiveRegionMode.Polite
+                if (readBack) liveRegion = LiveRegionMode.Polite
             },
         horizontalArrangement = Arrangement.spacedBy(PLACE_GAP),
     ) {

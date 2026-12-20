@@ -91,9 +91,13 @@ import com.callbackdev.thatsthenumber.feature.game.RisingEnd
 import com.callbackdev.thatsthenumber.feature.game.RuleOrLesson
 import com.callbackdev.thatsthenumber.feature.game.SETTLE_MILLIS
 import com.callbackdev.thatsthenumber.feature.game.SaidLine
+import com.callbackdev.thatsthenumber.feature.game.TellEnd
+import com.callbackdev.thatsthenumber.feature.game.TellQuestion
 import com.callbackdev.thatsthenumber.feature.game.TopBar
+import com.callbackdev.thatsthenumber.feature.game.Voice
 import com.callbackdev.thatsthenumber.feature.game.gameLine
 import com.callbackdev.thatsthenumber.feature.game.lessonText
+import com.callbackdev.thatsthenumber.feature.game.rememberVoice
 import com.callbackdev.thatsthenumber.feature.game.share.ShareSheet
 import kotlinx.coroutines.delay
 
@@ -162,9 +166,9 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
         }
     }
 
-    // What TalkBack is told (PLANNING.md §7.8): an attempt missed, its direction and the clue it
-    // brought. The line and the end say what they say in their own live regions.
-    var announcement by remember { mutableStateOf("") }
+    // What TalkBack is told (PLANNING.md §7.8), by the page's voice, as it happens: an attempt
+    // missed, its direction and the clue it brought; the line's moments; how the game ended.
+    val voice = rememberVoice()
     var cluesBefore by remember { mutableIntStateOf(state.clues.size) }
     val last = state.attempts.lastOrNull()
     val lastRead = last?.let { attemptRead(it) }
@@ -174,7 +178,7 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
         val brought = !state.finished && state.clues.size > cluesBefore
         cluesBefore = state.clues.size
         if (state.attempts.size > attemptsAtStart && direction != null && lastRead != null) {
-            announcement = if (brought && newClue != null) "$lastRead $newClue" else lastRead
+            voice.tell(if (brought && newClue != null) "$lastRead $newClue" else lastRead)
             // The direction is heard, and the clue it brought a moment after (PLANNING.md §6.6).
             sound(if (direction == Direction.HIGHER) GameSound.HIGHER else GameSound.LOWER)
             if (brought) {
@@ -183,13 +187,30 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
             }
         }
     }
+    // A refusal, said each time it comes though its words repeat.
+    val lineSaid = state.said?.let { lineText(it.line) }
     LaunchedEffect(state.said?.id) {
         val said = state.said
         if (said != null && said.id != saidAtStart) {
+            voice.tell(lineSaid)
             haptic(HapticFeedbackConstants.REJECT)
             sound(GameSound.REFUSAL)
         }
     }
+    TellEnd(
+        voice = voice,
+        ending = ending,
+        endedHere = endedHere,
+        line = state.end?.let { end ->
+            if (end.won) {
+                stringResource(R.string.end_found)
+            } else {
+                stringResource(R.string.riddle_lost, numberFormat().format(end.number))
+            }
+        },
+        milestones = state.milestones,
+    )
+    TellQuestion(voice, state.asking)
 
     val typing = state.keypad && !ending && !state.asking
     val keys = remember { FocusRequester() }
@@ -239,7 +260,7 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
                         )
                         Spacer(Modifier.height(14.dp))
                     }
-                    Rule(state, reduced)
+                    Rule(state, reduced, voice)
                     Spacer(Modifier.height(12.dp))
                     Clues(state, cluesAtStart, reduced)
                     Spacer(Modifier.height(10.dp))
@@ -295,7 +316,7 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
                         }
                     }
                 }
-                Announcer(announcement)
+                Announcer(voice)
             }
             if (typing) {
                 Keypad(
@@ -324,7 +345,7 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
 
 /** The rule, one sentence: "A number from 1 to 100, in 6 attempts. …", read with the page's heading. */
 @Composable
-private fun Rule(state: RiddleUiState, reduced: Boolean) {
+private fun Rule(state: RiddleUiState, reduced: Boolean, voice: Voice) {
     val numbers = numberFormat()
     // The player's first Riddle says the moment's rule in the rule's place (PLANNING.md §7.21).
     RuleOrLesson(
@@ -338,6 +359,7 @@ private fun Rule(state: RiddleUiState, reduced: Boolean) {
         lessons = state.lessons.map { lessonText(it, range = state.range) },
         teaching = state.teaching,
         reduced = reduced,
+        voice = voice,
     )
 }
 

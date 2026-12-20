@@ -13,6 +13,11 @@ whichever phase the owner chooses, its section saying what the app is by then.
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-20
+
+The daily, whole: a first run and a guided first game, settings, sounds, and a card on the home
+screen.
+
 ### Added
 
 - **Sounds.** Short and soft, made for the game: a tick under each touch, two notes as numbers
@@ -35,6 +40,17 @@ whichever phase the owner chooses, its section saying what the app is by then.
   opens it. From one cell to as large as you like, on the light or dark ground, the phone's, or
   one of seven colours, flat or with a finish; added from Settings or from the launcher's widgets,
   and dressed from its own settings. It changes when a move changes it, and at midnight.
+
+### Fixed
+
+- **TalkBack hears the whole game.** How a game ended, the milestone it reached and the question
+  before a free game is left are said as they come, where they were silent; a step undone and a
+  start again are said too, and a sentence that comes twice (the same refusal, a step made again
+  after an undo) is heard twice. The help and a refused division are read in words ("Try 25 plus
+  6."), a lesson of the first games once, and the keypad no longer says that nothing is typed
+  after every attempt.
+- **The number's card, read aloud**: its factors in words ("2 times 2 times 11"), its divisors as
+  a list, and its Roman numeral and binary form after their names.
 
 ## [0.20.0] - 2026-12-20
 

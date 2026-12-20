@@ -28,10 +28,14 @@
     <string name="operation_chosen">%1$s, chosen</string>
     <!-- A step, as TalkBack is told it: "8 times 7 makes 56". -->
     <string name="step_read">%1$s %2$s %3$s makes %4$s</string>
+    <!-- A step without its result, as TalkBack reads the help's: "25 plus 6". -->
+    <string name="step_read_bare">%1$s %2$s %3$s</string>
 
     <!-- The line: a refusal, a touch out of order, the table, the help. -->
     <string name="target_makes_zero">That would make zero.</string>
     <string name="target_not_whole">%1$s ÷ %2$s is not a whole number.</string>
+    <!-- As TalkBack reads it, the sign in words. -->
+    <string name="target_not_whole_read">%1$s divided by %2$s is not a whole number.</string>
     <string name="target_choose_first">Choose a number first.</string>
     <string name="target_one_left">One number left. Undo a step, or start again.</string>
     <string name="target_help">Try %1$s.</string>
@@ -40,6 +44,9 @@
     <!-- The actions, a row of four. -->
     <string name="target_undo">Undo</string>
     <string name="target_start_again">Start again</string>
+    <!-- What TalkBack is told of an undo and a start again: "Undone: 25 plus 6 makes 31." -->
+    <string name="target_undone">Undone: %1$s.</string>
+    <string name="target_started_again">Back to the start.</string>
     <string name="target_help_action">Help</string>
     <string name="target_give_up">Give up</string>
 

@@ -97,8 +97,11 @@ class NumberCardViewTest {
         compose.onNodeWithText("A square: 12 × 12.").assertExists()
         compose.onNodeWithText("A Fibonacci number: 55 + 89, the two before it.").assertExists()
         compose.onNodeWithTag(CardTags.NOTE).assertExists()
-        // A numeral is read letter by letter, beside its label, never as a word.
-        compose.onNodeWithContentDescription("C, X, L, I, V").assert(hasText("In Roman numerals"))
+        // A numeral is read letter by letter after its label, never as a word; a product and the
+        // divisors with words and pauses, never their signs.
+        compose.onNodeWithContentDescription("In Roman numerals: C, X, L, I, V").assertExists()
+        compose.onNodeWithContentDescription("In binary: 1, 0, 0, 1, 0, 0, 0, 0").assertExists()
+        compose.onNodeWithContentDescription("1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 36, 48, 72, 144").assertExists()
         compose.assertAccessible()
         compose.writeScreenshot("card-144")
     }

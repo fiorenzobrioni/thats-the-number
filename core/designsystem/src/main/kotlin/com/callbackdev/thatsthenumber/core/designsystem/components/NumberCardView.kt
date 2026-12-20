@@ -31,7 +31,9 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
 import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
+import com.callbackdev.thatsthenumber.core.designsystem.words.factorsRead
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
+import com.callbackdev.thatsthenumber.core.designsystem.words.numbersRead
 import com.callbackdev.thatsthenumber.core.model.Abundance
 import com.callbackdev.thatsthenumber.core.model.NumberCard
 import com.callbackdev.thatsthenumber.core.model.NumberKind
@@ -44,8 +46,9 @@ import com.callbackdev.thatsthenumber.core.model.NumberKind
  *
  * [head] draws the number large with its factors and [history] (the Notebook, where nothing above
  * says them); without it the card opens on its eyebrow, "The card of 144" (the end page, whose end
- * card already shows the number). At rest: nothing on it moves. TalkBack reads it a line at a time,
- * a numeral letter by letter and a binary form digit by digit.
+ * card already shows the number). At rest: nothing on it moves. TalkBack reads it a line at a time:
+ * the factors with their sign in words, the divisors as a list, a numeral letter by letter and a
+ * binary form digit by digit, each after its label.
  */
 @Composable
 fun NumberCardView(
@@ -74,10 +77,12 @@ fun NumberCardView(
                 modifier = Modifier.semantics { heading() },
             )
             if (card.factors.size > 1) {
+                val read = factorsRead(card.factors)
                 Text(
                     text = card.factors.joinToString(FACTORS_BETWEEN) { numbers.format(it) },
                     style = MaterialTheme.typography.titleMedium.tabular().balanced(),
                     color = colors.onSurfaceVariant,
+                    modifier = Modifier.semantics { contentDescription = read },
                 )
             }
             history?.let {
@@ -105,11 +110,14 @@ fun NumberCardView(
             text = pluralStringResource(R.plurals.card_divisors, card.divisors.size, card.divisors.size),
             style = MaterialTheme.typography.titleSmall,
         )
+        val divisors = numbersRead(card.divisors)
         Text(
             text = card.divisors.joinToString(DIVISORS_BETWEEN) { numbers.format(it) },
             style = MaterialTheme.typography.bodyMedium.tabular(),
             color = colors.onSurfaceVariant,
-            modifier = Modifier.testTag(CardTags.DIVISORS),
+            modifier = Modifier
+                .testTag(CardTags.DIVISORS)
+                .semantics { contentDescription = divisors },
         )
         if (card.kind == NumberKind.COMPOSITE) {
             val sum = numbers.format(card.aliquot)
@@ -151,13 +159,17 @@ private fun Fact(text: String) {
     Text(text = text, style = MaterialTheme.typography.bodyLarge)
 }
 
-/** A way the number is written: its label, and its letters or digits, read one by one. */
+/**
+ * A way the number is written: its label, and its letters or digits, read one by one after it as one
+ * line ("In Roman numerals: C, X, L, I, V").
+ */
 @Composable
 private fun Written(label: String, value: String) {
+    val read = stringResource(R.string.card_written, label, value.toList().joinToString(", "))
     Row(
         Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) {},
+            .clearAndSetSemantics { contentDescription = read },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -170,7 +182,6 @@ private fun Written(label: String, value: String) {
             text = value,
             style = MaterialTheme.typography.titleMedium.tabular(),
             textAlign = TextAlign.End,
-            modifier = Modifier.clearAndSetSemantics { contentDescription = value.toList().joinToString(", ") },
         )
     }
 }

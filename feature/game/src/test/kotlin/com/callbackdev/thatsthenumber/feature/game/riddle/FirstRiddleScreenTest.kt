@@ -1,6 +1,5 @@
 package com.callbackdev.thatsthenumber.feature.game.riddle
 
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
@@ -17,6 +16,7 @@ import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
 import com.callbackdev.thatsthenumber.feature.game.GameTags
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles.start
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles.tried
+import com.callbackdev.thatsthenumber.feature.game.spoken
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
@@ -42,9 +42,6 @@ class FirstRiddleScreenTest {
     private fun lesson(): String = compose.onNodeWithTag(GameTags.LESSON).fetchSemanticsNode().config
         .getOrNull(SemanticsProperties.ContentDescription).orEmpty().joinToString()
 
-    private fun live(): LiveRegionMode? =
-        compose.onNodeWithTag(GameTags.LESSON).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion)
-
     @Test
     fun `the goal, in the rule's place`() {
         draw(RiddleUiState.of(start(Level.BASE), teaching = true))
@@ -52,7 +49,8 @@ class FirstRiddleScreenTest {
             "A number is hidden from 1 to 100, and the clues speak of it. " +
                 "Try one: each attempt missed says higher or lower.",
         )
-        assertThat(live()).isEqualTo(LiveRegionMode.Polite)
+        // A lesson on the page as it is drawn is at rest: the voice tells nothing of it.
+        assertThat(compose.spoken()).isNull()
         compose.onNodeWithText("A number from 1 to 100, in 5 attempts.", substring = true).assertDoesNotExist()
         compose.assertAccessible()
         compose.writeScreenshot("first-riddle-goal")
@@ -87,7 +85,7 @@ class FirstRiddleScreenTest {
     fun `over, the rule stands again, quiet`() {
         draw(RiddleUiState.of(start(Level.BASE).tried(50, 31), teaching = true))
         assertThat(lesson()).startsWith("A number from 1 to 100")
-        assertThat(live()).isNull()
+        assertThat(compose.spoken()).isNull()
         compose.onNodeWithTag(GameTags.LESSON_BOX).assertDoesNotExist()
     }
 

@@ -31,6 +31,7 @@ import com.callbackdev.thatsthenumber.feature.game.GameTags
 import com.callbackdev.thatsthenumber.feature.game.Said
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles.start
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles.tried
+import com.callbackdev.thatsthenumber.feature.game.spoken
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Rule
@@ -106,8 +107,7 @@ class RiddleHandTest {
 
     private fun felt(): Int = shadowOf(view).lastHapticFeedbackPerformed()
 
-    private fun announced(): String? = compose.onNodeWithTag(GameTags.ANNOUNCER).fetchSemanticsNode().config
-        .getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
+    private fun announced(): String? = compose.spoken()
 
     private fun place(tag: String): Rect = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
 
@@ -125,9 +125,11 @@ class RiddleHandTest {
         give(RiddleUiState.of(game.tried(50)))
         pass(32)
         assertWithMessage("the cell turns").that(place(GameTags.cell(50)).width).isLessThan(still.width - 2f)
-        assertThat(announced()).isEqualTo("50: the number is lower. New clue: It is not a multiple of 3.")
         assertWithMessage("the rows wait for the turn").that(exists(GameTags.cell(51))).isTrue()
         compose.writeScreenshot("hand-riddle-turning")
+        // The page's voice is seen silent for a look before it says its first sentence.
+        pass(VOICE_MILLIS)
+        assertThat(announced()).isEqualTo("50: the number is lower. New clue: It is not a multiple of 3.")
         pass(2_000)
         assertThat(near(place(GameTags.cell(50)).width, still.width)).isTrue()
         assertWithMessage("the rows ruled out whole are gone").that(exists(GameTags.cell(51))).isFalse()
@@ -246,8 +248,12 @@ class RiddleHandTest {
         frame()
         assertThat(exists(GameTags.END_CARD)).isTrue()
         assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.CONFIRM)
-        // The direction is told; no clue is new once every one is shown at the end.
+        // The direction is told; no clue is new once every one is shown at the end. How the game
+        // ended comes after it, a sentence of its own.
+        pass(VOICE_MILLIS)
         assertThat(announced()).isEqualTo("35: the number is lower.")
+        pass(VOICE_MILLIS)
+        assertThat(announced()).isEqualTo("It was 31.")
     }
 
     @Test
@@ -335,5 +341,10 @@ class RiddleHandTest {
         assertThat(heard).isEmpty()
         assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.KEYBOARD_TAP)
         assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.REJECT)
+    }
+
+    private companion object {
+        /** The page's voice says its first sentence after one look of the phone's, silent. */
+        const val VOICE_MILLIS = 250L
     }
 }
