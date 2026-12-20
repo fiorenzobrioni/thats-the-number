@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_progress">Paso %1$d de %2$d</string>
+    <string name="onboarding_subtitle">Un número que construir, otro que encontrar.</string>
+    <string name="onboarding_promise_daily">Dos números al día</string>
+    <string name="onboarding_promise_daily_line">Uno que construir, otro que encontrar, los mismos para todos en tres niveles.</string>
+    <string name="onboarding_promise_true">Algo cierto de cada uno</string>
+    <string name="onboarding_promise_true_line">Cada número encontrado tiene su ficha: sus factores, qué es, a veces una historia.</string>
+    <string name="onboarding_promise_nothing">Nada más</string>
+    <string name="onboarding_promise_nothing_line">Sin cuenta, sin anuncios. That’s The Number no envía nada.</string>
+    <string name="onboarding_level_title">¿Por dónde empezamos?</string>
+    <string name="onboarding_level_body">Para los dos juegos. Cada uno se podrá cambiar luego, por separado.</string>
+    <string name="onboarding_level_base_line">Números pequeños y partidas cortas: un primer paso.</string>
+    <string name="onboarding_level_intermediate_line">El juego de todos los días.</string>
+    <string name="onboarding_level_advanced_line">Números más grandes, para una mano experta.</string>
+    <string name="onboarding_first_title">Tu primera partida</string>
+    <string name="onboarding_first_body">Una Diana en el nivel básico. Cada regla se dice cuando la encuentras.</string>
+    <string name="onboarding_begin">Empezar</string>
+    <string name="onboarding_continue">Continuar</string>
+    <string name="onboarding_play_first">Jugar la primera partida</string>
+    <string name="onboarding_skip">Ya sé cómo se juega</string>
+</resources>

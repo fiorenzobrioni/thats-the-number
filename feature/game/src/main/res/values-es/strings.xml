@@ -5,6 +5,7 @@
     <string name="line_daily">%1$s · #%2$d</string>
     <string name="line_practice">%1$s · #%2$d · práctica</string>
     <string name="line_free">%1$s · %2$s</string>
+    <string name="line_guided">%1$s · Primera partida</string>
 
     <string name="target_rule">Llega a la diana. Cada número una vez; no hace falta usarlos todos.</string>
     <string name="target_word">Diana</string>
@@ -104,6 +105,7 @@
     <string name="next_practice">Juégalo otra vez, de práctica</string>
     <string name="next_level">Juega %1$s</string>
     <string name="next_another">Otra</string>
+    <string name="next_start_playing">Empezar a jugar</string>
 
     <string name="leave_title">¿Dejar esta partida?</string>
     <string name="leave_text">Cuenta como fallada. Verás la respuesta, y una nueva estará a un toque.</string>
@@ -129,4 +131,17 @@
         <item quantity="one">con una ayuda</item>
         <item quantity="other">con %d ayudas</item>
     </plurals>
+
+    <string name="lesson_goal">Construye %s con estos números. Dos de ellos y una operación hacen uno nuevo.</string>
+    <string name="lesson_operation">Ahora una operación, luego un segundo número.</string>
+    <string name="lesson_step">Los dos se volvieron uno, en su lugar. Cada número se usa una vez.</string>
+    <string name="lesson_refused">Un paso rechazado no cuesta nada.</string>
+    <string name="lesson_far">Desde aquí %s está a más de un paso. Deshacer vuelve un paso atrás; Ayuda te muestra uno.</string>
+    <string name="lesson_unused">No hacían falta todos los números.</string>
+    <string name="lesson_done">Eso es todo. Dos números al día: uno que construir, otro que encontrar.</string>
+    <string name="lesson_riddle_goal">Hay un número escondido del %1$s al %2$s, y las pistas hablan de él. Prueba uno: cada intento fallado dice si es mayor o menor.</string>
+    <string name="lesson_direction">Los números que descarta se vuelven grises, y una fila descartada entera se pliega.</string>
+    <string name="lesson_range">Sobre las teclas quedan los números aún posibles, entre dos límites.</string>
+    <string name="lesson_clue">Cada intento fallado trae también una pista. Todas juntas dejan un solo número.</string>
+    <string name="lesson_cross">Un número tachado es una nota para ti, nunca un intento.</string>
 </resources>

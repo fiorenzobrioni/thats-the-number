@@ -33,7 +33,8 @@ import java.time.LocalDate
 /**
  * The guided first game kept (PLANNING.md §4.17, §5, §4.12): a game of its own mode, taken up after
  * the process is gone and begun anew once over, counted nowhere, carried by a copy; and the first
- * run's gate, once, never on a phone that already plays.
+ * run's gate, once, never on a phone that already plays; and the first Riddle's lines, until a
+ * Riddle has ended.
  */
 @RunWith(AndroidJUnit4::class)
 class GuidedGameTest {
@@ -114,6 +115,30 @@ class GuidedGameTest {
         assertThat(settings.current().firstRunDone).isFalse()
         assertThat(firstRun().due()).isFalse()
         assertThat(settings.current().firstRunDone).isTrue()
+    }
+
+    @Test
+    fun `the first Riddle's lines - due until a Riddle ends, not for one begun or a Target over`() = runTest {
+        assertThat(firstRun().riddleLinesDue()).isTrue()
+        val today = LocalDate.of(2026, 12, 20)
+        // A Riddle under way, and a Target over, leave the lines to come.
+        val riddle = games().dailyGame(GameKind.RIDDLE, Level.INTERMEDIATE, today)
+        val begun = checkNotNull(games().load(riddle)).state
+        games().save(riddle, begun.oneMove())
+        val target = games().dailyGame(GameKind.TARGET, Level.BASE, today)
+        games().save(target, checkNotNull(games().load(target)).state.won())
+        assertThat(firstRun().riddleLinesDue()).isTrue()
+        firstRun().riddleLinesDone()
+        assertThat(firstRun().riddleLinesDue()).isFalse()
+    }
+
+    @Test
+    fun `a phone of 0_20_0 with a Riddle over is past the lines, and the word is written`() = runTest {
+        val riddle = games().dailyGame(GameKind.RIDDLE, Level.BASE, LocalDate.of(2026, 12, 20))
+        games().save(riddle, checkNotNull(games().load(riddle)).state.won())
+        assertThat(settings.current().riddleLessonsDone).isFalse()
+        assertThat(firstRun().riddleLinesDue()).isFalse()
+        assertThat(settings.current().riddleLessonsDone).isTrue()
     }
 
     @Test

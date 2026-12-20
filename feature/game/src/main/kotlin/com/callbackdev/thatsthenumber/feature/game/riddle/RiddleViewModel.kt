@@ -2,6 +2,7 @@ package com.callbackdev.thatsthenumber.feature.game.riddle
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.callbackdev.thatsthenumber.core.data.FirstRunRepository
 import com.callbackdev.thatsthenumber.core.data.GameRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
@@ -18,7 +19,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 /**
  * One game of the Riddle on screen (PLANNING.md §4.3, §7.4): a number touched on the board or
@@ -28,6 +31,10 @@ import kotlinx.coroutines.flow.stateIn
  * The digits typed, the toggle and the numbers crossed out live in [SavedStateHandle], so a page
  * the system took away comes back with them; the numbers crossed out are the page's alone, never
  * stored with the game (PLANNING.md §4.3).
+ *
+ * The player's first Riddle says its rules as it meets them (PLANNING.md §4.17): whether this one is
+ * that is read as the page opens, and the page is drawn once it is known, so its line stands at rest;
+ * its end, won or lost, ends them for good.
  */
 @HiltViewModel(assistedFactory = RiddleViewModel.Factory::class)
 class RiddleViewModel @AssistedInject constructor(
@@ -36,6 +43,7 @@ class RiddleViewModel @AssistedInject constructor(
     savedState: SavedStateHandle,
     games: GameRepository,
     settings: SettingsRepository,
+    private val firstRun: FirstRunRepository,
 ) : GameModel<RiddleState>(gameId, askToLeave, savedState, games, settings, GameKind.RIDDLE, RiddleState::class.java) {
     @AssistedFactory
     interface Factory {
@@ -47,10 +55,24 @@ class RiddleViewModel @AssistedInject constructor(
     private val crossed = MutableStateFlow(savedState.get<IntArray>(CROSSED)?.toSet().orEmpty())
     private val said = MutableStateFlow<Said<RiddleLine>?>(null)
 
+    /** Whether this Riddle says the first lines; null until it is read. */
+    private val teaching = MutableStateFlow<Boolean?>(null)
+
+    init {
+        viewModelScope.launch {
+            val due = firstRun.riddleLinesDue()
+            teaching.value = due
+            if (!due) return@launch
+            // The first Riddle over, by an attempt or left: its lines are said no more.
+            game.first { it?.state?.status?.finished == true }
+            firstRun.riddleLinesDone()
+        }
+    }
+
     /** The page; null until the game is read. */
     val state: StateFlow<RiddleUiState?> = combine(
-        combine(game, typed, crossOut, crossed) { game, typed, crossOut, crossed ->
-            Hand(game, typed, crossOut, crossed)
+        combine(game, typed, crossOut, crossed, teaching) { game, typed, crossOut, crossed, teaching ->
+            Hand(game.takeIf { teaching != null }, typed, crossOut, crossed, teaching == true)
         },
         said,
         asking,
@@ -68,6 +90,7 @@ class RiddleViewModel @AssistedInject constructor(
                 asking = asking,
                 dayToPlay = dayToPlay,
                 milestones = milestones,
+                teaching = hand.teaching,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -164,6 +187,7 @@ class RiddleViewModel @AssistedInject constructor(
         val typed: String,
         val crossOut: Boolean,
         val crossed: Set<Int>,
+        val teaching: Boolean,
     )
 
     private companion object {

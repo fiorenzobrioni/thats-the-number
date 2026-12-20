@@ -17,4 +17,6 @@ data class WhatNext(
     val level: Level?,
     /** "Another one": a free game. */
     val another: Boolean,
+    /** "Start playing": the guided game over, the start page in its place (PLANNING.md §4.17). */
+    val startPlaying: Boolean = false,
 )

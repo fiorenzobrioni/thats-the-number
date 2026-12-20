@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The first run (PLANNING.md §7.20). The name stays the same in every language. -->
+    <string name="onboarding_name" translatable="false">That’s The Number</string>
+    <string name="onboarding_progress">Step %1$d of %2$d</string>
+    <string name="onboarding_subtitle">A number to build, a number to find.</string>
+    <string name="onboarding_promise_daily">Two numbers a day</string>
+    <string name="onboarding_promise_daily_line">One to build, one to find, the same for everyone at three levels.</string>
+    <string name="onboarding_promise_true">Something true about each</string>
+    <string name="onboarding_promise_true_line">Every number found has its card: its factors, what it is, sometimes a story.</string>
+    <string name="onboarding_promise_nothing">Nothing else</string>
+    <string name="onboarding_promise_nothing_line">No account, no ads. That’s The Number sends nothing.</string>
+    <string name="onboarding_level_title">Where shall we start?</string>
+    <string name="onboarding_level_body">For both games. Each can be changed later, on its own.</string>
+    <string name="onboarding_level_base_line">Small numbers and short games: a first step.</string>
+    <string name="onboarding_level_intermediate_line">The everyday game.</string>
+    <string name="onboarding_level_advanced_line">Larger numbers, for a practised hand.</string>
+    <string name="onboarding_first_title">Your first game</string>
+    <string name="onboarding_first_body">A Target at the base level. Each rule is said when you meet it.</string>
+    <string name="onboarding_begin">Begin</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_play_first">Play the first game</string>
+    <string name="onboarding_skip">I know how to play</string>
+</resources>

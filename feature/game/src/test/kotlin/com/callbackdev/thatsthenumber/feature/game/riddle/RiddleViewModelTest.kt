@@ -6,10 +6,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.callbackdev.thatsthenumber.core.data.FirstRunRepository
+import com.callbackdev.thatsthenumber.core.data.Free
 import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.NewFree
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.game.Lesson
 import com.callbackdev.thatsthenumber.core.model.Direction
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
@@ -87,7 +91,7 @@ class RiddleViewModelTest {
     private fun today(level: Level): Long = runBlocking { games().dailyGame(GameKind.RIDDLE, level, DAY) }
 
     private fun open(id: Long, saved: SavedStateHandle = SavedStateHandle(), askToLeave: Boolean = false) =
-        RiddleViewModel(id, askToLeave, saved, games(), settings)
+        RiddleViewModel(id, askToLeave, saved, games(), settings, FirstRunRepository(settings, games()))
 
     private fun RiddleViewModel.awaitState(until: (RiddleUiState) -> Boolean = { true }): RiddleUiState =
         runBlocking { withTimeout(10_000) { state.filterNotNull().first(until) } }
@@ -296,5 +300,78 @@ class RiddleViewModelTest {
         val target = runBlocking { games().dailyGame(GameKind.TARGET, Level.BASE, DAY) }
         val model = open(target)
         assertThat(runBlocking { withTimeout(10_000) { model.missing.first { it } } }).isTrue()
+    }
+
+    /** Whether the first Riddle's lines have been ended, once what the page wrote is written. */
+    private fun linesDone(): Boolean {
+        repeat(500) {
+            if (runBlocking { settings.current().riddleLessonsDone }) return true
+            Thread.sleep(10)
+        }
+        return false
+    }
+
+    @Test
+    fun `the first Riddle says its lines, and its end ends them for the next`() {
+        val first = open(today(Level.BASE))
+        val opened = first.awaitState()
+        assertThat(opened.teaching).isTrue()
+        assertThat(opened.lessons).containsExactly(Lesson.RIDDLE_GOAL)
+        first.touchNumber(50)
+        assertThat(first.awaitState { it.attempts.size == 1 }.lessons).containsExactly(Lesson.DIRECTION)
+        first.touchNumber(20)
+        assertThat(first.awaitState { it.attempts.size == 2 }.lessons).containsExactly(Lesson.CLUE)
+        first.toggleCrossOut()
+        assertThat(first.awaitState { it.crossOut }.lessons).containsExactly(Lesson.CROSS)
+        first.toggleCrossOut()
+        assertThat(runBlocking { settings.current().riddleLessonsDone }).isFalse()
+        first.touchNumber(31)
+        assertThat(first.awaitState { it.finished }.lessons).isEmpty()
+        assertThat(linesDone()).isTrue()
+
+        val next = open(today(Level.INTERMEDIATE)).awaitState()
+        assertThat(next.teaching).isFalse()
+        assertThat(next.lessons).isEmpty()
+    }
+
+    @Test
+    fun `a first Riddle won at its first attempt says its goal only, and the next says nothing`() {
+        val first = open(today(Level.ADVANCED))
+        assertThat(first.awaitState().lessons).containsExactly(Lesson.RIDDLE_GOAL)
+        first.typeNumber(924)
+        first.enter()
+        assertThat(first.awaitState { it.finished }.status).isEqualTo(GameStatus.WON)
+        assertThat(linesDone()).isTrue()
+        assertThat(open(today(Level.BASE)).awaitState().lessons).isEmpty()
+    }
+
+    @Test
+    fun `a first Riddle taken up shows its moment's line, on the keypad its own`() {
+        val id = today(Level.ADVANCED)
+        val first = open(id)
+        first.typeNumber(500)
+        first.enter()
+        assertThat(first.awaitState { it.attempts.size == 1 }.lessons).containsExactly(Lesson.RANGE)
+        settle(id) { it.attempts == listOf(500) }
+        assertThat(open(id).awaitState().lessons).containsExactly(Lesson.RANGE)
+    }
+
+    @Test
+    fun `a free first Riddle giving way untried leaves the lines to the next, one left with an attempt ends them`() {
+        val untried = (runBlocking { games().freeGame(GameKind.RIDDLE, Level.INTERMEDIATE) } as Free.Begun).id
+        assertThat(open(untried).awaitState().lessons).containsExactly(Lesson.RIDDLE_GOAL)
+        val drawn = runBlocking { games().newFreeGame(GameKind.RIDDLE, Level.INTERMEDIATE) } as NewFree.Drawn
+        val next = open(drawn.id)
+        assertThat(next.awaitState().lessons).containsExactly(Lesson.RIDDLE_GOAL)
+        val hidden = next.awaitState().game.puzzle.number
+        next.touchNumber(next.awaitState().bounds.first { it != hidden })
+        settle(drawn.id) { it.attempts.size == 1 }
+        assertThat(runBlocking { settings.current().riddleLessonsDone }).isFalse()
+
+        val asked = open(drawn.id, askToLeave = true)
+        assertThat(asked.awaitState().asking).isTrue()
+        asked.leave()
+        assertThat(asked.awaitState { it.finished }.end?.left).isTrue()
+        assertThat(linesDone()).isTrue()
     }
 }

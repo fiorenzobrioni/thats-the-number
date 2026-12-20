@@ -1,6 +1,8 @@
 package com.callbackdev.thatsthenumber.feature.game.riddle
 
 import com.callbackdev.thatsthenumber.core.domain.facts.primeFactors
+import com.callbackdev.thatsthenumber.core.domain.game.Lesson
+import com.callbackdev.thatsthenumber.core.domain.game.Lessons
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.model.Clue
 import com.callbackdev.thatsthenumber.core.model.Direction
@@ -97,6 +99,8 @@ data class RiddleEnd(
  * @property bounds what the directions leave: "Between 551 and 999".
  * @property game the game itself: what a shared result is made of (PLANNING.md §4.16).
  * @property milestones what this page's moves unlocked, said on the end card (§7.5).
+ * @property teaching the player's first Riddle, which says its rules as it meets them (PLANNING.md
+ *   §4.17, §7.21); [lessons] the moment's, in the rule's place.
  */
 data class RiddleUiState(
     val game: RiddleState,
@@ -116,6 +120,8 @@ data class RiddleUiState(
     val asking: Boolean,
     val end: RiddleEnd?,
     val milestones: List<Milestone> = emptyList(),
+    val teaching: Boolean = false,
+    val lessons: List<Lesson> = emptyList(),
 ) {
     /** Whether the end card offers to share it: a counted game, a day's or a free one, never a practice. */
     val shareable: Boolean get() = finished && !practice
@@ -156,9 +162,11 @@ data class RiddleUiState(
             asking: Boolean = false,
             dayToPlay: Level? = null,
             milestones: List<Milestone> = emptyList(),
+            teaching: Boolean = false,
         ): RiddleUiState {
             val rules = Riddle.rules(game.setup)
             val finished = game.status.finished
+            val crossing = crossOut && !finished && !rules.typed
             val puzzle = game.puzzle
             val attempts = game.attempts.map { AttemptUi(it, Riddle.direction(puzzle, it)) }
             val bounds = Riddle.bounds(game)
@@ -173,13 +181,15 @@ data class RiddleUiState(
                 bounds = bounds,
                 rows = if (rules.typed) emptyList() else rowsOf(rules.range, attempts, bounds, crossed),
                 typed = if (rules.typed) typed.takeIf { !finished }.orEmpty() else null,
-                crossOut = crossOut && !finished && !rules.typed,
+                crossOut = crossing,
                 said = said?.takeIf { !finished },
                 status = game.status,
                 practice = practice,
                 asking = asking && !finished,
                 end = if (finished) endOf(game, practice, dayToPlay) else null,
                 milestones = if (finished) milestones else emptyList(),
+                teaching = teaching,
+                lessons = if (teaching) Lessons.riddle(game, crossing) else emptyList(),
             )
         }
 

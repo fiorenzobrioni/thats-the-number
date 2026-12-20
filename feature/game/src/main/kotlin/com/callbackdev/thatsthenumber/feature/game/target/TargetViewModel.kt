@@ -49,24 +49,31 @@ class TargetViewModel @AssistedInject constructor(
     private val operation = MutableStateFlow(savedState.get<String>(OPERATION)?.let(::operationOf))
     private val said = MutableStateFlow<Said<TargetLine>?>(null)
 
+    /**
+     * The last touch was a step refused, and nothing was touched since: the guided game says why
+     * it cost nothing (PLANNING.md §4.17). The line keeps the refusal; this goes with the next touch.
+     */
+    private val refused = MutableStateFlow(false)
+
     /** The page; null until the game is read. */
     val state: StateFlow<TargetUiState?> = combine(
-        combine(game, chosen, operation) { game, chosen, operation -> Triple(game, chosen, operation) },
+        combine(game, chosen, operation, refused, ::Hand),
         said,
         asking,
         dayToPlay,
         reached,
-    ) { (game, chosen, operation), said, asking, dayToPlay, milestones ->
-        game?.let {
+    ) { hand, said, asking, dayToPlay, milestones ->
+        hand.game?.let {
             TargetUiState.of(
                 game = it.state,
-                chosen = chosen,
-                operation = operation,
+                chosen = hand.chosen,
+                operation = hand.operation,
                 said = said,
                 practice = it.practice,
                 asking = asking,
                 dayToPlay = dayToPlay,
                 milestones = milestones,
+                refused = hand.refused,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -79,6 +86,7 @@ class TargetViewModel @AssistedInject constructor(
     fun touchNumber(place: Int) {
         val kept = playable() ?: return
         if (place !in kept.state.table.indices) return
+        refused.value = false
         if (said.value?.line == TargetLine.ChooseFirst) said.value = null
         val first = chosen.value
         val held = operation.value
@@ -96,6 +104,7 @@ class TargetViewModel @AssistedInject constructor(
     fun touchOperation(touched: Operation) {
         val kept = playable() ?: return
         if (touched !in Target.rules(kept.state.setup).operations) return
+        refused.value = false
         if (chosen.value == null) {
             say(TargetLine.ChooseFirst)
             return
@@ -115,6 +124,7 @@ class TargetViewModel @AssistedInject constructor(
     /** The help (PLANNING.md §4.2): the first step of a shortest way from the table, said; counted, never played. */
     fun help() {
         val kept = playable() ?: return
+        refused.value = false
         val (counted, help) = Target.help(kept.state)
         say(
             when (help) {
@@ -128,6 +138,7 @@ class TargetViewModel @AssistedInject constructor(
     override fun atRest() {
         choose(null, null)
         said.value = null
+        refused.value = false
     }
 
     private fun play(kept: Kept<TargetState>, step: TargetStep) {
@@ -135,6 +146,7 @@ class TargetViewModel @AssistedInject constructor(
             is TargetPlay.Refused -> {
                 val line = TargetLine.of(play.refusal) ?: return
                 say(line, listOf(step.first, step.second))
+                refused.value = true
             }
 
             is TargetPlay.Accepted -> {
@@ -166,6 +178,14 @@ class TargetViewModel @AssistedInject constructor(
         savedState[CHOSEN] = place ?: -1
         savedState[OPERATION] = held?.name
     }
+
+    /** What the hand holds on the way to a step, with the game it holds it over. */
+    private data class Hand(
+        val game: Kept<TargetState>?,
+        val chosen: Int?,
+        val operation: Operation?,
+        val refused: Boolean,
+    )
 
     private companion object {
         const val CHOSEN = "chosen"

@@ -97,6 +97,7 @@ internal fun EndCard(
     milestones: List<Milestone> = emptyList(),
     arriving: Boolean = false,
     onShare: (() -> Unit)? = null,
+    onStartPlaying: () -> Unit = {},
     how: @Composable ColumnScope.() -> Unit,
 ) {
     val numbers = numberFormat()
@@ -165,7 +166,7 @@ internal fun EndCard(
                     textAlign = TextAlign.Center,
                 )
             }
-            Next(next, onLevel, onPractice, onAnother)
+            Next(next, onLevel, onPractice, onAnother, onStartPlaying)
             onShare?.let { Share(it) }
         }
         NumberCardView(
@@ -301,9 +302,16 @@ internal fun EndHow(text: String) {
 /**
  * What comes next (PLANNING.md §7.5), in the page's ink: the day's nearest level still to play,
  * the day played again as practice, or another free game. The next game takes this one's place.
+ * The guided game's one button, "Start playing", opens the start page in its place (§4.17).
  */
 @Composable
-private fun Next(next: WhatNext, onLevel: (Level) -> Unit, onPractice: () -> Unit, onAnother: () -> Unit) {
+private fun Next(
+    next: WhatNext,
+    onLevel: (Level) -> Unit,
+    onPractice: () -> Unit,
+    onAnother: () -> Unit,
+    onStartPlaying: () -> Unit,
+) {
     Column(
         Modifier.fillMaxWidth().padding(top = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -339,6 +347,15 @@ private fun Next(next: WhatNext, onLevel: (Level) -> Unit, onPractice: () -> Uni
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(GameTags.NEXT_ANOTHER),
             ) {
                 Text(stringResource(R.string.next_another), textAlign = TextAlign.Center)
+            }
+        }
+        if (next.startPlaying) {
+            Button(
+                onClick = onStartPlaying,
+                colors = inkButtonColors(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(GameTags.NEXT_START),
+            ) {
+                Text(stringResource(R.string.next_start_playing), textAlign = TextAlign.Center)
             }
         }
     }

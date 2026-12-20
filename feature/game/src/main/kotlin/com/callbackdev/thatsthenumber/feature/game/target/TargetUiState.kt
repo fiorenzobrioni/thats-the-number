@@ -1,6 +1,8 @@
 package com.callbackdev.thatsthenumber.feature.game.target
 
 import com.callbackdev.thatsthenumber.core.domain.facts.primeFactors
+import com.callbackdev.thatsthenumber.core.domain.game.Lesson
+import com.callbackdev.thatsthenumber.core.domain.game.Lessons
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.Equation
 import com.callbackdev.thatsthenumber.core.model.GameMode
@@ -82,6 +84,8 @@ data class TargetEnd(
  * @property dayToPlay the day's nearest level still to play, for the end card; null for a free game.
  * @property game the game itself: what a shared result is made of (PLANNING.md §4.16).
  * @property milestones what this page's moves unlocked, said on the end card (§7.5).
+ * @property lessons the guided game's lines (PLANNING.md §4.17, §7.21), said in the rule's place:
+ *   the moment's, or at the win two; none in any other game.
  */
 data class TargetUiState(
     val game: TargetState,
@@ -100,9 +104,16 @@ data class TargetUiState(
     val asking: Boolean,
     val end: TargetEnd?,
     val milestones: List<Milestone> = emptyList(),
+    val lessons: List<Lesson> = emptyList(),
 ) {
-    /** Whether the end card offers to share it: a counted game, a day's or a free one, never a practice. */
-    val shareable: Boolean get() = finished && !practice
+    /**
+     * Whether the end card offers to share it: a counted game, a day's or a free one, never a
+     * practice nor the guided game.
+     */
+    val shareable: Boolean get() = finished && !practice && !guided
+
+    /** The guided first game (PLANNING.md §4.17): its lines, its top bar, its end. */
+    val guided: Boolean get() = setup.mode == GameMode.GUIDED
 
     val finished: Boolean get() = status.finished
     val daily: Boolean get() = setup.mode == GameMode.DAILY
@@ -122,6 +133,8 @@ data class TargetUiState(
         /**
          * The page of [game], with the number [chosen] and the [operation] held, and the moment
          * [said]. A place off the table (a choice kept from before an undo) chooses nothing.
+         * [refused] is the guided game's: the last touch was a step refused, and nothing was touched
+         * since (PLANNING.md §4.17).
          */
         fun of(
             game: TargetState,
@@ -132,6 +145,7 @@ data class TargetUiState(
             asking: Boolean = false,
             dayToPlay: Level? = null,
             milestones: List<Milestone> = emptyList(),
+            refused: Boolean = false,
         ): TargetUiState {
             val finished = game.status.finished
             val place = chosen?.takeIf { !finished && it in game.table.indices }
@@ -157,6 +171,11 @@ data class TargetUiState(
                 asking = asking && !finished,
                 end = if (finished) endOf(game, practice, dayToPlay) else null,
                 milestones = if (finished) milestones else emptyList(),
+                lessons = if (game.setup.mode == GameMode.GUIDED) {
+                    Lessons.target(game, place, refused && !finished)
+                } else {
+                    emptyList()
+                },
             )
         }
 
@@ -195,6 +214,7 @@ data class TargetUiState(
                     practice = game.setup.mode == GameMode.DAILY,
                     level = dayToPlay.takeIf { game.setup.mode == GameMode.DAILY },
                     another = game.setup.mode == GameMode.FREE,
+                    startPlaying = game.setup.mode == GameMode.GUIDED,
                 ),
             )
         }

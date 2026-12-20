@@ -88,10 +88,12 @@ import com.callbackdev.thatsthenumber.feature.game.LIFT_MILLIS
 import com.callbackdev.thatsthenumber.feature.game.LeaveQuestion
 import com.callbackdev.thatsthenumber.feature.game.R
 import com.callbackdev.thatsthenumber.feature.game.RisingEnd
+import com.callbackdev.thatsthenumber.feature.game.RuleOrLesson
 import com.callbackdev.thatsthenumber.feature.game.SETTLE_MILLIS
 import com.callbackdev.thatsthenumber.feature.game.SaidLine
 import com.callbackdev.thatsthenumber.feature.game.TopBar
 import com.callbackdev.thatsthenumber.feature.game.gameLine
+import com.callbackdev.thatsthenumber.feature.game.lessonText
 import com.callbackdev.thatsthenumber.feature.game.share.ShareSheet
 import kotlinx.coroutines.delay
 
@@ -237,7 +239,7 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
                         )
                         Spacer(Modifier.height(14.dp))
                     }
-                    Rule(state)
+                    Rule(state, reduced)
                     Spacer(Modifier.height(12.dp))
                     Clues(state, cluesAtStart, reduced)
                     Spacer(Modifier.height(10.dp))
@@ -322,20 +324,20 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
 
 /** The rule, one sentence: "A number from 1 to 100, in 6 attempts. …", read with the page's heading. */
 @Composable
-private fun Rule(state: RiddleUiState) {
+private fun Rule(state: RiddleUiState, reduced: Boolean) {
     val numbers = numberFormat()
-    Text(
-        text = pluralStringResource(
+    // The player's first Riddle says the moment's rule in the rule's place (PLANNING.md §7.21).
+    RuleOrLesson(
+        rule = pluralStringResource(
             R.plurals.riddle_rule,
             state.attemptsTotal,
             numbers.format(state.range.first),
             numbers.format(state.range.last),
             state.attemptsTotal,
         ),
-        style = MaterialTheme.typography.bodyMedium.balanced(),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
+        lessons = state.lessons.map { lessonText(it, range = state.range) },
+        teaching = state.teaching,
+        reduced = reduced,
     )
 }
 
