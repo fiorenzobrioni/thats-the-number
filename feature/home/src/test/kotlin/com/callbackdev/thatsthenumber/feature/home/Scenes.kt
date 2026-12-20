@@ -4,12 +4,14 @@ import com.callbackdev.thatsthenumber.core.data.SavedGame
 import com.callbackdev.thatsthenumber.core.domain.daily.CountedGame
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.level.FreePlay
+import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.domain.target.TargetPlay
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
+import com.callbackdev.thatsthenumber.core.model.GameRecord
 import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.Level
@@ -154,6 +156,7 @@ internal object Scenes {
         latestFree: GameKind? = null,
         month: YearMonth? = null,
         opened: LocalDate? = null,
+        notebook: Notebook? = null,
     ): HomeUiState = HomeUiState.of(
         date = date,
         counted = counted(games.filter { checkNotNull(it.state.setup.date) <= date }),
@@ -164,6 +167,36 @@ internal object Scenes {
         month = month,
         opened = opened,
         openedGames = games.filter { opened != null && it.state.setup.date == opened },
+        notebook = notebook,
+    )
+
+    /**
+     * The Notebook of [games]' counted dailies (PLANNING.md §4.14), those over, each ended a second
+     * after the one listed before it.
+     */
+    fun notebook(games: List<SavedGame> = january): Notebook = Notebook.of(
+        games.filter { it.state.status.finished }.mapIndexed { i, game ->
+            val state = game.state
+            val setup = state.setup
+            GameRecord(
+                id = game.id,
+                kind = setup.kind,
+                mode = setup.mode,
+                level = setup.level,
+                date = setup.date,
+                startedOn = game.startedOn,
+                number = when (state) {
+                    is TargetState -> state.puzzle.target
+                    is RiddleState -> state.puzzle.number
+                },
+                numbers = (state as? TargetState)?.puzzle?.numbers,
+                status = state.status,
+                left = false,
+                moves = state.moves,
+                helps = (state as? TargetState)?.helps ?: 0,
+                finishedAt = i * 1_000L,
+            )
+        },
     )
 
     /** Today's settings with [kind] at [level]. */

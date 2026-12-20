@@ -93,4 +93,13 @@
     <string name="home_free_play">Gioca</string>
     <string name="home_free_take_up">Riprendila</string>
     <string name="home_free_new">Una nuova, livello %1$s</string>
+
+    <!-- La scheda del quaderno (PLANNING.md §7.11, §7.16). -->
+    <string name="home_notebook">Quaderno</string>
+    <plurals name="home_notebook_line">
+        <item quantity="one">%d numero incontrato, con la sua scheda.</item>
+        <item quantity="many">%d numeri incontrati, ognuno con la sua scheda.</item>
+        <item quantity="other">%d numeri incontrati, ognuno con la sua scheda.</item>
+    </plurals>
+    <string name="home_notebook_open">Apri il quaderno</string>
 </resources>

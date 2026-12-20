@@ -22,11 +22,12 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.feature.game.riddle.RiddleRoute
 import com.callbackdev.thatsthenumber.feature.game.target.TargetRoute
 import com.callbackdev.thatsthenumber.feature.home.HomeRoute
+import com.callbackdev.thatsthenumber.feature.notebook.NotebookRoute
 import kotlinx.serialization.Serializable
 
 /**
  * Where the shell can go, saved with the activity's state: the start page (`:feature:home`), and the
- * games' pages above it.
+ * games' pages and the Notebook above it.
  */
 @Serializable
 data object StartKey : NavKey
@@ -41,6 +42,13 @@ data class TargetKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
 /** The Riddle's game by its id; [askToLeave] as Target's. */
 @Serializable
 data class RiddleKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
+
+/**
+ * The Notebook (`:feature:notebook`), from the start page's card: it opens on the number met last
+ * (PLANNING.md §7.16), so it needs no argument.
+ */
+@Serializable
+data object NotebookKey : NavKey
 
 /**
  * The app's pages (Navigation 3). Each page's view models live as long as its entry on the back
@@ -63,15 +71,19 @@ fun ThatsTheNumberRoot() {
             predictivePopTransitionSpec = { pageTransition(reduced, forward = false) },
             entryProvider = entryProvider {
                 entry<StartKey> {
-                    // One game page at a time: a second touch before the first has opened its game
-                    // finds the start page no longer on top, and opens nothing.
+                    // One page at a time: a second touch before the first has opened its page finds
+                    // the start page no longer on top, and opens nothing.
                     fun open(key: NavKey) {
                         if (backStack.lastOrNull() == StartKey) backStack.add(key)
                     }
                     HomeRoute(
                         onOpenGame = { kind, id -> open(gameKey(kind, id)) },
                         onAskToLeave = { kind, id -> open(gameKey(kind, id, askToLeave = true)) },
+                        onOpenNotebook = { open(NotebookKey) },
                     )
+                }
+                entry<NotebookKey> {
+                    NotebookRoute(onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
                 }
                 entry<TargetKey> { key ->
                     TargetRoute(

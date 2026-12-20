@@ -11,6 +11,7 @@ import com.callbackdev.thatsthenumber.core.model.Clue
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
+import com.callbackdev.thatsthenumber.core.model.NumberStanding
 import java.text.NumberFormat
 
 /*
@@ -106,4 +107,22 @@ fun milestoneLine(milestone: Milestone): Int = when (milestone) {
     Milestone.WHOLE_DAY -> R.string.milestone_whole_day_line
     Milestone.NINETY_NUMBERS -> R.string.milestone_ninety_numbers_line
     Milestone.SHORTEST_WAY -> R.string.milestone_shortest_way_line
+}
+
+/** A number's standing in the notebook (PLANNING.md §4.14, §7.16); null, not met yet. */
+@StringRes
+fun standingName(standing: NumberStanding?): Int = when (standing) {
+    NumberStanding.FOUND -> R.string.standing_found
+    NumberStanding.FOUND_WITH_HELP -> R.string.standing_found_with_help
+    NumberStanding.MISSED -> R.string.standing_missed
+    null -> R.string.standing_not_met
+}
+
+/** A number and its standing, as TalkBack hears a cell: "144, found". */
+@StringRes
+fun standingSaid(standing: NumberStanding?): Int = when (standing) {
+    NumberStanding.FOUND -> R.string.standing_said_found
+    NumberStanding.FOUND_WITH_HELP -> R.string.standing_said_found_with_help
+    NumberStanding.MISSED -> R.string.standing_said_missed
+    null -> R.string.standing_said_not_met
 }

@@ -78,4 +78,14 @@
     <string name="milestone_ninety_numbers_line">Novanta numeri incontrati, tenuti nel tuo quaderno.</string>
     <string name="milestone_shortest_way">La via più corta</string>
     <string name="milestone_shortest_way_line">Un Bersaglio avanzato costruito sulla via più corta, senza aiuto.</string>
+
+    <!-- Come sta un numero nel quaderno (PLANNING.md §4.14, §7.16). -->
+    <string name="standing_found">Trovato</string>
+    <string name="standing_found_with_help">Trovato con aiuto</string>
+    <string name="standing_missed">Mancato</string>
+    <string name="standing_not_met">Non ancora incontrato</string>
+    <string name="standing_said_found">%s, trovato</string>
+    <string name="standing_said_found_with_help">%s, trovato con aiuto</string>
+    <string name="standing_said_missed">%s, mancato</string>
+    <string name="standing_said_not_met">%s, non ancora incontrato</string>
 </resources>

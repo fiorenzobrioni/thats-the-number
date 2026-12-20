@@ -23,6 +23,10 @@ whichever phase the owner chooses, its section saying what the app is by then.
   the shortest way: each said once, on the end card of the game that reaches it.
 - **Share the result.** A counted game is shared as a picture or as text, showing the game's shape
   and never the number.
+- **The Notebook.** Every number a game ended on, in pages of a hundred from 1 to 999, each found,
+  found with help or missed; a number opened shows how often it was met and its card. A number
+  can be looked for by typing it, and the card's facts (primes, squares, cubes and the rest) light
+  up where they fall on each hundred. The start page opens it on the number met last.
 
 ## [0.10.0] - 2026-12-19
 

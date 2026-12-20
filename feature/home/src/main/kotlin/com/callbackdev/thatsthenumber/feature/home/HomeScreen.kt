@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -53,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.callbackdev.thatsthenumber.core.designsystem.components.ChoiceRow
 import com.callbackdev.thatsthenumber.core.designsystem.components.ChoiceSegments
+import com.callbackdev.thatsthenumber.core.designsystem.components.StandingCell
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
@@ -66,6 +68,8 @@ import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelLine
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
+import com.callbackdev.thatsthenumber.core.designsystem.words.standingName
+import com.callbackdev.thatsthenumber.core.designsystem.words.standingSaid
 import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
@@ -74,7 +78,7 @@ import java.time.YearMonth
 
 /**
  * The start page (PLANNING.md §7.11), drawn from [state]: the name, today's card with its streaks,
- * the calendar (§7.12) and free play, one column in a scrolling page, centred on an open foldable.
+ * the calendar (§7.12), free play and the Notebook's card, one column in a scrolling page, centred on an open foldable.
  * Nothing on it moves when it is drawn: a number found in a game is found here at rest; what moves
  * is what is touched.
  *
@@ -90,6 +94,7 @@ fun HomeScreen(
     onLevel: (GameKind, Level) -> Unit,
     onTakeUpFree: (GameKind) -> Unit,
     onNewFree: (GameKind) -> Unit,
+    onNotebook: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier.fillMaxSize()) {
@@ -108,6 +113,7 @@ fun HomeScreen(
             state.today?.let { TodayCard(it, state, onDaily) }
             Calendar(state, onMonth, onDay, onDaily)
             FreeCard(state.free, onLevel, onTakeUpFree, onNewFree)
+            state.notebook?.let { NotebookCard(it, onNotebook) }
         }
     }
 }
@@ -473,6 +479,51 @@ private fun FreeCard(
     }
 }
 
+/**
+ * The Notebook's card (PLANNING.md §7.11), drawn only once a number is in it: how many it holds,
+ * the number met last as a cell in its standing, and the ink button that opens the notebook on it.
+ */
+@Composable
+private fun NotebookCard(notebook: NotebookCardUi, onNotebook: () -> Unit) {
+    val number = numberFormat().format(notebook.latest)
+    val said = stringResource(standingSaid(notebook.standing), number)
+    Group(Modifier.testTag(HomeTags.NOTEBOOK)) {
+        Eyebrow(stringResource(R.string.home_notebook))
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = pluralStringResource(R.plurals.home_notebook_line, notebook.size, notebook.size),
+            style = MaterialTheme.typography.bodyMedium.balanced(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(14.dp))
+        Row(
+            Modifier
+                .testTag(HomeTags.NOTEBOOK_LATEST)
+                .clearAndSetSemantics { contentDescription = said },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            StandingCell(notebook.latest, notebook.standing, LATEST_CELL)
+            Spacer(Modifier.width(12.dp))
+            Text(stringResource(standingName(notebook.standing)), style = MaterialTheme.typography.labelLarge)
+        }
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = onNotebook,
+            colors = inkButtonColors(),
+            modifier = Modifier
+                .heightIn(min = 56.dp)
+                .testTag(HomeTags.NOTEBOOK_OPEN),
+        ) {
+            Text(
+                stringResource(R.string.home_notebook_open),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
 /** What the tests find the page's parts by. */
 object HomeTags {
     const val PAGE = "home_page"
@@ -487,6 +538,9 @@ object HomeTags {
     const val FREE_PLAY = "home_free_play"
     const val FREE_TAKE_UP = "home_free_take_up"
     const val FREE_NEW = "home_free_new"
+    const val NOTEBOOK = "home_notebook"
+    const val NOTEBOOK_LATEST = "home_notebook_latest"
+    const val NOTEBOOK_OPEN = "home_notebook_open"
 
     fun today(kind: GameKind) = "home_today_${kind.name.lowercase()}"
 
@@ -500,3 +554,6 @@ object HomeTags {
 }
 
 private val SECTION_GAP = 16.dp
+
+/** The number met last, on the Notebook's card: a cell of the notebook, large enough to read at a glance. */
+private val LATEST_CELL = 48.dp

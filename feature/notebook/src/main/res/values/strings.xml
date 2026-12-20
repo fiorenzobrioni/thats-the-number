@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Notebook (PLANNING.md §7.16). Sentence case: the page draws its capitals. A number
+         enters a sentence already written with the language's separators. -->
+    <string name="notebook_title">Notebook</string>
+    <string name="notebook_back">Back</string>
+    <plurals name="notebook_count">
+        <item quantity="one">%d number</item>
+        <item quantity="other">%d numbers</item>
+    </plurals>
+    <string name="notebook_line">The numbers your games ended on, each with its card.</string>
+    <string name="notebook_empty">No number yet. The numbers of your games gather here.</string>
+
+    <!-- Finding a number. -->
+    <string name="notebook_find">Find a number</string>
+    <string name="notebook_not_met">%s is not in your notebook yet.</string>
+
+    <!-- The hundred: its name, the buttons that turn it, how many of it are met. -->
+    <string name="notebook_hundred" translatable="false">%1$s–%2$s</string>
+    <string name="notebook_hundred_previous">Previous hundred</string>
+    <string name="notebook_hundred_next">Next hundred</string>
+    <plurals name="notebook_met">
+        <item quantity="one">%d met</item>
+        <item quantity="other">%d met</item>
+    </plurals>
+
+    <!-- The lenses: the card's facts, one at a time, and what one chosen says under the hundred. -->
+    <string name="notebook_lens_prime">Primes</string>
+    <string name="notebook_lens_square">Squares</string>
+    <string name="notebook_lens_cube">Cubes</string>
+    <string name="notebook_lens_triangular">Triangular</string>
+    <string name="notebook_lens_fibonacci">Fibonacci</string>
+    <string name="notebook_lens_power_of_two">Powers of two</string>
+    <string name="notebook_lens_perfect">Perfect</string>
+    <string name="notebook_lens_abundant">Abundant</string>
+    <string name="notebook_lens_palindrome">Palindromes</string>
+    <plurals name="notebook_lens_sentence">
+        <item quantity="one">%1$s from %2$s to %3$s: %4$d, %5$d of them met.</item>
+        <item quantity="other">%1$s from %2$s to %3$s: %4$d, %5$d of them met.</item>
+    </plurals>
+    <string name="notebook_lens_none">%1$s from %2$s to %3$s: none in this hundred.</string>
+
+    <!-- A number opened: its history, over its card. -->
+    <plurals name="notebook_history_met">
+        <item quantity="one">Met once, on %2$s.</item>
+        <item quantity="other">Met %1$d times since %2$s.</item>
+    </plurals>
+    <string name="notebook_history_found">Found: %d</string>
+    <string name="notebook_history_with_help">With help: %d</string>
+    <string name="notebook_history_missed">Missed: %d</string>
+</resources>

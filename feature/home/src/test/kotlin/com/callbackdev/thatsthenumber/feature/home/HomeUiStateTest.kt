@@ -2,8 +2,10 @@ package com.callbackdev.thatsthenumber.feature.home
 
 import com.callbackdev.thatsthenumber.core.domain.daily.DayPlace
 import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
+import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.feature.home.Scenes.TODAY
 import com.callbackdev.thatsthenumber.feature.home.Scenes.at
 import com.callbackdev.thatsthenumber.feature.home.Scenes.game
@@ -176,5 +178,19 @@ class HomeUiStateTest {
         assertThat(page.free.level(GameKind.RIDDLE)).isEqualTo(Level.ADVANCED)
         // The day's row follows the same level (Open 37).
         assertThat(page.row(GameKind.RIDDLE).level).isEqualTo(Level.ADVANCED)
+    }
+
+    @Test
+    fun `the Notebook's card is drawn only once a number is in it, with the number met last`() {
+        assertThat(state().notebook).isNull()
+        assertThat(state(notebook = Notebook.of(emptyList())).notebook).isNull()
+        val notebook = Scenes.notebook()
+        val card = checkNotNull(state(notebook = notebook).notebook)
+        assertThat(card.size).isEqualTo(notebook.size)
+        assertThat(card.latest).isEqualTo(notebook.latest)
+        // The last game over is today's Target, won with help.
+        val today = january.single { it.state.setup.date == TODAY && it.state.setup.kind == GameKind.TARGET }
+        assertThat(card.latest).isEqualTo((today.state as TargetState).puzzle.target)
+        assertThat(card.standing).isEqualTo(notebook.entries.getValue(card.latest).standing)
     }
 }

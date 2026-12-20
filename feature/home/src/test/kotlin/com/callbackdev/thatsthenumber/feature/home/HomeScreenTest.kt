@@ -20,8 +20,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
+import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.NumberStanding
 import com.callbackdev.thatsthenumber.core.testing.assertAccessible
 import com.callbackdev.thatsthenumber.core.testing.walkPage
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
@@ -56,6 +58,7 @@ class HomeScreenTest {
     private val levels = mutableListOf<Pair<GameKind, Level>>()
     private val takenUp = mutableListOf<GameKind>()
     private val newFree = mutableListOf<GameKind>()
+    private var notebooks = 0
 
     private fun draw(state: HomeUiState = state(), dark: Boolean = false) {
         compose.setContent {
@@ -68,6 +71,7 @@ class HomeScreenTest {
                     onLevel = { kind, level -> levels += kind to level },
                     onTakeUpFree = { takenUp += it },
                     onNewFree = { newFree += it },
+                    onNotebook = { notebooks++ },
                 )
             }
         }
@@ -270,6 +274,29 @@ class HomeScreenTest {
         val target = Scenes.free(GameKind.TARGET, Level.ADVANCED, moves = 1)
         draw(state(free = mapOf(GameKind.TARGET to target)))
         compose.onNodeWithText("One is under way, at Advanced: 1 step made.").performScrollTo()
+    }
+
+    @Test
+    fun `the Notebook's card shows the number met last, and opens the notebook`() {
+        draw(state(notebook = Scenes.notebook(), opened = LocalDate.of(2027, 1, 7)))
+        val card = checkNotNull(state(notebook = Scenes.notebook()).notebook)
+        compose.onNodeWithTag(HomeTags.NOTEBOOK).performScrollTo()
+        compose.onNodeWithText("${card.size} numbers met, each with its card.").assertExists()
+        val standing = when (card.standing) {
+            NumberStanding.FOUND -> "found"
+            NumberStanding.FOUND_WITH_HELP -> "found with help"
+            NumberStanding.MISSED -> "missed"
+        }
+        assertThat(said(HomeTags.NOTEBOOK_LATEST)).isEqualTo("${card.latest}, $standing")
+        compose.onNodeWithTag(HomeTags.NOTEBOOK_OPEN).performScrollTo().performClick()
+        assertThat(notebooks).isEqualTo(1)
+        compose.walkPage(page, "home-notebook")
+    }
+
+    @Test
+    fun `with no number met there is no Notebook's card`() {
+        draw(state(notebook = Notebook.of(emptyList())))
+        compose.onNodeWithTag(HomeTags.NOTEBOOK).assertDoesNotExist()
     }
 
     @Test

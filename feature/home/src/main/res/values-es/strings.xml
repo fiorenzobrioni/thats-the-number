@@ -93,4 +93,13 @@
     <string name="home_free_play">Jugar</string>
     <string name="home_free_take_up">Retómala</string>
     <string name="home_free_new">Una nueva, nivel %1$s</string>
+
+    <!-- La tarjeta del cuaderno (PLANNING.md §7.11, §7.16). -->
+    <string name="home_notebook">Cuaderno</string>
+    <plurals name="home_notebook_line">
+        <item quantity="one">%d número visto, con su ficha.</item>
+        <item quantity="many">%d números vistos, cada uno con su ficha.</item>
+        <item quantity="other">%d números vistos, cada uno con su ficha.</item>
+    </plurals>
+    <string name="home_notebook_open">Abrir el cuaderno</string>
 </resources>
