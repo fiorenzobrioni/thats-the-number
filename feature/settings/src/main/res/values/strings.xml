@@ -53,4 +53,101 @@
     <string name="data_restored">The copy is back: %1$s.</string>
     <string name="data_restored_choices">The copy is back: your choices, and no game.</string>
     <string name="data_close">Close</string>
+
+    <!-- Settings (PLANNING.md §7.22). Sentence case: the page draws its capitals. -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_games">The games</string>
+    <string name="settings_games_line">The level today’s game opens at, and free play’s.</string>
+    <string name="settings_language_section">Language of the app</string>
+    <!-- The language this folder speaks, named in itself: the row's title, as the twin's. -->
+    <string name="settings_language_now">English</string>
+    <string name="settings_language_line">Every page speaks it. Your phone’s language settings keep the choice.</string>
+    <string name="settings_feel">Sound and touch</string>
+    <string name="settings_sound">Sounds</string>
+    <string name="settings_sound_line">Short and soft, while you play. Silent whenever your phone is.</string>
+    <string name="settings_haptics">Vibration</string>
+    <string name="settings_haptics_line">A light touch under each number and key. It follows your phone’s touch feedback.</string>
+    <string name="settings_motion">Motion</string>
+    <string name="settings_as_phone">As the phone</string>
+    <string name="settings_motion_less">Less</string>
+    <string name="settings_motion_full">Full</string>
+    <string name="settings_motion_line">Less motion turns every movement into a fade. %1$s</string>
+    <string name="settings_motion_phone_full">Your phone asks for full motion now.</string>
+    <string name="settings_motion_phone_less">Your phone asks for less motion now.</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_dress">Dress</string>
+    <string name="settings_dress_line">The pages’ colours. The numbers’ are always the game’s.</string>
+    <string name="settings_dress_paper">Paper</string>
+    <string name="settings_dress_paper_line">Warm paper, amber</string>
+    <string name="settings_dress_vivid">Vivid</string>
+    <string name="settings_dress_vivid_line">Daylight white, azure</string>
+    <string name="settings_font">Typeface</string>
+    <string name="settings_font_google_sans_line">Round and open, the family’s own.</string>
+    <string name="settings_font_inter_line">Crisp and even, made for screens.</string>
+    <string name="settings_font_system">Your phone’s</string>
+    <string name="settings_font_system_line">Whatever face your phone uses.</string>
+    <string name="settings_copies">Copies</string>
+    <string name="settings_data">Your data</string>
+    <string name="settings_data_line">Save a copy of your games, or bring one back.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_privacy">That’s The Number sends nothing: your games stay on this phone.</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_developer">Developer</string>
+    <string name="settings_copyright">Copyright</string>
+    <string name="settings_licence">Licence</string>
+    <string name="settings_licence_line">GPL-3.0 or later: free to use, study, change and share, with no warranty.</string>
+    <string name="settings_source">Source code</string>
+    <string name="settings_source_line">Free software, on GitHub.</string>
+    <string name="settings_credits">Credits</string>
+    <string name="settings_credit_typefaces">Typefaces</string>
+    <string name="settings_credit_typefaces_line">Google Sans and Inter, under the SIL Open Font License.</string>
+    <string name="settings_credit_notes">The notes</string>
+    <string name="settings_credit_notes_line">Each written from a source, named beside it in the source code.</string>
+    <string name="settings_licences">Licences and sources</string>
+    <string name="settings_licences_line">Every library and typeface with its version and its licence, as each one asks.</string>
+
+    <!-- How to play (PLANNING.md §7.23): the pictures said, their numbers written in the language's figures. -->
+    <string name="how_title">How to play</string>
+    <string name="how_again">Play the first game again</string>
+    <string name="how_target">Reach the target from a few numbers. Two of them and an operation make a new one in their place; each number once, and not all are needed.</string>
+    <string name="how_riddle">Find the hidden number. Each attempt missed says higher or lower and brings a clue; all the clues together leave one number only.</string>
+    <string name="how_target_said">An example: %1$s times %2$s makes %3$s.</string>
+    <string name="how_riddle_said">An example: %1$s, the number is lower; %2$s, it is higher; %3$s, found.</string>
+
+    <!-- Licences and sources. -->
+    <string name="licences_intro">That’s The Number is free software, and stands on free work. Each is credited here, as its licence asks.</string>
+    <string name="licences_section_app">The app</string>
+    <string name="licences_app_gives">Its code. The name and the mark are not covered by the licence.</string>
+    <string name="licences_google_sans_gives">The default typeface, bundled.</string>
+    <string name="licences_inter_gives">The second typeface, bundled.</string>
+    <string name="licences_section_libraries">Libraries</string>
+    <string name="licences_section_sounds">Sounds</string>
+    <string name="licences_sounds">Made by the app’s own code, from a few lines of arithmetic. No recording, nothing borrowed.</string>
+
+    <!-- Proper names and licences' names: the same in every language. -->
+    <string name="settings_developer_name" translatable="false">Callback Dev</string>
+    <string name="settings_copyright_line" translatable="false">© 2026 Fiorenzo Brioni</string>
+    <string name="settings_font_google_sans" translatable="false">Google Sans</string>
+    <string name="settings_font_inter" translatable="false">Inter</string>
+    <string name="licences_app_name" translatable="false">That’s The Number</string>
+    <string name="licences_gpl" translatable="false">GNU General Public License v3.0 or later</string>
+    <string name="licences_ofl" translatable="false">SIL Open Font License 1.1</string>
+    <string name="licences_apache" translatable="false">Apache License 2.0</string>
+    <string name="licences_google_sans" translatable="false">Google Sans</string>
+    <string name="licences_inter" translatable="false">Inter, by Rasmus Andersson</string>
+    <string name="licences_kotlin" translatable="false">Kotlin</string>
+    <string name="licences_coroutines" translatable="false">kotlinx.coroutines</string>
+    <string name="licences_serialization" translatable="false">kotlinx.serialization</string>
+    <string name="licences_compose" translatable="false">Jetpack Compose, Material 3</string>
+    <string name="licences_activity" translatable="false">AndroidX Activity</string>
+    <string name="licences_lifecycle" translatable="false">AndroidX Lifecycle</string>
+    <string name="licences_navigation3" translatable="false">Navigation 3</string>
+    <string name="licences_room" translatable="false">Room</string>
+    <string name="licences_datastore" translatable="false">DataStore</string>
+    <string name="licences_hilt" translatable="false">Dagger Hilt</string>
+    <string name="licences_hilt_androidx" translatable="false">AndroidX Hilt</string>
 </resources>

@@ -40,6 +40,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -147,10 +148,18 @@ fun <T> ChoiceSegments(
 /**
  * One of a few choices, each with a line that says what it is (free play's levels): a radio, the
  * choice's name and its line; the whole row the target, at least 56dp high. Selected at a touch,
- * as a radio button is.
+ * as a radio button is. [fontFamily] draws the title in a face of its own (Settings' typefaces, each
+ * shown in itself).
  */
 @Composable
-fun ChoiceRow(title: String, line: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun ChoiceRow(
+    title: String,
+    line: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    fontFamily: FontFamily? = null,
+) {
     Row(
         modifier
             .fillMaxWidth()
@@ -169,7 +178,18 @@ fun ChoiceRow(title: String, line: String, selected: Boolean, onClick: () -> Uni
         )
         Spacer(Modifier.size(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(
+                title,
+                style = MaterialTheme.typography.titleSmall.let {
+                    if (fontFamily !=
+                        null
+                    ) {
+                        it.copy(fontFamily = fontFamily)
+                    } else {
+                        it
+                    }
+                },
+            )
             Spacer(Modifier.height(2.dp))
             Text(
                 text = line,

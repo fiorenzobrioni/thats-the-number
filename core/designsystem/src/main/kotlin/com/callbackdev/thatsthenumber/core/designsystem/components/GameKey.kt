@@ -54,6 +54,8 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
  *
  * @param symbol what the key shows: + − × ÷, or a digit.
  * @param label what TalkBack reads: "times", "times, chosen".
+ * @param onClick null for a key drawn in a picture (Settings' how to play): at rest, it takes no
+ *   touch and is no button.
  * @param enabled false while the key would do nothing (a 0 that would start a number): its symbol
  *   steps back, and the key takes no touch.
  */
@@ -61,7 +63,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 fun GameKey(
     symbol: String,
     label: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     chosen: Boolean = false,
     enabled: Boolean = true,
@@ -136,7 +138,7 @@ fun GameActionKey(
 @Composable
 private fun KeySurface(
     label: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     ground: Color,
     modifier: Modifier,
     enabled: Boolean,
@@ -174,9 +176,21 @@ private fun KeySurface(
                     cornerRadius = CornerRadius(KEY_CORNER.toPx()),
                 )
             }
-            .clickable(interactionSource = interaction, indication = ripple(), enabled = enabled, onClick = onClick)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(
+                        interactionSource = interaction,
+                        indication = ripple(),
+                        enabled = enabled,
+                        onClick = onClick,
+                    )
+                } else {
+                    Modifier
+                },
+            )
             .clearAndSetSemantics {
                 contentDescription = label
+                if (onClick == null) return@clearAndSetSemantics
                 role = Role.Button
                 if (enabled) {
                     onClick {

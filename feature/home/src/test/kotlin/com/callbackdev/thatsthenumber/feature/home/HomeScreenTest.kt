@@ -61,6 +61,7 @@ class HomeScreenTest {
     private val newFree = mutableListOf<GameKind>()
     private var notebooks = 0
     private var progress = 0
+    private var settings = 0
 
     private fun draw(state: HomeUiState = state(), dark: Boolean = false) {
         compose.setContent {
@@ -75,6 +76,7 @@ class HomeScreenTest {
                     onNewFree = { newFree += it },
                     onNotebook = { notebooks++ },
                     onProgress = { progress++ },
+                    onSettings = { settings++ },
                 )
             }
         }
@@ -120,6 +122,19 @@ class HomeScreenTest {
         compose.onNodeWithText("Under way · 2 of 5", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag(HomeTags.today(GameKind.TARGET)).assertHasClickAction().performClick()
         assertThat(dailies).containsExactly(Triple(GameKind.TARGET, Level.INTERMEDIATE, TODAY))
+        compose.assertAccessible()
+    }
+
+    @Test
+    fun `the settings door stands in the upper corner, above the name, and opens Settings`() {
+        draw()
+        val door = compose.onNodeWithContentDescription("Settings").assertHasClickAction()
+        val doorBounds = door.fetchSemanticsNode().boundsInRoot
+        val name = compose.onNodeWithContentDescription("That’s The Number").fetchSemanticsNode().boundsInRoot
+        assertThat(doorBounds.bottom).isAtMost(name.top)
+        assertThat(doorBounds.left).isGreaterThan(name.center.x)
+        door.performClick()
+        assertThat(settings).isEqualTo(1)
         compose.assertAccessible()
     }
 
