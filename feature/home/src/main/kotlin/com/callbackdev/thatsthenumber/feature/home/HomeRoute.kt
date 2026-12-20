@@ -20,6 +20,7 @@ fun HomeRoute(
     onAskToLeave: (GameKind, Long) -> Unit,
     onOpenNotebook: () -> Unit,
     onOpenProgress: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel = hiltViewModel<HomeViewModel>()
@@ -35,6 +36,7 @@ fun HomeRoute(
         onNewFree = { viewModel.newFree(it, onOpenGame, onAskToLeave) },
         onNotebook = onOpenNotebook,
         onProgress = onOpenProgress,
+        onSettings = onOpenSettings,
         modifier = modifier,
     )
 }

@@ -1,0 +1,68 @@
+package com.callbackdev.thatsthenumber.feature.settings
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.SettingsRepository
+import com.callbackdev.thatsthenumber.core.model.AppFont
+import com.callbackdev.thatsthenumber.core.model.AppPalette
+import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Motion
+import com.callbackdev.thatsthenumber.core.model.ThemeMode
+import com.callbackdev.thatsthenumber.core.model.UserSettings
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/**
+ * The settings page's model (PLANNING.md §7.22): what the player chose, read from the settings
+ * file the whole app reads, and every choice written there at once. The app's language is the
+ * system's (its per-app page, opened by the route), never kept here.
+ *
+ * Its state is collected only while the page is (`WhileSubscribed`): nothing runs for a page that
+ * is not seen (PLANNING.md §9).
+ */
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    private val settings: SettingsRepository,
+    private val games: GameRepository,
+) : ViewModel() {
+    val state: StateFlow<UserSettings?> = settings.settings
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
+
+    private fun write(block: suspend SettingsRepository.() -> Unit) {
+        viewModelScope.launch { settings.block() }
+    }
+
+    /** A game's level: the one today's game opens at and free play is played at (Open 37). */
+    fun setLevel(kind: GameKind, level: Level) = write { setLevel(kind, level) }
+
+    fun setSound(on: Boolean) = write { setSound(on) }
+
+    fun setHaptics(on: Boolean) = write { setHaptics(on) }
+
+    fun setMotion(motion: Motion) = write { setMotion(motion) }
+
+    fun setTheme(mode: ThemeMode) = write { setThemeMode(mode) }
+
+    fun setPalette(palette: AppPalette) = write { setPalette(palette) }
+
+    fun setFont(font: AppFont) = write { setFont(font) }
+
+    /**
+     * "Play the first game again" (PLANNING.md §4.17, §7.23): the guided game under way taken up,
+     * or one begun anew, and [open]ed by its id. Counted nowhere, whatever comes of it.
+     */
+    fun playGuided(open: (Long) -> Unit) {
+        viewModelScope.launch { open(games.guidedGame()) }
+    }
+
+    private companion object {
+        /** A turn of the phone keeps the state; a page left for good lets it go. */
+        const val STOP_AFTER_MILLIS = 5_000L
+    }
+}

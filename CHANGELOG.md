@@ -25,6 +25,11 @@ whichever phase the owner chooses, its section saying what the app is by then.
   Notebook.
 - **Your first Riddle says its rules too**, each when it comes: the hidden number, what an attempt
   missed rules out, the clues, crossing out. Once, and never again after it ends.
+- **Settings**, from the start page's upper corner: how to play both games, with a small example
+  of each and the guided first game again; each game's level; the app's language; sounds,
+  vibration and motion; the theme, the colours and the typeface; your data; what the app is, whose
+  it is and its licence; and a page that credits every library and typeface with its version and
+  its licence.
 
 ## [0.20.0] - 2026-12-20
 

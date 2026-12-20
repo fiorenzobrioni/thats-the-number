@@ -3,6 +3,7 @@ package com.callbackdev.thatsthenumber.feature.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -28,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -97,6 +99,7 @@ fun HomeScreen(
     onNewFree: (GameKind) -> Unit,
     onNotebook: () -> Unit,
     onProgress: () -> Unit,
+    onSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier.fillMaxSize()) {
@@ -108,10 +111,10 @@ fun HomeScreen(
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical))
                 .padding(pageGutter())
                 .padding(horizontal = ScreenMargin)
-                .padding(top = 28.dp, bottom = 32.dp),
+                .padding(top = 4.dp, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
         ) {
-            Header(state.date)
+            Header(state.date, onSettings)
             state.today?.let { TodayCard(it, state, onDaily, onProgress) }
             Calendar(state, onMonth, onDay, onDaily)
             FreeCard(state.free, onLevel, onTakeUpFree, onNewFree)
@@ -120,8 +123,13 @@ fun HomeScreen(
     }
 }
 
+/**
+ * The name, the line under it and the day: capitals drawn, the words kept for TalkBack. Settings is
+ * the quiet button in the page's upper corner, above the name, so the name keeps the page's middle
+ * (PLANNING.md §7.22, as the twin's).
+ */
 @Composable
-private fun Header(date: LocalDate) {
+private fun Header(date: LocalDate, onSettings: () -> Unit) {
     val locale = locale()
     val name = stringResource(R.string.home_name)
     val subtitle = stringResource(R.string.home_subtitle)
@@ -132,6 +140,15 @@ private fun Header(date: LocalDate) {
             .padding(bottom = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+            IconButton(onClick = onSettings, modifier = Modifier.testTag(HomeTags.SETTINGS)) {
+                Icon(
+                    GameIcons.Settings,
+                    contentDescription = stringResource(R.string.home_settings),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Text(
             text = name.uppercase(locale),
             style = ThatsTheNumberTheme.type.wordmark,
@@ -561,6 +578,7 @@ private fun NotebookCard(notebook: NotebookCardUi, onNotebook: () -> Unit) {
 /** What the tests find the page's parts by. */
 object HomeTags {
     const val PAGE = "home_page"
+    const val SETTINGS = "home_settings"
     const val TODAY = "home_today"
     const val TODAY_BUTTON = "home_today_button"
     const val STREAKS = "home_streaks"

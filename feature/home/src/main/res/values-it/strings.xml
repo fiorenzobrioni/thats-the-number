@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="home_subtitle">Un numero da costruire, uno da trovare.</string>
+    <!-- The door to Settings, in the page's upper corner: TalkBack's name for the icon. -->
+    <string name="home_settings">Impostazioni</string>
     <string name="home_today">I numeri di oggi · #%1$d</string>
     <string name="home_row_to_play">Da giocare</string>
     <string name="home_row_not_played">Non giocato</string>

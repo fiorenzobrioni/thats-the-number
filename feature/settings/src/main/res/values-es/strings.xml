@@ -52,4 +52,77 @@
     <string name="data_restored">La copia ha vuelto: %1$s.</string>
     <string name="data_restored_choices">La copia ha vuelto: tus preferencias, y ninguna partida.</string>
     <string name="data_close">Cerrar</string>
+
+    <!-- Ajustes (PLANNING.md §7.22). -->
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_back">Atrás</string>
+    <string name="settings_games">Los juegos</string>
+    <string name="settings_games_line">El nivel en que se abre la partida de hoy, y el del juego libre.</string>
+    <string name="settings_language_section">Idioma de la app</string>
+    <string name="settings_language_now">Español</string>
+    <string name="settings_language_line">Lo hablan todas las páginas. La elección queda en los ajustes de idioma del teléfono.</string>
+    <string name="settings_feel">Sonido y tacto</string>
+    <string name="settings_sound">Sonidos</string>
+    <string name="settings_sound_line">Breves y suaves, mientras juegas. Callan cuando calla el teléfono.</string>
+    <string name="settings_haptics">Vibración</string>
+    <string name="settings_haptics_line">Un toque ligero bajo cada número y tecla. Sigue la respuesta táctil del teléfono.</string>
+    <string name="settings_motion">Movimiento</string>
+    <string name="settings_as_phone">Como el teléfono</string>
+    <string name="settings_motion_less">Menos</string>
+    <string name="settings_motion_full">Completo</string>
+    <string name="settings_motion_line">Con menos movimiento, cada animación se vuelve un fundido. %1$s</string>
+    <string name="settings_motion_phone_full">Ahora el teléfono pide movimiento completo.</string>
+    <string name="settings_motion_phone_less">Ahora el teléfono pide menos movimiento.</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_dress">Vestido</string>
+    <string name="settings_dress_line">Los colores de las páginas. Los de los números son siempre del juego.</string>
+    <string name="settings_dress_paper">Papel</string>
+    <string name="settings_dress_paper_line">Papel cálido, ámbar</string>
+    <string name="settings_dress_vivid">Vivo</string>
+    <string name="settings_dress_vivid_line">Blanco luz, azul</string>
+    <string name="settings_font">Tipografía</string>
+    <string name="settings_font_google_sans_line">Redonda y abierta, la de la familia.</string>
+    <string name="settings_font_inter_line">Nítida y regular, hecha para pantallas.</string>
+    <string name="settings_font_system">La del teléfono</string>
+    <string name="settings_font_system_line">La que usa tu teléfono.</string>
+    <string name="settings_copies">Copias</string>
+    <string name="settings_data">Tus datos</string>
+    <string name="settings_data_line">Guarda una copia de tus partidas, o recupera una.</string>
+    <string name="settings_about">Información</string>
+    <string name="settings_privacy">That’s The Number no envía nada: tus partidas se quedan en este teléfono.</string>
+    <string name="settings_version">Versión</string>
+    <string name="settings_developer">Desarrollo</string>
+    <string name="settings_copyright">Copyright</string>
+    <string name="settings_licence">Licencia</string>
+    <string name="settings_licence_line">GPL-3.0 o posterior: libre de usar, estudiar, modificar y compartir, sin garantía.</string>
+    <string name="settings_source">Código fuente</string>
+    <string name="settings_source_line">Software libre, en GitHub.</string>
+    <string name="settings_credits">Reconocimientos</string>
+    <string name="settings_credit_typefaces">Tipografías</string>
+    <string name="settings_credit_typefaces_line">Google Sans e Inter, con la SIL Open Font License.</string>
+    <string name="settings_credit_notes">Las notas</string>
+    <string name="settings_credit_notes_line">Cada una escrita a partir de una fuente, citada junto a ella en el código fuente.</string>
+    <string name="settings_licences">Licencias y fuentes</string>
+    <string name="settings_licences_line">Cada biblioteca y tipografía con su versión y su licencia, como pide cada una.</string>
+
+    <!-- Cómo se juega (PLANNING.md §7.23). -->
+    <string name="how_title">Cómo se juega</string>
+    <string name="how_again">Volver a jugar la primera partida</string>
+    <string name="how_target">Llega a la diana con unos pocos números. Dos de ellos y una operación hacen uno nuevo en su lugar; cada número una vez, y no hacen falta todos.</string>
+    <string name="how_riddle">Encuentra el número escondido. Cada intento fallado dice si es mayor o menor y trae una pista; todas las pistas juntas dejan un solo número.</string>
+    <string name="how_target_said">Un ejemplo: %1$s por %2$s da %3$s.</string>
+    <string name="how_riddle_said">Un ejemplo: %1$s, el número es menor; %2$s, es mayor; %3$s, encontrado.</string>
+
+    <!-- Licencias y fuentes. -->
+    <string name="licences_intro">That’s The Number es software libre, y se apoya en trabajo libre. Cada uno se cita aquí, como pide su licencia.</string>
+    <string name="licences_section_app">La app</string>
+    <string name="licences_app_gives">Su código. El nombre y la marca no están cubiertos por la licencia.</string>
+    <string name="licences_google_sans_gives">La tipografía predeterminada, incluida en la app.</string>
+    <string name="licences_inter_gives">La segunda tipografía, incluida en la app.</string>
+    <string name="licences_section_libraries">Bibliotecas</string>
+    <string name="licences_section_sounds">Sonidos</string>
+    <string name="licences_sounds">Hechos por el propio código de la app, con unas pocas líneas de aritmética. Ninguna grabación, nada prestado.</string>
 </resources>

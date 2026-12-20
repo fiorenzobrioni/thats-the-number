@@ -25,12 +25,14 @@ import com.callbackdev.thatsthenumber.feature.home.HomeRoute
 import com.callbackdev.thatsthenumber.feature.notebook.NotebookRoute
 import com.callbackdev.thatsthenumber.feature.onboarding.OnboardingRoute
 import com.callbackdev.thatsthenumber.feature.progress.ProgressRoute
+import com.callbackdev.thatsthenumber.feature.settings.LicencesScreen
+import com.callbackdev.thatsthenumber.feature.settings.SettingsRoute
 import com.callbackdev.thatsthenumber.feature.settings.data.DataRoute
 import kotlinx.serialization.Serializable
 
 /**
  * Where the shell can go, saved with the activity's state: the start page (`:feature:home`), and the
- * games' pages, the Notebook, the progress page and Your data above it.
+ * games' pages, the Notebook, the progress page, Settings with its licences, and Your data above it.
  */
 @Serializable
 data object StartKey : NavKey
@@ -69,10 +71,18 @@ data object ProgressKey : NavKey
 
 /**
  * Your data (`:feature:settings`, `data/`), from the progress page's last card (PLANNING.md §7.18;
- * Open 51); Phase 3's settings page gives it a second door.
+ * Open 51), and from Settings' Copies.
  */
 @Serializable
 data object DataKey : NavKey
+
+/** Settings (`:feature:settings`, PLANNING.md §7.22), from the start page's upper corner. */
+@Serializable
+data object SettingsKey : NavKey
+
+/** Licences and sources, from Settings' credits. */
+@Serializable
+data object LicencesKey : NavKey
 
 /**
  * The app's pages (Navigation 3). Each page's view models live as long as its entry on the back
@@ -121,6 +131,7 @@ fun ThatsTheNumberRoot(firstRunDue: Boolean = false) {
                         onAskToLeave = { kind, id -> open(gameKey(kind, id, askToLeave = true)) },
                         onOpenNotebook = { open(NotebookKey) },
                         onOpenProgress = { open(ProgressKey) },
+                        onOpenSettings = { open(SettingsKey) },
                     )
                 }
                 entry<NotebookKey> {
@@ -135,6 +146,23 @@ fun ThatsTheNumberRoot(firstRunDue: Boolean = false) {
                 }
                 entry<DataKey> {
                     DataRoute(onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
+                }
+                entry<SettingsKey> {
+                    // One page at a time, as from the start page.
+                    fun open(key: NavKey) {
+                        if (backStack.lastOrNull() == SettingsKey) backStack.add(key)
+                    }
+                    SettingsRoute(
+                        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                        onOpenData = { open(DataKey) },
+                        onOpenLicences = { open(LicencesKey) },
+                        // The guided game over Settings: Back from it is Settings, and "Start
+                        // playing" the start page (PLANNING.md §4.17).
+                        onPlayGuided = { id -> open(TargetKey(id)) },
+                    )
+                }
+                entry<LicencesKey> {
+                    LicencesScreen(onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
                 }
                 entry<TargetKey> { key ->
                     TargetRoute(
