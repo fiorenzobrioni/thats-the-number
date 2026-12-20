@@ -51,7 +51,8 @@ import kotlinx.coroutines.launch
 /**
  * «Today's numbers», the home-screen card (PLANNING.md §4.18, §8): a row a game, Target then the
  * Riddle, at the player's level, each with its standing's mark as the calendar draws it and in words;
- * the eyebrow with the day's number, the date and the streaks around them. Its forms and their
+ * the eyebrow with the day's number, the date and the streaks around them. At a size it says the
+ * parts the twin's card says at that size, so the two stand on a home screen alike (`CardFit`). Its forms and their
  * arithmetic are [CardFit]'s; this file draws them. A game's row opens that game of today; the rest of
  * the card, the start page.
  *
@@ -192,6 +193,9 @@ private class CardParts(
         (if (plan.label == RowLabel.NAME) words.nameEm else words.initialEm) * plan.labelSp * scale,
         if (plan.level) words.levelEm * WidgetType.CAPTION * scale else 0f,
     )
+
+    /** One cell's initials' column, as wide as the wider, so the two marks stand aligned. */
+    val initialWidth: Float = words.initialEm * plan.labelSp * scale
 
     fun mark(row: DayRow) = ImageProvider(MarkPainter.paint(row.result, plan.mark, density, palette))
 
@@ -385,7 +389,7 @@ private fun RowContent(parts: CardParts) {
     }
 }
 
-/** One cell: the day's number over each game's initial and mark, side by side, Target first. */
+/** One cell, as the twin's: a row a game, Target first, its initial beside its mark. */
 @Composable
 private fun CellContent(parts: CardParts) {
     val plan = parts.plan
@@ -396,48 +400,30 @@ private fun CellContent(parts: CardParts) {
         verticalAlignment = Alignment.Vertical.CenterVertically,
         horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
     ) {
-        if (plan.eyebrow != Eyebrow.NONE) {
-            Text(
-                text = texts.eyebrowShort,
-                style = TextStyle(
-                    color = palette.secondaryInk,
-                    fontSize = WidgetType.CAPTION.sp,
-                    fontWeight = FontWeight.Medium,
-                    textAlign = TextAlign.Center,
-                ),
-                maxLines = 1,
-                modifier = GlanceModifier
-                    .padding(bottom = CardFit.STACK_GAP.dp)
-                    .semantics { contentDescription = texts.eyebrowWords },
-            )
-        }
-        Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
-            parts.today.rows.forEachIndexed { index, row ->
-                Column(
-                    modifier = parts.open(row)
-                        .padding(start = if (index == 0) 0.dp else CardFit.COLUMN_GAP.dp)
-                        .semantics { contentDescription = texts.rowDescription(row) },
-                    horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
-                ) {
-                    if (plan.label != RowLabel.NONE) {
-                        Text(
-                            text = texts.initial(row.kind),
-                            style = TextStyle(
-                                color = palette.primaryInk,
-                                fontSize = plan.labelSp.sp,
-                                fontWeight = FontWeight.Medium,
-                                textAlign = TextAlign.Center,
-                            ),
-                            maxLines = 1,
-                            modifier = GlanceModifier.padding(bottom = CardFit.STACK_GAP.dp),
-                        )
-                    }
-                    Image(
-                        provider = parts.mark(row),
-                        contentDescription = null,
-                        modifier = GlanceModifier.size(plan.mark.dp),
+        parts.today.rows.forEachIndexed { index, row ->
+            Row(
+                modifier = parts.open(row)
+                    .padding(top = if (index == 0) 0.dp else CardFit.STACK_GAP.dp)
+                    .semantics { contentDescription = texts.rowDescription(row) },
+                verticalAlignment = Alignment.Vertical.CenterVertically,
+            ) {
+                if (plan.label != RowLabel.NONE) {
+                    Text(
+                        text = texts.initial(row.kind),
+                        style = TextStyle(
+                            color = palette.primaryInk,
+                            fontSize = plan.labelSp.sp,
+                            fontWeight = FontWeight.Medium,
+                        ),
+                        maxLines = 1,
+                        modifier = GlanceModifier.width((parts.initialWidth + CardFit.COLUMN_GAP).dp),
                     )
                 }
+                Image(
+                    provider = parts.mark(row),
+                    contentDescription = null,
+                    modifier = GlanceModifier.size(plan.mark.dp),
+                )
             }
         }
     }

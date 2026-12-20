@@ -23,8 +23,8 @@ object WidgetType {
 }
 
 /**
- * The card's three shapes, read off the size the launcher granted: [CELL] one cell (each game's
- * initial over its mark), [ROW] one row high (a column a game, and the streaks' when it fits),
+ * The card's three shapes, read off the size the launcher granted: [CELL] one cell (a row a game,
+ * its initial beside its mark), [ROW] one row high (a column a game, and the streaks' when it fits),
  * [TALL] two rows and up (the eyebrow, the date, a row a game, the streaks' line).
  */
 enum class CardForm { CELL, ROW, TALL }
@@ -89,7 +89,7 @@ data class CardSpec(
  *   name; [standing] whether its standing is said in words beside (a tall card) or under (a row) its
  *   mark, which is said in any case.
  * @property mark the standing's mark, its side in dp: the calendar's (§7.12).
- * @property eyebrow the eyebrow whole, short or none; on one cell, the day's number over the marks.
+ * @property eyebrow the eyebrow whole, short or none; none on one cell, as the twin's.
  * @property date the date under the eyebrow; [streak] the streaks' line, or their column on a row;
  *   [streakShort] the line in its short form.
  * @property rowGap the gap between a tall card's two rows: the family's 6 dp, growing a little where
@@ -118,6 +118,14 @@ data class CardPlan(
  * A line is counted as the family's cards count it, 1.32 em; nothing is cut, a part is left out
  * instead, in the order the card can best spare it (`TALL_ORDER`: the date, the level's line, the
  * standing in words, the streaks' line), then the names for their initials.
+ *
+ * **Said where the twin's says it** (the owner, PLANNING.md §15, 20 Dec 2026): the two cards stand
+ * side by side on a home screen, so at one size they say the same parts. The twin's row says its
+ * status beside or under five tiles, and only where those five have room; this card's single mark
+ * would leave room for a standing the twin's has given up. So the standing in words (and with it
+ * the level's line and the date, which come only with it) asks for the room the twin's five tiles
+ * would take: at ease on a tall card ([TWIN_TILES_AT_EASE]), at their least in a column three games
+ * wide on a row ([TWIN_TILES_LEAST], [TWIN_COLUMNS]).
  */
 object CardFit {
     /** The family's insets: 14 dp on a card, 6 dp top and bottom on a row, 8 dp on one cell. */
@@ -143,6 +151,14 @@ object CardFit {
     const val MAX_CELL_MARK = 16f
     const val GOOD_MARK = 14f
     const val MIN_MARK = 8f
+
+    /**
+     * The twin's five tiles: at a good size (16 dp, gaps of a share of a tile) on a tall card, and at
+     * the least it draws them (9 dp, gaps of 2 dp) in a row's column; and its three columns of a row.
+     */
+    const val TWIN_TILES_AT_EASE = 16f * 5 + 16f * 0.16f * 4
+    const val TWIN_TILES_LEAST = 9f * 5 + 2f * 4
+    const val TWIN_COLUMNS = 3
 
     fun line(sp: Float, fontScale: Float): Float = sp * fontScale * LINE
 
@@ -240,6 +256,8 @@ object CardFit {
         val left = max(labelEm * option.labelSp * s, if (option.level) w.levelEm * WidgetType.CAPTION * s else 0f)
         val standing = if (option.standing) COLUMN_GAP + w.standingEm * WidgetType.LABEL * s else 0f
         val room = inner - left - COLUMN_GAP - standing
+        // The standing beside the mark only where the twin's five tiles would stand beside theirs.
+        if (option.standing && room < TWIN_TILES_AT_EASE) return null
         return min(min(slot, MAX_MARK), room).takeIf { it >= MIN_MARK }
     }
 
@@ -261,8 +279,12 @@ object CardFit {
                 WidgetType.CAPTION
             }
             val labelLine = line(labelSp, s) + STACK_GAP
+            // The twin's column, three games and the streaks' where this card has it.
+            val twins = TWIN_COLUMNS + if (streak) 1 else 0
+            val twinColumn = (inner - (twins - 1) * COLUMN_GAP) / twins
             for (standing in listOf(true, false)) {
                 if (standing && w.standingEm * WidgetType.CAPTION * s > column) continue
+                if (standing && twinColumn < TWIN_TILES_LEAST) continue
                 val standingLine = if (standing) STACK_GAP + line(WidgetType.CAPTION, s) else 0f
                 val mark = min(min(MAX_ROW_MARK, high - labelLine - standingLine), column)
                 if (mark >= MIN_MARK) {
@@ -290,23 +312,20 @@ object CardFit {
             line(WidgetType.TITLE, s) + line(WidgetType.CAPTION, s) <= high
 
     /**
-     * One cell: each game's initial over its mark, side by side, Target first, and the day's number
-     * over them where it fits; at a large text size the initials, then the number, give way.
+     * One cell, as the twin's: a row a game, Target first, its initial beside its mark, no eyebrow;
+     * at a large text size the initials step down a size, then give way to the marks alone.
      */
     private fun cell(spec: CardSpec): CardPlan {
         val s = spec.fontScale
         val w = spec.words
         val inner = spec.width - CELL_PADDING * 2
         val high = spec.height - CARD_PADDING_SNUG * 2
-        val column = (inner - COLUMN_GAP) / GAMES
+        val slot = (high - (GAMES - 1) * STACK_GAP) / GAMES
         val labelSp = listOf(WidgetType.LABEL, WidgetType.CAPTION).firstOrNull {
-            w.initialEm * it * s <= column && line(it, s) + STACK_GAP + MIN_MARK <= high
+            line(it, s) <= slot && w.initialEm * it * s + COLUMN_GAP + MIN_MARK <= inner
         }
-        val labelLine = labelSp?.let { line(it, s) + STACK_GAP } ?: 0f
-        val numberLine = line(WidgetType.CAPTION, s) + STACK_GAP
-        val number = w.eyebrowShortEm * WidgetType.CAPTION * s <= inner && numberLine + labelLine + MIN_MARK <= high
-        val mark = min(min(MAX_CELL_MARK, high - labelLine - if (number) numberLine else 0f), column)
-            .coerceAtLeast(MIN_MARK)
+        val room = inner - (labelSp?.let { w.initialEm * it * s + COLUMN_GAP } ?: 0f)
+        val mark = min(min(MAX_CELL_MARK, slot), room).coerceAtLeast(MIN_MARK)
         return CardPlan(
             form = CardForm.CELL,
             label = if (labelSp != null) RowLabel.INITIAL else RowLabel.NONE,
@@ -314,7 +333,7 @@ object CardFit {
             level = false,
             standing = false,
             mark = mark,
-            eyebrow = if (number) Eyebrow.SHORT else Eyebrow.NONE,
+            eyebrow = Eyebrow.NONE,
         )
     }
 

@@ -115,7 +115,7 @@ class CardTalkBackTest {
         val rows = listOf("Target, Intermediate: to play.", "Riddle, Intermediate: to play.")
         assertThat(read(Grants.FourByTwo)).containsExactly("Today’s numbers · #13", *rows.toTypedArray()).inOrder()
         assertThat(read(Grants.FourByOne)).containsExactlyElementsIn(rows).inOrder()
-        assertThat(read(Grants.OneByOne)).containsExactly("Today’s numbers · #13", *rows.toTypedArray()).inOrder()
+        assertThat(read(Grants.OneByOne)).containsExactlyElementsIn(rows).inOrder()
     }
 
     @Test
@@ -142,8 +142,8 @@ class CardTalkBackTest {
             .containsExactly("Today’s numbers · #13", *rows, "In a row: Target 1 · Riddle 0").inOrder()
         // A row of one line keeps the streaks and leaves the day's number to its rows.
         assertThat(read(Grants.FourByOne)).containsExactly(*rows, "In a row: Target 1 · Riddle 0").inOrder()
-        // One cell says the day and both rows, whatever it can show of them.
-        assertThat(read(Grants.OneByOne)).containsExactly("Today’s numbers · #13", *rows).inOrder()
+        // One cell, as the twin's, says both rows and leaves the day's number to the larger forms.
+        assertThat(read(Grants.OneByOne)).containsExactly(*rows).inOrder()
     }
 
     @Test

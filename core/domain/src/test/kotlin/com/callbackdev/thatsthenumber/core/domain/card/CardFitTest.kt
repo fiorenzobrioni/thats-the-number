@@ -134,19 +134,58 @@ class CardFitTest {
     }
 
     @Test
-    fun `one cell - the day's number over two initials and two marks`() {
+    fun `one cell, as the twin's - a row a game, its initial beside its mark, no eyebrow`() {
         val plan = plan(85f, 85f)
         assertThat(plan.form).isEqualTo(CardForm.CELL)
-        assertThat(plan.eyebrow).isEqualTo(Eyebrow.SHORT)
+        assertThat(plan.eyebrow).isEqualTo(Eyebrow.NONE)
         assertThat(plan.label).isEqualTo(RowLabel.INITIAL)
+        assertThat(plan.labelSp).isEqualTo(WidgetType.LABEL)
         assertThat(plan.mark).isEqualTo(CardFit.MAX_CELL_MARK)
     }
 
     @Test
-    fun `one cell at twice the text size - the number gives way before the initials`() {
+    fun `one cell at twice the text size - the initials stay`() {
         val plan = plan(85f, 85f, scale = 2f)
         assertThat(plan.eyebrow).isEqualTo(Eyebrow.NONE)
         assertThat(plan.label).isEqualTo(RowLabel.INITIAL)
+    }
+
+    // The owner, 20 Dec 2026: at one size the two cards say the same parts. A short standing
+    // ("Trovato") fits this card's two columns, but not the twin's three, which say no status there.
+    private val italianFound = italian.copy(standingEm = 3.6f)
+
+    @Test
+    fun `two by one, on a phone - no standing, where the twin's says no status`() {
+        for (width in listOf(159f, 167f, 188f)) {
+            assertWithMessage("$width").that(plan(width, 85f, words = italianFound).standing).isFalse()
+        }
+    }
+
+    @Test
+    fun `four by one - the standing, where the twin's says its status`() {
+        assertThat(plan(340f, 85f, words = italianFound).standing).isTrue()
+        assertThat(plan(361f, 85f, words = italianFound).standing).isTrue()
+    }
+
+    @Test
+    fun `two and three by two - no standing, no level, no date, where the twin's says no status`() {
+        for (size in listOf(159f to 189f, 167f to 194f, 188f to 218f, 250f to 189f, 250f to 293f)) {
+            val plan = plan(size.first, size.second, words = italianFound)
+            assertWithMessage("$size").that(plan.form).isEqualTo(CardForm.TALL)
+            assertWithMessage("$size").that(plan.label).isEqualTo(RowLabel.NAME)
+            assertWithMessage("$size").that(plan.standing).isFalse()
+            assertWithMessage("$size").that(plan.level).isFalse()
+            assertWithMessage("$size").that(plan.date).isFalse()
+        }
+    }
+
+    @Test
+    fun `four by two - the standing and the level, where the twin's says its status`() {
+        for (words in listOf(english, italian, italianFound)) {
+            val plan = plan(340f, 189f, words = words)
+            assertWithMessage("$words").that(plan.standing).isTrue()
+            assertWithMessage("$words").that(plan.level).isTrue()
+        }
     }
 
     @Test
@@ -242,13 +281,8 @@ class CardFitTest {
             CardForm.CELL -> {
                 val inner = spec.width - CELL_PADDING * 2
                 val high = spec.height - CARD_PADDING_SNUG * 2
-                val column = (inner - COLUMN_GAP) / 2
-                check("an initial", label, column)
-                check("a mark's width", plan.mark, column)
-                if (plan.eyebrow == Eyebrow.SHORT) check("number", w.eyebrowShortEm * WidgetType.CAPTION * s, inner)
-                val stack = (if (plan.eyebrow == Eyebrow.SHORT) line(WidgetType.CAPTION) + STACK_GAP else 0f) +
-                    (if (labelLine > 0f) labelLine + STACK_GAP else 0f) + plan.mark
-                if (plan.label != RowLabel.NONE || plan.eyebrow != Eyebrow.NONE) check("the cell's height", stack, high)
+                check("a row's width", (if (label > 0f) label + COLUMN_GAP else 0f) + plan.mark, inner)
+                check("the cell's height", max(labelLine, plan.mark) * 2 + STACK_GAP, high)
             }
         }
         return out
