@@ -115,12 +115,13 @@ The sliding game of merging tiles, with its own name and its own look (§13).
 | Mode | Description |
 |---|---|
 | **Classic** | The original rules exactly: a four-by-four board, a new tile after every move (a 2 nine times in ten, otherwise a 4), equal tiles merge into their sum. |
-| **Problems** | No chance: the tiles to come are known and the goal is a tile in a given number of moves, with a solution guaranteed by a search. Three a day, by difficulty. |
-| **Game of the day** | The tiles come from the date: the same for everyone, so that two results can be compared without a server. |
+| **Problems** | No chance: the tiles to come are known, and where each will enter is shown; the goal is a tile whose fewest moves a search has found, with one move more allowed. Three a day, by difficulty. |
+| **Game of the day** | The tiles come from the date: the same for everyone, so that two results can be compared without a server. The goal is the 256, in as few moves as one can. |
+| **Quotients** | The game backwards: nothing enters, two equal tiles vanish, a tile that divides the one it meets makes their quotient, and the goal is an empty board in as few moves as one can. |
 
 **The summit** (the owner, 18 Dec 2026): the classic keeps 2048 as its summit, but not as its only win. Measured on four hundred games, a player who only keeps the tiles in a corner reaches 256 one game in two and 512 three in a hundred; 2048 asks for about a thousand moves played well. So every power reached for the first time (256, 512, 1024, 2048 and beyond) is a milestone, greeted with the victory line and kept in Progress. A game with 1024 as its goal would be the same game stopped halfway: it is a milestone, not a mode. The short sessions are the Problems and the Game of the day.
 
-The Lenses, the same game written in another script, left with the three scripts (the owner, 19 Dec 2026). Two variants wait in the laboratory until a prototype has been played: **Signs** (positive and negative tiles: equal ones double, opposite ones cancel) and **Quotients** (the game backwards: a tile merges with one it divides and the quotient stays, equal tiles vanish, the goal is an empty board).
+The Lenses, the same game written in another script, left with the three scripts (the owner, 19 Dec 2026). Two variants were tried on a prototype (21 Dec 2026): **Quotients** became a mode; **Signs** (positive and negative tiles: equal ones double, opposite ones cancel) left, the classic with an obstacle where Quotients is a game of its own.
 
 ### The Lattice (0.50; the owner, 18 Dec 2026)
 
@@ -247,6 +248,7 @@ Note: these are informed assessments, not legal advice.
 11. **The app's colour, 20 Dec 2026**: the viola, seen on the phone beside the twin's berry, too near ("è troppo simile a That's the word e vicino non stanno bene"); chosen on a board in its place, on the icon and inside the app, a peacock blue, the pavone ("facciamo petrolio ovunque, icona e in app"; PLANNING.md §7.10, §7.13 and §15). The launcher's label stays the whole name.
 12. **The home-screen card, 20 Dec 2026**: one card in Phase 3, as the twin's, which on the home screen are "omogenei e coerenti tra loro" and say which of today's games are done and which are still to play ("Magari basta un solo widget per questa app"; PLANNING.md §8 and §15).
 13. **The versions, 20 Dec 2026**: nothing is published until the owner decides to ("La release 1.0 non la pubblico. Vorrei fare prima le altre fasi"), so every phase is a 0.x version, 0.10 to 0.80, and 1.0 is the first release published on GitHub, after whichever phase it comes ("preferisco fare versioni 0.x per ogni fase e lasciare la 1.0 solo nel momento che decido di pubblicare una release"). This changes answers 3 and 4's numbers, not their rhythm (PLANNING.md §11 and §15).
+14. **Slide on its prototype, 21 Dec 2026**: played ("Ho fatto la partita classica… 330 mosse, tessera più alta 256"), and its open questions closed on two versions of it: the Problems' new tile entering on the side opposite the push, where it enters always shown ("aiuta"), one move allowed over the fewest and the levels moved up ("ora vanno bene"); the game of the day «Make the 256»; no undo in the classic ("No"); Quotients kept and Signs left ("Ok per Quozienti, è un gioco diverso"; PLANNING.md §4.10 and §15, Open 9).
 
 ## References
 

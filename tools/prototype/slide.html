@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo di Scorri</title>
+<meta name="claude:search" content="Un prototipo giocabile, in italiano, di un gioco di tessere numerate che si fanno scorrere su una tavola quattro per quattro: due tessere uguali che si toccano diventano la loro somma. Quattro schede: la partita classica, la partita del giorno uguale per tutti, i problemi con una tessera da fare in un numero preciso di mosse, e un laboratorio con due varianti, tessere con il segno e quozienti. Tessere in blu inchiostro e ambra su fondo pavone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8fbfc,#0f1619);--ink:light-dark(#13232a,#e9f2f4);--soft:light-dark(#4e646d,#a9bcc3);--line:light-dark(#d7e2e6,#2a393f);--panel:light-dark(#eaf1f3,#18242a);--band:light-dark(#0a6880,#06404f);--accent:light-dark(#026279,#59b9d8);--board:light-dark(#c4d3d9,#1c2a30);--hole:light-dark(#d6e1e5,#24353c);--amber:#fdb528;--amberInk:#2b1b00;--amberLip:#c98500;--tile:#233a7a;--tileLip:#16264f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+header{background:var(--band);color:#fff;padding-block:22px 0}
+header p{margin:0;opacity:.85;font-size:14px}
+h1{font:700 clamp(30px,7vw,44px)/1.05 Outfit,system-ui,sans-serif;margin:6px 0 4px}
+header .sub{margin:0 0 16px;font-size:15px}
+nav{display:flex;gap:2px}
+nav button{flex:1 1 auto;border:0;background:transparent;color:#fff;padding:12px 6px 14px;border-radius:16px 16px 0 0;font:600 clamp(14px,3.9vw,18px) Outfit,sans-serif;min-height:52px;opacity:.8;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding-block:18px 24px}
+.rule{margin:0 0 14px;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-bottom:12px}
+.bar .lab{font-size:14px;color:var(--soft)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border-radius:22px;padding:4px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:8px 13px;min-height:44px;font-weight:500;font-size:15px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{margin:-4px 0 14px;font-size:14px;color:var(--soft)}
+.ghostb{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:500}
+.ghostb.warn{border-color:var(--amberLip);background:var(--amber);color:var(--amberInk)}
+.status{display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 14px;font-size:15px;color:var(--soft)}
+.status b{color:var(--ink);font:600 18px Outfit,sans-serif}
+.goal{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border-radius:24px;padding:14px 20px;margin-bottom:12px}
+.goal span{color:var(--soft);font-size:15px}
+.goal b{font:700 clamp(44px,14vw,64px)/1 Outfit,sans-serif;color:var(--accent);letter-spacing:-.02em}
+.goal strong{font:700 22px Outfit,sans-serif;color:var(--ink)}
+.queue{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px;font-size:14px;color:var(--soft)}
+.queue i{font:600 15px/34px Outfit,sans-serif;font-style:normal;min-width:34px;text-align:center;border-radius:9px;background:#e6ebf7;color:#233a7a}
+.queue i.four{background:#cdd7f0;color:#1b2f66}
+.queue i.used{opacity:.3}
+.queue i.next{outline:3px solid var(--amber);outline-offset:1px}
+.board{position:relative;aspect-ratio:1;max-width:min(440px,100%);margin:0 auto 14px;border-radius:22px;background:var(--board);container-type:inline-size;touch-action:none;user-select:none;-webkit-user-select:none}
+.cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2.6cqw;padding:2.6cqw}
+.cells i{border-radius:3.2cqw;background:var(--hole)}
+.tile,.gh{position:absolute;left:2.6cqw;top:2.6cqw;width:21.75cqw;height:21.75cqw;border-radius:3.2cqw;transform:translate(calc(var(--c)*24.35cqw),calc(var(--r)*24.35cqw))}
+.tile{z-index:2;display:grid;place-items:center;background:var(--f);color:var(--i);box-shadow:0 1cqw 0 var(--e);font:600 10cqw/1 Outfit,sans-serif;letter-spacing:-.02em;transition:transform .11s ease-out}
+.tile[data-d="3"]{font-size:8.2cqw}.tile[data-d="4"]{font-size:6.6cqw}.tile[data-d="5"]{font-size:5.4cqw}
+.tile.neg{background-image:repeating-linear-gradient(135deg,transparent 0 2.4cqw,rgba(120,120,120,.28) 2.4cqw 3.4cqw)}
+.tile.gone{z-index:1}
+.tile.fade{opacity:0;transition:transform .11s ease-out,opacity .16s .08s}
+.tile.new{animation:pop .2s ease-out .09s backwards}
+.tile.pop{animation:pop .2s ease-out}
+.gh{z-index:1;display:grid;place-items:center;border:2px dashed var(--amberLip);color:var(--ink);font:600 5.4cqw/1.1 Outfit,sans-serif;text-align:center}
+@keyframes pop{0%{transform:translate(calc(var(--c)*24.35cqw),calc(var(--r)*24.35cqw)) scale(.5);opacity:0}70%{transform:translate(calc(var(--c)*24.35cqw),calc(var(--r)*24.35cqw)) scale(1.1);opacity:1}100%{transform:translate(calc(var(--c)*24.35cqw),calc(var(--r)*24.35cqw)) scale(1)}}
+.pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-bottom:10px}
+.pad button{border:0;height:52px;border-radius:15px;background:var(--tile);color:#fff;font:600 24px Outfit,sans-serif;box-shadow:0 4px 0 var(--tileLip)}
+.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tileLip)}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.msg{min-height:26px;text-align:center;color:var(--soft);margin:6px 0 10px;font-size:15px}
+.msg.hi{color:var(--accent);font:700 19px Outfit,sans-serif}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.end{border-radius:24px;background:var(--panel);padding:20px;margin-top:18px}
+.end h2{font:700 28px/1.1 Outfit,sans-serif;margin:0 0 6px;color:var(--accent)}
+.end p{margin:0 0 10px}
+.end .acts{justify-content:flex-start;margin-top:12px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.card dt{color:var(--soft);font-size:15px}
+.card dd{margin:0;font-weight:600}
+.share{white-space:pre-line;background:var(--bg);border-radius:14px;padding:10px 14px;font-size:15px;margin-top:12px}
+.ask{padding-block:8px 28px}
+.ask h2{font:700 24px/1.15 Outfit,sans-serif;margin:0 0 10px}
+.ask ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
+footer{border-top:1px solid var(--line);padding-block:18px 28px;color:var(--soft);font-size:14px}
+footer p{margin:0 0 8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p>That's The Number · prototipo da provare</p>
+    <h1>Scorri</h1>
+    <p class="sub">Le tessere scorrono e due uguali diventano la loro somma.</p>
+    <nav role="tablist">
+      <button role="tab" data-act="tab" data-v="C">Classica</button>
+      <button role="tab" data-act="tab" data-v="G">Del giorno</button>
+      <button role="tab" data-act="tab" data-v="P">Problemi</button>
+      <button role="tab" data-act="tab" data-v="L">Laboratorio</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="app"><p class="rule">Caricamento…</p></main>
+<section class="wrap ask">
+  <h2>Cosa mi serve sapere, dopo averlo giocato</h2>
+  <ol>
+    <li><b>Problemi</b>: con quale regola la tessera nuova è più giusta da giocare? Prima casella libera, Dal lato opposto o Nessuna nuova. E «Mostra dove entra» aiuta o toglie il gioco?</li>
+    <li><b>Problemi</b>: con una mossa in più (6, 8 e 10), i tre livelli nuovi sono giusti?</li>
+    <li><b>Del giorno</b>: «Fai il 256» è meglio di un numero di mosse?</li>
+    <li><b>Classica</b>: l'annulla. No, una volta a partita, o sempre? Il piano propone no.</li>
+    <li><b>Laboratorio</b>: Segni con meno negative finisce al momento giusto? Quozienti ai tre livelli nuovi?</li>
+  </ol>
+</section>
+<footer>
+  <div class="wrap">
+    <p>Un prototipo per scegliere le regole: niente di questo è ancora nell'app.</p>
+    <p>Si gioca scorrendo il dito sulla tavola, con le frecce sotto o con quelle della tastiera. La partita del giorno e i problemi di oggi sono gli stessi per tutti e cambiano a mezzanotte. Partite e record restano solo in questo browser.</p>
+  </div>
+</footer>
+<script>
+{
+/* engine:start */
+function hash(s) { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19 } h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^ h >>> 16) >>> 0 }
+function rng(seed) { let a = hash(String(seed)); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+function shuffle(a, R) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+
+const DIRS = ['L', 'U', 'R', 'D'];
+/* Each line from the wall the tiles go to: LINES[dir][line] = the four cells, wall first. */
+const LINES = {};
+for (const d of DIRS) {
+  LINES[d] = [];
+  for (let L = 0; L < 4; L++) {
+    const a = [];
+    for (let k = 0; k < 4; k++) { const [r, c] = d === 'L' ? [L, k] : d === 'R' ? [L, 3 - k] : d === 'U' ? [k, L] : [3 - k, L]; a.push(r * 4 + c) }
+    LINES[d].push(a);
+  }
+}
+/* The edge the tiles leave: the side opposite the push, read from the top or from the left. */
+const EDGE = {L: [3, 7, 11, 15], R: [0, 4, 8, 12], U: [12, 13, 14, 15], D: [0, 1, 2, 3]};
+
+/* What two tiles that meet become: a value, 0 when both vanish, undefined when they stay apart. */
+const RULES = {
+  classic: (a, b) => a === b ? a * 2 : undefined,
+  signs: (a, b) => a === b ? a * 2 : a === -b ? 0 : undefined,
+  quot: (a, b) => a === b ? 0 : a % b === 0 ? a / b : b % a === 0 ? b / a : undefined,
+};
+
+/* Where a problem's next tile enters, on the board after the move. */
+const ENTRY = {
+  A: b => b.indexOf(0),
+  B: (b, d) => { for (const i of EDGE[d]) if (!b[i]) return i; return b.indexOf(0) },
+  C: () => -1,
+};
+
+/* A move on a board of numbers (0 is empty). A tile made by a merge does not merge again in the
+   same move; a pair that vanishes leaves room, so the tile behind may meet the one before. */
+function slideV(b, dir, rule) {
+  const o = new Array(16).fill(0); let ch = false, gain = 0;
+  for (const cs of LINES[dir]) {
+    const st = [], mg = [];
+    for (const i of cs) {
+      const v = b[i]; if (!v) continue;
+      const n = st.length, r = n && !mg[n - 1] ? rule(st[n - 1], v) : undefined;
+      if (r === undefined) { st.push(v); mg.push(false); continue }
+      ch = true;
+      if (r === 0) { st.pop(); mg.pop() } else { st[n - 1] = r; mg[n - 1] = true; gain += Math.abs(r) }
+    }
+    st.forEach((v, k) => { o[cs[k]] = v });
+  }
+  if (!ch) for (let i = 0; i < 16; i++) if (o[i] !== b[i]) { ch = true; break }
+  return {b: o, ch, gain};
+}
+
+/* Every board a sequence of moves reaches, level by level; a move that changes nothing is no move. */
+const keyOf = b => String.fromCharCode.apply(null, b.map(v => v + 32768));
+function bfs(b0, {rule, depth, queue = [], entry = 'C', stop, cap = 1e9}) {
+  const levels = [new Map([[keyOf(b0), {b: b0}]])];
+  for (let d = 0; d < depth; d++) {
+    const next = new Map();
+    for (const [k, s] of levels[d]) for (const dir of DIRS) {
+      const r = slideV(s.b, dir, rule); if (!r.ch) continue;
+      if (d < queue.length) { const i = ENTRY[entry](r.b, dir); if (i >= 0) r.b[i] = queue[d] }
+      const nk = keyOf(r.b); if (next.has(nk)) continue;
+      next.set(nk, {b: r.b, p: k, dir});
+      if (stop && stop(r.b)) { levels.push(next); return {levels, hit: {d: d + 1, k: nk}} }
+    }
+    levels.push(next);
+    if (!next.size || next.size > cap) break;
+  }
+  return {levels};
+}
+function pathTo(levels, d, k) { const out = []; for (; d > 0; d--) { const s = levels[d].get(k); out.unshift(s.dir); k = s.p } return out }
+
+/* A problem: a position, the tiles to come, a goal made in exactly `moves` and never sooner;
+   the player is allowed one move more (the owner, second version). */
+const PLV = {
+  facile: {moves: 5, tiles: 7, vals: [2, 2, 2, 4, 4, 4, 8, 8, 16]},
+  medio: {moves: 7, tiles: 9, vals: [2, 2, 4, 4, 4, 8, 8, 16, 16, 32]},
+  difficile: {moves: 9, tiles: 11, vals: [2, 2, 4, 4, 4, 8, 8, 16, 16, 32]},
+};
+const SLACK = 1;
+function makeProblem(seed, level, entry) {
+  const R = rng(seed), L = PLV[level];
+  for (let t = 0; t < 400; t++) {
+    const b = new Array(16).fill(0);
+    for (const i of shuffle([...Array(16).keys()], R).slice(0, L.tiles)) b[i] = L.vals[Math.floor(R() * L.vals.length)];
+    const top = Math.max(...b);
+    const queue = entry === 'C' ? [] : Array.from({length: L.moves + SLACK}, () => R() < 0.75 ? 2 : 4);
+    const {levels} = bfs(b, {rule: RULES.classic, depth: L.moves, queue, entry, cap: 120000});
+    if (levels.length <= L.moves) continue;
+    const first = new Map();
+    levels.forEach((m, d) => { for (const [k, s] of m) for (const v of s.b) if (v && !first.has(v)) first.set(v, {d, k}) });
+    let goal = 0;
+    for (const [v, f] of first) if (v > top && f.d === L.moves && v > goal) goal = v;
+    if (!goal) continue;
+    const f = first.get(goal);
+    return {start: b, queue, goal, moves: L.moves, sol: pathTo(levels, f.d, f.k)};
+  }
+  return null;
+}
+
+/* Quotients: pairs that vanish, some split into a multiple and its divisor; kept when a search empties the board. */
+const QLV = {facile: {tiles: 6, pairs: 2, min: 3}, medio: {tiles: 8, pairs: 3, min: 4}, difficile: {tiles: 10, pairs: 3, min: 6, blind: 0.3}};
+/* How often a hundred games of moves at random empty the board. */
+function blindRate(b0, R) {
+  let ok = 0;
+  for (let g = 0; g < 100; g++) {
+    let b = b0;
+    for (let m = 0; m < 60; m++) {
+      const opts = DIRS.map(d => slideV(b, d, RULES.quot)).filter(r => r.ch);
+      if (!opts.length) break;
+      b = opts[Math.floor(R() * opts.length)].b;
+      if (b.every(v => !v)) { ok++; break }
+    }
+  }
+  return ok / 100;
+}
+function makeQuot(seed, level) {
+  const R = rng(seed), L = QLV[level];
+  for (let t = 0; t < 300; t++) {
+    const vals = [];
+    for (let p = 0; p < L.pairs; p++) { const x = 2 + Math.floor(R() * 8); vals.push(x, x) }
+    for (let g = 0; vals.length < L.tiles && g < 50; g++) {
+      const j = Math.floor(R() * vals.length), y = 2 + Math.floor(R() * 4);
+      if (vals[j] * y <= 99) vals.splice(j, 1, vals[j] * y, y);
+    }
+    if (vals.length < L.tiles) continue;
+    const b = new Array(16).fill(0), cells = shuffle([...Array(16).keys()], R);
+    vals.forEach((v, i) => { b[cells[i]] = v });
+    const res = bfs(b, {rule: RULES.quot, depth: 12, stop: nb => nb.every(v => !v), cap: 40000});
+    if (!res.hit || res.hit.d < L.min) continue;
+    if (L.blind && blindRate(b, R) > L.blind) continue;
+    return {start: b, par: res.hit.d, sol: pathTo(res.levels, res.hit.d, res.hit.k)};
+  }
+  return null;
+}
+/* engine:end */
+
+/* ---------- the same move, on tiles that keep their identity, so the page can slide them ---------- */
+function slide(grid, dir, rule) {
+  const out = new Array(16).fill(null), gone = [], made = []; let ch = false, gain = 0;
+  for (const cs of LINES[dir]) {
+    const st = [];
+    for (const i of cs) {
+      const t = grid[i]; if (!t) continue;
+      const n = st.length, top = st[n - 1];
+      const r = n && !top.m ? rule(top.v, t.v) : undefined;
+      if (r === undefined) { st.push({id: t.id, v: t.v, m: false, from: i}); continue }
+      ch = true; const at = cs[n - 1];
+      gone.push({id: t.id, to: at, fade: r === 0});
+      if (r === 0) { st.pop(); gone.push({id: top.id, to: at, fade: true}) }
+      else { top.v = r; top.m = true; made.push(top.id); gain += Math.abs(r) }
+    }
+    st.forEach((s, k) => { out[cs[k]] = {id: s.id, v: s.v}; if (cs[k] !== s.from) ch = true });
+  }
+  return {grid: out, changed: ch, gain, gone, made};
+}
+const ints = g => g.grid.map(t => t ? t.v : 0);
+const stuck = (g, rule) => DIRS.every(d => !slideV(ints(g), d, rule).ch);
+const topTile = g => g.grid.reduce((m, t) => t ? Math.max(m, Math.abs(t.v)) : m, 0);
+function fresh(start) {
+  const g = {grid: new Array(16).fill(null), score: 0, moves: 0, spawns: 0, nid: 1, hist: [], undos: 0, over: false, won: false, msg: '', hi: false, top: 0};
+  if (start) start.forEach((v, i) => { if (v) g.grid[i] = {id: g.nid++, v} });
+  g.top = topTile(g);
+  return g;
+}
+function spawnAt(g, R, neg = 0) {
+  const e = []; g.grid.forEach((t, i) => { if (!t) e.push(i) });
+  if (!e.length) return;
+  const i = e[Math.floor(R() * e.length)]; let v = R() < 0.9 ? 2 : 4;
+  if (neg && R() < 1 / neg) v = -v;
+  g.grid[i] = {id: g.nid++, v}; g.spawns++;
+}
+
+/* ---------- what is kept ---------- */
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` };
+const KEY = 'ttn-scorri-v1';
+const blank = () => ({v: 1, tab: 'C', undo: 'no', best: 0, ever: 0, classic: null, daily: {len: 'g256', games: {}, first: {}}, prob: {level: 'medio', entry: 'B', help: false, n: 0, free: 0, games: {}}, lab: 'S', neg: 4, signs: null, quot: {level: 'medio', n: 0, free: 0, games: {}}});
+let S;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) } catch (e) { return null } }
+
+/* ---------- the modes ---------- */
+const dailyKey = () => `${today()}|${S.daily.len}`;
+const PC = new Map();
+const probKey = () => `p2|${S.prob.n ? 'libero' + S.prob.n : today()}|${S.prob.level}|${S.prob.entry}`;
+const quotKey = () => `q2|${S.quot.n ? 'libero' + S.quot.n : today()}|${S.quot.level}`;
+function cached(key, make) { if (!PC.has(key)) PC.set(key, make()); return PC.get(key) }
+/* The problems are made once by slide_problems.mjs and written here, as the app will keep a frozen
+   file: the hardest take seconds to find. Today's is the day's place in the list, a free one the next. */
+const FROZEN = /* problems:start */{"A":{"facile":[{"start":[0,2,0,0,0,0,0,4,8,4,0,2,4,0,0,8],"queue":[2,2,2,2,4,2],"goal":32,"sol":"DRUDL"},{"start":[8,4,2,4,0,16,0,0,4,0,0,0,0,0,0,8],"queue":[2,2,4,4,2,2],"goal":32,"sol":"LDLUU"},{"start":[4,0,0,4,0,4,8,0,2,0,8,0,0,0,2,0],"queue":[2,4,2,2,2,2],"goal":32,"sol":"LUUDL"},{"start":[0,0,8,0,0,0,8,2,4,0,4,2,0,0,4,0],"queue":[2,2,4,4,2,2],"goal":32,"sol":"RUUUL"},{"start":[0,0,0,0,4,4,4,0,0,4,0,0,2,0,8,8],"queue":[2,2,2,4,2,2],"goal":32,"sol":"LRDRU"},{"start":[0,2,0,0,0,16,0,0,0,0,4,4,4,2,4,0],"queue":[4,2,2,2,2,2],"goal":32,"sol":"RDLUU"},{"start":[0,0,0,0,8,8,0,0,4,0,4,4,0,0,2,4],"queue":[2,2,2,2,2,2],"goal":32,"sol":"LDRUU"},{"start":[0,2,0,4,2,0,0,0,0,8,0,4,16,0,4,0],"queue":[2,2,2,2,2,2],"goal":32,"sol":"LURDL"},{"start":[0,2,2,2,0,0,8,16,2,0,0,0,4,0,0,0],"queue":[2,2,2,4,4,2],"goal":32,"sol":"ULRDL"},{"start":[8,0,2,0,0,2,8,2,0,0,0,2,0,0,0,8],"queue":[2,2,2,4,2,2],"goal":32,"sol":"ULRLU"},{"start":[0,4,0,0,0,0,0,0,2,8,8,4,2,0,0,4],"queue":[2,2,4,2,4,2],"goal":32,"sol":"URLUL"},{"start":[0,0,0,0,0,4,16,16,2,0,16,0,8,0,4,0],"queue":[2,4,2,2,2,2],"goal":64,"sol":"DLLRU"},{"start":[0,8,0,0,0,0,4,0,8,2,0,2,4,0,0,8],"queue":[4,4,2,2,4,4],"goal":32,"sol":"LURDL"},{"start":[0,0,0,0,16,0,2,0,8,2,4,4,2,0,0,0],"queue":[2,2,2,2,2,2],"goal":32,"sol":"LDRUU"},{"start":[0,0,4,0,4,4,8,8,0,0,0,2,0,8,0,0],"queue":[2,2,4,2,2,2],"goal":32,"sol":"URLRU"},{"start":[0,4,0,4,4,0,0,0,4,0,4,0,0,0,2,16],"queue":[2,2,4,2,2,2],"goal":32,"sol":"LRDRU"},{"start":[8,0,0,0,4,2,0,0,0,16,2,4,0,0,0,2],"queue":[2,2,2,2,2,2],"goal":32,"sol":"ULLRU"},{"start":[16,0,2,0,0,2,0,0,4,0,0,4,2,4,0,0],"queue":[4,4,4,2,2,2],"goal":32,"sol":"URRUL"},{"start":[0,4,2,0,0,4,0,16,0,0,0,0,4,8,2,0],"queue":[2,2,2,4,4,4],"goal":32,"sol":"LDURU"},{"start":[0,4,0,0,4,0,0,4,4,0,0,4,4,8,0,0],"queue":[2,2,2,4,2,2],"goal":32,"sol":"DLULU"},{"start":[0,0,8,0,4,0,2,4,0,0,2,0,0,4,0,8],"queue":[2,2,2,4,2,4],"goal":32,"sol":"DLDLL"},{"start":[0,0,4,8,4,0,2,0,4,0,0,2,0,0,0,4],"queue":[4,4,4,4,2,4],"goal":32,"sol":"LDLLU"},{"start":[8,2,2,0,4,0,0,0,0,0,0,2,0,0,2,16],"queue":[2,2,2,2,4,4],"goal":32,"sol":"LUUDL"},{"start":[4,16,2,4,2,0,0,0,2,0,0,0,0,4,0,0],"queue":[2,2,2,2,2,4],"goal":32,"sol":"UDLLU"},{"start":[8,0,0,2,4,0,0,0,0,0,4,4,0,4,0,8],"queue":[4,2,2,2,2,2],"goal":32,"sol":"ULLUU"},{"start":[0,2,0,8,16,4,0,2,0,0,4,0,4,0,0,0],"queue":[2,4,2,2,2,2],"goal":32,"sol":"LULRU"},{"start":[0,2,0,0,2,0,0,0,2,2,2,16,0,0,4,0],"queue":[4,4,4,2,2,4],"goal":32,"sol":"LULUL"},{"start":[2,4,0,0,8,0,4,0,0,4,4,0,0,0,2,0],"queue":[2,4,2,2,2,2],"goal":32,"sol":"DDDLU"},{"start":[0,2,0,0,0,8,4,0,0,4,0,8,0,0,4,4],"queue":[2,2,2,2,2,2],"goal":32,"sol":"LRULU"},{"start":[4,0,8,0,0,2,0,0,8,16,0,0,0,2,0,2],"queue":[2,4,2,2,2,4],"goal":32,"sol":"LRULU"}],"medio":[{"start":[4,16,2,4,8,0,16,0,0,0,4,16,2,0,0,0],"queue":[2,2,2,4,2,4,4,2],"goal":64,"sol":"DLDRDLL"},{"start":[4,2,0,0,0,0,4,32,2,2,0,4,4,0,8,0],"queue":[2,4,4,2,2,2,4,2],"goal":64,"sol":"LRDDLRU"},{"start":[2,8,0,2,2,0,0,0,0,16,0,0,8,8,4,16],"queue":[2,4,2,4,2,4,2,2],"goal":64,"sol":"LLRULDL"},{"start":[8,0,0,16,0,0,0,2,4,2,4,16,0,0,8,32],"queue":[2,2,2,4,2,2,2,2],"goal":64,"sol":"LUDLLUU"},{"start":[0,0,32,0,2,2,2,2,0,2,0,4,16,2,0,0],"queue":[2,2,4,4,2,2,2,2],"goal":64,"sol":"LULULUU"},{"start":[4,4,2,8,0,16,8,4,0,0,8,0,0,0,8,0],"queue":[2,4,4,2,2,2,2,2],"goal":64,"sol":"DLURLDL"},{"start":[4,0,0,4,16,8,0,0,8,2,16,0,4,0,0,8],"queue":[4,2,2,2,4,2,2,2],"goal":64,"sol":"RURDRUU"},{"start":[4,4,0,0,16,0,0,8,8,0,4,16,0,0,2,2],"queue":[2,4,2,2,2,2,2,2],"goal":64,"sol":"URDRDLU"},{"start":[2,0,8,0,0,8,0,2,4,0,2,4,4,0,0,32],"queue":[2,2,4,2,2,4,2,4],"goal":64,"sol":"LULRRUU"},{"start":[4,4,4,8,0,0,0,0,0,0,4,8,8,0,16,2],"queue":[2,2,4,2,2,2,2,4],"goal":64,"sol":"DDUDLLU"},{"start":[8,4,4,2,0,0,0,0,8,2,0,8,16,0,8,0],"queue":[2,4,4,2,2,4,2,2],"goal":64,"sol":"LDLLUUU"},{"start":[0,0,0,0,0,8,2,2,4,0,8,2,16,0,2,16],"queue":[4,4,2,2,4,4,4,4],"goal":64,"sol":"RURDRDL"},{"start":[2,0,8,16,0,8,0,16,0,2,0,0,2,2,0,4],"queue":[2,4,2,2,2,4,2,4],"goal":64,"sol":"URRLULL"},{"start":[8,0,0,32,4,16,0,0,32,0,2,32,0,16,4,0],"queue":[4,2,2,2,4,4,2,4],"goal":128,"sol":"ULURUDL"},{"start":[2,0,4,8,4,8,16,0,16,4,0,0,0,0,0,8],"queue":[2,2,2,2,2,4,4,2],"goal":64,"sol":"ULLDLLU"},{"start":[0,8,0,8,0,0,0,8,0,16,0,32,4,4,16,32],"queue":[2,4,2,2,2,2,2,4],"goal":128,"sol":"URRRURU"},{"start":[0,0,0,4,2,8,16,8,0,16,0,2,0,4,8,0],"queue":[4,2,4,2,2,2,2,4],"goal":64,"sol":"ULRRULU"},{"start":[0,4,32,0,0,4,0,2,0,4,0,8,4,0,2,16],"queue":[4,2,2,2,2,2,2,2],"goal":64,"sol":"LRULDRU"},{"start":[4,0,0,0,2,8,8,0,4,2,0,32,2,0,0,4],"queue":[2,2,2,2,2,2,2,2],"goal":64,"sol":"RUURRUU"},{"start":[2,2,8,0,0,0,16,16,8,2,0,0,0,0,2,16],"queue":[2,2,4,2,2,4,2,2],"goal":64,"sol":"UDURRUL"},{"start":[0,4,0,4,0,16,4,8,8,16,0,0,0,4,0,2],"queue":[2,2,4,2,2,2,2,2],"goal":64,"sol":"RRRUULL"},{"start":[0,4,8,2,8,4,0,0,16,0,0,16,0,4,0,4],"queue":[2,2,2,2,2,2,4,2],"goal":64,"sol":"DLULRDL"},{"start":[4,4,0,2,0,4,32,0,4,0,0,0,2,4,8,0],"queue":[2,2,2,4,2,4,2,2],"goal":64,"sol":"URDLLUL"},{"start":[8,4,2,0,2,32,0,8,0,4,0,0,2,0,0,8],"queue":[4,2,2,2,2,2,2,4],"goal":64,"sol":"DLURDLU"},{"start":[0,0,16,8,32,2,16,0,32,0,0,8,0,0,8,8],"queue":[2,2,2,2,2,4,2,4],"goal":128,"sol":"URULRDL"},{"start":[0,0,4,2,4,2,4,0,4,16,0,0,0,16,8,0],"queue":[2,4,4,2,4,2,2,4],"goal":64,"sol":"DLULLUU"},{"start":[0,8,0,16,8,4,16,0,2,0,0,0,8,4,4,0],"queue":[2,2,2,2,4,2,2,2],"goal":64,"sol":"LUDLRUL"},{"start":[0,8,4,4,0,4,2,0,0,8,8,0,8,16,0,0],"queue":[2,2,2,2,4,2,2,2],"goal":64,"sol":"ULDRUUL"},{"start":[4,4,4,0,8,16,0,0,16,0,0,0,0,4,4,4],"queue":[2,4,4,2,2,2,2,2],"goal":64,"sol":"ULULLLU"},{"start":[2,0,4,0,4,2,2,4,0,0,0,0,2,4,0,4],"queue":[2,2,2,2,4,4,2,2],"goal":32,"sol":"UDLULUL"}],"difficile":[{"start":[2,8,32,0,4,0,0,2,0,0,8,16,16,16,4,16],"queue":[2,4,2,4,2,2,2,2,2,2],"goal":128,"sol":"DURLDRULU"},{"start":[0,4,0,4,4,0,8,0,4,0,4,32,16,32,16,4],"queue":[2,2,2,2,2,2,2,4,2,4],"goal":128,"sol":"LUDDLDLUL"},{"start":[4,8,16,32,2,16,0,2,8,0,0,4,0,4,32,0],"queue":[2,2,2,2,2,4,2,4,4,2],"goal":128,"sol":"LRULURDLU"},{"start":[16,0,2,8,16,4,32,0,8,4,0,16,16,0,0,4],"queue":[4,4,2,2,2,2,2,2,4,4],"goal":128,"sol":"DLRURDRUL"},{"start":[0,4,0,0,32,8,8,4,0,4,8,0,16,4,4,32],"queue":[2,2,4,2,2,4,2,2,2,2],"goal":128,"sol":"DRDRUURUL"},{"start":[8,16,2,32,16,8,0,0,0,4,2,2,0,32,0,4],"queue":[4,2,4,2,2,2,2,2,2,2],"goal":128,"sol":"RURUDRDRU"},{"start":[0,4,16,0,0,2,4,2,4,0,4,2,0,8,4,4],"queue":[2,2,4,2,2,2,4,2,2,2],"goal":64,"sol":"RRUDDLUUL"},{"start":[2,0,8,0,4,4,2,0,2,4,2,8,16,0,0,4],"queue":[4,2,4,2,2,4,2,2,2,2],"goal":64,"sol":"LUDRLRULU"},{"start":[0,0,32,2,16,2,4,2,16,16,0,8,8,0,16,0],"queue":[2,2,2,4,2,2,2,4,2,2],"goal":128,"sol":"UDLDDRDRU"},{"start":[0,0,32,2,8,0,8,16,0,4,8,16,2,16,8,0],"queue":[2,2,2,4,4,2,2,2,2,2],"goal":128,"sol":"RURUDLLUL"},{"start":[0,32,4,0,8,4,0,0,16,0,8,8,2,16,8,16],"queue":[2,2,2,4,4,4,2,4,2,2],"goal":128,"sol":"RDRURDLDL"},{"start":[16,0,4,0,4,0,4,4,2,16,32,0,4,0,8,32],"queue":[2,2,2,2,2,2,2,2,2,2],"goal":128,"sol":"URUDLRDLU"},{"start":[0,0,2,8,16,32,16,0,2,0,16,0,4,4,4,32],"queue":[2,4,2,4,2,2,4,2,2,4],"goal":128,"sol":"ULRUULURU"},{"start":[0,8,16,32,0,2,0,0,4,4,4,32,2,16,2,0],"queue":[4,2,2,2,2,2,2,2,2,4],"goal":128,"sol":"ULULLUULL"},{"start":[2,0,32,16,0,0,4,32,8,2,32,4,0,0,2,4],"queue":[2,4,2,2,2,2,2,2,2,2],"goal":128,"sol":"LRLURRUUL"},{"start":[2,32,4,8,16,0,0,4,0,8,32,8,16,0,4,0],"queue":[2,4,2,2,4,2,2,2,2,2],"goal":128,"sol":"UDLDLDLUL"},{"start":[4,0,32,2,16,0,32,4,4,0,4,0,16,8,4,0],"queue":[2,4,2,2,2,2,2,2,4,2],"goal":128,"sol":"LURUULDLU"},{"start":[16,0,8,32,2,2,16,8,4,32,0,0,16,0,4,0],"queue":[2,2,2,2,2,2,2,2,2,2],"goal":128,"sol":"LULDRDLUL"},{"start":[4,4,8,8,16,32,32,8,0,0,8,0,0,2,0,2],"queue":[2,2,2,4,2,2,2,2,2,2],"goal":128,"sol":"RUULLULLU"},{"start":[8,0,0,0,8,0,0,32,8,2,16,16,4,32,2,8],"queue":[2,2,2,2,4,2,2,2,2,4],"goal":128,"sol":"UDLRDRURU"},{"start":[16,0,4,0,4,16,8,8,2,0,16,0,0,16,16,16],"queue":[2,2,2,2,2,4,4,2,2,2],"goal":128,"sol":"RURDLDLUL"},{"start":[8,0,0,4,16,2,4,4,8,16,0,0,32,16,0,16],"queue":[2,2,2,2,2,2,2,2,2,4],"goal":128,"sol":"DDRUDRUDL"},{"start":[0,4,32,16,0,0,8,0,16,16,8,4,2,8,16,0],"queue":[2,2,2,2,2,4,4,2,4,2],"goal":128,"sol":"LDDULURDL"},{"start":[0,4,0,0,16,0,2,8,4,0,2,2,4,4,2,4],"queue":[4,2,2,4,2,2,2,2,2,2],"goal":64,"sol":"LULLUURUL"},{"start":[2,16,0,4,4,0,0,16,2,0,32,16,0,4,2,32],"queue":[2,2,4,2,4,2,4,2,2,4],"goal":128,"sol":"UULDLURDL"},{"start":[2,0,16,0,0,0,4,16,4,2,32,8,0,8,32,4],"queue":[2,2,2,2,2,2,4,2,2,2],"goal":128,"sol":"URDUDLLUL"},{"start":[0,8,0,16,32,8,4,0,4,2,8,4,32,0,0,2],"queue":[2,2,4,4,2,2,2,2,2,2],"goal":128,"sol":"LRLULRUDL"},{"start":[2,4,4,4,0,16,8,0,2,4,4,0,0,4,0,4],"queue":[2,2,2,2,4,2,4,2,2,2],"goal":64,"sol":"RLLRLRUUL"},{"start":[4,8,0,16,0,16,16,4,32,4,0,2,8,0,16,0],"queue":[2,2,4,2,4,2,2,2,2,2],"goal":128,"sol":"LURDLULLU"},{"start":[0,4,32,2,2,8,16,16,4,4,2,0,0,32,0,0],"queue":[2,4,2,4,2,2,2,2,2,4],"goal":128,"sol":"RDULDULDL"}]},"B":{"facile":[{"start":[2,0,0,0,0,4,0,16,0,2,4,0,0,0,2,2],"queue":[4,4,2,2,2,2],"goal":32,"sol":"DLLUL"},{"start":[0,4,2,0,0,0,4,0,8,0,0,8,8,0,2,0],"queue":[4,2,2,4,2,2],"goal":32,"sol":"LULLU"},{"start":[2,4,0,0,4,8,8,0,0,0,0,4,0,4,0,0],"queue":[2,2,2,2,2,2],"goal":32,"sol":"LRDRU"},{"start":[0,0,2,2,0,0,2,4,0,0,0,2,0,2,0,2],"queue":[2,2,2,2,2,2],"goal":16,"sol":"LULUU"},{"start":[4,0,2,2,0,0,0,0,0,16,2,0,2,0,2,0],"queue":[4,4,4,4,2,4],"goal":32,"sol":"LLLLU"},{"start":[8,8,2,0,8,0,0,4,0,4,0,0,2,0,0,0],"queue":[2,4,2,2,2,2],"goal":32,"sol":"RUULU"},{"start":[0,4,0,4,4,0,2,0,0,16,0,4,2,0,0,0],"queue":[2,2,2,2,2,2],"goal":32,"sol":"LULUU"},{"start":[0,8,0,4,0,0,0,8,2,4,0,0,8,0,4,0],"queue":[4,2,2,2,2,2],"goal":32,"sol":"LLUUL"},{"start":[2,0,4,0,0,0,8,4,0,0,0,0,0,4,4,4],"queue":[4,4,4,4,2,2],"goal":32,"sol":"LLDDL"},{"start":[2,0,0,0,0,8,4,0,0,0,0,8,4,2,4,0],"queue":[2,2,2,4,2,2],"goal":32,"sol":"DUULL"},{"start":[0,0,16,0,0,0,0,2,0,2,8,2,4,0,2,0],"queue":[2,2,2,4,2,2],"goal":32,"sol":"LUDLU"},{"start":[0,0,4,4,4,16,0,4,0,2,0,0,0,0,0,4],"queue":[2,4,2,2,2,2],"goal":32,"sol":"DULUL"},{"start":[16,0,2,2,0,4,2,8,0,0,0,4,0,0,0,0],"queue":[2,2,2,2,2,4],"goal":32,"sol":"UULUL"},{"start":[0,0,0,0,8,2,0,8,0,0,4,0,4,4,0,4],"queue":[2,4,2,2,2,2],"goal":32,"sol":"DLDLL"},{"start":[2,16,2,0,0,0,0,2,0,0,0,0,4,4,2,0],"queue":[2,4,4,2,2,4],"goal":32,"sol":"LDUUL"},{"start":[2,0,4,0,4,0,0,16,4,0,0,4,0,0,0,2],"queue":[4,4,2,4,4,2],"goal":32,"sol":"UDRUL"},{"start":[0,4,0,0,4,0,0,0,4,2,0,8,16,4,0,0],"queue":[2,2,4,2,2,2],"goal":32,"sol":"LULUU"},{"start":[0,4,4,0,0,4,0,0,0,0,8,4,4,4,0,0],"queue":[4,2,2,2,2,2],"goal":32,"sol":"LRDDL"},{"start":[0,2,4,0,16,0,0,8,0,0,2,0,8,0,0,2],"queue":[2,4,2,4,2,2],"goal":32,"sol":"LDDUL"},{"start":[0,8,0,8,2,0,0,0,0,0,8,4,2,0,2,0],"queue":[2,4,2,4,2,4],"goal":32,"sol":"URLLL"},{"start":[2,0,0,0,0,0,8,0,4,2,8,8,0,2,0,0],"queue":[4,4,2,2,2,2],"goal":32,"sol":"LLRUU"},{"start":[8,0,4,0,0,8,0,0,0,0,2,0,0,8,8,4],"queue":[2,4,2,2,2,2],"goal":32,"sol":"UDRUL"},{"start":[0,2,2,0,0,0,0,0,2,8,0,0,4,2,16,0],"queue":[2,2,2,4,2,2],"goal":32,"sol":"RURUU"},{"start":[4,0,8,0,0,2,0,0,0,0,4,4,0,0,8,4],"queue":[4,2,4,2,4,2],"goal":32,"sol":"LDLDL"},{"start":[16,0,8,0,2,0,0,0,0,2,0,4,0,2,8,0],"queue":[2,4,2,2,2,2],"goal":32,"sol":"LULUL"},{"start":[0,2,4,2,4,0,0,0,0,0,0,8,2,0,0,16],"queue":[2,2,4,2,2,4],"goal":32,"sol":"LRUUU"},{"start":[0,4,0,0,0,0,0,4,0,2,8,8,2,8,0,0],"queue":[4,2,2,2,2,2],"goal":32,"sol":"RULLU"},{"start":[0,4,2,0,2,16,0,0,0,0,0,0,8,0,2,2],"queue":[2,4,2,4,2,2],"goal":32,"sol":"DDLDL"},{"start":[0,0,0,2,0,4,2,0,2,0,2,0,4,16,0,0],"queue":[2,4,2,2,2,4],"goal":32,"sol":"LLDUL"},{"start":[8,0,2,0,8,8,0,0,8,0,2,0,4,0,0,0],"queue":[2,2,2,2,2,2],"goal":32,"sol":"LDLUU"}],"medio":[{"start":[0,16,0,4,0,0,4,4,4,0,2,0,8,16,8,0],"queue":[2,2,2,2,4,2,2,2],"goal":64,"sol":"UDLDRUL"},{"start":[4,8,0,0,0,0,8,0,32,4,4,2,2,0,4,0],"queue":[2,2,2,4,2,2,2,2],"goal":64,"sol":"ULDLRDL"},{"start":[0,0,4,0,2,8,0,0,0,8,16,8,8,8,0,4],"queue":[2,2,2,2,4,4,2,4],"goal":64,"sol":"ULULRUL"},{"start":[0,16,4,0,0,2,0,8,16,0,16,4,4,8,0,0],"queue":[2,2,2,2,4,4,2,2],"goal":64,"sol":"ULRDLUL"},{"start":[0,4,0,4,4,0,16,0,8,8,0,2,2,16,0,0],"queue":[2,2,4,2,2,2,2,2],"goal":64,"sol":"DLLLDUL"},{"start":[0,4,2,0,8,0,4,0,0,0,4,16,16,4,4,0],"queue":[2,2,2,4,4,2,2,2],"goal":64,"sol":"DLULUUL"},{"start":[8,2,16,4,0,0,0,2,0,0,0,0,4,16,2,16],"queue":[2,4,2,2,2,2,2,2],"goal":64,"sol":"URUDRUL"},{"start":[4,4,0,2,0,4,16,0,16,0,4,0,0,0,8,4],"queue":[4,2,2,2,2,2,2,2],"goal":64,"sol":"DUULUUL"},{"start":[8,0,32,2,0,32,8,2,2,0,32,0,16,0,0,0],"queue":[4,4,2,4,2,2,2,4],"goal":128,"sol":"RULDURU"},{"start":[4,0,0,0,16,4,16,8,0,0,4,0,4,0,8,2],"queue":[2,2,2,2,4,2,2,4],"goal":64,"sol":"LURDRUL"},{"start":[0,4,4,2,0,16,16,4,0,0,0,4,0,4,0,8],"queue":[4,4,2,2,4,2,4,2],"goal":64,"sol":"DRDRULU"},{"start":[8,0,16,0,2,16,4,0,2,0,0,0,0,16,2,4],"queue":[2,4,2,2,2,2,4,4],"goal":64,"sol":"LDURUUL"},{"start":[8,0,0,4,0,8,16,16,2,4,0,8,0,2,0,0],"queue":[2,4,4,4,2,2,2,4],"goal":64,"sol":"LDLLUDL"},{"start":[4,32,2,2,4,0,2,0,2,0,2,0,0,0,0,16],"queue":[2,2,4,2,2,2,2,4],"goal":64,"sol":"LURLUUL"},{"start":[0,2,0,4,2,0,2,0,0,16,0,2,0,32,8,4],"queue":[2,2,2,4,2,2,2,4],"goal":64,"sol":"LLLDRDL"},{"start":[0,0,8,0,4,4,4,16,0,8,16,8,0,0,2,0],"queue":[2,4,2,2,2,2,2,2],"goal":64,"sol":"LDULUUL"},{"start":[2,8,0,2,0,0,0,2,16,4,2,0,2,0,32,0],"queue":[2,2,2,4,2,2,2,4],"goal":64,"sol":"LLDRULU"},{"start":[4,16,16,0,8,0,0,4,0,4,4,0,4,8,0,0],"queue":[2,2,2,2,2,2,2,2],"goal":64,"sol":"LLRDRUU"},{"start":[0,4,0,4,4,0,32,0,16,8,0,2,2,2,0,0],"queue":[2,4,4,2,2,4,2,2],"goal":64,"sol":"LLURDRU"},{"start":[0,32,4,8,16,0,0,32,0,4,16,0,8,0,16,0],"queue":[2,2,2,2,2,4,4,2],"goal":128,"sol":"DRDLRDL"},{"start":[8,0,0,2,4,0,16,4,0,8,0,8,2,8,0,0],"queue":[2,4,4,2,2,4,2,4],"goal":64,"sol":"ULUULUL"},{"start":[0,0,0,2,16,0,8,4,0,4,4,4,8,16,0,0],"queue":[2,2,4,4,4,4,2,2],"goal":64,"sol":"LRDLRDL"},{"start":[16,0,0,0,0,0,8,32,32,0,0,4,4,2,8,32],"queue":[4,2,2,4,2,2,4,2],"goal":128,"sol":"DURDLUL"},{"start":[4,0,0,8,2,0,16,16,0,8,8,0,0,0,4,2],"queue":[4,2,4,4,4,2,2,2],"goal":64,"sol":"LRDLDLU"},{"start":[0,16,16,8,0,4,2,0,4,4,0,16,0,0,0,2],"queue":[4,2,4,2,2,4,2,4],"goal":64,"sol":"UURULUL"},{"start":[32,0,8,0,4,8,0,4,0,32,2,0,0,0,16,32],"queue":[4,2,4,2,2,4,2,2],"goal":128,"sol":"URDRULU"},{"start":[0,0,16,16,16,2,2,0,4,0,2,4,0,0,0,2],"queue":[2,2,2,2,4,2,2,4],"goal":64,"sol":"LDLLUUU"},{"start":[0,0,8,0,0,0,16,0,2,2,4,16,0,2,4,8],"queue":[4,4,2,2,4,2,2,2],"goal":64,"sol":"UURURRU"},{"start":[0,2,4,8,4,0,0,2,0,8,4,0,0,0,4,32],"queue":[2,2,2,2,4,4,2,2],"goal":64,"sol":"RULURDL"},{"start":[16,0,0,0,16,16,2,16,0,32,0,2,8,0,0,32],"queue":[2,2,2,2,2,2,4,2],"goal":128,"sol":"LDRULUL"}],"difficile":[{"start":[4,0,4,2,16,16,2,4,0,32,0,32,0,2,8,0],"queue":[2,2,2,4,2,4,2,2,2,2],"goal":128,"sol":"LULLLULUU"},{"start":[32,2,0,2,0,0,16,4,8,16,0,4,0,16,16,8],"queue":[2,2,2,2,2,2,2,2,2,4],"goal":128,"sol":"LLLULDLUU"},{"start":[2,8,0,2,0,2,0,8,4,2,0,4,16,0,2,8],"queue":[2,2,2,4,2,4,2,2,4,4],"goal":64,"sol":"LLURULUUL"},{"start":[16,4,8,32,0,2,0,0,16,0,0,2,4,4,32,8],"queue":[2,2,2,4,2,2,2,2,4,4],"goal":128,"sol":"DLURRUDLU"},{"start":[2,4,8,2,16,0,32,0,4,0,4,0,0,16,4,32],"queue":[2,4,4,4,2,2,4,2,2,4],"goal":128,"sol":"RURURDRUU"},{"start":[4,4,4,0,16,2,4,8,0,0,8,2,2,0,0,8],"queue":[2,2,2,2,2,2,2,2,2,2],"goal":64,"sol":"LLLULULLU"},{"start":[4,8,4,4,0,0,2,0,0,4,0,2,2,4,4,16],"queue":[4,2,2,2,4,2,2,2,4,2],"goal":64,"sol":"LLRDLURUL"},{"start":[4,0,0,0,16,4,2,32,16,0,0,16,4,8,8,16],"queue":[2,2,2,4,2,2,2,2,2,2],"goal":128,"sol":"LUULRLURU"},{"start":[4,0,2,0,0,2,0,8,16,8,16,32,2,2,0,32],"queue":[2,2,4,4,4,2,4,2,2,2],"goal":128,"sol":"ULDRULLUU"},{"start":[0,8,0,8,16,0,0,8,4,4,32,0,2,32,8,4],"queue":[2,2,2,2,2,2,4,2,2,4],"goal":128,"sol":"RUUDURUUL"},{"start":[8,0,0,2,32,8,2,4,32,0,16,8,0,2,8,0],"queue":[4,2,2,4,2,2,2,4,2,2],"goal":128,"sol":"LLDRDULUL"},{"start":[0,4,16,8,32,8,4,2,0,0,4,4,32,16,0,0],"queue":[4,4,2,4,2,4,4,2,2,2],"goal":128,"sol":"LDULDLLUU"},{"start":[4,16,16,16,2,0,32,0,4,0,0,16,4,2,0,8],"queue":[2,2,4,4,2,2,2,2,2,2],"goal":128,"sol":"ULDLRURUL"},{"start":[0,16,16,8,0,32,8,16,4,0,0,4,4,8,0,8],"queue":[2,4,2,2,2,2,4,4,4,4],"goal":128,"sol":"DLLULUDLU"},{"start":[4,4,4,0,0,4,4,0,16,2,0,4,0,4,4,8],"queue":[4,2,2,2,2,4,4,4,2,2],"goal":64,"sol":"LLURULLRU"},{"start":[4,4,16,0,0,0,0,4,16,32,2,32,4,2,0,8],"queue":[2,2,4,2,2,2,4,2,2,2],"goal":128,"sol":"RULLULLDL"},{"start":[0,0,0,16,32,2,2,4,4,0,16,0,16,16,8,8],"queue":[2,2,4,2,4,2,4,2,4,2],"goal":128,"sol":"RRDDLRDRU"},{"start":[0,0,4,0,2,32,8,32,0,4,32,4,2,0,16,2],"queue":[2,2,2,4,2,4,4,2,4,4],"goal":128,"sol":"LURUDRULU"},{"start":[8,8,8,0,8,2,4,0,32,8,0,0,32,8,8,0],"queue":[4,2,2,4,2,2,2,2,2,2],"goal":128,"sol":"LLDRLDRUL"},{"start":[8,16,0,32,16,8,0,4,0,2,16,0,0,4,16,8],"queue":[2,2,4,4,4,2,4,2,2,2],"goal":128,"sol":"LRLDUURUL"},{"start":[8,4,0,16,0,8,0,8,16,8,16,0,8,0,2,32],"queue":[4,4,4,4,4,2,2,2,2,2],"goal":128,"sol":"RLDLLULLU"},{"start":[8,0,2,8,0,4,0,2,16,2,4,4,2,0,0,4],"queue":[2,4,2,2,4,2,2,2,4,2],"goal":64,"sol":"LUDRUDLDL"},{"start":[0,16,0,0,4,0,16,16,4,4,4,0,32,4,16,8],"queue":[2,2,2,2,4,2,2,2,2,2],"goal":128,"sol":"UUURURUUL"},{"start":[2,8,0,0,0,4,2,0,4,2,4,8,4,0,2,16],"queue":[4,2,2,4,2,2,2,2,4,2],"goal":64,"sol":"LUDULLDLU"},{"start":[0,16,4,4,8,4,0,0,2,2,0,4,0,4,4,2],"queue":[2,2,2,2,4,2,2,2,4,2],"goal":64,"sol":"UURUUULUL"},{"start":[2,0,32,4,4,0,8,4,0,0,0,2,4,32,32,2],"queue":[4,2,2,2,2,4,2,2,2,4],"goal":128,"sol":"LRUUURURU"},{"start":[0,2,0,2,2,32,8,32,0,2,8,2,0,32,0,4],"queue":[2,4,2,2,2,2,2,2,2,2],"goal":128,"sol":"DLDDRDLLU"},{"start":[2,0,0,8,0,4,2,4,2,0,8,8,0,8,8,2],"queue":[4,2,2,2,2,2,2,2,2,2],"goal":64,"sol":"URDLDRUDL"},{"start":[2,8,2,2,0,8,4,0,4,16,2,0,8,0,2,0],"queue":[2,4,2,2,4,4,2,2,4,4],"goal":64,"sol":"LURULURUL"},{"start":[2,0,16,16,0,4,8,4,0,8,0,4,32,16,16,0],"queue":[2,2,2,2,2,2,2,2,2,2],"goal":128,"sol":"LRRDLDRDL"}]},"C":{"facile":[{"start":[0,2,8,0,0,0,8,0,0,2,2,0,8,0,8,0],"queue":[],"goal":32,"sol":"RULDL"},{"start":[0,0,16,4,0,0,0,4,2,0,2,4,0,2,0,0],"queue":[],"goal":32,"sol":"LURUL"},{"start":[0,0,16,2,8,2,0,0,0,0,2,4,0,0,8,0],"queue":[],"goal":32,"sol":"RUULU"},{"start":[2,0,0,0,0,0,8,8,8,0,0,2,4,0,2,0],"queue":[],"goal":32,"sol":"LDLUU"},{"start":[0,4,0,0,2,0,4,0,16,2,0,8,2,0,0,0],"queue":[],"goal":32,"sol":"ULLDL"},{"start":[0,2,0,0,0,0,0,4,0,2,2,4,0,16,0,4],"queue":[],"goal":32,"sol":"LURUU"},{"start":[2,0,0,0,4,0,0,8,4,0,0,4,4,0,8,0],"queue":[],"goal":32,"sol":"URURU"},{"start":[8,2,0,0,0,0,8,2,0,0,0,4,0,2,0,8],"queue":[],"goal":32,"sol":"LDRUU"},{"start":[4,0,0,0,4,4,4,0,0,0,4,16,2,0,0,0],"queue":[],"goal":32,"sol":"LULUL"},{"start":[0,0,0,0,8,4,4,8,4,0,0,0,4,0,2,0],"queue":[],"goal":32,"sol":"LUULL"},{"start":[0,0,4,0,2,8,8,8,0,0,0,0,0,2,0,4],"queue":[],"goal":32,"sol":"LURUL"},{"start":[4,0,2,0,0,0,2,4,0,0,0,0,16,8,0,2],"queue":[],"goal":32,"sol":"DLULU"},{"start":[8,0,4,0,0,0,0,0,2,2,8,4,0,0,4,0],"queue":[],"goal":32,"sol":"LULLU"},{"start":[0,2,4,4,4,8,8,0,0,0,0,0,8,0,0,0],"queue":[],"goal":32,"sol":"ULRDL"},{"start":[8,8,0,0,0,0,0,2,2,0,0,8,8,2,0,0],"queue":[],"goal":32,"sol":"RULDL"},{"start":[2,0,0,0,0,8,0,0,4,0,8,4,4,4,0,0],"queue":[],"goal":32,"sol":"URDRU"},{"start":[0,0,0,16,2,0,0,4,4,0,2,0,0,0,8,8],"queue":[],"goal":32,"sol":"LURDL"},{"start":[0,0,0,2,4,0,8,4,0,0,8,0,0,0,8,8],"queue":[],"goal":32,"sol":"ULURU"},{"start":[2,8,0,0,0,0,16,2,0,0,0,2,2,0,0,2],"queue":[],"goal":32,"sol":"RUUDL"},{"start":[4,0,0,2,0,2,0,0,2,2,0,2,0,2,0,0],"queue":[],"goal":16,"sol":"LRUUL"},{"start":[0,0,0,0,0,0,4,2,0,0,4,0,8,8,4,4],"queue":[],"goal":32,"sol":"ULDLU"},{"start":[2,4,0,0,8,4,0,2,16,0,0,0,0,0,4,0],"queue":[],"goal":32,"sol":"RDLRU"},{"start":[0,4,0,0,4,0,0,2,2,16,0,0,2,0,0,4],"queue":[],"goal":32,"sol":"LDLDL"},{"start":[0,16,0,4,4,4,2,0,2,2,0,0,0,0,0,0],"queue":[],"goal":32,"sol":"DRRUU"},{"start":[0,4,8,4,2,0,0,0,0,4,16,0,0,0,2,0],"queue":[],"goal":32,"sol":"DLULU"},{"start":[0,0,0,0,16,0,2,8,2,0,4,4,0,0,0,8],"queue":[],"goal":32,"sol":"RUDLU"},{"start":[0,0,8,0,0,0,2,8,0,2,4,0,4,0,8,0],"queue":[],"goal":32,"sol":"LURUU"},{"start":[8,0,4,0,0,0,0,4,0,4,2,2,0,0,8,0],"queue":[],"goal":32,"sol":"LULUU"},{"start":[0,8,0,4,4,4,0,0,0,2,0,0,8,0,8,0],"queue":[],"goal":32,"sol":"LURDL"},{"start":[0,0,4,0,0,4,0,4,16,2,2,0,0,0,2,0],"queue":[],"goal":32,"sol":"LULUU"}],"medio":[{"start":[0,16,0,0,4,0,8,4,0,0,0,8,16,8,2,16],"queue":[],"goal":64,"sol":"LDRDLUU"},{"start":[0,0,2,0,4,16,4,8,8,0,0,16,0,8,0,8],"queue":[],"goal":64,"sol":"RDLULUL"},{"start":[0,0,4,0,0,16,4,4,4,4,2,32,0,8,0,0],"queue":[],"goal":64,"sol":"LUURDLU"},{"start":[4,0,0,16,8,4,4,8,4,0,16,0,8,0,0,0],"queue":[],"goal":64,"sol":"ULDLUUL"},{"start":[0,4,16,0,0,4,4,0,16,4,8,4,0,0,4,0],"queue":[],"goal":64,"sol":"RULDLLU"},{"start":[8,0,0,32,8,0,0,0,2,0,2,2,0,2,4,4],"queue":[],"goal":64,"sol":"RLULUUL"},{"start":[4,16,8,0,0,32,4,32,8,0,0,0,4,0,0,2],"queue":[],"goal":64,"sol":"URDLULL"},{"start":[0,32,0,2,0,4,32,8,2,0,0,32,0,0,8,16],"queue":[],"goal":128,"sol":"ULDRDLU"},{"start":[0,2,0,8,32,8,4,0,2,0,2,8,4,0,0,0],"queue":[],"goal":64,"sol":"LURULDL"},{"start":[16,0,2,16,8,8,0,0,0,0,4,0,16,4,0,4],"queue":[],"goal":64,"sol":"RDRULDL"},{"start":[4,2,0,0,16,2,0,2,0,16,16,0,4,4,0,0],"queue":[],"goal":64,"sol":"RDLULDL"},{"start":[0,0,4,8,0,32,4,8,4,0,16,2,0,0,2,0],"queue":[],"goal":64,"sol":"URDLULU"},{"start":[0,4,16,4,2,8,8,0,0,0,0,2,0,16,8,0],"queue":[],"goal":64,"sol":"LUDRULL"},{"start":[16,0,4,0,4,0,8,4,0,16,0,0,8,2,2,0],"queue":[],"goal":64,"sol":"ULULDLU"},{"start":[0,0,0,2,4,16,0,2,4,0,0,4,0,2,32,2],"queue":[],"goal":64,"sol":"ULULULL"},{"start":[0,16,8,16,8,16,4,0,0,0,0,2,0,0,2,4],"queue":[],"goal":64,"sol":"LDLUULU"},{"start":[4,16,2,0,16,2,0,8,0,4,4,0,16,0,0,0],"queue":[],"goal":64,"sol":"URDRULL"},{"start":[0,0,0,8,32,16,8,4,32,0,4,32,4,0,0,0],"queue":[],"goal":128,"sol":"LDRULUL"},{"start":[0,2,8,4,2,8,0,0,8,0,4,16,0,16,0,0],"queue":[],"goal":64,"sol":"RDRULUU"},{"start":[2,4,32,0,0,4,2,0,0,0,2,0,2,2,0,16],"queue":[],"goal":64,"sol":"LDLUDLL"},{"start":[0,16,2,0,8,8,0,32,16,4,0,16,0,0,0,32],"queue":[],"goal":128,"sol":"DLURDLU"},{"start":[4,0,4,0,16,16,0,2,0,4,0,8,8,0,4,0],"queue":[],"goal":64,"sol":"LURDRDL"},{"start":[16,16,2,0,2,0,0,0,16,0,0,4,4,0,4,2],"queue":[],"goal":64,"sol":"LDRULUL"},{"start":[0,4,0,0,8,2,4,2,32,8,0,0,2,0,8,0],"queue":[],"goal":64,"sol":"ULRULUL"},{"start":[0,0,0,0,0,4,2,4,0,0,16,4,4,16,4,16],"queue":[],"goal":64,"sol":"DLURULL"},{"start":[0,32,0,16,0,16,4,8,0,8,0,32,0,32,0,2],"queue":[],"goal":128,"sol":"LURURDL"},{"start":[0,8,0,0,16,2,0,16,8,0,8,0,32,16,32,0],"queue":[],"goal":128,"sol":"LDRULUU"},{"start":[0,0,2,32,0,0,2,4,4,8,0,8,0,4,2,0],"queue":[],"goal":64,"sol":"ULUULLL"},{"start":[32,16,0,32,0,16,8,4,8,0,0,0,0,16,0,16],"queue":[],"goal":128,"sol":"ULDRURU"},{"start":[8,0,16,0,0,4,16,2,0,2,4,8,0,0,0,16],"queue":[],"goal":64,"sol":"LURDLLU"}],"difficile":[{"start":[0,16,32,0,4,2,4,0,32,4,0,8,0,32,4,4],"queue":[],"goal":128,"sol":"LDLURDLUL"},{"start":[2,8,0,4,0,4,2,0,0,4,8,4,8,0,4,16],"queue":[],"goal":64,"sol":"LUURDRDLU"},{"start":[2,8,0,2,2,2,4,0,2,32,0,0,2,4,0,4],"queue":[],"goal":64,"sol":"UDLRUUDLU"},{"start":[0,16,4,0,4,4,2,0,4,4,0,16,4,2,4,0],"queue":[],"goal":64,"sol":"UDLULDLLU"},{"start":[2,0,0,16,32,4,0,16,0,0,4,4,4,2,32,16],"queue":[],"goal":128,"sol":"URULULULL"},{"start":[16,0,0,4,8,32,2,8,16,0,0,0,16,2,32,4],"queue":[],"goal":128,"sol":"ULDLULUUL"},{"start":[16,32,0,8,4,16,0,2,0,8,0,4,0,2,8,32],"queue":[],"goal":128,"sol":"ULDRDRUUL"},{"start":[32,0,16,2,0,0,32,4,2,16,4,4,4,0,0,16],"queue":[],"goal":128,"sol":"LURULDRUL"},{"start":[0,4,8,0,8,32,8,0,2,16,0,0,32,8,2,16],"queue":[],"goal":128,"sol":"RURDRULLU"},{"start":[2,4,0,4,16,0,0,4,16,0,8,2,2,0,8,4],"queue":[],"goal":64,"sol":"RUDRUDLUL"},{"start":[16,0,0,16,16,8,0,16,0,2,4,8,0,32,16,4],"queue":[],"goal":128,"sol":"DLURUULDL"},{"start":[8,0,0,4,2,16,2,4,4,8,0,8,2,0,0,8],"queue":[],"goal":64,"sol":"RULUDRDRU"},{"start":[2,4,0,0,16,4,8,0,2,4,2,0,0,16,4,4],"queue":[],"goal":64,"sol":"LDURDRUUL"},{"start":[0,16,8,16,16,0,4,0,4,16,32,16,0,8,0,8],"queue":[],"goal":128,"sol":"LDLLURDRU"},{"start":[8,0,16,4,0,8,8,0,32,16,16,4,16,8,0,0],"queue":[],"goal":128,"sol":"LLURUUURU"},{"start":[8,8,4,16,2,32,32,0,16,0,0,4,4,0,0,4],"queue":[],"goal":128,"sol":"RDLURDRUU"},{"start":[0,0,0,8,4,0,16,4,8,2,8,8,0,4,4,4],"queue":[],"goal":64,"sol":"ULUDLDLDL"},{"start":[2,32,32,0,4,2,0,16,0,0,0,2,2,32,4,32],"queue":[],"goal":128,"sol":"LUDLURDLU"},{"start":[4,0,2,2,0,16,32,0,16,2,0,32,0,8,4,16],"queue":[],"goal":128,"sol":"RULURULUL"},{"start":[4,8,16,2,8,4,0,0,8,4,2,4,4,0,0,0],"queue":[],"goal":64,"sol":"DRULDLRUL"},{"start":[32,2,8,16,0,32,0,4,8,2,0,0,16,0,8,2],"queue":[],"goal":128,"sol":"LDRULUUUL"},{"start":[32,2,0,0,4,0,16,16,16,0,32,4,4,4,4,0],"queue":[],"goal":128,"sol":"LURDRDLRU"},{"start":[32,0,0,4,8,0,0,32,32,0,8,2,4,8,4,16],"queue":[],"goal":128,"sol":"LDLURULLU"},{"start":[0,32,8,2,4,8,0,16,8,0,2,0,32,16,2,0],"queue":[],"goal":128,"sol":"ULDRDLLUU"},{"start":[0,8,8,2,8,0,4,4,4,0,0,16,0,4,2,8],"queue":[],"goal":64,"sol":"LUUURUDLU"},{"start":[8,32,0,4,16,0,2,16,0,8,2,32,16,0,2,0],"queue":[],"goal":128,"sol":"ULDRULULL"},{"start":[8,32,16,0,8,0,16,8,4,0,0,16,0,4,16,2],"queue":[],"goal":128,"sol":"DULDRUULL"},{"start":[32,16,4,4,16,0,0,16,8,0,0,0,16,2,16,4],"queue":[],"goal":128,"sol":"LDRULULLL"},{"start":[8,4,4,0,8,16,0,4,4,4,0,0,0,2,8,2],"queue":[],"goal":64,"sol":"LLURUDLLU"},{"start":[0,2,32,4,16,8,0,2,0,4,2,32,0,0,32,8],"queue":[],"goal":128,"sol":"ULDLUDRUL"}]}}/* problems:end */;
+const dayIndex = () => { const d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(2026, 11, 21)) / 864e5) };
+function frozen() {
+  const list = FROZEN[S.prob.entry] && FROZEN[S.prob.entry][S.prob.level];
+  if (!list || !list.length) return undefined;
+  const k = ((dayIndex() + S.prob.n) % list.length + list.length) % list.length;
+  const x = list[k];
+  return {start: x.start, queue: x.queue, goal: x.goal, sol: [...x.sol], moves: PLV[S.prob.level].moves};
+}
+const curProb = () => cached(probKey(), () => frozen() || makeProblem(probKey(), S.prob.level, S.prob.entry));
+const allowed = p => p.moves + SLACK;
+const curQuot = () => cached(quotKey(), () => makeQuot(quotKey(), S.quot.level));
+function dailySpawn(g) { spawnAt(g, rng(`scorri|${today()}|${g.spawns}`)) }
+function newDaily() { const g = fresh(); dailySpawn(g); dailySpawn(g); return g }
+function newRandom(neg) { const g = fresh(); spawnAt(g, Math.random, neg); spawnAt(g, Math.random, neg); return g }
+
+const M = {
+  C: {
+    rule: RULES.classic, kind: 'classic',
+    g: () => S.classic || (S.classic = newRandom()),
+    spawn: g => spawnAt(g, Math.random),
+    undo: g => S.undo === 'all' || (S.undo === 'one' && g.undos < 1),
+    after(g) {
+      const top = topTile(g);
+      if (top > g.top) {
+        if (top >= 256 && top > S.ever) { g.msg = `Prima volta: ${fmt(top)}! Un traguardo.`; g.hi = true }
+        else if (top >= 64) { g.msg = `Hai fatto ${fmt(top)}.`; g.hi = top >= 256 }
+        g.top = top;
+      }
+      S.ever = Math.max(S.ever, top); S.best = Math.max(S.best, g.score);
+      if (stuck(g, this.rule)) { g.over = true; g.msg = 'Nessuna mossa cambia più la tavola.'; g.hi = false }
+    },
+  },
+  G: {
+    rule: RULES.classic, kind: 'classic',
+    g: () => S.daily.games[dailyKey()] || (S.daily.games[dailyKey()] = newDaily()),
+    spawn: dailySpawn,
+    undo: () => false,
+    after(g) {
+      const len = S.daily.len, top = topTile(g), goal = len === 'g256';
+      if (top > g.top) { if (top >= 64) g.msg = `Hai fatto ${fmt(top)}.`; g.top = top }
+      const made = goal && top >= 256, out = !goal && len && g.moves >= len;
+      if (made || out || stuck(g, this.rule)) {
+        g.over = true; g.won = made; g.hi = made;
+        g.msg = made ? `Il 256 in ${fmt(g.moves)} mosse.` : out ? 'Mosse finite.' : goal ? 'Bloccata senza il 256.' : 'Nessuna mossa cambia più la tavola.';
+        const k = dailyKey();
+        if (!S.daily.first[k]) S.daily.first[k] = {score: g.score, top, moves: g.moves, won: made};
+      }
+    },
+  },
+  P: {
+    rule: RULES.classic, kind: 'classic',
+    g() { const k = probKey(); return S.prob.games[k] || (S.prob.games[k] = fresh(curProb().start)) },
+    spawn(g, dir) {
+      const p = curProb(), q = g.moves - 1;
+      if (q >= p.queue.length) return;
+      const i = ENTRY[S.prob.entry](ints(g), dir);
+      if (i >= 0) g.grid[i] = {id: g.nid++, v: p.queue[q]};
+    },
+    undo: () => true,
+    after(g) {
+      const p = curProb();
+      if (g.grid.some(t => t && t.v === p.goal)) { g.over = g.won = true; g.msg = `Ecco ${art(p.goal)}${p.goal}.`; g.hi = true }
+      else if (g.moves >= allowed(p)) { g.over = true; g.msg = `Le ${allowed(p)} mosse sono finite senza ${art(p.goal)}${p.goal}.` }
+      else if (stuck(g, this.rule)) { g.over = true; g.msg = 'Nessuna mossa cambia più la tavola.' }
+    },
+  },
+  S: {
+    rule: RULES.signs, kind: 'signs',
+    g: () => S.signs || (S.signs = newRandom(S.neg)),
+    spawn: g => spawnAt(g, Math.random, S.neg),
+    undo: () => false,
+    after(g) {
+      const top = topTile(g);
+      if (top > g.top) { if (top >= 32) g.msg = `Hai fatto ${fmt(top)}.`; g.top = top }
+      if (stuck(g, this.rule)) { g.over = true; g.msg = 'Nessuna mossa cambia più la tavola.' }
+    },
+  },
+  Q: {
+    rule: RULES.quot, kind: 'quot',
+    g() { const k = quotKey(); return S.quot.games[k] || (S.quot.games[k] = fresh(curQuot().start)) },
+    spawn: () => {},
+    undo: () => true,
+    after(g) {
+      if (g.grid.every(t => !t)) { g.over = g.won = true; g.msg = 'Tavola vuota!'; g.hi = true }
+      else if (stuck(g, this.rule)) { g.over = true; g.msg = 'Bloccata: nessuna mossa cambia più la tavola.' }
+    },
+  },
+};
+const mode = () => S.tab === 'L' ? M[S.lab === 'S' ? 'S' : 'Q'] : M[S.tab];
+const puzzle = () => S.tab === 'P' ? curProb() : S.tab === 'L' && S.lab === 'Q' ? curQuot() : true;
+const game = () => puzzle() ? mode().g() : fresh();
+const art = n => String(n)[0] === '8' ? "l'" : 'il ';
+const snap = g => JSON.parse(JSON.stringify({grid: g.grid, score: g.score, moves: g.moves, spawns: g.spawns, over: g.over, won: g.won, msg: g.msg, hi: g.hi, top: g.top}));
+
+/* ---------- the board ---------- */
+const fmt = n => n.toLocaleString('it-IT');
+const ARROW = {L: '←', U: '↑', R: '→', D: '↓'};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const T = () => reduce.matches ? 0 : 110;
+const RAMP = [null,
+  ['#e6ebf7', '#233a7a', '#c3cce6'], ['#cdd7f0', '#1b2f66', '#a8b6de'], ['#a9b8e6', '#14234d', '#8596cc'],
+  ['#8094d6', '#0e1a3d', '#6377ba'], ['#5a70c0', '#fff', '#3f539c'], ['#3d55a6', '#fff', '#2b3f80'],
+  ['#233a7a', '#fff', '#16264f'], ['#0a6880', '#fff', '#064a5c'], ['#07505f', '#fff', '#043440'],
+  ['#04363f', '#fff', '#02222a'], ['#fdb528', '#2b1b00', '#c98500'], ['#c98500', '#1f1300', '#8f5e00']];
+function omega(n) { let k = 0; for (let p = 2; p * p <= n; p++) while (n % p === 0) { n /= p; k++ } return k + (n > 1 ? 1 : 0) }
+function face(v) {
+  const a = Math.abs(v);
+  const k = mode().kind === 'quot' ? [1, 1, 2, 4, 5, 6, 7][Math.min(omega(a), 6)] : Math.min(Math.round(Math.log2(a)), 12);
+  return RAMP[Math.max(1, k)];
+}
+function setFace(el, v) {
+  const [f, i, e] = face(v);
+  el.style.setProperty('--f', f); el.style.setProperty('--i', i); el.style.setProperty('--e', e);
+  el.textContent = (v < 0 ? '−' : '') + fmt(Math.abs(v));
+  el.dataset.d = String(Math.abs(v)).length + (v < 0 ? 1 : 0);
+  el.classList.toggle('neg', v < 0);
+}
+function place(el, i) { el.style.setProperty('--r', i >> 2); el.style.setProperty('--c', i & 3) }
+let els = new Map(), boardEl = null;
+function drawBoard(grid, info = {}) {
+  const layer = boardEl.querySelector('.tiles'), seen = new Set();
+  grid.forEach((t, i) => {
+    if (!t) return;
+    seen.add(t.id);
+    let el = els.get(t.id);
+    if (!el) { el = document.createElement('div'); el.className = info.initial ? 'tile' : 'tile new'; layer.append(el); els.set(t.id, el); setFace(el, t.v) }
+    else if (info.made && info.made.includes(t.id)) setTimeout(() => { setFace(el, t.v); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop') }, T());
+    else setFace(el, t.v);
+    place(el, i);
+  });
+  for (const g of info.gone || []) {
+    const el = els.get(g.id); if (!el) continue;
+    els.delete(g.id); el.classList.add('gone'); if (g.fade) el.classList.add('fade');
+    place(el, g.to); setTimeout(() => el.remove(), T() + 200);
+  }
+  for (const [id, el] of els) if (!seen.has(id)) { el.remove(); els.delete(id) }
+  const rows = [0, 1, 2, 3].map(r => grid.slice(r * 4, r * 4 + 4).map(t => t ? (t.v < 0 ? 'meno ' : '') + Math.abs(t.v) : 'vuota').join(', '));
+  boardEl.setAttribute('aria-label', 'Tavola. ' + rows.map((r, k) => `Riga ${k + 1}: ${r}.`).join(' '));
+}
+function drawGhosts() {
+  const layer = boardEl.querySelector('.ghosts'); layer.innerHTML = '';
+  if (S.tab !== 'P' || !S.prob.help || S.prob.entry === 'C') return;
+  const p = curProb(), g = mode().g();
+  if (!p || g.over || g.moves >= p.queue.length) return;
+  const at = new Map();
+  for (const d of DIRS) {
+    const r = slideV(ints(g), d, RULES.classic); if (!r.ch) continue;
+    const i = ENTRY[S.prob.entry](r.b, d); if (i < 0) continue;
+    at.set(i, (at.get(i) || '') + ARROW[d]);
+  }
+  layer.innerHTML = [...at].map(([i, a]) => `<div class="gh" style="--r:${i >> 2};--c:${i & 3}" aria-hidden="true">${a}<br>${p.queue[g.moves]}</div>`).join('');
+}
+
+/* ---------- the page ---------- */
+const app = document.getElementById('app');
+const seg = (k, opts, cur) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-act="set" data-k="${k}" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join('')}</div>`;
+const LVL = [['facile', 'Facile'], ['medio', 'Medio'], ['difficile', 'Difficile']];
+const LENS = [['g256', 'Fai il 256'], [100, '100 mosse'], [200, '200 mosse'], [0, 'Fino alla fine']];
+const ENTRIES = {
+  A: 'Entra nella prima casella libera, leggendo dall’alto a sinistra come un libro.',
+  B: 'Entra dal lato opposto a dove spingi: nella prima casella libera di quel bordo, dall’alto o da sinistra.',
+  C: 'Non entra niente: si gioca solo con le tessere sulla tavola.',
+};
+const dateLabel = () => new Date().toLocaleDateString('it-IT', {day: 'numeric', month: 'long'});
+let armed = false, copied = false;
+
+function top() {
+  const g = game();
+  if (S.tab === 'C') return `<p class="rule">Spingi le tessere: vanno tutte fino in fondo, e due uguali che si toccano diventano la loro somma. Dopo ogni mossa entra un 2 (una volta su dieci un 4) in una casella vuota a caso. Finisce quando nessuna mossa cambia la tavola. I punti sono la somma delle tessere fatte.</p>
+    <div class="bar"><span class="lab">Annulla</span>${seg('undo', [['no', 'No'], ['one', 'Una a partita'], ['all', 'Sempre']], S.undo)}</div>
+    <div class="status"><span>Punti <b>${fmt(g.score)}</b></span><span>Mosse <b>${fmt(g.moves)}</b></span><span>Record <b>${fmt(Math.max(S.best, g.score))}</b></span><span>Mai fatta <b>${fmt(S.ever)}</b></span></div>`;
+  if (S.tab === 'G') return `<p class="rule">La stessa partita per tutti, oggi ${dateLabel()}: le tessere nuove vengono dalla data, quindi le stesse mosse danno la stessa partita su ogni telefono. Senza annulla. ${S.daily.len === 'g256' ? 'Lo scopo è fare il 256: conta in quante mosse, e se la tavola si blocca prima la partita è persa.' : 'Contano i punti e la tessera più alta.'}</p>
+    <div class="bar"><span class="lab">La partita</span>${seg('len', LENS, S.daily.len)}</div>
+    <div class="status"><span>Mosse <b>${fmt(g.moves)}${S.daily.len && S.daily.len !== 'g256' ? ' di ' + S.daily.len : ''}</b></span><span>Punti <b>${fmt(g.score)}</b></span><span>Tessera più alta <b>${fmt(topTile(g))}</b></span></div>`;
+  if (S.tab === 'P') {
+    const p = curProb();
+    const head = `<p class="rule">Una posizione, le tessere che arriveranno e una tessera da fare. Hai una mossa in più del minimo, che una ricerca ha controllato: farla nel minimo è il colpo perfetto.</p>
+    <div class="bar"><span class="lab">La tessera nuova</span>${seg('entry', [['A', 'Prima casella libera'], ['B', 'Dal lato opposto'], ['C', 'Nessuna nuova']], S.prob.entry)}</div>
+    <p class="note">${ENTRIES[S.prob.entry]}</p>
+    <div class="bar">${seg('level', LVL.map(([v, l]) => [v, `${l} · ${PLV[v].moves + SLACK} mosse`]), S.prob.level)}${S.prob.entry !== 'C' ? `<span class="lab">Mostra dove entra</span>${seg('help', [[false, 'No'], [true, 'Sì']], S.prob.help)}` : ''}</div>`;
+    if (!p) return head + '<p class="note">Nessun problema trovato con questa regola: provane un altro.</p>';
+    return head + `<div class="goal"><span>${S.prob.n ? 'Problema libero n. ' + S.prob.n : 'Problema di oggi'}<br>Fai un</span><b>${p.goal}</b><span>in <strong>${allowed(p)}</strong> mosse<br>si può in ${p.moves}<br>fatte ${Math.min(g.moves, allowed(p))}</span></div>
+    ${p.queue.length ? `<div class="queue"><span>In arrivo</span>${p.queue.map((v, i) => `<i class="${v === 4 ? 'four ' : ''}${i < g.moves ? 'used' : i === g.moves ? 'next' : ''}">${v}</i>`).join('')}</div>` : ''}`;
+  }
+  const lab = `<div class="bar">${seg('lab', [['S', 'Segni'], ['Q', 'Quozienti']], S.lab)}</div>`;
+  if (S.lab === 'S') return lab + `<p class="rule">Tessere positive e negative. Due uguali si sommano (2 e 2 fanno 4, −4 e −4 fanno −8); due opposte si annullano e spariscono (8 e −8). Entra un 2 (a volte un 4), negativo una volta su ${S.neg}. Finisce quando nessuna mossa cambia la tavola. Le negative hanno il segno meno e sono rigate.</p>
+    <div class="bar"><span class="lab">Negative</span>${seg('neg', [[2, '1 su 2'], [4, '1 su 4'], [8, '1 su 8']], S.neg)}</div>
+    <div class="status"><span>Punti <b>${fmt(g.score)}</b></span><span>Mosse <b>${fmt(g.moves)}</b></span><span>Tessera più alta <b>${fmt(topTile(g))}</b></span></div>`;
+  const q = curQuot();
+  const head = lab + `<p class="rule">Il gioco al contrario: non entra niente e lo scopo è svuotare la tavola. Due tessere uguali spariscono; se una divide l'altra diventano il quoziente (12 e 3 fanno 4). Le altre restano dove sono.</p>
+    <div class="bar">${seg('qlevel', LVL, S.quot.level)}</div>`;
+  if (!q) return head + '<p class="note">Nessuna tavola trovata: provane un\'altra.</p>';
+  return head + `<div class="status"><span>${S.quot.n ? 'Tavola libera n. ' + S.quot.n : 'Tavola di oggi'}</span><span>Tessere <b>${g.grid.filter(Boolean).length}</b></span><span>Mosse <b>${g.moves}</b></span><span>Si svuota in <b>${q.par}</b></span></div>`;
+}
+
+function bottom() {
+  const m = mode(), g = game(), canUndo = m.undo(g) && g.hist.length > 0;
+  const undoB = canUndo ? `<button class="ghostb" data-act="undo">Annulla</button>` : '';
+  let acts = '', end = '';
+  if (S.tab === 'C' || (S.tab === 'L' && S.lab === 'S')) {
+    acts = undoB + `<button class="ghostb${armed ? ' warn' : ''}" data-act="new">${armed ? 'Tocca ancora per ricominciare' : 'Nuova partita'}</button>`;
+    if (g.over) end = `<div class="end"><h2>Partita finita</h2><p>Nessuna mossa cambia più la tavola.</p><dl class="card"><dt>Punti</dt><dd>${fmt(g.score)}</dd><dt>Tessera più alta</dt><dd>${fmt(topTile(g))}</dd><dt>Mosse</dt><dd>${fmt(g.moves)}</dd></dl><div class="acts"><button class="ghostb" data-act="new">Nuova partita</button></div></div>`;
+  } else if (S.tab === 'G') {
+    const f = S.daily.first[dailyKey()];
+    if (g.over) {
+      const lenL = S.daily.len === 'g256' ? 'il 256' : S.daily.len ? `${S.daily.len} mosse` : 'fino alla fine';
+      const share = S.daily.len === 'g256'
+        ? `Scorri, la partita del ${dateLabel()}\n${f.won ? `Il 256 in ${fmt(f.moves)} mosse` : `Senza il 256: ${fmt(f.top)} in ${fmt(f.moves)} mosse`}`
+        : `Scorri, la partita del ${dateLabel()} (${lenL})\n${fmt(f.score)} punti · tessera più alta ${fmt(f.top)}`;
+      end = `<div class="end"><h2>La partita di oggi</h2><p>${g.msg}</p><dl class="card"><dt>Punti</dt><dd>${fmt(g.score)}</dd><dt>Tessera più alta</dt><dd>${fmt(topTile(g))}</dd><dt>Mosse</dt><dd>${fmt(g.moves)}</dd>${f && (f.score !== g.score || f.moves !== g.moves) ? `<dt>Il primo risultato</dt><dd>${fmt(f.score)} punti, ${fmt(f.top)}</dd>` : ''}</dl>
+        <p class="share">${share}</p><div class="acts"><button class="ghostb" data-act="copy" data-t="${share.replace(/"/g, '&quot;')}">${copied ? 'Copiato' : 'Copia il risultato'}</button><button class="ghostb" data-act="replay">Rigioca per allenarti</button></div></div>`;
+    } else if (f) acts = `<span class="note">Il primo risultato di oggi resta ${fmt(f.score)} punti; questa è per allenarti.</span>`;
+  } else {
+    const isP = S.tab === 'P', pz = isP ? curProb() : curQuot();
+    if (!pz) return `<div class="acts"><button class="ghostb" data-act="other">${isP ? 'Un altro problema' : 'Un\'altra tavola'}</button></div>`;
+    acts = undoB + `<button class="ghostb" data-act="restart">Ricomincia</button>${g.over ? '' : '<button class="ghostb" data-act="sol">Mostra la soluzione</button>'}<button class="ghostb" data-act="other">${isP ? 'Un altro problema' : 'Un\'altra tavola'}</button>${(isP ? S.prob.n : S.quot.n) ? `<button class="ghostb" data-act="today">${isP ? 'Il problema di oggi' : 'La tavola di oggi'}</button>` : ''}`;
+    const sol = `<p>Una soluzione: <b>${pz.sol.map(d => ARROW[d]).join(' ')}</b></p>`;
+    if (g.gaveUp) end = `<div class="end"><h2>La soluzione</h2>${sol}<p>Ricomincia e prova a giocarla.</p></div>`;
+    else if (g.won) end = `<div class="end"><h2>${isP && g.moves === pz.moves ? 'Colpo perfetto!' : 'Fatto!'}</h2><p>${isP ? `${art(pz.goal)[0].toUpperCase() + art(pz.goal).slice(1)}${pz.goal} in ${g.moves} mosse${g.moves === pz.moves ? ': il minimo possibile.' : `; il minimo era ${pz.moves}.`}` : `Svuotata in ${g.moves} mosse${g.moves === pz.par ? ': il minimo possibile.' : `; il minimo è ${pz.par}.`}`}</p></div>`;
+    else if (g.over) end = `<div class="end"><h2>Non ancora</h2><p>${g.msg}</p><p>Puoi annullare, ricominciare o vedere la soluzione.</p><div class="acts"><button class="ghostb" data-act="sol">Mostra la soluzione</button></div></div>`;
+  }
+  return `<p class="msg${g.hi ? ' hi' : ''}" aria-live="polite">${g.msg || ''}</p><div class="acts">${acts}</div>${end}`;
+}
+
+function chrome() {
+  app.querySelector('#top').innerHTML = top();
+  app.querySelector('#bottom').innerHTML = bottom();
+  drawGhosts();
+}
+const needs = () => S.tab === 'P' ? !PC.has(probKey()) : S.tab === 'L' && S.lab === 'Q' ? !PC.has(quotKey()) : false;
+function render() {
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === S.tab)));
+  if (needs()) {
+    app.innerHTML = `<p class="rule">Cerco ${S.tab === 'P' ? 'un problema' : 'una tavola'} che si possa risolvere…</p>`;
+    setTimeout(() => { S.tab === 'P' ? curProb() : curQuot(); render() }, 30);
+    return;
+  }
+  const pz = puzzle();
+  app.innerHTML = `<div id="top"></div>${pz ? `<div class="board" id="board" role="img"><div class="cells">${'<i></i>'.repeat(16)}</div><div class="ghosts"></div><div class="tiles"></div></div>
+    <div class="pad" role="group" aria-label="Direzioni"><button class="u" data-act="move" data-v="U" aria-label="Su">↑</button><button class="l" data-act="move" data-v="L" aria-label="Sinistra">←</button><button class="d" data-act="move" data-v="D" aria-label="Giù">↓</button><button class="r" data-act="move" data-v="R" aria-label="Destra">→</button></div>` : ''}<div id="bottom"></div>`;
+  boardEl = app.querySelector('#board'); els = new Map();
+  if (pz) drawBoard(mode().g().grid, {initial: true});
+  app.querySelector('#top').innerHTML = top();
+  app.querySelector('#bottom').innerHTML = pz ? bottom() : `<div class="acts"><button class="ghostb" data-act="other">Prova un altro</button></div>`;
+  if (pz) drawGhosts();
+}
+
+function move(dir) {
+  if (!boardEl || needs()) return;
+  const m = mode(), g = m.g();
+  if (g.over) return;
+  const res = slide(g.grid, dir, m.rule);
+  if (!res.changed) return;
+  armed = false; copied = false;
+  if (m.undo(g)) g.hist.push(snap(g));
+  if (g.hist.length > 400) g.hist.shift();
+  g.grid = res.grid; g.score += res.gain; g.moves++; g.msg = ''; g.hi = false;
+  m.spawn(g, dir);
+  m.after(g);
+  save();
+  drawBoard(g.grid, res);
+  chrome();
+}
+
+function act(a, d) {
+  if (a !== 'new') armed = false;
+  if (a !== 'copy') copied = false;
+  const m = mode();
+  if (a === 'tab') { S.tab = d.v; save(); render(); return }
+  if (a === 'move') { move(d.v); return }
+  if (a === 'set') {
+    const v = d.v === 'true' ? true : d.v === 'false' ? false : /^\d+$/.test(d.v) ? +d.v : d.v;
+    if (d.k === 'undo') S.undo = v;
+    if (d.k === 'len') S.daily.len = v;
+    if (d.k === 'entry') S.prob.entry = v;
+    if (d.k === 'level') S.prob.level = v;
+    if (d.k === 'help') S.prob.help = v;
+    if (d.k === 'lab') S.lab = v;
+    if (d.k === 'qlevel') S.quot.level = v;
+    if (d.k === 'neg') { S.neg = v; S.signs = null }
+    save(); render(); return;
+  }
+  if (a === 'other') { const o = S.tab === 'P' ? S.prob : S.quot; o.n = ++o.free; save(); render(); return }
+  if (a === 'today') { (S.tab === 'P' ? S.prob : S.quot).n = 0; save(); render(); return }
+  if (!puzzle()) return;
+  const g = m.g();
+  if (a === 'undo') {
+    const s = g.hist.pop(); if (!s) return;
+    Object.assign(g, s); g.gaveUp = false; g.undos++;
+    save(); drawBoard(g.grid); chrome(); return;
+  }
+  if (a === 'new') {
+    if (!g.over && g.moves > 0 && !armed) { armed = true; chrome(); return }
+    armed = false;
+    if (S.tab === 'C') S.classic = newRandom(); else S.signs = newRandom(S.neg);
+    save(); render(); return;
+  }
+  if (a === 'replay') { S.daily.games[dailyKey()] = newDaily(); save(); render(); return }
+  if (a === 'restart') {
+    if (S.tab === 'P') S.prob.games[probKey()] = fresh(curProb().start); else S.quot.games[quotKey()] = fresh(curQuot().start);
+    save(); render(); return;
+  }
+  if (a === 'sol') { g.over = true; g.gaveUp = true; g.msg = ''; save(); chrome(); return }
+  if (a === 'copy') {
+    try { navigator.clipboard.writeText(d.t).then(() => { copied = true; chrome() }, () => {}) } catch (e) {}
+  }
+}
+
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset) });
+document.addEventListener('keydown', e => {
+  const d = {ArrowLeft: 'L', ArrowUp: 'U', ArrowRight: 'R', ArrowDown: 'D'}[e.key];
+  if (d && boardEl) { e.preventDefault(); move(d) }
+});
+let sx = 0, sy = 0, sid = null;
+app.addEventListener('pointerdown', e => { if (e.target.closest('#board')) { sx = e.clientX; sy = e.clientY; sid = e.pointerId } });
+addEventListener('pointercancel', () => { sid = null });
+addEventListener('pointerup', e => {
+  if (sid !== e.pointerId) return;
+  sid = null;
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
+});
+
+function start(hot) {
+  const kept = load() || (hot && hot.v === 1 ? hot : null);
+  S = Object.assign(blank(), kept || {});
+  // A day's games leave with the day: only today's and the free ones are kept.
+  for (const o of [S.daily.games, S.daily.first, S.prob.games, S.quot.games]) for (const k in o) if (/\d{4}-\d\d-\d\d/.test(k) && !k.includes(today())) delete o[k];
+  window.claude?.hot?.snapshot?.(() => S);
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
+}
+</script>
+</body>
+</html>
