@@ -44,8 +44,18 @@ class SeededRandom(seed: Long) {
         return order
     }
 
-    private companion object {
+    companion object {
         /** What the state grows by at every step: 2⁶⁴ over the golden ratio, an odd number. */
-        val GAMMA = 0x9E3779B97F4A7C15UL.toLong()
+        private val GAMMA = 0x9E3779B97F4A7C15UL.toLong()
+
+        /**
+         * The generator of [seed] after [draws] calls of [next]: the state only ever grows by
+         * [GAMMA], so it is the seed plus [draws] of it, and no draw before is made. What lets Slide
+         * draw its n-th tile without drawing the ones before (PLANNING.md §4.10).
+         */
+        fun skipping(seed: Long, draws: Long): SeededRandom {
+            require(draws >= 0) { "draws are counted from none" }
+            return SeededRandom(seed + draws * GAMMA)
+        }
     }
 }

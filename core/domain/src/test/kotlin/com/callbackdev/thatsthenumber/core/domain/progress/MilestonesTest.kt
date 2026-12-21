@@ -21,18 +21,25 @@ import org.junit.Test
 
 /** The milestones (PLANNING.md §4.8, §4.12; Open 49 and 55): each reached when it should, and not before. */
 class MilestonesTest {
-    private fun near(games: List<GameRecord>, milestone: Milestone) = Milestones.nearness(games).getValue(milestone)
+    private fun near(games: List<GameRecord>, milestone: Milestone) =
+        Milestones.nearness(games, emptyList()).getValue(milestone)
 
     @Test
     fun `nothing played is near nothing, and the list is the plan's, in its order`() {
-        assertThat(Milestones.nearness(emptyList())).containsExactly(
+        assertThat(Milestones.nearness(emptyList(), emptyList())).containsExactly(
             Milestone.SEVEN_IN_A_ROW, Nearness(0, 7),
             Milestone.BOTH_IN_A_DAY, Nearness(0, 2),
             Milestone.WHOLE_DAY, Nearness(0, 6),
             Milestone.NINETY_NUMBERS, Nearness(0, 90),
             Milestone.SHORTEST_WAY, Nearness(0, 1),
+            Milestone.TILE_256, Nearness(0, 8),
+            Milestone.TILE_512, Nearness(0, 9),
+            Milestone.TILE_1024, Nearness(0, 10),
+            Milestone.TILE_2048, Nearness(0, 11),
+            Milestone.PERFECT_SHOT, Nearness(0, 1),
+            Milestone.CLEAN_SWEEP, Nearness(0, 1),
         ).inOrder()
-        assertThat(Milestones.reached(emptyList())).isEmpty()
+        assertThat(Milestones.reached(emptyList(), emptyList())).isEmpty()
     }
 
     @Test
@@ -40,7 +47,7 @@ class MilestonesTest {
         val six = (0L until 6).map { daily(RIDDLE, BASE, FIRST.plusDays(it)) }
         assertThat(near(six, Milestone.SEVEN_IN_A_ROW)).isEqualTo(Nearness(6, 7))
         val seventh = six + daily(RIDDLE, ADVANCED, FIRST.plusDays(6))
-        assertThat(Milestones.reached(seventh)).contains(Milestone.SEVEN_IN_A_ROW)
+        assertThat(Milestones.reached(seventh, emptyList())).contains(Milestone.SEVEN_IN_A_ROW)
         // Target's run is its own: six Target days beside six Riddle days are not seven.
         val apart = six + (1L until 7).map { daily(TARGET, BASE, FIRST.plusDays(it)) }
         assertThat(near(apart, Milestone.SEVEN_IN_A_ROW)).isEqualTo(Nearness(6, 7))
@@ -58,7 +65,7 @@ class MilestonesTest {
         val target = daily(TARGET, BASE, day, lateBy = 5, helps = 1)
         assertThat(near(listOf(target), Milestone.BOTH_IN_A_DAY)).isEqualTo(Nearness(1, 2))
         val both = listOf(target, daily(RIDDLE, ADVANCED, day, lateBy = 2))
-        assertThat(Milestones.reached(both)).contains(Milestone.BOTH_IN_A_DAY)
+        assertThat(Milestones.reached(both, emptyList())).contains(Milestone.BOTH_IN_A_DAY)
         assertThat(near(both, Milestone.WHOLE_DAY)).isEqualTo(Nearness(2, 6))
         // Both won on two different days are not both in a day.
         val twoDays = listOf(daily(TARGET, BASE, FIRST), daily(RIDDLE, BASE, FIRST.plusDays(1)))
@@ -74,7 +81,7 @@ class MilestonesTest {
         )
         assertThat(near(five, Milestone.WHOLE_DAY)).isEqualTo(Nearness(5, 6))
         val six = five.dropLast(1) + daily(RIDDLE, ADVANCED, day)
-        assertThat(Milestones.reached(six)).contains(Milestone.WHOLE_DAY)
+        assertThat(Milestones.reached(six, emptyList())).contains(Milestone.WHOLE_DAY)
         // Free games make no day.
         val free = Level.entries.flatMap { listOf(free(TARGET, it), free(RIDDLE, it)) }
         assertThat(near(free, Milestone.WHOLE_DAY)).isEqualTo(Nearness(0, 6))
@@ -88,7 +95,7 @@ class MilestonesTest {
         assertThat(near(eightyNine + daily(RIDDLE, BASE, FIRST, number = 7), Milestone.NINETY_NUMBERS))
             .isEqualTo(Nearness(89, 90))
         val ninety = eightyNine + daily(RIDDLE, BASE, FIRST, number = 90)
-        assertThat(Milestones.reached(ninety)).contains(Milestone.NINETY_NUMBERS)
+        assertThat(Milestones.reached(ninety, emptyList())).contains(Milestone.NINETY_NUMBERS)
         // At the base level alone: the Riddle's numbers and the Target's targets together.
         val base = (1..60).map { free(RIDDLE, BASE, number = it) } + (61..90).map { free(TARGET, BASE, number = it) }
         assertThat(near(base, Milestone.NINETY_NUMBERS)).isEqualTo(Nearness(90, 90))
@@ -101,20 +108,21 @@ class MilestonesTest {
         val longer = daily(TARGET, ADVANCED, FIRST, number = threeTarget, numbers = three, moves = 4)
         val helped = daily(TARGET, ADVANCED, FIRST.plusDays(1), number = threeTarget, numbers = three, helps = 1)
         val intermediate = daily(TARGET, INTERMEDIATE, FIRST, number = 93, numbers = listOf(5, 5, 5, 7, 15))
-        assertThat(Milestones.reached(listOf(longer, helped, intermediate))).doesNotContain(Milestone.SHORTEST_WAY)
+        assertThat(Milestones.reached(listOf(longer, helped, intermediate), emptyList()))
+            .doesNotContain(Milestone.SHORTEST_WAY)
         val four = daily(TARGET, ADVANCED, FIRST.plusDays(9), number = fourTarget, numbers = fourNumbers, moves = 4)
-        assertThat(Milestones.reached(listOf(four))).contains(Milestone.SHORTEST_WAY)
+        assertThat(Milestones.reached(listOf(four), emptyList())).contains(Milestone.SHORTEST_WAY)
         val freeThree = free(TARGET, ADVANCED, number = threeTarget, numbers = three)
-        assertThat(Milestones.reached(listOf(freeThree))).contains(Milestone.SHORTEST_WAY)
+        assertThat(Milestones.reached(listOf(freeThree), emptyList())).contains(Milestone.SHORTEST_WAY)
     }
 
     @Test
     fun `a milestone reached once is never new again, and a game that changes nothing brings none`() {
         val six = (0L until 7).map { daily(RIDDLE, BASE, FIRST.plusDays(it)) }
-        val first = Milestones.newlyReached(six, emptySet())
+        val first = Milestones.newlyReached(six, emptyList(), emptySet())
         assertThat(first).containsExactly(Milestone.SEVEN_IN_A_ROW)
-        assertThat(Milestones.newlyReached(six + daily(RIDDLE, BASE, FIRST.plusDays(7)), first)).isEmpty()
+        assertThat(Milestones.newlyReached(six + daily(RIDDLE, BASE, FIRST.plusDays(7)), emptyList(), first)).isEmpty()
         // A milestone kept is not taken back, whatever the games say now.
-        assertThat(Milestones.newlyReached(emptyList(), first)).isEmpty()
+        assertThat(Milestones.newlyReached(emptyList(), emptyList(), first)).isEmpty()
     }
 }

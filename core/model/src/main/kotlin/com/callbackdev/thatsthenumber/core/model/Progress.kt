@@ -93,7 +93,10 @@ data class NotebookEntry(
         }
 }
 
-/** The milestones (PLANNING.md §4.8; Open 49 and 55), in their order on the progress page. */
+/**
+ * The milestones (PLANNING.md §4.8; Open 49, 55 and 70), in their order on the progress page: the
+ * daily's five, then Slide's six.
+ */
 enum class Milestone {
     /** A game's streak reaches seven. */
     SEVEN_IN_A_ROW,
@@ -109,6 +112,24 @@ enum class Milestone {
 
     /** An advanced Target won without help on a shortest way. */
     SHORTEST_WAY,
+
+    /** A 256 made in Slide's classic or Make the 256 (Open 70). */
+    TILE_256,
+
+    /** A 512, the same way. */
+    TILE_512,
+
+    /** A 1024, the same way. */
+    TILE_1024,
+
+    /** A 2048, the summit. */
+    TILE_2048,
+
+    /** An advanced Problem won in its fewest pushes. */
+    PERFECT_SHOT,
+
+    /** An advanced Quotients board emptied in its fewest pushes. */
+    CLEAN_SWEEP,
 }
 
 /** How near a milestone is: [count] of [target], [count] never past it. */

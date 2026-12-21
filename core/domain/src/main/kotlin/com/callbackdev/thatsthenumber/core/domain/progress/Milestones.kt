@@ -8,12 +8,14 @@ import com.callbackdev.thatsthenumber.core.model.GameRecord
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Nearness
+import com.callbackdev.thatsthenumber.core.model.SlideMode
+import com.callbackdev.thatsthenumber.core.model.SlideRecord
 import java.time.LocalDate
 
 /**
- * The milestones (PLANNING.md §4.8; Open 49 and 55): a closed list, each a predicate over the
- * counted games with how near it is. Checked in the transaction that ends a game, unlocked once,
- * never taken back; recognition, never a key.
+ * The milestones (PLANNING.md §4.8; Open 49, 55 and 70): a closed list, each a predicate over the
+ * counted games, the daily's and Slide's, with how near it is. Checked in the transaction that ends
+ * a game, unlocked once, never taken back; recognition, never a key.
  */
 object Milestones {
     /** A game's streak that is a milestone. */
@@ -22,48 +24,86 @@ object Milestones {
     /** The numbers in the Notebook that are a milestone: reached at every level, the base too (Open 55). */
     const val NUMBERS: Int = 90
 
-    /** How near each milestone is, from the counted [games], in the list's order. */
-    fun nearness(games: Collection<GameRecord>): Map<Milestone, Nearness> =
-        Milestone.entries.associateWith { nearness(games, it) }
+    /** Slide's tiles that are a milestone, each the first time it is made (Open 70): 256 to the summit. */
+    val TILES: Map<Milestone, Int> = mapOf(
+        Milestone.TILE_256 to 256,
+        Milestone.TILE_512 to 512,
+        Milestone.TILE_1024 to 1024,
+        Milestone.TILE_2048 to 2048,
+    )
 
-    /** How near [milestone] is, from the counted [games]. */
-    fun nearness(games: Collection<GameRecord>, milestone: Milestone): Nearness = when (milestone) {
-        Milestone.SEVEN_IN_A_ROW -> {
-            val days = games.filter { it.mode == GameMode.DAILY }.map { it.counted() }
-            val longest = GameKind.entries.maxOf { Streaks.longest(it, days) }
-            Nearness(minOf(longest, STREAK), STREAK)
-        }
+    /** Slide's six, which read Slide's counted games alone. */
+    val SLIDE: Set<Milestone> = TILES.keys + Milestone.PERFECT_SHOT + Milestone.CLEAN_SWEEP
 
-        Milestone.BOTH_IN_A_DAY -> {
-            val most = dailiesWon(games).values.maxOfOrNull { day -> day.map { it.kind }.distinct().size }
-            Nearness(most ?: 0, GameKind.entries.size)
-        }
+    /** How near each milestone is, from the counted [games] and Slide's counted [slides], in the list's order. */
+    fun nearness(games: Collection<GameRecord>, slides: Collection<SlideRecord>): Map<Milestone, Nearness> =
+        Milestone.entries.associateWith { nearness(games, slides, it) }
 
-        Milestone.WHOLE_DAY -> {
-            val most = dailiesWon(games).values.maxOfOrNull { day -> day.map { it.kind to it.level }.distinct().size }
-            Nearness(most ?: 0, GameKind.entries.size * Level.entries.size)
-        }
-
-        Milestone.NINETY_NUMBERS -> Nearness(minOf(games.map { it.number }.distinct().size, NUMBERS), NUMBERS)
-
-        Milestone.SHORTEST_WAY -> {
-            val done = games.any {
-                it.kind == GameKind.TARGET && it.level == Level.ADVANCED && it.won && it.helps == 0 &&
-                    onShortestWay(it)
+    /** How near [milestone] is, from the counted [games] and [slides]. */
+    fun nearness(games: Collection<GameRecord>, slides: Collection<SlideRecord>, milestone: Milestone): Nearness =
+        when (milestone) {
+            Milestone.SEVEN_IN_A_ROW -> {
+                val days = games.filter { it.mode == GameMode.DAILY }.map { it.counted() }
+                val longest = GameKind.entries.maxOf { Streaks.longest(it, days) }
+                Nearness(minOf(longest, STREAK), STREAK)
             }
-            Nearness(if (done) 1 else 0, 1)
-        }
-    }
 
-    /** The milestones the counted [games] reach. */
-    fun reached(games: Collection<GameRecord>): Set<Milestone> = nearness(games).filterValues { it.reached }.keys
+            Milestone.BOTH_IN_A_DAY -> {
+                val most = dailiesWon(games).values.maxOfOrNull { day -> day.map { it.kind }.distinct().size }
+                Nearness(most ?: 0, GameKind.entries.size)
+            }
+
+            Milestone.WHOLE_DAY -> {
+                val most = dailiesWon(games).values.maxOfOrNull { day ->
+                    day.map { it.kind to it.level }.distinct().size
+                }
+                Nearness(most ?: 0, GameKind.entries.size * Level.entries.size)
+            }
+
+            Milestone.NINETY_NUMBERS -> Nearness(minOf(games.map { it.number }.distinct().size, NUMBERS), NUMBERS)
+
+            Milestone.SHORTEST_WAY -> {
+                val done = games.any {
+                    it.kind == GameKind.TARGET && it.level == Level.ADVANCED && it.won && it.helps == 0 &&
+                        onShortestWay(it)
+                }
+                Nearness(if (done) 1 else 0, 1)
+            }
+
+            Milestone.TILE_256, Milestone.TILE_512, Milestone.TILE_1024, Milestone.TILE_2048 -> {
+                // In doublings: 128 is 7 of the 256's 8. Never a practice, never a Problem's goal.
+                val highest = slides.filter { it.mode == SlideMode.CLASSIC || it.mode == SlideMode.DAY }
+                    .maxOfOrNull { it.top } ?: 0
+                val target = doublings(TILES.getValue(milestone))
+                Nearness(minOf(doublings(highest), target), target)
+            }
+
+            Milestone.PERFECT_SHOT -> Nearness(if (inFewest(slides, SlideMode.PROBLEM)) 1 else 0, 1)
+
+            Milestone.CLEAN_SWEEP -> Nearness(if (inFewest(slides, SlideMode.QUOTIENTS)) 1 else 0, 1)
+        }
+
+    /** The milestones the counted [games] and [slides] reach. */
+    fun reached(games: Collection<GameRecord>, slides: Collection<SlideRecord>): Set<Milestone> =
+        nearness(games, slides).filterValues { it.reached }.keys
 
     /**
-     * The milestones the counted [games] reach and [unlocked] does not hold yet: the ones to unlock
-     * now. A milestone already unlocked is not asked again, so the check after a game stays light.
+     * The milestones the counted [games] and [slides] reach and [unlocked] does not hold yet: the
+     * ones to unlock now. A milestone already unlocked is not asked again, so the check after a game
+     * stays light.
      */
-    fun newlyReached(games: Collection<GameRecord>, unlocked: Set<Milestone>): Set<Milestone> =
-        Milestone.entries.filter { it !in unlocked && nearness(games, it).reached }.toSet()
+    fun newlyReached(
+        games: Collection<GameRecord>,
+        slides: Collection<SlideRecord>,
+        unlocked: Set<Milestone>,
+    ): Set<Milestone> = Milestone.entries.filter { it !in unlocked && nearness(games, slides, it).reached }.toSet()
+
+    /** [tile]'s power of two: 8 for 256, 7 for 128, 0 for no tile. */
+    private fun doublings(tile: Int): Int = if (tile < 2) 0 else 31 - Integer.numberOfLeadingZeros(tile)
+
+    /** Whether an advanced [mode] was won in its fewest pushes. */
+    private fun inFewest(slides: Collection<SlideRecord>, mode: SlideMode): Boolean =
+        slides.any { it.mode == mode && it.level == Level.ADVANCED && it.won && it.moves == it.fewest }
 
     private fun dailiesWon(games: Collection<GameRecord>): Map<LocalDate, List<GameRecord>> =
         games.filter { it.mode == GameMode.DAILY && it.won }.groupBy { checkNotNull(it.date) }
