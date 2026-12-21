@@ -19,6 +19,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.designsystem.components.CardTags
+import com.callbackdev.thatsthenumber.core.designsystem.share.PictureShape
+import com.callbackdev.thatsthenumber.core.designsystem.share.PictureSpec
+import com.callbackdev.thatsthenumber.core.designsystem.share.ResultPicture
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.target.Target
@@ -34,8 +37,6 @@ import com.callbackdev.thatsthenumber.feature.game.riddle.RiddleScreen
 import com.callbackdev.thatsthenumber.feature.game.riddle.RiddleUiState
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles.tried
-import com.callbackdev.thatsthenumber.feature.game.share.PictureSpec
-import com.callbackdev.thatsthenumber.feature.game.share.ResultPicture
 import com.callbackdev.thatsthenumber.feature.game.share.pictureSpec
 import com.callbackdev.thatsthenumber.feature.game.share.shareText
 import com.callbackdev.thatsthenumber.feature.game.target.TargetActions
@@ -152,11 +153,12 @@ class EndPageTest {
         val targetSpec = specs.getValue("target")
         assertThat(targetSpec.line).isEqualTo("Target · #28 · Intermediate")
         assertThat(targetSpec.date).isEqualTo("Thursday, 14 January 2027")
-        assertThat(targetSpec.steps).containsExactly(Operation.PLUS, Operation.TIMES, Operation.MINUS).inOrder()
+        assertThat(targetSpec.shape)
+            .isEqualTo(PictureShape.Steps(listOf(Operation.PLUS, Operation.TIMES, Operation.MINUS)))
         assertThat(targetSpec.score).isEqualTo("3 steps")
         val riddleSpec = specs.getValue("riddle")
         assertThat(riddleSpec.score).isEqualTo("3/5")
-        assertThat(riddleSpec.attemptsTotal).isEqualTo(5)
+        assertThat((riddleSpec.shape as PictureShape.Attempts).total).isEqualTo(5)
         // Neither the words nor the text carry a numeral of the puzzle: 6, 10, 25, 176; 50, 20, 31.
         val numerals = Regex("\\d+")
         for (written in targetSpec.texts + texts.getValue("target")) {

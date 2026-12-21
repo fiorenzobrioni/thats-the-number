@@ -1,11 +1,10 @@
-package com.callbackdev.thatsthenumber.feature.game.share
+package com.callbackdev.thatsthenumber.core.designsystem.share
 
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.text.format.DateFormat
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,46 +40,41 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
+import com.callbackdev.thatsthenumber.core.designsystem.R
+import com.callbackdev.thatsthenumber.core.designsystem.page.PageTags
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
 import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
-import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
-import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
-import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
-import com.callbackdev.thatsthenumber.core.domain.share.ShareText
-import com.callbackdev.thatsthenumber.core.domain.share.ShareWords
-import com.callbackdev.thatsthenumber.core.model.GameState
-import com.callbackdev.thatsthenumber.core.model.GameStatus
-import com.callbackdev.thatsthenumber.core.model.RiddleState
-import com.callbackdev.thatsthenumber.core.model.TargetState
-import com.callbackdev.thatsthenumber.feature.game.GameTags
-import com.callbackdev.thatsthenumber.feature.game.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
-import java.time.format.DateTimeFormatter
 
 /**
  * Sharing a result (PLANNING.md §4.16, §7.19): the picture, shown as it will be sent, and two ways
  * to send it: as the picture, through a `FileProvider` (no permission), or as the text any messaging
  * app takes. Both without the number; the system's chooser picks where it goes.
+ *
+ * @param line the sheet's own line, and [description] the picture as TalkBack reads it: each says what
+ *   the game's picture leaves out.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun ShareSheet(game: GameState, onDismiss: () -> Unit) {
+fun ShareSheet(
+    spec: PictureSpec,
+    text: String,
+    onDismiss: () -> Unit,
+    line: String = stringResource(R.string.share_sheet_line),
+    description: String = stringResource(R.string.share_picture_description),
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val spec = pictureSpec(game)
-    val text = shareText(game)
     val title = stringResource(R.string.end_share)
     var drawn by remember(spec) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(spec) {
@@ -91,7 +85,7 @@ internal fun ShareSheet(game: GameState, onDismiss: () -> Unit) {
     val picture = drawn
     // Opened whole, never half: the picture is the sheet.
     val sheet = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.testTag(GameTags.SHEET)) {
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, modifier = Modifier.testTag(PageTags.SHEET)) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -104,13 +98,12 @@ internal fun ShareSheet(game: GameState, onDismiss: () -> Unit) {
             Text(text = title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
             Spacer(Modifier.height(4.dp))
             Text(
-                text = stringResource(R.string.share_sheet_line),
+                text = line,
                 style = MaterialTheme.typography.bodyMedium.balanced(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(20.dp))
-            val description = stringResource(R.string.share_picture_description)
             val frame = RoundedCornerShape(20.dp)
             // The picture at its own proportions, as large as the sheet allows on a phone held upright.
             Box(
@@ -125,7 +118,7 @@ internal fun ShareSheet(game: GameState, onDismiss: () -> Unit) {
                     Image(
                         bitmap = remember(shown) { shown.asImageBitmap() },
                         contentDescription = description,
-                        modifier = Modifier.fillMaxWidth().testTag(GameTags.PICTURE),
+                        modifier = Modifier.fillMaxWidth().testTag(PageTags.PICTURE),
                     )
                 }
             }
@@ -141,7 +134,7 @@ internal fun ShareSheet(game: GameState, onDismiss: () -> Unit) {
                     },
                     enabled = picture != null,
                     colors = inkButtonColors(),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(GameTags.SHARE_PICTURE),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(PageTags.SHARE_PICTURE),
                 ) {
                     Text(stringResource(R.string.share_picture), style = MaterialTheme.typography.titleMedium)
                 }
@@ -151,7 +144,7 @@ internal fun ShareSheet(game: GameState, onDismiss: () -> Unit) {
                         runCatching { context.startActivity(Intent.createChooser(send, title)) }
                         onDismiss()
                     },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(GameTags.SHARE_TEXT),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(PageTags.SHARE_TEXT),
                 ) {
                     Text(
                         stringResource(R.string.share_as_text),
@@ -160,77 +153,6 @@ internal fun ShareSheet(game: GameState, onDismiss: () -> Unit) {
                     )
                 }
             }
-        }
-    }
-}
-
-/** The text of [game] shared (PLANNING.md §4.16), in the interface's language. */
-@Composable
-internal fun shareText(game: GameState): String {
-    val built = (game as? TargetState)?.let { target ->
-        pluralStringResource(R.plurals.target_built, target.steps.size, target.steps.size) +
-            if (target.helps > 0) pluralStringResource(R.plurals.target_with_helps, target.helps, target.helps) else ""
-    }.orEmpty()
-    val words = ShareWords(
-        app = stringResource(R.string.share_app_name),
-        game = stringResource(gameName(game.setup.kind)),
-        level = stringResource(levelName(game.setup.level)),
-        freePlay = stringResource(R.string.share_free_play),
-        built = built,
-    )
-    return remember(game, words) { ShareText.of(game, words) }
-}
-
-/** The picture's words and shape for [game] (PLANNING.md §7.19), in the interface's language. */
-@Composable
-internal fun pictureSpec(game: GameState): PictureSpec {
-    val locale = LocalConfiguration.current.locales[0]
-    val setup = game.setup
-    val parts = buildList {
-        val name = stringResource(gameName(setup.kind))
-        add(setup.dailyNumber?.let { "$name · #$it" } ?: name)
-        if (setup.dailyNumber == null) add(stringResource(R.string.share_free_play))
-        add(stringResource(levelName(setup.level)))
-    }
-    val date = setup.date?.let { day ->
-        remember(day, locale) {
-            DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMMy"), locale)
-                .format(day)
-                .replaceFirstChar { it.titlecase(locale) }
-        }
-    }
-    val won = game.status == GameStatus.WON
-    val name = stringResource(R.string.share_app_name).uppercase(locale)
-    return when (game) {
-        is TargetState -> PictureSpec(
-            name = name,
-            line = parts.joinToString(" · "),
-            date = date,
-            steps = if (won) game.equations.map { it.operation } else emptyList(),
-            attempts = null,
-            attemptsTotal = 0,
-            score = if (won) pluralStringResource(R.plurals.share_steps, game.steps.size, game.steps.size) else "X",
-            extras = if (won &&
-                game.helps > 0
-            ) {
-                pluralStringResource(R.plurals.share_helps, game.helps, game.helps)
-            } else {
-                null
-            },
-        )
-
-        is RiddleState -> {
-            val total = Riddle.rules(setup).attempts
-            PictureSpec(
-                name = name,
-                line = parts.joinToString(" · "),
-                date = date,
-                steps = null,
-                attempts = game.attempts.map { Riddle.direction(game.puzzle, it) },
-                attemptsTotal = total,
-                score = "${if (won) game.attempts.size else "X"}/$total",
-                extras = null,
-            )
         }
     }
 }

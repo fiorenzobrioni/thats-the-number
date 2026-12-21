@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.feature.game.target
 
+import com.callbackdev.thatsthenumber.core.designsystem.page.WhatNext
 import com.callbackdev.thatsthenumber.core.domain.facts.primeFactors
 import com.callbackdev.thatsthenumber.core.domain.game.Lesson
 import com.callbackdev.thatsthenumber.core.domain.game.Lessons
@@ -14,7 +15,6 @@ import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.TargetRefusal
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.feature.game.Said
-import com.callbackdev.thatsthenumber.feature.game.WhatNext
 
 /**
  * What the line under the operations says (PLANNING.md §7.3, §7.9), when something happened: a

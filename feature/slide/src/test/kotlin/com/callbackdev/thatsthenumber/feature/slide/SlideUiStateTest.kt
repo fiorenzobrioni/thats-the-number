@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.feature.slide
 
+import com.callbackdev.thatsthenumber.core.designsystem.page.WhatNext
 import com.callbackdev.thatsthenumber.core.domain.slide.Slide
 import com.callbackdev.thatsthenumber.core.domain.slide.SlidePlay
 import com.callbackdev.thatsthenumber.core.model.Level
@@ -230,6 +231,66 @@ class SlideUiStateTest {
         assertThat(page.asking).isFalse()
         assertThat(page.note).isNull()
         assertThat(page.milestones).containsExactly(Milestone.TILE_256)
+    }
+
+    // -- The end --------------------------------------------------------------------------------
+
+    @Test
+    fun `a Problem's end says the fewest, the push more with its way, or the way seen`() {
+        val problem = SlideGame.problem(Level.BASE)
+        assertThat(SlideUiState.of(problem).end).isNull()
+        val perfect = checkNotNull(SlideUiState.of(SlideGame.solved(problem), dayToPlay = Level.ADVANCED).end)
+        assertThat(perfect.line).isEqualTo(EndLine.Perfect)
+        assertThat(perfect.won).isTrue()
+        assertThat(perfect.number).isEqualTo((SlideCounts.of(problem) as SlideCounts.Problem).goal)
+        assertWithMessage("the goal was given: no card of it").that(perfect.carded).isFalse()
+        assertThat(perfect.way).isNull()
+        assertThat(perfect.next).isEqualTo(WhatNext(practice = true, level = Level.ADVANCED, another = false))
+
+        val longer = checkNotNull(SlideUiState.of(SlideGame.solved(problem, over = true)).end)
+        assertThat(longer.line).isEqualTo(EndLine.Solved(6, 5))
+        assertThat(longer.way).isEqualTo(problem.setup.way)
+
+        val seen = checkNotNull(SlideUiState.of(Slide.seeTheWay(problem)).end)
+        assertThat(seen.line).isEqualTo(EndLine.TheWay(5))
+        assertThat(seen.won).isFalse()
+        assertThat(seen.way).isEqualTo(problem.setup.way)
+    }
+
+    @Test
+    fun `a board's end has no number, and a free one offers another`() {
+        val board = SlideGame.free(SlideMode.QUOTIENTS)
+        val empty = checkNotNull(SlideUiState.of(SlideGame.solved(board), dayToPlay = Level.BASE).end)
+        assertThat(empty.line).isEqualTo(EndLine.Empty)
+        assertThat(empty.number).isNull()
+        assertThat(empty.next).isEqualTo(WhatNext(practice = false, level = null, another = true))
+        val fewest = checkNotNull(board.setup.fewest)
+        val emptied = checkNotNull(SlideUiState.of(SlideGame.solved(board, over = true)).end)
+        assertThat(emptied.line).isEqualTo(EndLine.Emptied(fewest + 1, fewest))
+        assertThat(emptied.way).isEqualTo(board.setup.way)
+    }
+
+    @Test
+    fun `Make the 256 and the classic end on their highest tile and its card, never on a way`() {
+        val classic = SlideGame.corner(SlideGame.classic(), 1_000)
+        val over = checkNotNull(SlideUiState.of(classic).end)
+        assertThat(over.line).isEqualTo(EndLine.Over)
+        assertWithMessage("never won, never lost").that(over.won).isFalse()
+        assertThat(over.number).isEqualTo(512)
+        assertThat(over.carded).isTrue()
+        assertThat(over.way).isNull()
+        assertThat(over.next).isEqualTo(WhatNext(practice = false, level = null, another = true))
+        assertWithMessage("its score is not shared (Open 74)").that(SlideUiState.of(classic).shareable).isFalse()
+
+        val day = SlideGame.corner(SlideGame.day(), 1_000)
+        assertThat(day.status.finished).isTrue()
+        val end = checkNotNull(SlideUiState.of(day).end)
+        val line = if (end.won) EndLine.Made(day.moves) else EndLine.Blocked(day.moves)
+        assertThat(end.line).isEqualTo(line)
+        assertThat(end.number).isEqualTo(day.top)
+        assertThat(end.next.practice).isTrue()
+        assertThat(SlideUiState.of(day).shareable).isTrue()
+        assertThat(SlideUiState.of(day, practice = true).shareable).isFalse()
     }
 
     private companion object {

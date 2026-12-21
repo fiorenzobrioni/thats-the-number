@@ -362,7 +362,8 @@ internal fun PushKeys(onPush: (Push) -> Unit) {
 /** The keys as they stand, left to right: up and down in the middle, left and right at their own ends. */
 private val KeyOrder = listOf(Push.LEFT, Push.UP, Push.DOWN, Push.RIGHT)
 
-private fun arrowOf(push: Push): ImageVector = when (push) {
+/** A push as its arrow, on a key and in a way. */
+internal fun arrowOf(push: Push): ImageVector = when (push) {
     Push.LEFT -> GameIcons.ArrowLeft
     Push.UP -> GameIcons.ArrowUp
     Push.RIGHT -> GameIcons.ArrowRight

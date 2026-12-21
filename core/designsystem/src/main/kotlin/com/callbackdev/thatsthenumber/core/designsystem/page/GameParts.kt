@@ -230,6 +230,18 @@ object PageTags {
     const val LEAVE_YES = "game_leave_yes"
     const val LEAVE_NO = "game_leave_no"
     const val ANNOUNCER = "game_announcer"
+    const val END_LINE = "game_end_line"
+    const val END_CARD = "game_end_card"
+    const val END_NUMBER = "game_end_number"
+    const val NEXT_LEVEL = "game_next_level"
+    const val NEXT_PRACTICE = "game_next_practice"
+    const val NEXT_ANOTHER = "game_next_another"
+    const val NEXT_START = "game_next_start"
+    const val SHARE = "game_share"
+    const val SHEET = "game_share_sheet"
+    const val PICTURE = "game_share_picture"
+    const val SHARE_PICTURE = "game_share_picture_button"
+    const val SHARE_TEXT = "game_share_text_button"
 
     fun milestone(name: String) = "game_milestone_${name.lowercase()}"
 

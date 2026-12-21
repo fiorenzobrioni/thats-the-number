@@ -56,4 +56,89 @@
     <string name="slide_cell">Fila %1$d, columna %2$d: %3$s</string>
     <string name="slide_cell_empty">vacía</string>
     <string name="slide_cell_entering">%1$s. La próxima %2$s entra aquí tras un empujón %3$s.</string>
+
+    <plurals name="slide_made">
+        <item quantity="one">Hecho en un movimiento.</item>
+        <item quantity="many">Hecho en %d movimientos.</item>
+        <item quantity="other">Hecho en %d movimientos.</item>
+    </plurals>
+    <string name="slide_perfect">Tiro perfecto.</string>
+    <string name="slide_solved">Hecho en %1$d movimientos; el mínimo era %2$d.</string>
+    <string name="slide_empty">Vacío.</string>
+    <string name="slide_emptied">Vaciado en %1$d movimientos; el mínimo era %2$d.</string>
+    <plurals name="slide_blocked">
+        <item quantity="one">Bloqueado antes del 256, tras un movimiento.</item>
+        <item quantity="many">Bloqueado antes del 256, tras %d movimientos.</item>
+        <item quantity="other">Bloqueado antes del 256, tras %d movimientos.</item>
+    </plurals>
+    <string name="slide_over">La partida ha terminado: ningún movimiento cambia el tablero.</string>
+    <plurals name="slide_the_way">
+        <item quantity="one">La solución, en un movimiento:</item>
+        <item quantity="many">La solución, en %d movimientos:</item>
+        <item quantity="other">La solución, en %d movimientos:</item>
+    </plurals>
+    <string name="slide_how_classic">Puntos %1$s · Ficha más alta %2$s · %3$s</string>
+    <plurals name="slide_moves">
+        <item quantity="one">un movimiento</item>
+        <item quantity="many">%s movimientos</item>
+        <item quantity="other">%s movimientos</item>
+    </plurals>
+    <string name="slide_next_another_problem">Otro</string>
+    <string name="slide_next_another_board">Otro</string>
+    <string name="slide_next_practice_board">Juégalo otra vez, de práctica</string>
+
+    <string name="slide_share_emptied">%1$d, mínimo %2$d</string>
+    <string name="slide_share_fewest">mínimo %1$d</string>
+    <string name="slide_share_line">Tu tablero, sin los números.</string>
+    <string name="slide_share_picture_description">La imagen para compartir: tu tablero, sin los números.</string>
+
+    <string name="slide_page_line">Fichas que se deslizan y se suman: una partida al día, rompecabezas y la que no acaba.</string>
+    <string name="slide_page_make">Haz el 256 · #%1$d</string>
+    <string name="slide_page_make_line">Las fichas de hoy, las mismas para todos. Haz un 256 en los menos movimientos posibles.</string>
+    <string name="slide_page_problems">Problemas</string>
+    <string name="slide_page_problems_line">Una ficha que hacer en unos movimientos, uno más que el mínimo. Los tres de hoy son los mismos para todos.</string>
+    <string name="slide_page_quotients_line">Vacía el tablero: dos fichas iguales desaparecen, un divisor deja el cociente.</string>
+    <string name="slide_page_classic_line">La que no acaba: tan alto como puedas.</string>
+    <string name="slide_row_problem">%1$d movimientos, %2$d permitidos</string>
+    <string name="slide_row_quotients">%1$d fichas</string>
+    <string name="slide_standing_waiting">Te espera</string>
+    <plurals name="slide_standing_moves">
+        <item quantity="one">En curso · un movimiento</item>
+        <item quantity="many">En curso · %d movimientos</item>
+        <item quantity="other">En curso · %d movimientos</item>
+    </plurals>
+    <string name="slide_standing_of">En curso · %1$d de %2$d</string>
+    <plurals name="slide_standing_made">
+        <item quantity="one">Hecho en un movimiento</item>
+        <item quantity="many">Hecho en %d movimientos</item>
+        <item quantity="other">Hecho en %d movimientos</item>
+    </plurals>
+    <string name="slide_standing_missed">Fallado: bloqueado en %1$s</string>
+    <string name="slide_standing_perfect">Perfecto</string>
+    <string name="slide_standing_solved">Resuelto en %1$d</string>
+    <string name="slide_standing_way">Solución vista</string>
+    <string name="slide_standing_emptied_fewest">Vaciado en %1$d, el mínimo</string>
+    <string name="slide_standing_emptied">Vaciado en %1$d · mínimo %2$d</string>
+    <string name="slide_row_said">%1$s, %2$s: %3$s.</string>
+    <string name="slide_play">Jugar</string>
+    <string name="slide_take_up">Retómala</string>
+    <string name="slide_free_another_problem">Otro, nivel %1$s</string>
+    <string name="slide_free_another_board">Otro, nivel %1$s</string>
+    <plurals name="slide_free_under_way_problem">
+        <item quantity="one">Hay uno en curso, nivel %1$s: un movimiento.</item>
+        <item quantity="many">Hay uno en curso, nivel %1$s: %2$d movimientos.</item>
+        <item quantity="other">Hay uno en curso, nivel %1$s: %2$d movimientos.</item>
+    </plurals>
+    <plurals name="slide_free_under_way_board">
+        <item quantity="one">Hay uno en curso, nivel %1$s: un movimiento.</item>
+        <item quantity="many">Hay uno en curso, nivel %1$s: %2$d movimientos.</item>
+        <item quantity="other">Hay uno en curso, nivel %1$s: %2$d movimientos.</item>
+    </plurals>
+    <string name="slide_free_take_up_problem">Retómalo</string>
+    <string name="slide_free_take_up_board">Retómalo</string>
+    <string name="slide_free_new_problem">Uno nuevo, nivel %1$s</string>
+    <string name="slide_free_new_board">Uno nuevo, nivel %1$s</string>
+    <string name="slide_classic_best">Récord %1$s · Ficha más alta %2$s</string>
+    <string name="slide_classic_none">Aún ninguna partida.</string>
+    <string name="slide_classic_under_way">En curso · Puntos %1$s</string>
 </resources>

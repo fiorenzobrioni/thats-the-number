@@ -20,6 +20,7 @@ dependencies {
     api(libs.androidx.compose.ui.graphics)
     api(libs.androidx.compose.material3)
 
+    // The shared picture's FileProvider too (PLANNING.md §7.19).
     implementation(libs.androidx.core.ktx)
     // The sounds live as long as a game page is started (PLANNING.md §9): its lifecycle.
     implementation(libs.androidx.lifecycle.runtime.compose)

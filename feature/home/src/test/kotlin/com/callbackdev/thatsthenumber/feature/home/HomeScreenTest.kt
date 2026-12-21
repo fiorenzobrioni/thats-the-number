@@ -62,6 +62,7 @@ class HomeScreenTest {
     private var notebooks = 0
     private var progress = 0
     private var settings = 0
+    private var slide = 0
 
     private fun draw(state: HomeUiState = state(), dark: Boolean = false) {
         compose.setContent {
@@ -77,6 +78,7 @@ class HomeScreenTest {
                     onNotebook = { notebooks++ },
                     onProgress = { progress++ },
                     onSettings = { settings++ },
+                    onSlide = { slide++ },
                 )
             }
         }
@@ -324,6 +326,30 @@ class HomeScreenTest {
     }
 
     @Test
+    fun `Slide's card, the last, says how its day stands, and opens Slide's page`() {
+        draw(state(notebook = Scenes.notebook(), slides = Scenes.slides()))
+        compose.onNodeWithTag(HomeTags.SLIDE).performScrollTo()
+        assertThat(said(HomeTags.SLIDE_DAY)).isEqualTo(
+            "Tiles that slide and add up. Make the 256: under way, Problems: 1 of 3, Quotients: 2 of 3.",
+        )
+        val card = compose.onNodeWithTag(HomeTags.SLIDE).fetchSemanticsNode().boundsInRoot
+        val notebook = compose.onNodeWithTag(HomeTags.NOTEBOOK).fetchSemanticsNode().boundsInRoot
+        assertThat(card.top).isAtLeast(notebook.bottom)
+        compose.onNodeWithTag(HomeTags.SLIDE_OPEN).performScrollTo().assert(hasText("Open Slide")).performClick()
+        assertThat(slide).isEqualTo(1)
+        compose.writeScreenshot("home-slide")
+        compose.assertAccessible()
+    }
+
+    @Test
+    fun `before the first daily Slide's card is a door alone`() {
+        draw(state(date = LocalDate.of(2026, 12, 10), games = emptyList()))
+        assertThat(said(HomeTags.SLIDE_DAY)).isEqualTo("Tiles that slide and add up.")
+        compose.onNodeWithTag(HomeTags.SLIDE_OPEN).performScrollTo().performClick()
+        assertThat(slide).isEqualTo(1)
+    }
+
+    @Test
     fun `the start page, as the README shows it`() {
         draw(readme)
         assertThat(said(HomeTags.STREAKS)).contains("Target: 6 days, Riddle: 1 day.")
@@ -340,7 +366,10 @@ class HomeScreenTest {
     @Test
     @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
     fun `in Italian`() {
-        draw(state(opened = LocalDate.of(2027, 1, 7)))
+        draw(state(opened = LocalDate.of(2027, 1, 7), slides = Scenes.slides()))
+        assertThat(said(HomeTags.SLIDE_DAY)).isEqualTo(
+            "Tessere che scorrono e si sommano. Fai il 256: in corso, Problemi: 1 su 3, Quozienti: 2 su 3.",
+        )
         compose.onNodeWithContentDescription("I numeri di oggi · #33").assertExists()
         compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Torna a Indovinello"))
         assertThat(said(HomeTags.today(GameKind.TARGET))).isEqualTo("Bersaglio, Intermedio. Trovato con aiuto.")
@@ -376,7 +405,7 @@ class HomeScreenTest {
     @Test
     @Config(qualifiers = "en-rGB-w360dp-h640dp-xhdpi", fontScale = 2f)
     fun `at twice the text size the words wrap and the marks keep their size`() {
-        draw(state(opened = LocalDate.of(2027, 1, 9)))
+        draw(state(opened = LocalDate.of(2027, 1, 9), slides = Scenes.slides()))
         compose.walkPage(page, "home-large-text", maxScreens = 30)
     }
 

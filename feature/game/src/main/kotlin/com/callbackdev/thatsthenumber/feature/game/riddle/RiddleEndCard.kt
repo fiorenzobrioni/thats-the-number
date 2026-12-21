@@ -1,13 +1,16 @@
 package com.callbackdev.thatsthenumber.feature.game.riddle
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.callbackdev.thatsthenumber.core.designsystem.page.EndCard
+import com.callbackdev.thatsthenumber.core.designsystem.page.EndHow
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
+import com.callbackdev.thatsthenumber.core.domain.facts.of
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.feature.game.EndCard
-import com.callbackdev.thatsthenumber.feature.game.EndHow
+import com.callbackdev.thatsthenumber.core.model.NumberCard
 import com.callbackdev.thatsthenumber.feature.game.R
 
 /**
@@ -26,15 +29,17 @@ internal fun RiddleEndCard(
     onShare: (() -> Unit)? = null,
     arriving: Boolean = false,
 ) {
+    val number = numberFormat().format(end.number)
     EndCard(
         line = if (end.won) {
             stringResource(R.string.end_found)
         } else {
-            stringResource(R.string.riddle_lost, numberFormat().format(end.number))
+            stringResource(R.string.riddle_lost, number)
         },
         won = end.won,
-        number = end.number,
+        number = number,
         factors = end.factors,
+        card = remember(end.number) { NumberCard.of(end.number) },
         practice = state.practice,
         next = end.next,
         onLevel = onLevel,

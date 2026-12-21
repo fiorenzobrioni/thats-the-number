@@ -13,6 +13,7 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.NumberStanding
+import com.callbackdev.thatsthenumber.core.model.SlideMode
 import java.text.NumberFormat
 
 /*
@@ -34,6 +35,15 @@ fun levelName(level: Level): Int = when (level) {
     Level.BASE -> R.string.level_base
     Level.INTERMEDIATE -> R.string.level_intermediate
     Level.ADVANCED -> R.string.level_advanced
+}
+
+/** A mode of Slide's as its games are named (PLANNING.md §7.25): "Make the 256", "Problem". */
+@StringRes
+fun slideModeName(mode: SlideMode): Int = when (mode) {
+    SlideMode.CLASSIC -> R.string.slide_mode_classic
+    SlideMode.DAY -> R.string.slide_mode_day
+    SlideMode.PROBLEM -> R.string.slide_mode_problem
+    SlideMode.QUOTIENTS -> R.string.slide_mode_quotients
 }
 
 /** A level's line, by game (PLANNING.md §7.9): "Five numbers, the four operations, a target up to 200." */

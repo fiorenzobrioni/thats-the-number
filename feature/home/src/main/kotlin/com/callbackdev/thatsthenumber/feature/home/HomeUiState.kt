@@ -10,12 +10,16 @@ import com.callbackdev.thatsthenumber.core.domain.daily.DayRow
 import com.callbackdev.thatsthenumber.core.domain.daily.Streaks
 import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddleLevel
+import com.callbackdev.thatsthenumber.core.domain.slide.SlideDay
+import com.callbackdev.thatsthenumber.core.domain.slide.SlideStanding
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.NumberStanding
+import com.callbackdev.thatsthenumber.core.model.SlideMode
+import com.callbackdev.thatsthenumber.core.model.SlideState
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.core.model.UserSettings
 import java.time.LocalDate
@@ -76,6 +80,21 @@ data class FreeUi(val levels: Map<GameKind, Level>, val underWay: Map<GameKind, 
 data class NotebookCardUi(val size: Int, val latest: Int, val standing: NumberStanding)
 
 /**
+ * Slide's card (PLANNING.md §7.11): how Make the 256 stands today, and how many of the day's three
+ * [problems] and three [quotients] are over. Null on a date before the first daily, whose card is a
+ * door alone.
+ */
+data class SlideCardUi(val make: SlideStanding, val problems: Int, val quotients: Int) {
+    companion object {
+        fun of(day: SlideDay) = SlideCardUi(
+            make = SlideStanding.of(day.make),
+            problems = day.over(SlideMode.PROBLEM),
+            quotients = day.over(SlideMode.QUOTIENTS),
+        )
+    }
+}
+
+/**
  * The start page, from what is kept and the settings (PLANNING.md §7.11, §7.12): drawn from this one
  * state, so a test draws any moment of it without a database.
  *
@@ -86,6 +105,7 @@ data class NotebookCardUi(val size: Int, val latest: Int, val standing: NumberSt
  * @property month the calendar's month.
  * @property opened the day opened under the month, if one is.
  * @property notebook the Notebook's card; none until a number is in it (no dead door).
+ * @property slide how Slide's day stands, on its card; null before the first daily.
  */
 data class HomeUiState(
     val date: LocalDate,
@@ -96,6 +116,7 @@ data class HomeUiState(
     val opened: OpenedDayUi?,
     val free: FreeUi,
     val notebook: NotebookCardUi? = null,
+    val slide: SlideCardUi? = null,
 ) {
     /** Whether a streak runs. */
     val streakRunning: Boolean get() = streaks.any { it > 0 }
@@ -113,6 +134,7 @@ data class HomeUiState(
          * @param opened the day opened, kept only when it is a playable day of the month shown, and
          *   [openedGames] its counted games that were begun.
          * @param notebook the Notebook of every counted game (PLANNING.md §4.14).
+         * @param slides Slide's counted games of [date] that were begun.
          */
         fun of(
             date: LocalDate,
@@ -125,6 +147,7 @@ data class HomeUiState(
             opened: LocalDate? = null,
             openedGames: Collection<SavedGame> = emptyList(),
             notebook: Notebook? = null,
+            slides: List<SlideState> = emptyList(),
         ): HomeUiState {
             fun rowsOf(day: LocalDate, games: Collection<SavedGame>, today: Boolean): List<DayRowUi> =
                 GameKind.entries.map { kind ->
@@ -179,6 +202,7 @@ data class HomeUiState(
                 notebook = notebook?.latest?.let { latest ->
                     NotebookCardUi(notebook.size, latest, notebook.entries.getValue(latest).standing)
                 },
+                slide = if (Dailies.has(date)) SlideCardUi.of(SlideDay(slides)) else null,
             )
         }
     }

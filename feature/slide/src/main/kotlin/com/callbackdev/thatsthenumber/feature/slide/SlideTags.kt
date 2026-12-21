@@ -16,6 +16,7 @@ object SlideTags {
     const val START_AGAIN = "slide_start_again"
     const val SEE_WAY = "slide_see_way"
     const val NEW_GAME = "slide_new_game"
+    const val WAY = "slide_way"
 
     fun cell(cell: Int) = "slide_cell_$cell"
 

@@ -56,4 +56,89 @@
     <string name="slide_cell">Riga %1$d, colonna %2$d: %3$s</string>
     <string name="slide_cell_empty">vuota</string>
     <string name="slide_cell_entering">%1$s. Il prossimo %2$s entra qui dopo una spinta %3$s.</string>
+
+    <plurals name="slide_made">
+        <item quantity="one">Fatto in una mossa.</item>
+        <item quantity="many">Fatto in %d mosse.</item>
+        <item quantity="other">Fatto in %d mosse.</item>
+    </plurals>
+    <string name="slide_perfect">Colpo perfetto.</string>
+    <string name="slide_solved">Fatto in %1$d mosse; il minimo era %2$d.</string>
+    <string name="slide_empty">Vuota.</string>
+    <string name="slide_emptied">Svuotata in %1$d mosse; il minimo era %2$d.</string>
+    <plurals name="slide_blocked">
+        <item quantity="one">Bloccata prima del 256, dopo una mossa.</item>
+        <item quantity="many">Bloccata prima del 256, dopo %d mosse.</item>
+        <item quantity="other">Bloccata prima del 256, dopo %d mosse.</item>
+    </plurals>
+    <string name="slide_over">La partita è finita: nessuna mossa cambia la tavola.</string>
+    <plurals name="slide_the_way">
+        <item quantity="one">La soluzione, in una mossa:</item>
+        <item quantity="many">La soluzione, in %d mosse:</item>
+        <item quantity="other">La soluzione, in %d mosse:</item>
+    </plurals>
+    <string name="slide_how_classic">Punti %1$s · Tessera più alta %2$s · %3$s</string>
+    <plurals name="slide_moves">
+        <item quantity="one">una mossa</item>
+        <item quantity="many">%s mosse</item>
+        <item quantity="other">%s mosse</item>
+    </plurals>
+    <string name="slide_next_another_problem">Un altro</string>
+    <string name="slide_next_another_board">Un’altra</string>
+    <string name="slide_next_practice_board">Rigiocala, per esercizio</string>
+
+    <string name="slide_share_emptied">%1$d, minimo %2$d</string>
+    <string name="slide_share_fewest">minimo %1$d</string>
+    <string name="slide_share_line">La tua tavola, senza i numeri.</string>
+    <string name="slide_share_picture_description">L’immagine da condividere: la tua tavola, senza i numeri.</string>
+
+    <string name="slide_page_line">Tessere che scorrono e si sommano: una partita al giorno, rompicapi e quella senza fine.</string>
+    <string name="slide_page_make">Fai il 256 · #%1$d</string>
+    <string name="slide_page_make_line">Le tessere di oggi, uguali per tutti. Fai un 256 nel minor numero di mosse.</string>
+    <string name="slide_page_problems">Problemi</string>
+    <string name="slide_page_problems_line">Una tessera da fare in un numero di mosse, una in più del minimo. I tre di oggi sono uguali per tutti.</string>
+    <string name="slide_page_quotients_line">Svuota la tavola: due tessere uguali spariscono, un divisore lascia il quoziente.</string>
+    <string name="slide_page_classic_line">Quella senza fine: più in alto che puoi.</string>
+    <string name="slide_row_problem">%1$d mosse, %2$d concesse</string>
+    <string name="slide_row_quotients">%1$d tessere</string>
+    <string name="slide_standing_waiting">Ti aspetta</string>
+    <plurals name="slide_standing_moves">
+        <item quantity="one">In corso · una mossa</item>
+        <item quantity="many">In corso · %d mosse</item>
+        <item quantity="other">In corso · %d mosse</item>
+    </plurals>
+    <string name="slide_standing_of">In corso · %1$d su %2$d</string>
+    <plurals name="slide_standing_made">
+        <item quantity="one">Fatto in una mossa</item>
+        <item quantity="many">Fatto in %d mosse</item>
+        <item quantity="other">Fatto in %d mosse</item>
+    </plurals>
+    <string name="slide_standing_missed">Mancato: bloccato a %1$s</string>
+    <string name="slide_standing_perfect">Perfetto</string>
+    <string name="slide_standing_solved">Risolto in %1$d</string>
+    <string name="slide_standing_way">Soluzione vista</string>
+    <string name="slide_standing_emptied_fewest">Svuotata in %1$d, il minimo</string>
+    <string name="slide_standing_emptied">Svuotata in %1$d · minimo %2$d</string>
+    <string name="slide_row_said">%1$s, %2$s: %3$s.</string>
+    <string name="slide_play">Gioca</string>
+    <string name="slide_take_up">Riprendila</string>
+    <string name="slide_free_another_problem">Un altro, livello %1$s</string>
+    <string name="slide_free_another_board">Un’altra, livello %1$s</string>
+    <plurals name="slide_free_under_way_problem">
+        <item quantity="one">Uno è in corso, livello %1$s: una mossa.</item>
+        <item quantity="many">Uno è in corso, livello %1$s: %2$d mosse.</item>
+        <item quantity="other">Uno è in corso, livello %1$s: %2$d mosse.</item>
+    </plurals>
+    <plurals name="slide_free_under_way_board">
+        <item quantity="one">Una è in corso, livello %1$s: una mossa.</item>
+        <item quantity="many">Una è in corso, livello %1$s: %2$d mosse.</item>
+        <item quantity="other">Una è in corso, livello %1$s: %2$d mosse.</item>
+    </plurals>
+    <string name="slide_free_take_up_problem">Riprendilo</string>
+    <string name="slide_free_take_up_board">Riprendila</string>
+    <string name="slide_free_new_problem">Uno nuovo, livello %1$s</string>
+    <string name="slide_free_new_board">Una nuova, livello %1$s</string>
+    <string name="slide_classic_best">Record %1$s · Tessera più alta %2$s</string>
+    <string name="slide_classic_none">Ancora nessuna partita.</string>
+    <string name="slide_classic_under_way">In corso · Punti %1$s</string>
 </resources>

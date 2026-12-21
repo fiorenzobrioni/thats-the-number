@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.feature.game.riddle
 
+import com.callbackdev.thatsthenumber.core.designsystem.page.WhatNext
 import com.callbackdev.thatsthenumber.core.domain.facts.primeFactors
 import com.callbackdev.thatsthenumber.core.domain.game.Lesson
 import com.callbackdev.thatsthenumber.core.domain.game.Lessons
@@ -14,7 +15,6 @@ import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.RiddleRefusal
 import com.callbackdev.thatsthenumber.core.model.RiddleState
 import com.callbackdev.thatsthenumber.feature.game.Said
-import com.callbackdev.thatsthenumber.feature.game.WhatNext
 
 /** What the line says when an attempt is refused (PLANNING.md §7.4, §7.9). */
 sealed interface RiddleLine {

@@ -117,22 +117,8 @@
     </plurals>
     <string name="target_one_way">One way to reach it:</string>
     <string name="end_left">Left</string>
-    <string name="end_practice">Practice: the day keeps its first result.</string>
-
-    <!-- What comes next. -->
-    <string name="next_practice">Play it again, as practice</string>
-    <string name="next_level">Play %1$s</string>
-    <string name="next_another">Another one</string>
-    <string name="next_start_playing">Start playing</string>
 
     <!-- Sharing a result (PLANNING.md §4.16, §7.19): without the number. -->
-    <string name="end_share">Share the result</string>
-    <string name="share_sheet_line">Your game, without the number.</string>
-    <string name="share_picture">Share the picture</string>
-    <string name="share_as_text">Share as text</string>
-    <string name="share_picture_description">The picture to share: your game, without the number.</string>
-    <string name="share_free_play">Free play</string>
-    <string name="share_app_name" translatable="false">That’s The Number</string>
     <plurals name="share_steps">
         <item quantity="one">one step</item>
         <item quantity="other">%d steps</item>

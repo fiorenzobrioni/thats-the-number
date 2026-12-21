@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -14,13 +15,15 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.callbackdev.thatsthenumber.core.designsystem.page.EndCard
+import com.callbackdev.thatsthenumber.core.designsystem.page.EndHow
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
 import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
+import com.callbackdev.thatsthenumber.core.domain.facts.of
 import com.callbackdev.thatsthenumber.core.model.Equation
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.feature.game.EndCard
-import com.callbackdev.thatsthenumber.feature.game.EndHow
+import com.callbackdev.thatsthenumber.core.model.NumberCard
 import com.callbackdev.thatsthenumber.feature.game.R
 
 /**
@@ -46,8 +49,9 @@ internal fun TargetEndCard(
     EndCard(
         line = if (end.won) stringResource(R.string.end_found) else stringResource(R.string.target_lost, target),
         won = end.won,
-        number = end.target,
+        number = target,
         factors = end.factors,
+        card = remember(end.target) { NumberCard.of(end.target) },
         practice = state.practice,
         next = end.next,
         onLevel = onLevel,

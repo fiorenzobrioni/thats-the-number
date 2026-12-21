@@ -1,6 +1,7 @@
 package com.callbackdev.thatsthenumber.feature.slide
 
 import androidx.compose.runtime.Immutable
+import com.callbackdev.thatsthenumber.core.designsystem.page.WhatNext
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.facts.primeFactors
 import com.callbackdev.thatsthenumber.core.domain.slide.Entered
@@ -27,6 +28,7 @@ import com.callbackdev.thatsthenumber.core.model.SlideStatus
  * @property moment what the last touch did, moved, said and felt once; null on a game taken up.
  * @property note a milestone reached in the middle of the game, said in the line's place.
  * @property milestones every milestone this page's pushes reached, for the end card.
+ * @property end what the end card says, once the game is over (§7.26).
  * @property levels the levels the day's segments offer; none for a game of no level or of no day.
  */
 @Immutable
@@ -46,6 +48,7 @@ data class SlideUiState(
     val milestones: List<Milestone>,
     val levels: List<Level>,
     val asking: Boolean,
+    val end: SlideEnd? = null,
 ) {
     val mode: SlideMode get() = game.setup.mode
     val level: Level? get() = game.setup.level
@@ -58,7 +61,11 @@ data class SlideUiState(
     /** Whether there is a push to take back. */
     val hasMoves: Boolean get() = game.moves > 0
 
+    /** "Share the result": a counted game over, never a practice, nor the classic (Open 74). */
+    val shareable: Boolean get() = finished && !practice && mode != SlideMode.CLASSIC
+
     companion object {
+        /** The page of [game]; [dayToPlay] is the day's nearest level still to play once this one is over. */
         fun of(
             game: SlideState,
             pieces: Pieces = Pieces.of(game.board),
@@ -74,6 +81,7 @@ data class SlideUiState(
                 emptyList()
             },
             asking: Boolean = false,
+            dayToPlay: Level? = null,
         ): SlideUiState {
             val entering = Slide.entering(game)
             val next = game.next
@@ -101,6 +109,7 @@ data class SlideUiState(
                 milestones = milestones,
                 levels = levels,
                 asking = asking && !game.status.finished,
+                end = SlideEnd.of(game, dayToPlay),
             )
         }
     }
@@ -243,4 +252,90 @@ data class SlideMoment(val id: Int, val what: What) {
     data class Undone(val push: Push) : What
 
     data object StartedAgain : What
+}
+
+/**
+ * The end of a game (PLANNING.md §7.26): its [line], in the pavone when [won]; the [number] it ends
+ * on, none for a board to empty, and whether its card stands under it ([carded]: the highest tile's,
+ * never a Problem's goal, which was given); the fewest [way] when the player's was longer or was
+ * asked to be seen; what comes [next].
+ */
+@Immutable
+data class SlideEnd(
+    val line: EndLine,
+    val won: Boolean,
+    val number: Int?,
+    val carded: Boolean,
+    val way: List<Push>?,
+    val next: WhatNext,
+) {
+    companion object {
+        /** The end of [game]; null while it is under way. */
+        fun of(game: SlideState, dayToPlay: Level? = null): SlideEnd? {
+            if (!game.status.finished) return null
+            val setup = game.setup
+            val won = game.status == SlideStatus.WON
+            val day = setup.date != null
+            val drawn = !setup.mode.leveled
+            return SlideEnd(
+                line = EndLine.of(game),
+                won = won,
+                number = if (drawn) game.top else (setup.puzzle as? SlideProblem)?.goal,
+                carded = drawn,
+                way = setup.way?.takeIf { !won || game.moves > it.size },
+                next = WhatNext(practice = day, level = dayToPlay.takeIf { day }, another = !day),
+            )
+        }
+    }
+}
+
+/** What the end card opens with (PLANNING.md §7.26). */
+@Immutable
+sealed interface EndLine {
+    /** Make the 256, made. */
+    data class Made(val moves: Int) : EndLine
+
+    /** Make the 256, blocked before it. */
+    data class Blocked(val moves: Int) : EndLine
+
+    /** The classic, which is never won or lost. */
+    data object Over : EndLine
+
+    /** A Problem in its fewest. */
+    data object Perfect : EndLine
+
+    /** A Problem in the push more. */
+    data class Solved(val moves: Int, val fewest: Int) : EndLine
+
+    /** A board emptied in its fewest. */
+    data object Empty : EndLine
+
+    data class Emptied(val moves: Int, val fewest: Int) : EndLine
+
+    /** A Problem's or a board's way, seen, or shown to who left a free one: it follows, in [moves]. */
+    data class TheWay(val moves: Int) : EndLine
+
+    companion object {
+        fun of(game: SlideState): EndLine {
+            val won = game.status == SlideStatus.WON
+            val fewest = game.setup.fewest
+            return when {
+                game.setup.mode == SlideMode.CLASSIC -> Over
+
+                fewest == null -> if (won) Made(game.moves) else Blocked(game.moves)
+
+                !won -> TheWay(fewest)
+
+                game.setup.mode == SlideMode.PROBLEM -> if (game.moves <=
+                    fewest
+                ) {
+                    Perfect
+                } else {
+                    Solved(game.moves, fewest)
+                }
+
+                else -> if (game.moves <= fewest) Empty else Emptied(game.moves, fewest)
+            }
+        }
+    }
 }

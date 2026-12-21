@@ -9,8 +9,6 @@ android {
 }
 
 dependencies {
-    // The shared picture's FileProvider (PLANNING.md §7.19): AndroidX core, the catalog's already.
-    implementation(libs.androidx.core.ktx)
     testImplementation(libs.androidx.junit)
     // The view model's tests keep their games in a real database, and the settings in a real file.
     testImplementation(libs.androidx.room.runtime)

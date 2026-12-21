@@ -50,7 +50,7 @@
 
     <string name="riddle_above">Sai già che è più alto di %1$s.</string>
     <string name="riddle_below">Sai già che è più basso di %1$s.</string>
-    <string name="riddle_tried">%1$s l\'hai già provato.</string>
+    <string name="riddle_tried">%1$s l’hai già provato.</string>
 
     <string name="cell_higher">%1$s, il numero è più alto</string>
     <string name="cell_lower">%1$s, il numero è più basso</string>
@@ -98,20 +98,8 @@
     </plurals>
     <string name="target_one_way">Ci si arriva così:</string>
     <string name="end_left">Lasciata</string>
-    <string name="end_practice">Esercizio: il giorno tiene il suo primo risultato.</string>
-
-    <string name="next_practice">Rigiocalo, per esercizio</string>
-    <string name="next_level">Gioca %1$s</string>
-    <string name="next_another">Un’altra</string>
-    <string name="next_start_playing">Inizia a giocare</string>
 
     <!-- Condividere un risultato (PLANNING.md §4.16, §7.19): senza il numero. -->
-    <string name="end_share">Condividi il risultato</string>
-    <string name="share_sheet_line">La tua partita, senza il numero.</string>
-    <string name="share_picture">Condividi l’immagine</string>
-    <string name="share_as_text">Condividi come testo</string>
-    <string name="share_picture_description">L’immagine da condividere: la tua partita, senza il numero.</string>
-    <string name="share_free_play">Gioco libero</string>
     <plurals name="share_steps">
         <item quantity="one">un passo</item>
         <item quantity="other">%d passi</item>

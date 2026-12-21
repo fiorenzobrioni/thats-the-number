@@ -30,6 +30,8 @@ import com.callbackdev.thatsthenumber.feature.progress.ProgressRoute
 import com.callbackdev.thatsthenumber.feature.settings.LicencesScreen
 import com.callbackdev.thatsthenumber.feature.settings.SettingsRoute
 import com.callbackdev.thatsthenumber.feature.settings.data.DataRoute
+import com.callbackdev.thatsthenumber.feature.slide.SlidePageRoute
+import com.callbackdev.thatsthenumber.feature.slide.SlideRoute
 import kotlinx.serialization.Serializable
 
 /**
@@ -85,6 +87,14 @@ data object SettingsKey : NavKey
 /** Licences and sources, from Settings' credits. */
 @Serializable
 data object LicencesKey : NavKey
+
+/** Slide's page (`:feature:slide`, PLANNING.md §7.24), from its card on the start page. */
+@Serializable
+data object SlideKey : NavKey
+
+/** A game of Slide by its id, whatever its mode; [askToLeave] as Target's, and over the classic. */
+@Serializable
+data class SlideGameKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
 
 /**
  * The app's pages (Navigation 3). Each page's view models live as long as its entry on the back
@@ -153,6 +163,30 @@ fun ThatsTheNumberRoot(
                         onOpenNotebook = { open(NotebookKey) },
                         onOpenProgress = { open(ProgressKey) },
                         onOpenSettings = { open(SettingsKey) },
+                        onOpenSlide = { open(SlideKey) },
+                    )
+                }
+                entry<SlideKey> {
+                    SlidePageRoute(
+                        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                        // One page at a time, as from the start page.
+                        onOpen = { game ->
+                            if (backStack.lastOrNull() == SlideKey) {
+                                backStack.add(SlideGameKey(game.id, game.askToLeave))
+                            }
+                        },
+                    )
+                }
+                entry<SlideGameKey> { key ->
+                    SlideRoute(
+                        gameId = key.gameId,
+                        askToLeave = key.askToLeave,
+                        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                        // The next game takes the finished one's place, so Back lands on Slide's page.
+                        onNext = { next ->
+                            val at = backStack.lastIndexOf(key)
+                            if (at >= 0) backStack[at] = SlideGameKey(next.id, next.askToLeave)
+                        },
                     )
                 }
                 entry<NotebookKey> {

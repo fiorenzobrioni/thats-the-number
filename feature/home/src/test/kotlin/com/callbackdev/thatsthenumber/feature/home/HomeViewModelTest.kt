@@ -10,6 +10,7 @@ import com.callbackdev.thatsthenumber.core.data.DayTicker
 import com.callbackdev.thatsthenumber.core.data.GameRepository
 import com.callbackdev.thatsthenumber.core.data.ProgressRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
+import com.callbackdev.thatsthenumber.core.data.SlideRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
 import com.callbackdev.thatsthenumber.core.domain.daily.DayPlace
@@ -105,9 +106,10 @@ class HomeViewModelTest {
     }
 
     private val games by lazy { GameRepository(database) { DailyCalendar(clock) } }
+    private val slides by lazy { SlideRepository(database) { DailyCalendar(clock) } }
 
     private fun page(saved: SavedStateHandle = SavedStateHandle()) =
-        HomeViewModel(DayTicker { DailyCalendar(clock) }, games, settings, ProgressRepository(database), saved)
+        HomeViewModel(DayTicker { DailyCalendar(clock) }, games, slides, settings, ProgressRepository(database), saved)
 
     private fun HomeViewModel.await(until: (HomeUiState) -> Boolean = { true }): HomeUiState =
         runBlocking { withTimeout(10_000) { state.filterNotNull().first(until) } }

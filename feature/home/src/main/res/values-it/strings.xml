@@ -105,4 +105,12 @@
         <item quantity="other">%d numeri incontrati, ognuno con la sua scheda.</item>
     </plurals>
     <string name="home_notebook_open">Apri il quaderno</string>
+
+    <string name="home_slide_line">Tessere che scorrono e si sommano.</string>
+    <string name="home_slide_day">Fai il 256: %1$s · Problemi: %2$d su 3 · Quozienti: %3$d su 3</string>
+    <string name="home_slide_waiting">ti aspetta</string>
+    <string name="home_slide_under_way">in corso</string>
+    <string name="home_slide_made">fatto</string>
+    <string name="home_slide_missed">mancato</string>
+    <string name="home_slide_open">Apri Scorri</string>
 </resources>

@@ -4,6 +4,9 @@ import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.level.FreePlay
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
+import com.callbackdev.thatsthenumber.core.domain.slide.Slide
+import com.callbackdev.thatsthenumber.core.domain.slide.SlideGames
+import com.callbackdev.thatsthenumber.core.domain.slide.SlidePlay
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.domain.target.TargetPlay
 import com.callbackdev.thatsthenumber.core.model.GameKind
@@ -11,6 +14,10 @@ import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.RiddleState
+import com.callbackdev.thatsthenumber.core.model.SlideMode
+import com.callbackdev.thatsthenumber.core.model.SlideSetup
+import com.callbackdev.thatsthenumber.core.model.SlideState
+import com.callbackdev.thatsthenumber.core.model.SlideStatus
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.core.model.TargetStep
 import com.google.common.truth.Truth.assertThat
@@ -87,5 +94,48 @@ class ShareTextTest {
         assertThat(listOf("55", "49", "3", "6", "7").none { it in targetText.substringAfter("\n✖") }).isTrue()
         assertThat(targetText).doesNotContain("55")
         assertThrows(IllegalArgumentException::class.java) { ShareText.of(riddle(), riddleWords) }
+    }
+
+    private val slideDay = LocalDate.of(2027, 1, 14)
+    private val slideWords =
+        SlideShareWords("That's The Number", "Slide", "Problem", "Advanced", "Free play", "187 moves")
+
+    private fun solved(setup: SlideSetup): SlideState {
+        val start = Slide.start(setup)
+        return checkNotNull(setup.way).fold(start) { state, push -> (Slide.push(state, push) as SlidePlay.Moved).state }
+    }
+
+    @Test
+    fun `a Problem of Slide's - its score of the moves allowed, a star in the fewest, X with its way seen`() {
+        val setup = SlideGames.daily(SlideMode.PROBLEM, Level.ADVANCED, slideDay)
+        assertThat(ShareText.of(solved(setup), slideWords))
+            .isEqualTo("That's The Number · Slide #28 · Problem · Advanced · 9/10 ⭐")
+        assertThat(ShareText.of(Slide.seeTheWay(Slide.start(setup)), slideWords))
+            .isEqualTo("That's The Number · Slide #28 · Problem · Advanced · X/10")
+        assertThat(ShareText.of(solved(SlideGames.free(SlideMode.PROBLEM, Level.ADVANCED, 0)), slideWords))
+            .startsWith("That's The Number · Slide · Problem · Free play · Advanced · ")
+    }
+
+    @Test
+    fun `a board emptied says what the page says of it, and Make the 256 its moves or how far it came`() {
+        val board = solved(SlideGames.daily(SlideMode.QUOTIENTS, Level.BASE, slideDay))
+        val quotients = slideWords.copy(mode = "Quotients", level = "Base", built = "7, fewest 6")
+        assertThat(ShareText.of(board, quotients))
+            .isEqualTo("That's The Number · Slide #28 · Quotients · Base · 7, fewest 6")
+        val make = slideWords.copy(mode = "Make the 256", level = null)
+        val start = Slide.start(SlideGames.day(slideDay))
+        val won = start.copy(status = SlideStatus.WON)
+        assertThat(ShareText.of(won, make)).isEqualTo("That's The Number · Slide #28 · Make the 256 · 187 moves")
+        val lost = start.copy(status = SlideStatus.LOST)
+        assertThat(ShareText.of(lost, make))
+            .isEqualTo("That's The Number · Slide #28 · Make the 256 · X · ${start.top}")
+    }
+
+    @Test
+    fun `a game of Slide's under way, and the classic, are not shared`() {
+        val day = Slide.start(SlideGames.day(slideDay))
+        assertThrows(IllegalArgumentException::class.java) { ShareText.of(day, slideWords) }
+        val classic = Slide.start(SlideGames.classic(37)).copy(status = SlideStatus.ENDED)
+        assertThrows(IllegalArgumentException::class.java) { ShareText.of(classic, slideWords) }
     }
 }

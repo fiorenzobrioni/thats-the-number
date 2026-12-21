@@ -9,6 +9,7 @@ import com.callbackdev.thatsthenumber.core.data.NewFree
 import com.callbackdev.thatsthenumber.core.data.ProgressRepository
 import com.callbackdev.thatsthenumber.core.data.SavedGame
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
+import com.callbackdev.thatsthenumber.core.data.SlideRepository
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.model.GameKind
@@ -45,6 +46,7 @@ import javax.inject.Inject
 class HomeViewModel @Inject constructor(
     ticker: DayTicker,
     private val games: GameRepository,
+    private val slides: SlideRepository,
     private val settings: SettingsRepository,
     progress: ProgressRepository,
     private val savedState: SavedStateHandle,
@@ -79,8 +81,8 @@ class HomeViewModel @Inject constructor(
                 games.dailies(date),
                 settings.settings,
                 kept,
-                calendar,
-            ) { counted, todays, settings, kept, calendar ->
+                combine(calendar, slides.dayGames(date), ::Pair),
+            ) { counted, todays, settings, kept, (calendar, slides) ->
                 HomeUiState.of(
                     date = date,
                     counted = counted,
@@ -92,6 +94,7 @@ class HomeViewModel @Inject constructor(
                     opened = calendar.opened,
                     openedGames = calendar.games,
                     notebook = kept.notebook,
+                    slides = slides.map { it.state },
                 )
             }
         }

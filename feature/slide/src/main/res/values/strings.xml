@@ -69,4 +69,84 @@
     <string name="slide_cell">Row %1$d, column %2$d: %3$s</string>
     <string name="slide_cell_empty">empty</string>
     <string name="slide_cell_entering">%1$s. The next %2$s enters here after a push %3$s.</string>
+
+    <!-- The end card (PLANNING.md §7.26): its line, then how a game went and what comes next. -->
+    <plurals name="slide_made">
+        <item quantity="one">Made in one move.</item>
+        <item quantity="other">Made in %d moves.</item>
+    </plurals>
+    <string name="slide_perfect">Perfect shot.</string>
+    <string name="slide_solved">Made in %1$d moves; the fewest was %2$d.</string>
+    <string name="slide_empty">Empty.</string>
+    <string name="slide_emptied">Emptied in %1$d moves; the fewest was %2$d.</string>
+    <plurals name="slide_blocked">
+        <item quantity="one">Blocked before the 256, after one move.</item>
+        <item quantity="other">Blocked before the 256, after %d moves.</item>
+    </plurals>
+    <string name="slide_over">The game is over: no move changes the board.</string>
+    <plurals name="slide_the_way">
+        <item quantity="one">The way, in one move:</item>
+        <item quantity="other">The way, in %d moves:</item>
+    </plurals>
+    <string name="slide_how_classic">Score %1$s · Highest tile %2$s · %3$s</string>
+    <plurals name="slide_moves">
+        <item quantity="one">one move</item>
+        <item quantity="other">%s moves</item>
+    </plurals>
+    <string name="slide_next_another_problem">Another one</string>
+    <string name="slide_next_another_board">Another one</string>
+    <string name="slide_next_practice_board">Play it again, as practice</string>
+
+    <!-- Sharing it (PLANNING.md §7.26): the text's and the picture's words, and the sheet's own line. -->
+    <string name="slide_share_emptied">%1$d, fewest %2$d</string>
+    <string name="slide_share_fewest">fewest %1$d</string>
+    <string name="slide_share_line">Your board, without its numbers.</string>
+    <string name="slide_share_picture_description">The picture to share: your board, without its numbers.</string>
+
+    <!-- Slide's page (PLANNING.md §7.24): each card's line, how its games stand, its buttons. A free Problem and a free board have their own words: in Italian one is masculine, the other feminine. -->
+    <string name="slide_page_line">Tiles that slide and add up: one game a day, puzzles, and the endless one.</string>
+    <string name="slide_page_make">Make the 256 · #%1$d</string>
+    <string name="slide_page_make_line">Today’s tiles, the same for everyone. Make a 256 in as few moves as you can.</string>
+    <string name="slide_page_problems">Problems</string>
+    <string name="slide_page_problems_line">A tile to make in a count of moves, one more than the fewest. Today’s three are the same for everyone.</string>
+    <string name="slide_page_quotients_line">Empty the board: two equal tiles vanish, a divisor leaves the quotient.</string>
+    <string name="slide_page_classic_line">The endless one: as high as you can go.</string>
+    <string name="slide_row_problem">%1$d moves, %2$d allowed</string>
+    <string name="slide_row_quotients">%1$d tiles</string>
+    <string name="slide_standing_waiting">Waiting</string>
+    <plurals name="slide_standing_moves">
+        <item quantity="one">Under way · one move</item>
+        <item quantity="other">Under way · %d moves</item>
+    </plurals>
+    <string name="slide_standing_of">Under way · %1$d of %2$d</string>
+    <plurals name="slide_standing_made">
+        <item quantity="one">Made in one move</item>
+        <item quantity="other">Made in %d moves</item>
+    </plurals>
+    <string name="slide_standing_missed">Missed: blocked at %1$s</string>
+    <string name="slide_standing_perfect">Perfect</string>
+    <string name="slide_standing_solved">Solved in %1$d</string>
+    <string name="slide_standing_way">Way seen</string>
+    <string name="slide_standing_emptied_fewest">Emptied in %1$d, the fewest</string>
+    <string name="slide_standing_emptied">Emptied in %1$d · fewest %2$d</string>
+    <string name="slide_row_said">%1$s, %2$s: %3$s.</string>
+    <string name="slide_play">Play</string>
+    <string name="slide_take_up">Take it up</string>
+    <string name="slide_free_another_problem">Another one, at %1$s</string>
+    <string name="slide_free_another_board">Another one, at %1$s</string>
+    <plurals name="slide_free_under_way_problem">
+        <item quantity="one">One is under way, at %1$s: one move.</item>
+        <item quantity="other">One is under way, at %1$s: %2$d moves.</item>
+    </plurals>
+    <plurals name="slide_free_under_way_board">
+        <item quantity="one">One is under way, at %1$s: one move.</item>
+        <item quantity="other">One is under way, at %1$s: %2$d moves.</item>
+    </plurals>
+    <string name="slide_free_take_up_problem">Take it up</string>
+    <string name="slide_free_take_up_board">Take it up</string>
+    <string name="slide_free_new_problem">A new one, at %1$s</string>
+    <string name="slide_free_new_board">A new one, at %1$s</string>
+    <string name="slide_classic_best">Best score %1$s · Highest tile %2$s</string>
+    <string name="slide_classic_none">No game yet.</string>
+    <string name="slide_classic_under_way">Under way · Score %1$s</string>
 </resources>

@@ -2,6 +2,7 @@ package com.callbackdev.thatsthenumber.core.data
 
 import androidx.room.withTransaction
 import com.callbackdev.thatsthenumber.core.data.db.MilestoneEntity
+import com.callbackdev.thatsthenumber.core.data.db.SlideEntity
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
@@ -113,9 +114,15 @@ class SlideRepository @Inject constructor(
     }
 
     /** A game as it is now, played again from its pushes; null when there is none. */
-    suspend fun load(id: Long): SavedSlide? = dao.game(id)?.let { game ->
-        SavedSlide(game.id, slideStateOf(game), LocalDate.ofEpochDay(game.startedOn), game.practice)
-    }
+    suspend fun load(id: Long): SavedSlide? = dao.game(id)?.let(::savedOf)
+
+    /** The counted games of [date] that were begun, Make the 256 and the puzzles, as they change: how Slide's day stands. */
+    fun dayGames(date: LocalDate): Flow<List<SavedSlide>> =
+        dao.observeDay(date.toEpochDay()).distinctUntilChanged().map { games -> games.map(::savedOf) }
+
+    /** The games of no day under way, by their mode, as they change: the classic, a free Problem, a free board. */
+    fun underWay(): Flow<Map<SlideMode, SavedSlide>> = dao.observeUnderWay(PLAYING).distinctUntilChanged()
+        .map { games -> games.map(::savedOf).associateBy { it.state.setup.mode } }
 
     /**
      * Saves [state], game [id] played on, in one transaction: its pushes as the line stands, a push
@@ -169,6 +176,9 @@ class SlideRepository @Inject constructor(
         games.insertMilestones(reached.map { MilestoneEntity(Stored.of(it), now) })
         return reached
     }
+
+    private fun savedOf(game: SlideEntity): SavedSlide =
+        SavedSlide(game.id, slideStateOf(game), LocalDate.ofEpochDay(game.startedOn), game.practice)
 
     private suspend fun finish(id: Long, state: SlideState) =
         dao.finish(id, Stored.of(state.status), calendar.get().now().toEpochMilli(), state.left)

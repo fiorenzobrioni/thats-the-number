@@ -98,20 +98,8 @@
     </plurals>
     <string name="target_one_way">Se llega así:</string>
     <string name="end_left">Dejada</string>
-    <string name="end_practice">Práctica: el día conserva su primer resultado.</string>
-
-    <string name="next_practice">Juégalo otra vez, de práctica</string>
-    <string name="next_level">Juega %1$s</string>
-    <string name="next_another">Otra</string>
-    <string name="next_start_playing">Empezar a jugar</string>
 
     <!-- Compartir un resultado (PLANNING.md §4.16, §7.19): sin el número. -->
-    <string name="end_share">Compartir el resultado</string>
-    <string name="share_sheet_line">Tu partida, sin el número.</string>
-    <string name="share_picture">Compartir la imagen</string>
-    <string name="share_as_text">Compartir como texto</string>
-    <string name="share_picture_description">La imagen para compartir: tu partida, sin el número.</string>
-    <string name="share_free_play">Juego libre</string>
     <plurals name="share_steps">
         <item quantity="one">un paso</item>
         <item quantity="other">%d pasos</item>
