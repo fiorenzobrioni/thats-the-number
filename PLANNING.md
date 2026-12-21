@@ -59,8 +59,8 @@
 - **Built**: Phase 4's step 2, the data (§15, 21 Dec 2026, «Phase 4, step 2: the data»): `Slide.hopeless`, version 3 of the database (`slide_games`, the second migration), `SlideRepository`, the two levels, Slide's games in the backup file with their check. **Answered**: Open 77 (what "This phone holds nothing yet" counts), the proposal taken (§15, 21 Dec 2026, «Open 77 closed»).
 - **Seen**: Phase 4's step 3, the board (§15, 21 Dec 2026, «Phase 4, step 3: the board drawn», «Phase 4, step 3: the board seen»), approved by the owner with Open 78 to 81's proposals.
 - **Built**: Phase 4's step 4, the board page (§15, 21 Dec 2026, «Phase 4, step 4: the board page»): `:feature:slide` with the board for the four modes, pushed by a swipe, four keys and a keyboard, its tiles followed as they slide, meet, vanish and enter; the tiles' tones and Slide's two sounds in the design system, with the parts every game's page shares. No page opens it yet: step 5 does. **Answered**: Open 82 (how long a milestone stands in the middle of a game), the proposal taken (§15, 21 Dec 2026, «Open 82 closed»).
-- **Built**: Phase 4's step 5, Slide's page and its end (§15, 21 Dec 2026, «Phase 4, step 5: Slide's page and its end»): Slide's page with its four cards, the end card for the four modes with the card of the tile, the way and what comes next, "Share the result" with the board as its picture, the start page's card and the shell's two places. Slide is played from the app. **Asked**: Open 83 (what the start page's count of puzzles counts).
-- **Next**: the owner answers Open 83 and feels Slide's motion on a phone; then Phase 4's step 6.
+- **Built**: Phase 4's step 5, Slide's page and its end (§15, 21 Dec 2026, «Phase 4, step 5: Slide's page and its end»): Slide's page with its four cards, the end card for the four modes with the card of the tile, the way and what comes next, "Share the result" with the board as its picture, the start page's card and the shell's two places. Slide is played from the app. **Answered**: Open 83 (what the start page's count of puzzles counts), the proposal taken (§15, 21 Dec 2026, «Open 83 closed»).
+- **Next**: Slide's motion felt by the owner on a phone, and Phase 4's step 6, the progress page, Settings and Your data.
 
 ---
 
@@ -1375,7 +1375,7 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - [x] **80. Slide's four modes on the progress page** (§7.17; found by the board). Four segments in a row have some 72 dp each: "Make the 256" stands on two lines and "Quotients" shrinks. **Proposal**: one block of two rows of two, each name whole and of one size, 36 dp more. The alternative: four in a row, as planned. **Closed by the owner** (§15, 21 Dec 2026, «Phase 4, step 3: the board seen»): the proposal taken.
 - [x] **81. A Quotients board's shared picture** (§7.26; found by the board). The picture is the board at its end, and a Quotients board won is always empty: every picture is the same. **Proposal**: a Quotients board is shared as it stood at its start, its tiles blank; a tone says only how many prime factors a tile has. The alternative: the empty board, as planned. **Closed by the owner** (§15, 21 Dec 2026, «Phase 4, step 3: the board seen»): the proposal taken.
 - [x] **82. How long a milestone stands in the middle of a game** (§7.25; found by step 4). The plan says it "at once in the line's place" and not until when; a classic is pushed several times a second, so put away by the next push it would never be read, and left until the end it would hide the rule and a 4096's line. **Proposal**, as built: it stands three seconds at the least, whatever is pushed meanwhile, and the first push after them puts it away. The alternative: it stands a fixed time, some five seconds, and goes by itself, with no push. **Closed by the owner** (§15, 21 Dec 2026, «Open 82 closed»): the proposal taken.
-- [ ] **83. What the start page counts of Slide's puzzles** (§7.11; found by Phase 4's step 5). "Problems: 1 of 3" does not say whether a puzzle whose way was seen counts. **Proposal**, as built: it counts the puzzles **over**, won or their way seen, since the line says what is still to play today; Slide's page says how each went ("Way seen"). The alternative: only the ones won, and then a day with a way seen never reads 3 of 3.
+- [x] **83. What the start page counts of Slide's puzzles** (§7.11; found by Phase 4's step 5). "Problems: 1 of 3" does not say whether a puzzle whose way was seen counts. **Proposal**, as built: it counts the puzzles **over**, won or their way seen, since the line says what is still to play today; Slide's page says how each went ("Way seen"). The alternative: only the ones won, and then a day with a way seen never reads 3 of 3. **Closed by the owner** (§15, 21 Dec 2026, «Open 83 closed»): the proposal taken.
 
 ### Log since 20 Dec 2026, Phase 3's step 3
 
@@ -1629,3 +1629,9 @@ The log until «Open 24 to 31 closed, and the later games kept» (18 and 19 Dec 
 - **Not yet**: the progress page's Slide, Settings' levels and how to play, Your data's question (step 6); the walk with TalkBack, 0.40.0 and the README (step 7). `CHANGELOG.md`'s Unreleased says Slide.
 - **To feel on a phone**, now that a page opens it: the board's motion, the swipe, the sounds (left by steps 3 and 4), and the end's 350 ms.
 - **Next**: the owner answers Open 83; then step 6.
+
+### 21 Dec 2026 — Open 83 closed (owner: "Accetto la proposta per la 83, registrala e apri la PR")
+
+- **The proposal taken**, as step 5 built it: the start page's "Problems: 1 of 3" and "Quotients: 2 of 3" count the puzzles over, won or their way seen, since the line says what is still to play today; Slide's page says how each went.
+- **Written**: Open 83 closed, the State; CLAUDE.md. §7.11 says it already, and the code does not change.
+- **Next**: Phase 4's step 6, the progress page, Settings and Your data.
