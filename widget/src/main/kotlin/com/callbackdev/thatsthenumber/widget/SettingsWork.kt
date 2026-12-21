@@ -9,7 +9,7 @@ import kotlinx.coroutines.sync.withLock
 
 /**
  * What a card's settings page asks for, carried out by the process and not by the page
- * (PLANNING.md §8; the twin's ADR 0004, decision 9).
+ * (PLANNING.md §8).
  *
  * The page's own scope ends with the page. A choice made as the player leaves (a tap, then «Done»
  * or back at once) was cut short there: saved and never redrawn, or not saved at all, and the card

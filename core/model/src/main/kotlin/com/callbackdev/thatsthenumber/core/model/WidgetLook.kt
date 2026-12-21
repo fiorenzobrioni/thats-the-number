@@ -24,8 +24,7 @@ enum class WidgetFinish { FLAT, GLOW, GLASS, AURORA }
 /**
  * One card's look, chosen in its settings and kept per card (PLANNING.md §5, the `widgets` file,
  * never backed up: a restore renews the cards' ids). A new card is solid, flat and azure, the
- * nearest of the seven to the app's pavone (Open 63; `tools/measure/card_colour.py`), so it is told
- * from the twin's clay beside it.
+ * nearest of the seven to the app's pavone (Open 63; `tools/measure/card_colour.py`).
  *
  * @property opacityPct the ground's opacity, 0 to 100; the ink never thins with it.
  * @property cardColor kept while another ground is picked, so coming back finds it.

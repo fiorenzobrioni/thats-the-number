@@ -7,7 +7,7 @@ import kotlin.math.min
  * **The cards' type scale** (PLANNING.md §8): the sizes a home-screen card prints in, by role, the
  * family's steps, so a line of one kind is the same size on every card of the family.
  *
- * - [CAPTION]: read last; the eyebrow, a level's line, a standing under its mark.
+ * - [CAPTION]: read last; the eyebrow, a level's line, a standing under its name or its mark.
  * - [LABEL]: a standing beside its mark, the streaks' line, a game's name in a small card.
  * - [BODY]: a game's name, the date.
  * - [TITLE]: the streaks' figures in a one-row card.
@@ -87,9 +87,10 @@ data class CardSpec(
  *
  * @property label how a game is named, at [labelSp]; [level] whether its level's line is under the
  *   name; [standing] whether its standing is said in words beside (a tall card) or under (a row) its
- *   mark, which is said in any case.
+ *   mark, which is said in any case; [standingUnder] whether a tall card too narrow for it beside
+ *   the mark says it under the name instead, in the level's place.
  * @property mark the standing's mark, its side in dp: the calendar's (§7.12).
- * @property eyebrow the eyebrow whole, short or none; none on one cell, as the twin's.
+ * @property eyebrow the eyebrow whole, short or none; none on one cell.
  * @property date the date under the eyebrow; [streak] the streaks' line, or their column on a row;
  *   [streakShort] the line in its short form.
  * @property rowGap the gap between a tall card's two rows: the family's 6 dp, growing a little where
@@ -102,6 +103,7 @@ data class CardPlan(
     val level: Boolean,
     val standing: Boolean,
     val mark: Float,
+    val standingUnder: Boolean = false,
     val eyebrow: Eyebrow = Eyebrow.WHOLE,
     val date: Boolean = false,
     val streak: Boolean = false,
@@ -110,22 +112,14 @@ data class CardPlan(
 )
 
 /**
- * The card's arithmetic (PLANNING.md §4.18, §8), the twin's rule for this card's rows: the widget
- * measures its words, this decides what fits. Pure, so `CardFitTest` pins it at the family's
- * reference grants: one cell 85 dp; rows 85, 189 and 293 dp high; two, three and four cells 159,
- * 250 and 340 dp wide.
+ * The card's arithmetic (PLANNING.md §4.18, §8): the widget measures its words, this decides what
+ * fits. Pure, so `CardFitTest` pins it at the family's reference grants: one cell 85 dp; rows 85,
+ * 189 and 293 dp high; two, three and four cells 159, 250 and 340 dp wide.
  *
  * A line is counted as the family's cards count it, 1.32 em; nothing is cut, a part is left out
  * instead, in the order the card can best spare it (`TALL_ORDER`: the date, the level's line, the
- * standing in words, the streaks' line), then the names for their initials.
- *
- * **Said where the twin's says it** (the owner, PLANNING.md §15, 20 Dec 2026): the two cards stand
- * side by side on a home screen, so at one size they say the same parts. The twin's row says its
- * status beside or under five tiles, and only where those five have room; this card's single mark
- * would leave room for a standing the twin's has given up. So the standing in words (and with it
- * the level's line and the date, which come only with it) asks for the room the twin's five tiles
- * would take: at ease on a tall card ([TWIN_TILES_AT_EASE]), at their least in a column three games
- * wide on a row ([TWIN_TILES_LEAST], [TWIN_COLUMNS]).
+ * standing beside the mark, then under the name, the streaks' line), then the names for their
+ * initials. Every choice is measured on this card's own room: its two games, its marks.
  */
 object CardFit {
     /** The family's insets: 14 dp on a card, 6 dp top and bottom on a row, 8 dp on one cell. */
@@ -151,14 +145,6 @@ object CardFit {
     const val MAX_CELL_MARK = 16f
     const val GOOD_MARK = 14f
     const val MIN_MARK = 8f
-
-    /**
-     * The twin's five tiles: at a good size (16 dp, gaps of a share of a tile) on a tall card, and at
-     * the least it draws them (9 dp, gaps of 2 dp) in a row's column; and its three columns of a row.
-     */
-    const val TWIN_TILES_AT_EASE = 16f * 5 + 16f * 0.16f * 4
-    const val TWIN_TILES_LEAST = 9f * 5 + 2f * 4
-    const val TWIN_COLUMNS = 3
 
     fun line(sp: Float, fontScale: Float): Float = sp * fontScale * LINE
 
@@ -207,6 +193,7 @@ object CardFit {
                         level = option.level,
                         standing = option.standing,
                         mark = mark,
+                        standingUnder = option.standingUnder,
                         eyebrow = eyebrow,
                         date = option.date,
                         streak = option.streak,
@@ -227,6 +214,7 @@ object CardFit {
         val streak: Boolean,
         val label: RowLabel,
         val labelSp: Float,
+        val standingUnder: Boolean = false,
     )
 
     private fun tallHeader(option: TallOption, eyebrow: Eyebrow, s: Float): Float =
@@ -235,9 +223,10 @@ object CardFit {
             SECTION_GAP +
             (if (option.streak) SECTION_GAP + line(WidgetType.LABEL, s) else 0f)
 
-    /** A row's words, without its mark: the name over the level's line, and the standing beside. */
+    /** A row's words, without its mark: the name over the level's line or the standing, and the standing beside. */
     private fun tallRowHeight(option: TallOption, s: Float): Float {
-        val left = line(option.labelSp, s) + if (option.level) STACK_GAP + line(WidgetType.CAPTION, s) else 0f
+        val under = option.level || option.standingUnder
+        val left = line(option.labelSp, s) + if (under) STACK_GAP + line(WidgetType.CAPTION, s) else 0f
         return max(left, if (option.standing) line(WidgetType.LABEL, s) else 0f)
     }
 
@@ -253,11 +242,14 @@ object CardFit {
         val slot = (high - tallHeader(option, eyebrow, s) - ROW_GAP) / 2
         if (slot < tallRowHeight(option, s)) return null
         val labelEm = if (option.label == RowLabel.NAME) w.nameEm else w.initialEm
-        val left = max(labelEm * option.labelSp * s, if (option.level) w.levelEm * WidgetType.CAPTION * s else 0f)
+        val under = when {
+            option.level -> w.levelEm * WidgetType.CAPTION * s
+            option.standingUnder -> w.standingEm * WidgetType.CAPTION * s
+            else -> 0f
+        }
+        val left = max(labelEm * option.labelSp * s, under)
         val standing = if (option.standing) COLUMN_GAP + w.standingEm * WidgetType.LABEL * s else 0f
         val room = inner - left - COLUMN_GAP - standing
-        // The standing beside the mark only where the twin's five tiles would stand beside theirs.
-        if (option.standing && room < TWIN_TILES_AT_EASE) return null
         return min(min(slot, MAX_MARK), room).takeIf { it >= MIN_MARK }
     }
 
@@ -279,12 +271,8 @@ object CardFit {
                 WidgetType.CAPTION
             }
             val labelLine = line(labelSp, s) + STACK_GAP
-            // The twin's column, three games and the streaks' where this card has it.
-            val twins = TWIN_COLUMNS + if (streak) 1 else 0
-            val twinColumn = (inner - (twins - 1) * COLUMN_GAP) / twins
             for (standing in listOf(true, false)) {
                 if (standing && w.standingEm * WidgetType.CAPTION * s > column) continue
-                if (standing && twinColumn < TWIN_TILES_LEAST) continue
                 val standingLine = if (standing) STACK_GAP + line(WidgetType.CAPTION, s) else 0f
                 val mark = min(min(MAX_ROW_MARK, high - labelLine - standingLine), column)
                 if (mark >= MIN_MARK) {
@@ -312,7 +300,8 @@ object CardFit {
             line(WidgetType.TITLE, s) + line(WidgetType.CAPTION, s) <= high
 
     /**
-     * One cell, as the twin's: a row a game, Target first, its initial beside its mark, no eyebrow;
+     * One cell: a row a game, Target first, its initial beside its mark, no eyebrow (a cell is too
+     * small for the day's number to say much);
      * at a large text size the initials step down a size, then give way to the marks alone.
      */
     private fun cell(spec: CardSpec): CardPlan {
@@ -345,13 +334,23 @@ object CardFit {
 
     /**
      * A tall card's options, richest first, each part given up in the order the card can best spare
-     * it: the date, the level's line, the standing in words (the mark still says it), the streaks'
-     * line; then the names for their initials.
+     * it: the date, the level's line, the standing in words beside the mark, then under the name (in
+     * the level's place, on a card too narrow for it beside: the mark still says it, the words say
+     * the help and how far a game is), the streaks' line; then the names for their initials.
      */
     private val TALL_ORDER = listOf(
         TallOption(date = true, level = true, standing = true, streak = true, RowLabel.NAME, WidgetType.BODY),
         TallOption(date = false, level = true, standing = true, streak = true, RowLabel.NAME, WidgetType.BODY),
         TallOption(date = false, level = false, standing = true, streak = true, RowLabel.NAME, WidgetType.BODY),
+        TallOption(
+            date = false,
+            level = false,
+            standing = false,
+            streak = true,
+            RowLabel.NAME,
+            WidgetType.BODY,
+            standingUnder = true,
+        ),
         TallOption(date = false, level = false, standing = false, streak = true, RowLabel.NAME, WidgetType.BODY),
         TallOption(date = false, level = false, standing = false, streak = false, RowLabel.NAME, WidgetType.BODY),
         TallOption(date = false, level = false, standing = false, streak = true, RowLabel.INITIAL, WidgetType.BODY),

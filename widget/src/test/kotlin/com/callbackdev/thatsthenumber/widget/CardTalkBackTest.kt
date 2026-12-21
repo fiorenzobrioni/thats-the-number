@@ -142,7 +142,7 @@ class CardTalkBackTest {
             .containsExactly("Today’s numbers · #13", *rows, "In a row: Target 1 · Riddle 0").inOrder()
         // A row of one line keeps the streaks and leaves the day's number to its rows.
         assertThat(read(Grants.FourByOne)).containsExactly(*rows, "In a row: Target 1 · Riddle 0").inOrder()
-        // One cell, as the twin's, says both rows and leaves the day's number to the larger forms.
+        // One cell says both rows and leaves the day's number to the larger forms.
         assertThat(read(Grants.OneByOne)).containsExactly(*rows).inOrder()
     }
 

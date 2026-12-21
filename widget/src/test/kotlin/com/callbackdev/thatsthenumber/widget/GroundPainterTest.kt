@@ -31,7 +31,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * A finished ground as it is painted (PLANNING.md §8; the twin's ADR 0004, decision 8): what the
+ * A finished ground as it is painted (PLANNING.md §8): what the
  * whole card shows, which the palette's own test cannot say. A finish's farthest colour may stand
  * at full strength in one corner only, so a finish that reaches far there can still be faint over
  * the card.

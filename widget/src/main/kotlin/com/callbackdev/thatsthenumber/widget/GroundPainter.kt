@@ -20,7 +20,7 @@ import kotlin.math.sin
 
 /**
  * A finished card's ground ([FinishedGround]), painted into bitmaps a `RemoteViews` can carry
- * (PLANNING.md §8; the twin's ADR 0004, decision 8). A `RemoteViews` takes no gradient drawable
+ * (PLANNING.md §8). A `RemoteViews` takes no gradient drawable
  * built at run time, and the finish is computed from the player's colour, so it is painted here,
  * as the tiles are.
  *

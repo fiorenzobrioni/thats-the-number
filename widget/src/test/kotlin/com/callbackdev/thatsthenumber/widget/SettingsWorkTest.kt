@@ -19,7 +19,7 @@ import org.junit.Test
 /**
  * What a card's settings ask for is the process's work, not the page's (`SettingsWork`): a choice
  * made as the player leaves would be cut short with the page's own scope, and the card would stay
- * as it was until the next game or midnight (PLANNING.md §8; the twin's ADR 0004, decision 9).
+ * as it was until the next game or midnight (PLANNING.md §8).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsWorkTest {

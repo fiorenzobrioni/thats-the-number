@@ -51,8 +51,7 @@ import kotlinx.coroutines.launch
 /**
  * «Today's numbers», the home-screen card (PLANNING.md §4.18, §8): a row a game, Target then the
  * Riddle, at the player's level, each with its standing's mark as the calendar draws it and in words;
- * the eyebrow with the day's number, the date and the streaks around them. At a size it says the
- * parts the twin's card says at that size, so the two stand on a home screen alike (`CardFit`). Its forms and their
+ * the eyebrow with the day's number, the date and the streaks around them. Its forms and their
  * arithmetic are [CardFit]'s; this file draws them. A game's row opens that game of today; the rest of
  * the card, the start page.
  *
@@ -60,7 +59,7 @@ import kotlinx.coroutines.launch
  * |---|---|---|---|---|
  * | 1 | the marks: found, missed, under way, to play | 8 to 24 dp | – | the pieces' own; the ink |
  * | 2 | a game's name (its initial where narrow) | [WidgetType.BODY] | Medium | strong |
- * | 3 | its standing in words ("Found with help") | [WidgetType.LABEL] | Regular | quiet |
+ * | 3 | its standing in words ("Found with help") | [WidgetType.LABEL] beside the mark; [WidgetType.CAPTION] under the name or the mark | Regular | quiet |
  * | 4 | the eyebrow, the date, the level, the streaks | [WidgetType.CAPTION], [WidgetType.BODY], [WidgetType.LABEL] | Medium; Regular | quiet; strong |
  */
 class TodayCardWidget : GlanceAppWidget() {
@@ -186,12 +185,17 @@ private class CardParts(
     fun label(row: DayRow): String = if (plan.label == RowLabel.NAME) texts.name(row.kind) else texts.initial(row.kind)
 
     /**
-     * The label's column on a tall card, as wide as the widest name (or initial) and level line, so
-     * the two rows' marks stand aligned.
+     * The label's column on a tall card, as wide as the widest name (or initial) and the line under it
+     * (the level, or the standing where it is not beside the mark), so the two rows' marks stand
+     * aligned.
      */
     val labelWidth: Float = maxOf(
         (if (plan.label == RowLabel.NAME) words.nameEm else words.initialEm) * plan.labelSp * scale,
-        if (plan.level) words.levelEm * WidgetType.CAPTION * scale else 0f,
+        when {
+            plan.level -> words.levelEm * WidgetType.CAPTION * scale
+            plan.standingUnder -> words.standingEm * WidgetType.CAPTION * scale
+            else -> 0f
+        },
     )
 
     /** One cell's initials' column, as wide as the wider, so the two marks stand aligned. */
@@ -206,7 +210,7 @@ private class CardParts(
 
 /**
  * Two rows high and up: the eyebrow and the date; a row a game, its name over its level, its mark and
- * its standing; the streaks' line at the foot. Five children at most in a column (Glance drops the
+ * its standing (or, where that is too narrow, its name over its standing and its mark); the streaks' line at the foot. Five children at most in a column (Glance drops the
  * eleventh child of a container silently).
  */
 @Composable
@@ -260,9 +264,9 @@ private fun TallContent(parts: CardParts) {
                             ),
                             maxLines = 1,
                         )
-                        if (plan.level) {
+                        if (plan.level || plan.standingUnder) {
                             Text(
-                                text = texts.level(row),
+                                text = if (plan.level) texts.level(row) else texts.standing(row),
                                 style = TextStyle(color = palette.secondaryInk, fontSize = WidgetType.CAPTION.sp),
                                 maxLines = 1,
                                 modifier = GlanceModifier.padding(top = CardFit.STACK_GAP.dp),
@@ -389,7 +393,7 @@ private fun RowContent(parts: CardParts) {
     }
 }
 
-/** One cell, as the twin's: a row a game, Target first, its initial beside its mark. */
+/** One cell: a row a game, Target first, its initial beside its mark. */
 @Composable
 private fun CellContent(parts: CardParts) {
     val plan = parts.plan
