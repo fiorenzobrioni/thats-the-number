@@ -38,6 +38,11 @@
     <string name="data_question_holds_choices">Guardada el %1$s, contiene tus preferencias, y ninguna partida.</string>
     <string name="data_question_replaces">Ocupará el lugar de lo que hay en este teléfono: %1$s.</string>
     <string name="data_question_nothing_lost">En este teléfono aún no hay nada: no se pierde nada.</string>
+    <plurals name="data_question_under_way">
+        <item quantity="one">Ocupará el lugar de la partida en curso en este teléfono.</item>
+        <item quantity="many">Ocupará el lugar de las %d partidas en curso en este teléfono.</item>
+        <item quantity="other">Ocupará el lugar de las %d partidas en curso en este teléfono.</item>
+    </plurals>
     <string name="data_question_yes">Recuperarla</string>
     <string name="data_question_no">Ahora no</string>
 
@@ -57,6 +62,7 @@
     <string name="settings_title">Ajustes</string>
     <string name="settings_back">Atrás</string>
     <string name="settings_games">Los juegos</string>
+    <string name="settings_slide_problems">Problemas de Desliza</string>
     <string name="settings_games_line">El nivel en que se abre la partida de hoy, y el del juego libre.</string>
     <string name="settings_card_section">Pantalla de inicio</string>
     <string name="settings_card_add">Añadir la tarjeta</string>
@@ -120,8 +126,10 @@
     <string name="how_again">Volver a jugar la primera partida</string>
     <string name="how_target">Llega a la diana con unos pocos números. Dos de ellos y una operación hacen uno nuevo en su lugar; cada número una vez, y no hacen falta todos.</string>
     <string name="how_riddle">Encuentra el número escondido. Cada intento fallado dice si es mayor o menor y trae una pista; todas las pistas juntas dejan un solo número.</string>
+    <string name="how_slide">Empuja las fichas: dos iguales que se tocan se vuelven su suma. Cada día haz un 256, resuelve tres Problemas y vacía tres tableros de Cocientes; la clásica no tiene fin.</string>
     <string name="how_target_said">Un ejemplo: %1$s por %2$s da %3$s.</string>
     <string name="how_riddle_said">Un ejemplo: %1$s, el número es menor; %2$s, es mayor; %3$s, encontrado.</string>
+    <string name="how_slide_said">Un ejemplo: %1$s y %1$s hacen %2$s.</string>
 
     <!-- Licencias y fuentes. -->
     <string name="licences_intro">That’s The Number es software libre, y se apoya en trabajo libre. Cada uno se cita aquí, como pide su licencia.</string>

@@ -101,6 +101,14 @@ interface GameDao {
     @Query("SELECT EXISTS(SELECT 1 FROM games WHERE kind = :kind AND status != :playing)")
     suspend fun hasEnded(kind: String, playing: String): Boolean
 
+    /** How many games under way have a move, whatever their mode: one with none still waits. */
+    @Query(
+        "SELECT COUNT(*) FROM games WHERE status = :playing AND (" +
+            "EXISTS(SELECT 1 FROM steps WHERE game_id = games.id) OR " +
+            "EXISTS(SELECT 1 FROM attempts WHERE game_id = games.id))",
+    )
+    fun observeUnderWayCount(playing: String): Flow<Int>
+
     /** The counted games of the dates from [from] to [to], each with how many moves it has. */
     @Query(
         "SELECT kind, level, daily_date AS dailyDate, started_on AS startedOn, status, " +

@@ -40,6 +40,43 @@
     <string name="progress_apart">Contados aparte</string>
     <string name="progress_apart_line">Con ayuda: %1$d · Por el camino más corto: %2$d</string>
 
+    <!-- Las estadísticas de Desliza. -->
+    <string name="progress_mode_nothing">Aún ninguna partida.</string>
+    <plurals name="progress_slide_classic">
+        <item quantity="one">%1$s: una partida.</item>
+        <item quantity="many">%1$s: %2$d partidas.</item>
+        <item quantity="other">%1$s: %2$d partidas.</item>
+    </plurals>
+    <string name="progress_slide_best">puntos, el récord</string>
+    <string name="progress_slide_highest">Ficha más alta %1$s</string>
+    <string name="progress_slide_reached">Alcanzada</string>
+    <string name="progress_slide_or_less">%1$s o menos</string>
+    <string name="progress_slide_or_more">%1$s o más</string>
+    <plurals name="progress_slide_day">
+        <item quantity="one">%1$s: hecho en %2$d día de %3$d.</item>
+        <item quantity="many">%1$s: hecho en %2$d días de %3$d.</item>
+        <item quantity="other">%1$s: hecho en %2$d días de %3$d.</item>
+    </plurals>
+    <string name="progress_slide_days_share">de los días jugados</string>
+    <string name="progress_slide_made">Hechos</string>
+    <string name="progress_slide_missed">Fallados</string>
+    <string name="progress_slide_fewest_moves">Menos movimientos: %1$s</string>
+    <plurals name="progress_slide_solved">
+        <item quantity="one">%1$s, %2$s: %3$d resuelto de %4$d.</item>
+        <item quantity="many">%1$s, %2$s: %3$d resueltos de %4$d.</item>
+        <item quantity="other">%1$s, %2$s: %3$d resueltos de %4$d.</item>
+    </plurals>
+    <plurals name="progress_slide_emptied">
+        <item quantity="one">%1$s, %2$s: %3$d tablero vaciado de %4$d.</item>
+        <item quantity="many">%1$s, %2$s: %3$d tableros vaciados de %4$d.</item>
+        <item quantity="other">%1$s, %2$s: %3$d tableros vaciados de %4$d.</item>
+    </plurals>
+    <string name="progress_slide_fewest_share">en el mínimo de movimientos</string>
+    <string name="progress_slide_in_fewest">En el mínimo</string>
+    <string name="progress_slide_one_more">Uno más</string>
+    <string name="progress_slide_two_or_more">Dos o más</string>
+    <string name="progress_slide_way_seen">Solución vista</string>
+
     <string name="progress_milestones">Hitos</string>
     <string name="progress_milestones_none">Aún ninguno. Cada uno se queda, una vez alcanzado.</string>
     <plurals name="progress_milestones_sentence">

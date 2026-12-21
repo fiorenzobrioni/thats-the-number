@@ -36,11 +36,13 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
 import com.callbackdev.thatsthenumber.core.designsystem.theme.systemReducedMotion
 import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
+import com.callbackdev.thatsthenumber.core.designsystem.words.slideGamesName
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Motion
+import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.callbackdev.thatsthenumber.core.model.UserSettings
 
@@ -48,6 +50,7 @@ import com.callbackdev.thatsthenumber.core.model.UserSettings
 @Immutable
 class SettingsActions(
     val level: (GameKind, Level) -> Unit = { _, _ -> },
+    val slideLevel: (SlideMode, Level) -> Unit = { _, _ -> },
     val appLanguage: () -> Unit = {},
     val sound: (Boolean) -> Unit = {},
     val haptics: (Boolean) -> Unit = {},
@@ -131,7 +134,10 @@ fun SettingsScreen(
     }
 }
 
-/** Each game with its three levels, the player's chosen (Open 37): the same choice the game page and free play keep. */
+/**
+ * Each game with its three levels, the player's chosen (Open 37): the same choice the game page and
+ * free play keep; then Slide's Problems and Quotients, the choice Slide's page keeps.
+ */
 @Composable
 private fun GamesSection(settings: UserSettings, actions: SettingsActions, modifier: Modifier = Modifier) {
     SettingsSection(stringResource(R.string.settings_games), modifier) {
@@ -144,6 +150,23 @@ private fun GamesSection(settings: UserSettings, actions: SettingsActions, modif
                     label = { stringResource(levelName(it)) },
                     onSelect = { actions.level(kind, it) },
                     tag = { SettingsTags.level(kind, it) },
+                )
+            }
+        }
+        SlideMode.entries.filter { it.leveled }.forEach { mode ->
+            RowDivider()
+            val problems = mode == SlideMode.PROBLEM
+            ChoiceBlock(
+                // Quotients says itself; "Problems" alone, among the games, would not say whose.
+                title = stringResource(if (problems) R.string.settings_slide_problems else slideGamesName(mode)),
+                line = null,
+            ) {
+                ChoiceSegments(
+                    options = Level.entries,
+                    selected = settings.level(mode),
+                    label = { stringResource(levelName(it)) },
+                    onSelect = { actions.slideLevel(mode, it) },
+                    tag = { SettingsTags.level(mode, it) },
                 )
             }
         }
@@ -402,6 +425,7 @@ object SettingsTags {
     const val HOW_TO_PLAY = "settings_how_to_play"
     const val TARGET_PICTURE = "settings_how_target"
     const val RIDDLE_PICTURE = "settings_how_riddle"
+    const val SLIDE_PICTURE = "settings_how_slide"
     const val PLAY_GUIDED = "settings_play_guided"
     const val APP_LANGUAGE = "settings_app_language"
     const val HOME_CARD = "settings_home_card"
@@ -420,6 +444,8 @@ object SettingsTags {
     const val LICENCES_PAGE = "settings_licences_page"
 
     fun level(kind: GameKind, level: Level) = "settings_level_${kind.name.lowercase()}_${level.name.lowercase()}"
+
+    fun level(mode: SlideMode, level: Level) = "settings_level_${mode.name.lowercase()}_${level.name.lowercase()}"
 
     fun motion(motion: Motion) = "settings_motion_${motion.name.lowercase()}"
 

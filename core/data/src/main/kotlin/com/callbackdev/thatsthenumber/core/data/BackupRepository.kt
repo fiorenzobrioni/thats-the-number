@@ -43,10 +43,17 @@ import javax.inject.Provider
 /**
  * What a copy holds, and what a phone does (PLANNING.md §7.18): the counted games, Slide's among them,
  * the numbers in the Notebook, the milestones.
+ *
+ * @property underWay the games under way, of either kind and any mode, with a move made: a game
+ *   opened and never played still waits, and nothing is lost with it. A restore takes them away, so
+ *   its question says them (Open 77).
  */
-data class DataContents(val games: Int, val numbers: Int, val milestones: Int) {
-    /** No game, and so no number and no milestone: a copy of the choices alone, or a phone new. */
+data class DataContents(val games: Int, val numbers: Int, val milestones: Int, val underWay: Int = 0) {
+    /** No game over, and so no number and no milestone: a copy of the choices alone, or a phone new. */
     val empty: Boolean get() = games == 0 && numbers == 0 && milestones == 0
+
+    /** No game at all, over or under way: nothing here to lose. */
+    val nothingToLose: Boolean get() = empty && underWay == 0
 }
 
 /**
@@ -64,8 +71,19 @@ class BackupRepository @Inject constructor(
 
     /** What this phone holds, as it changes. */
     val contents: Flow<DataContents> =
-        combine(dao.observeRecords(), slides.observeRecords(), dao.observeMilestones()) { records, slide, milestones ->
-            DataContents(records.size + slide.size, records.map { it.number }.distinct().size, milestones.size)
+        combine(
+            dao.observeRecords(),
+            slides.observeRecords(),
+            dao.observeMilestones(),
+            dao.observeUnderWayCount(Stored.of(GameStatus.PLAYING)),
+            slides.observeUnderWayCount(Stored.of(SlideStatus.PLAYING)),
+        ) { records, slide, milestones, underWay, slideUnderWay ->
+            DataContents(
+                games = records.size + slide.size,
+                numbers = records.map { it.number }.distinct().size,
+                milestones = milestones.size,
+                underWay = underWay + slideUnderWay,
+            )
         }.distinctUntilChanged()
 
     /**
@@ -95,7 +113,16 @@ class BackupRepository @Inject constructor(
             it.practice == 0 && it.status != Stored.of(GameStatus.PLAYING) && it.mode != Stored.of(GameMode.GUIDED)
         }
         val slide = backup.slide.count { it.practice == 0 && it.status != Stored.of(SlideStatus.PLAYING) }
-        return DataContents(counted.size + slide, counted.map { it.number }.distinct().size, backup.milestones.size)
+        val underWay = backup.games.count {
+            it.status == Stored.of(GameStatus.PLAYING) && (it.steps.isNotEmpty() || it.attempts.isNotEmpty())
+        }
+        val slideUnderWay = backup.slide.count { it.status == Stored.of(SlideStatus.PLAYING) && it.pushes.isNotEmpty() }
+        return DataContents(
+            games = counted.size + slide,
+            numbers = counted.map { it.number }.distinct().size,
+            milestones = backup.milestones.size,
+            underWay = underWay + slideUnderWay,
+        )
     }
 
     /**

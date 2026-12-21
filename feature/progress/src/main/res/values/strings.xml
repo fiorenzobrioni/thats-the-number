@@ -40,6 +40,39 @@
     <string name="progress_apart">Counted apart</string>
     <string name="progress_apart_line">With help: %1$d · On a shortest way: %2$d</string>
 
+    <!-- Slide’s statistics: its four modes, their rows named in words. -->
+    <string name="progress_mode_nothing">No game yet.</string>
+    <plurals name="progress_slide_classic">
+        <item quantity="one">%1$s: one game.</item>
+        <item quantity="other">%1$s: %2$d games.</item>
+    </plurals>
+    <string name="progress_slide_best">points, the best score</string>
+    <string name="progress_slide_highest">Highest tile %1$s</string>
+    <string name="progress_slide_reached">Reached</string>
+    <string name="progress_slide_or_less">%1$s or less</string>
+    <string name="progress_slide_or_more">%1$s or more</string>
+    <plurals name="progress_slide_day">
+        <item quantity="one">%1$s: made on %2$d day out of %3$d.</item>
+        <item quantity="other">%1$s: made on %2$d days out of %3$d.</item>
+    </plurals>
+    <string name="progress_slide_days_share">of the days played</string>
+    <string name="progress_slide_made">Made</string>
+    <string name="progress_slide_missed">Missed</string>
+    <string name="progress_slide_fewest_moves">Fewest moves: %1$s</string>
+    <plurals name="progress_slide_solved">
+        <item quantity="one">%1$s, %2$s: %3$d solved out of %4$d.</item>
+        <item quantity="other">%1$s, %2$s: %3$d solved out of %4$d.</item>
+    </plurals>
+    <plurals name="progress_slide_emptied">
+        <item quantity="one">%1$s, %2$s: %3$d board emptied out of %4$d.</item>
+        <item quantity="other">%1$s, %2$s: %3$d boards emptied out of %4$d.</item>
+    </plurals>
+    <string name="progress_slide_fewest_share">in the fewest moves</string>
+    <string name="progress_slide_in_fewest">In the fewest</string>
+    <string name="progress_slide_one_more">One more</string>
+    <string name="progress_slide_two_or_more">Two or more</string>
+    <string name="progress_slide_way_seen">Way seen</string>
+
     <!-- The milestones; their names and lines are the end card's too. -->
     <string name="progress_milestones">Milestones</string>
     <string name="progress_milestones_none">None reached yet. Each one stays, once it is.</string>

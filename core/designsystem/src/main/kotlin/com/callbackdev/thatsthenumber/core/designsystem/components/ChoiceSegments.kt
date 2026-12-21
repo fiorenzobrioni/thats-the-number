@@ -2,7 +2,10 @@ package com.callbackdev.thatsthenumber.core.designsystem.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.VectorConverter
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +39,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -43,6 +50,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -111,37 +119,129 @@ fun <T> ChoiceSegments(
                 .selectableGroup(),
         ) {
             options.forEach { option ->
-                val chosen = option == selected
-                val ink by animateColorAsState(
-                    if (chosen) colors.inverseOnSurface else colors.onSurface,
-                    ThatsTheNumberMotion.effects(reduced),
-                    label = "ink",
+                Segment(
+                    text = label(option),
+                    chosen = option == selected,
+                    onSelect = { onSelect(option) },
+                    modifier = Modifier.weight(1f).testTag(tag(option)),
                 )
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .clip(CircleShape)
-                        .selectable(selected = chosen, onClick = { onSelect(option) }, role = Role.Tab)
-                        .testTag(tag(option))
-                        .padding(horizontal = 8.dp, vertical = 10.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    val text = label(option)
-                    val style = MaterialTheme.typography.titleSmall.balanced()
-                    // No more lines than words: a word broken in two would need one more, so the
-                    // size steps down until every word stands whole on a line of its own at most.
-                    Text(
-                        text = text,
-                        style = style,
-                        color = ink,
-                        textAlign = TextAlign.Center,
-                        maxLines = text.split(' ').count { it.isNotEmpty() }.coerceAtLeast(1),
-                        autoSize = TextAutoSize.StepBased(minFontSize = SMALLEST, maxFontSize = style.fontSize),
-                    )
-                }
             }
         }
+    }
+}
+
+/**
+ * A choice among more than a row holds (Slide's four modes, PLANNING.md §7.17; Open 80): one block of
+ * rows of [columns], every name whole and of one size, the chosen one's ink sliding under it as
+ * [ChoiceSegments]' does, across the rows too; in place under reduced motion. Each option is a tab
+ * for TalkBack, at least 48dp high.
+ */
+@Composable
+fun <T> SegmentsBlock(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    onSelect: (T) -> Unit,
+    tag: (T) -> String,
+    modifier: Modifier = Modifier,
+    columns: Int = 2,
+) {
+    val reduced = reducedMotion()
+    val colors = MaterialTheme.colorScheme
+    val rows = options.chunked(columns)
+    val index = options.indexOf(selected).coerceAtLeast(0)
+    // Where the ink stands, in cells: a page opened replays nothing, only a choice made slides.
+    val slide: AnimationSpec<Float> = if (reduced) snap() else ThatsTheNumberMotion.spatial()
+    val x by animateFloatAsState((index % columns).toFloat(), slide, label = "column")
+    val y by animateFloatAsState((index / columns).toFloat(), slide, label = "row")
+    // A row is as high as its words need: the highest one's height is every row's.
+    var tallest by remember { mutableIntStateOf(0) }
+    val rowHeight = with(LocalDensity.current) { tallest.toDp() }
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(BLOCK_CORNER))
+            .background(colors.surfaceContainerHighest)
+            .drawBehind {
+                // The track shows around the block, never between two cells.
+                val inset = BLOCK_INSET.toPx()
+                val cell = Size(
+                    (this.size.width - inset * 2) / columns,
+                    (this.size.height - inset * 2) / rows.size,
+                )
+                drawRoundRect(
+                    color = colors.inverseSurface,
+                    topLeft = Offset(inset + cell.width * x, inset + cell.height * y),
+                    size = cell,
+                    cornerRadius = CornerRadius((BLOCK_CORNER - BLOCK_INSET).toPx()),
+                )
+            }
+            .selectableGroup(),
+    ) {
+        rows.forEachIndexed { row, inRow ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = rowHeight)
+                    .onSizeChanged { tallest = maxOf(tallest, it.height) },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                inRow.forEachIndexed { column, option ->
+                    Segment(
+                        text = label(option),
+                        chosen = option == selected,
+                        onSelect = { onSelect(option) },
+                        modifier = Modifier.weight(1f).testTag(tag(option)),
+                        shift = DpOffset(towardsMiddle(column, columns), towardsMiddle(row, rows.size)),
+                    )
+                }
+                repeat(columns - inRow.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+/** How far a cell's ink stands from the cell's own middle, the track being around the block alone. */
+private fun towardsMiddle(cell: Int, cells: Int): Dp = BLOCK_INSET * (1f - (2 * cell + 1f) / cells)
+
+/**
+ * One option's words, a tab: in the ink's ground colour while it is [chosen], drawn whole, and moved
+ * by [shift] to the middle of its ink.
+ */
+@Composable
+private fun Segment(
+    text: String,
+    chosen: Boolean,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier,
+    shift: DpOffset = DpOffset.Zero,
+) {
+    val colors = MaterialTheme.colorScheme
+    val ink by animateColorAsState(
+        if (chosen) colors.inverseOnSurface else colors.onSurface,
+        ThatsTheNumberMotion.effects(reducedMotion()),
+        label = "ink",
+    )
+    Box(
+        modifier
+            .heightIn(min = 48.dp)
+            .clip(CircleShape)
+            .selectable(selected = chosen, onClick = onSelect, role = Role.Tab)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        val style = MaterialTheme.typography.titleSmall.balanced()
+        // No more lines than words: a word broken in two would need one more, so the
+        // size steps down until every word stands whole on a line of its own at most.
+        Text(
+            text = text,
+            style = style,
+            color = ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.offset(shift.x, shift.y),
+            maxLines = text.split(' ').count { it.isNotEmpty() }.coerceAtLeast(1),
+            autoSize = TextAutoSize.StepBased(minFontSize = SMALLEST, maxFontSize = style.fontSize),
+        )
     }
 }
 
@@ -202,3 +302,7 @@ fun ChoiceRow(
 
 /** A segment's words are drawn no smaller than this to fit whole. */
 private val SMALLEST = 6.sp
+
+/** A block's corner, a single row's own at 48dp, and what its track shows around the ink. */
+private val BLOCK_CORNER = 24.dp
+private val BLOCK_INSET = 4.dp

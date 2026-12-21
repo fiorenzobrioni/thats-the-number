@@ -99,12 +99,14 @@ fun GameKey(
 /**
  * Enter or Delete: an icon, read by its [label]. Quiet while it would do nothing (Enter before the
  * row is full, Delete on an empty row): its icon steps back, and the key takes no touch.
+ *
+ * @param onClick null for a key drawn in a picture (Settings' how to play), as [GameKey]'s.
  */
 @Composable
 fun GameActionKey(
     icon: ImageVector,
     label: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {

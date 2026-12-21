@@ -290,15 +290,26 @@ data class SlideRecords(
  * @property bestScore and [highest] over its games; null with none.
  * @property reached the games by their highest tile, a row each, every row present: 128 or less, 256,
  *   512, 1024, 2048 or more ([REACHED]'s keys).
+ * @property latest the latest game's row, one of [REACHED]'s keys; null with none.
  */
-data class ClassicRecords(val games: Int, val bestScore: Int?, val highest: Int?, val reached: List<Pair<Int, Int>>) {
+data class ClassicRecords(
+    val games: Int,
+    val bestScore: Int?,
+    val highest: Int?,
+    val reached: List<Pair<Int, Int>>,
+    val latest: Int?,
+) {
     init {
         require(reached.map { it.first } == REACHED && reached.sumOf { it.second } == games) { "every game in one row" }
+        require((latest == null) == (games == 0) && (latest == null || latest in REACHED)) { "the latest is in a row" }
     }
 
     companion object {
         /** The rows of [reached]: the first takes every tile up to it, the last every tile from it. */
         val REACHED: List<Int> = listOf(128, 256, 512, 1024, 2048)
+
+        /** The row of a game whose highest tile is [top]: the highest it reached, or the first. */
+        fun rowOf(top: Int): Int = REACHED.lastOrNull { it <= top } ?: REACHED.first()
     }
 }
 
@@ -312,10 +323,15 @@ data class DayRecords(val played: Int, val made: Int, val missed: Int, val fewes
     }
 }
 
+/** How a Problem or a board ended, as its records count it: by its pushes over the fewest, or its way seen. */
+enum class PuzzleRow { IN_FEWEST, ONE_MORE, TWO_OR_MORE, WAY_SEEN }
+
 /**
  * A level's records of the Problems or of Quotients: the games [played] and [won]; won [inFewest],
  * in [oneMore], in [twoOrMore] (Quotients alone, which has no limit); the [waysSeen]; the free ones
- * [left].
+ * [left], in no row of their own (Open 75).
+ *
+ * @property latest the latest game's row; null with none, and when the latest was left.
  */
 data class PuzzleRecords(
     val played: Int,
@@ -325,8 +341,18 @@ data class PuzzleRecords(
     val twoOrMore: Int,
     val waysSeen: Int,
     val left: Int,
+    val latest: PuzzleRow?,
 ) {
     init {
         require(inFewest + oneMore + twoOrMore == won && won + waysSeen + left == played) { "the games add up" }
+        require(latest == null || count(latest) > 0) { "the latest is in its row" }
+    }
+
+    /** The games in [row]. */
+    fun count(row: PuzzleRow): Int = when (row) {
+        PuzzleRow.IN_FEWEST -> inFewest
+        PuzzleRow.ONE_MORE -> oneMore
+        PuzzleRow.TWO_OR_MORE -> twoOrMore
+        PuzzleRow.WAY_SEEN -> waysSeen
     }
 }

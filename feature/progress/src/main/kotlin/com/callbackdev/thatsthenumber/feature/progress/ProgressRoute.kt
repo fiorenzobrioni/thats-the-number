@@ -20,7 +20,8 @@ fun ProgressRoute(onBack: () -> Unit, onOpenData: () -> Unit, modifier: Modifier
     ProgressScreen(
         state = current,
         onBack = onBack,
-        onKind = viewModel::showKind,
+        onGame = viewModel::showGame,
+        onMode = viewModel::showMode,
         onLevel = viewModel::showLevel,
         onData = onOpenData,
         modifier = modifier,

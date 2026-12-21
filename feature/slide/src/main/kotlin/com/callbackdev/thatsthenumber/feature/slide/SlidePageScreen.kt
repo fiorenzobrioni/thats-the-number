@@ -59,6 +59,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
 import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
+import com.callbackdev.thatsthenumber.core.designsystem.words.slideGamesName
 import com.callbackdev.thatsthenumber.core.designsystem.words.slideModeName
 import com.callbackdev.thatsthenumber.core.domain.slide.SlideStanding
 import com.callbackdev.thatsthenumber.core.model.Level
@@ -198,7 +199,7 @@ private fun PuzzlesCard(puzzles: PuzzlesUi, actions: SlidePageActions) {
     val mode = puzzles.mode
     val problems = mode == SlideMode.PROBLEM
     Card(
-        title = stringResource(if (problems) R.string.slide_page_problems else DSR.string.slide_mode_quotients),
+        title = stringResource(slideGamesName(mode)),
         line = stringResource(if (problems) R.string.slide_page_problems_line else R.string.slide_page_quotients_line),
         tag = SlidePageTags.puzzles(mode),
     ) {

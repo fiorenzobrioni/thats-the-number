@@ -40,6 +40,43 @@
     <string name="progress_apart">Contati a parte</string>
     <string name="progress_apart_line">Con aiuto: %1$d · Sulla via più corta: %2$d</string>
 
+    <!-- Le statistiche di Scorri. -->
+    <string name="progress_mode_nothing">Ancora nessuna partita.</string>
+    <plurals name="progress_slide_classic">
+        <item quantity="one">%1$s: una partita.</item>
+        <item quantity="many">%1$s: %2$d partite.</item>
+        <item quantity="other">%1$s: %2$d partite.</item>
+    </plurals>
+    <string name="progress_slide_best">punti, il record</string>
+    <string name="progress_slide_highest">Tessera più alta %1$s</string>
+    <string name="progress_slide_reached">Raggiunta</string>
+    <string name="progress_slide_or_less">%1$s o meno</string>
+    <string name="progress_slide_or_more">%1$s o più</string>
+    <plurals name="progress_slide_day">
+        <item quantity="one">%1$s: fatto in %2$d giorno su %3$d.</item>
+        <item quantity="many">%1$s: fatto in %2$d giorni su %3$d.</item>
+        <item quantity="other">%1$s: fatto in %2$d giorni su %3$d.</item>
+    </plurals>
+    <string name="progress_slide_days_share">dei giorni giocati</string>
+    <string name="progress_slide_made">Fatti</string>
+    <string name="progress_slide_missed">Mancati</string>
+    <string name="progress_slide_fewest_moves">Meno mosse: %1$s</string>
+    <plurals name="progress_slide_solved">
+        <item quantity="one">%1$s, %2$s: risolto %3$d su %4$d.</item>
+        <item quantity="many">%1$s, %2$s: risolti %3$d su %4$d.</item>
+        <item quantity="other">%1$s, %2$s: risolti %3$d su %4$d.</item>
+    </plurals>
+    <plurals name="progress_slide_emptied">
+        <item quantity="one">%1$s, %2$s: %3$d tavola svuotata su %4$d.</item>
+        <item quantity="many">%1$s, %2$s: %3$d tavole svuotate su %4$d.</item>
+        <item quantity="other">%1$s, %2$s: %3$d tavole svuotate su %4$d.</item>
+    </plurals>
+    <string name="progress_slide_fewest_share">nel minimo di mosse</string>
+    <string name="progress_slide_in_fewest">Nel minimo</string>
+    <string name="progress_slide_one_more">Una in più</string>
+    <string name="progress_slide_two_or_more">Due o più</string>
+    <string name="progress_slide_way_seen">Soluzione vista</string>
+
     <string name="progress_milestones">Traguardi</string>
     <string name="progress_milestones_none">Nessuno ancora. Ognuno resta, una volta raggiunto.</string>
     <plurals name="progress_milestones_sentence">

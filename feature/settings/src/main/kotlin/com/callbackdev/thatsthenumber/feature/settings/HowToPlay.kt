@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.feature.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -35,12 +36,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.callbackdev.thatsthenumber.core.designsystem.components.GameActionKey
 import com.callbackdev.thatsthenumber.core.designsystem.components.GameKey
 import com.callbackdev.thatsthenumber.core.designsystem.components.GameTile
+import com.callbackdev.thatsthenumber.core.designsystem.components.SlideTile
 import com.callbackdev.thatsthenumber.core.designsystem.components.TileLook
+import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.PieceColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.RIM_WIDTH
+import com.callbackdev.thatsthenumber.core.designsystem.theme.SlideTones
 import com.callbackdev.thatsthenumber.core.designsystem.theme.TILE_CORNER_PERCENT
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
@@ -49,6 +54,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
 import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
 import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.designsystem.R as DSR
 
 /**
  * How to play (PLANNING.md §7.23; Open 62), Settings' first card, for whoever comes back after a
@@ -81,9 +87,11 @@ internal fun HowToPlay(onPlayGuided: () -> Unit, modifier: Modifier = Modifier) 
                 },
             )
             Spacer(Modifier.height(20.dp))
-            GamePart(GameKind.TARGET, R.string.how_target) { TargetPicture() }
+            GamePart(gameName(GameKind.TARGET), R.string.how_target) { TargetPicture() }
             Spacer(Modifier.height(28.dp))
-            GamePart(GameKind.RIDDLE, R.string.how_riddle) { RiddlePicture() }
+            GamePart(gameName(GameKind.RIDDLE), R.string.how_riddle) { RiddlePicture() }
+            Spacer(Modifier.height(28.dp))
+            GamePart(DSR.string.slide_name, R.string.how_slide) { SlidePicture() }
             Spacer(Modifier.height(24.dp))
             OutlinedButton(
                 onClick = onPlayGuided,
@@ -99,10 +107,10 @@ internal fun HowToPlay(onPlayGuided: () -> Unit, modifier: Modifier = Modifier) 
 
 /** A game's part: its name, its rule, its picture. */
 @Composable
-private fun GamePart(kind: GameKind, rule: Int, picture: @Composable () -> Unit) {
+private fun GamePart(@StringRes name: Int, @StringRes rule: Int, picture: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = stringResource(gameName(kind)),
+            text = stringResource(name),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
@@ -141,13 +149,41 @@ private fun TargetPicture() {
         GameTile(two, TileLook.NUMBER, size = PIECE)
         GameKey(symbol = TIMES, label = TIMES, onClick = null, modifier = Modifier.size(PIECE))
         GameTile(three, TileLook.NUMBER, size = PIECE)
-        Text(
-            text = "=",
-            style = ThatsTheNumberTheme.type.tileSymbol.copy(fontWeight = FontWeight.SemiBold),
-            fontSize = with(LocalDensity.current) { (PIECE * EQUALS).toSp() },
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Equals()
         GameTile(six, TileLook.CHOSEN, size = PIECE)
+    }
+}
+
+/** The `=` of a picture, in the quiet ink. */
+@Composable
+private fun Equals() {
+    Text(
+        text = "=",
+        style = ThatsTheNumberTheme.type.tileSymbol.copy(fontWeight = FontWeight.SemiBold),
+        fontSize = with(LocalDensity.current) { (PIECE * EQUALS).toSp() },
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+/**
+ * Slide's picture: two tiles of 2 side by side, the key that pushes them left, and the 4 they make,
+ * in Slide's own tiles and tones (PLANNING.md §7.2) and its page's own key (§7.25).
+ */
+@Composable
+private fun SlidePicture() {
+    val said = stringResource(R.string.how_slide_said, "2", "4")
+    Row(
+        Modifier
+            .testTag(SettingsTags.SLIDE_PICTURE)
+            .clearAndSetSemantics { contentDescription = said },
+        horizontalArrangement = Arrangement.spacedBy(PICTURE_GAP),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(2) { SlideTile(2, SlideTones.of(0), size = PIECE) }
+        // Its label is never heard: the picture is one sentence.
+        GameActionKey(GameIcons.ArrowLeft, label = said, onClick = null, modifier = Modifier.size(PIECE))
+        Equals()
+        SlideTile(4, SlideTones.of(1), size = PIECE)
     }
 }
 
@@ -229,7 +265,7 @@ private fun Cell(number: String, ground: Color, ink: Color, arrow: String?, rim:
 private val PIECE = 44.dp
 private val PICTURE_GAP = 8.dp
 
-/** The `=` of Target's picture, as a share of a piece. */
+/** A picture's `=`, as a share of a piece. */
 private const val EQUALS = 0.5f
 
 /** The board's shares (PLANNING.md §7.4): a number's figures, the arrow, and their distances. */

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -43,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.callbackdev.thatsthenumber.core.designsystem.components.ChoiceSegments
+import com.callbackdev.thatsthenumber.core.designsystem.components.SegmentsBlock
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
@@ -56,12 +58,15 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
+import com.callbackdev.thatsthenumber.core.designsystem.words.slideGamesName
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.SlideMode
+import com.callbackdev.thatsthenumber.core.designsystem.R as DSR
 
 /**
  * The progress page (PLANNING.md §7.17), drawn from [state]: the top bar, the streaks, a game's
- * statistics at a level, the milestones, and the way to your data. One column that scrolls, centred on an open foldable.
+ * statistics, the milestones, and the way to your data. One column that scrolls, centred on an open foldable.
  * Nothing moves when it is drawn: a game or a level chosen changes the distribution in place, its
  * bars growing or shrinking into the new ones; under reduced motion the new figures fade in.
  */
@@ -69,7 +74,8 @@ import com.callbackdev.thatsthenumber.core.model.Level
 fun ProgressScreen(
     state: ProgressUiState,
     onBack: () -> Unit,
-    onKind: (GameKind) -> Unit,
+    onGame: (ProgressGame) -> Unit,
+    onMode: (SlideMode) -> Unit,
     onLevel: (Level) -> Unit,
     onData: () -> Unit,
     modifier: Modifier = Modifier,
@@ -93,7 +99,7 @@ fun ProgressScreen(
                 verticalArrangement = Arrangement.spacedBy(SECTION_GAP),
             ) {
                 StreaksCard(state.streaks)
-                StatisticsCard(state, onKind, onLevel)
+                StatisticsCard(state, onGame, onMode, onLevel)
                 MilestonesCard(state)
                 DataCard(onData)
             }
@@ -196,13 +202,18 @@ private fun StreaksCard(streaks: List<StreakUi>) {
 }
 
 /**
- * A game's statistics at a level (PLANNING.md §4.8, §7.17): the two games and the three levels as
- * segments, then the sentence, the share found, the games of the day and the free ones when there
- * are both, the distribution with the latest game's row lit, and Target's games counted apart. With
- * nothing played at all, the sentence that says how they gather, alone.
+ * A game's statistics (PLANNING.md §4.8, §7.17): the three games as segments, Slide's four modes in a
+ * block of two rows while it is the one shown (Open 80), and the three levels of what is played at
+ * one; then its figures, [DailyFigures] or [SlideFigures]. With nothing played at all, the sentence
+ * that says how they gather, alone.
  */
 @Composable
-private fun StatisticsCard(state: ProgressUiState, onKind: (GameKind) -> Unit, onLevel: (Level) -> Unit) {
+private fun StatisticsCard(
+    state: ProgressUiState,
+    onGame: (ProgressGame) -> Unit,
+    onMode: (SlideMode) -> Unit,
+    onLevel: (Level) -> Unit,
+) {
     Group(Modifier.testTag(ProgressTags.STATISTICS)) {
         if (state.nothingPlayed) {
             Text(
@@ -213,77 +224,84 @@ private fun StatisticsCard(state: ProgressUiState, onKind: (GameKind) -> Unit, o
             return@Group
         }
         ChoiceSegments(
-            options = GameKind.entries,
-            selected = state.kind,
-            label = { stringResource(gameName(it)) },
-            onSelect = onKind,
-            tag = ProgressTags::kind,
+            options = ProgressGame.entries,
+            selected = state.game,
+            label = { stringResource(it.kind?.let(::gameName) ?: DSR.string.slide_name) },
+            onSelect = onGame,
+            tag = ProgressTags::game,
         )
-        Spacer(Modifier.height(8.dp))
-        ChoiceSegments(
-            options = Level.entries,
-            selected = state.level,
-            label = { stringResource(levelName(it)) },
-            onSelect = onLevel,
-            tag = ProgressTags::level,
-        )
+        val shown = state.shown
+        if (shown is SlideStatisticsUi) {
+            Spacer(Modifier.height(8.dp))
+            SegmentsBlock(
+                options = SlideMode.entries,
+                selected = shown.mode,
+                label = { stringResource(slideGamesName(it)) },
+                onSelect = onMode,
+                tag = ProgressTags::mode,
+            )
+        }
+        shown.level?.let { level ->
+            Spacer(Modifier.height(8.dp))
+            ChoiceSegments(
+                options = Level.entries,
+                selected = level,
+                label = { stringResource(levelName(it)) },
+                onSelect = onLevel,
+                tag = ProgressTags::level,
+            )
+        }
         Spacer(Modifier.height(16.dp))
         val reduced = reducedMotion()
-        // The figures change in place, the bars growing into their new lengths; under reduced
-        // motion a game or a level chosen fades its figures in instead.
+        // The figures change in place, the bars growing into their new lengths. Rows that count
+        // something else (another mode of Slide's, or a daily game after it) fade in instead, as
+        // every choice does under reduced motion, where the card takes its new height at once.
         AnimatedContent(
-            targetState = state,
-            contentKey = { if (reduced) it.kind to it.level else Unit },
-            transitionSpec = { fadeIn(ThatsTheNumberMotion.fade()) togetherWith fadeOut(ThatsTheNumberMotion.fade()) },
+            targetState = shown,
+            contentKey = {
+                val rows = (it as? SlideStatisticsUi)?.mode
+                if (reduced) Triple(rows, (it as? DailyStatisticsUi)?.kind, it.level) else rows
+            },
+            transitionSpec = {
+                val fade = fadeIn(ThatsTheNumberMotion.fade()) togetherWith fadeOut(ThatsTheNumberMotion.fade())
+                if (reduced) fade.using(null) else fade
+            },
             label = "statistics",
-        ) { shown ->
-            Figures(shown, reduced)
+        ) { figures ->
+            when (figures) {
+                is DailyStatisticsUi -> DailyFigures(figures, reduced)
+                is SlideStatisticsUi -> SlideFigures(figures, reduced)
+            }
         }
     }
 }
 
+/**
+ * Target's or the Riddle's figures at a level: the sentence, the share found, the games of the day
+ * and the free ones when there are both, the distribution with the latest game's row lit, and
+ * Target's games counted apart.
+ */
 @Composable
-private fun Figures(state: ProgressUiState, reduced: Boolean) {
-    val statistics = state.statistics
+private fun DailyFigures(shown: DailyStatisticsUi, reduced: Boolean) {
+    val statistics = shown.statistics
     Column(Modifier.fillMaxWidth()) {
-        val share = state.share
+        val share = shown.share
         if (share == null) {
-            Text(
-                text = stringResource(R.string.progress_level_nothing),
-                style = MaterialTheme.typography.bodyLarge.balanced(),
-                modifier = Modifier.testTag(ProgressTags.LEVEL_NOTHING),
-            )
+            Sentence(stringResource(R.string.progress_level_nothing), Modifier.testTag(ProgressTags.LEVEL_NOTHING))
         } else {
-            Text(
-                text = pluralStringResource(
+            Sentence(
+                pluralStringResource(
                     R.plurals.progress_sentence,
                     statistics.won,
-                    stringResource(gameName(state.kind)),
-                    stringResource(levelName(state.level)),
+                    stringResource(gameName(shown.kind)),
+                    stringResource(levelName(shown.level)),
                     statistics.won,
                     statistics.played,
                 ),
-                style = MaterialTheme.typography.bodyLarge.balanced(),
             )
             Spacer(Modifier.height(12.dp))
-            val shareText = percent(share)
-            val shareLine = stringResource(R.string.progress_share)
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .testTag(ProgressTags.SHARE)
-                    .clearAndSetSemantics { contentDescription = "$shareText, $shareLine" },
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(shareText, style = ThatsTheNumberTheme.type.heroNumber)
-                Text(
-                    text = shareLine,
-                    style = MaterialTheme.typography.bodyLarge.balanced(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            if (state.bothModes) {
+            Hero(percent(share), stringResource(R.string.progress_share))
+            if (shown.bothModes) {
                 Spacer(Modifier.height(12.dp))
                 Text(
                     text = stringResource(R.string.progress_modes, statistics.dailies, statistics.free),
@@ -294,29 +312,98 @@ private fun Figures(state: ProgressUiState, reduced: Boolean) {
             }
         }
         Spacer(Modifier.height(20.dp))
-        Eyebrow(
-            stringResource(
-                if (state.kind ==
-                    GameKind.TARGET
-                ) {
-                    R.string.progress_built_in
-                } else {
-                    R.string.progress_found_in
-                },
-            ),
-        )
+        val target = shown.kind == GameKind.TARGET
+        Eyebrow(stringResource(if (target) R.string.progress_built_in else R.string.progress_found_in))
         Spacer(Modifier.height(12.dp))
-        Distribution(state, reduced, Modifier.testTag(ProgressTags.DISTRIBUTION))
-        if (state.kind == GameKind.TARGET && share != null) {
+        Distribution(shown, reduced, Modifier.testTag(ProgressTags.DISTRIBUTION))
+        if (target && share != null) {
             Spacer(Modifier.height(20.dp))
             Eyebrow(stringResource(R.string.progress_apart))
             Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.progress_apart_line, statistics.withHelp, statistics.shortest),
-                style = MaterialTheme.typography.bodyLarge.balanced(),
-                modifier = Modifier.testTag(ProgressTags.APART),
+            Sentence(
+                stringResource(R.string.progress_apart_line, statistics.withHelp, statistics.shortest),
+                Modifier.testTag(ProgressTags.APART),
             )
         }
+    }
+}
+
+/**
+ * A mode of Slide's (PLANNING.md §4.10, §7.17; Open 71), in the same frame: its sentence, its share
+ * large, or the classic's best score, then its rows, each named in words, the latest game's lit; the
+ * classic's highest tile and Make the 256's fewest moves said apart. A free one left is among the
+ * games played and in no row (Open 75).
+ */
+@Composable
+private fun SlideFigures(shown: SlideStatisticsUi, reduced: Boolean) {
+    val numbers = numberFormat()
+    val classic = shown.records.classic
+    val day = shown.records.day
+    Column(Modifier.fillMaxWidth()) {
+        if (shown.empty) {
+            val nothing = if (shown.mode.leveled) R.string.progress_level_nothing else R.string.progress_mode_nothing
+            Sentence(stringResource(nothing), Modifier.testTag(ProgressTags.LEVEL_NOTHING))
+        } else {
+            Sentence(slideSentence(shown))
+            Spacer(Modifier.height(12.dp))
+            when (shown.mode) {
+                SlideMode.CLASSIC -> {
+                    Hero(numbers.format(classic.bestScore ?: 0), stringResource(R.string.progress_slide_best))
+                    Spacer(Modifier.height(12.dp))
+                    // A tile's numeral has no thousands separator, on the board and here (§7.2).
+                    Sentence(stringResource(R.string.progress_slide_highest, (classic.highest ?: 0).toString()))
+                }
+
+                SlideMode.DAY -> Hero(percent(shown.share ?: 0.0), stringResource(R.string.progress_slide_days_share))
+
+                SlideMode.PROBLEM, SlideMode.QUOTIENTS ->
+                    Hero(percent(shown.share ?: 0.0), stringResource(R.string.progress_slide_fewest_share))
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+        if (shown.mode == SlideMode.CLASSIC) {
+            Eyebrow(stringResource(R.string.progress_slide_reached))
+            Spacer(Modifier.height(12.dp))
+        }
+        SlideRows(shown, reduced, Modifier.testTag(ProgressTags.DISTRIBUTION))
+        val fewest = day.fewest
+        if (shown.mode == SlideMode.DAY && fewest != null) {
+            Spacer(Modifier.height(16.dp))
+            Sentence(stringResource(R.string.progress_slide_fewest_moves, numbers.format(fewest)))
+        }
+    }
+}
+
+@Composable
+private fun Sentence(text: String, modifier: Modifier = Modifier) {
+    Text(text = text, style = MaterialTheme.typography.bodyLarge.balanced(), modifier = modifier)
+}
+
+/** The figure a game's statistics say large, over what it is; one phrase for TalkBack. */
+@Composable
+private fun Hero(figure: String, line: String) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .testTag(ProgressTags.SHARE)
+            .clearAndSetSemantics { contentDescription = "$figure, $line" },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val style = ThatsTheNumberTheme.type.heroNumber
+        // A score of five or six figures steps down to stay whole on a small phone's large text.
+        Text(
+            text = figure,
+            style = style,
+            maxLines = 1,
+            softWrap = false,
+            autoSize = TextAutoSize.StepBased(minFontSize = SMALLEST_FIGURE, maxFontSize = style.fontSize),
+        )
+        Text(
+            text = line,
+            style = MaterialTheme.typography.bodyLarge.balanced(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -387,14 +474,26 @@ object ProgressTags {
 
     fun streak(kind: GameKind) = "progress_streak_${kind.name.lowercase()}"
 
-    fun kind(kind: GameKind) = "progress_kind_${kind.name.lowercase()}"
+    fun game(game: ProgressGame) = "progress_game_${game.name.lowercase()}"
+
+    fun mode(mode: SlideMode) = "progress_mode_${mode.name.lowercase()}"
 
     fun level(level: Level) = "progress_level_${level.name.lowercase()}"
 
     /** A row of the distribution, by its moves; "x" for the games not found. */
     fun row(moves: Int?) = "progress_row_${moves ?: "x"}"
 
+    /** A row of Slide's: "progress_slide_256", "progress_slide_made", "progress_slide_one_more". */
+    fun row(row: SlideRow) = "progress_slide_" + when (row) {
+        is SlideRow.Reached -> row.tile.toString()
+        is SlideRow.Day -> if (row.made) "made" else "missed"
+        is SlideRow.Puzzle -> row.row.name.lowercase()
+    }
+
     fun milestone(name: String) = "progress_milestone_${name.lowercase()}"
 }
 
 private val SECTION_GAP = 16.dp
+
+/** A large figure is drawn no smaller than this to fit whole. */
+private val SMALLEST_FIGURE = 24.sp

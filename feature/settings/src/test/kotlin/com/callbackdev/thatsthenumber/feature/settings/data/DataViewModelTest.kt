@@ -107,11 +107,15 @@ class DataViewModelTest {
             settings.setThemeMode(ThemeMode.DARK)
         }
 
-        /** Waits for the page's task to be done, and returns what it came to. */
-        suspend fun settled(): DataUiState = withTimeout(10_000) {
+        /**
+         * Waits for the page's task to be done, and returns what it came to. The page answers once the
+         * database has: until then its state is the one it starts with, no task and nothing asked.
+         */
+        suspend fun settled(
+            answered: (DataUiState) -> Boolean = { it.outcome != null || it.preview != null },
+        ): DataUiState = withTimeout(10_000) {
             delay(50)
-            while (page.state.value.task != null) delay(20)
-            page.state.value
+            page.state.first { it.task == null && answered(it) }
         }
     }
 
@@ -147,8 +151,9 @@ class DataViewModelTest {
         // A file's name as a file app gives it: its path's last segment (the whole path on Windows).
         assertThat((old.settled().outcome as DataOutcome.Saved).file).endsWith("copy.json")
         assertThat(BackupCodec.decode(file.readText())).isInstanceOf(BackupRead.Ok::class.java)
-        // Two dailies won and both in a day; the free Riddle under way is in the copy, not counted.
-        val held = DataContents(games = 2, numbers = old.backups.contents.first().numbers, milestones = 1)
+        // Two dailies won and both in a day; the free Riddle under way is in the copy, counted apart.
+        val numbers = old.backups.contents.first().numbers
+        val held = DataContents(games = 2, numbers = numbers, milestones = 1, underWay = 1)
         assertThat(old.backups.contents.first()).isEqualTo(held)
 
         val new = Phone("new")
@@ -160,7 +165,7 @@ class DataViewModelTest {
         assertThat(new.backups.contents.first().empty).isTrue()
 
         new.page.confirmRestore()
-        val back = new.settled()
+        val back = new.settled { it.outcome != null }
         assertThat(back.preview).isNull()
         assertThat(back.outcome).isEqualTo(DataOutcome.Restored(held))
         assertThat(new.backups.contents.first()).isEqualTo(held)

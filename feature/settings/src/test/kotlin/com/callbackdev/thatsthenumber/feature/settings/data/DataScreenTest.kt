@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.feature.settings.data
 
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -136,6 +137,43 @@ class DataScreenTest {
     fun `on a phone with nothing, the question says nothing is lost`() {
         draw(DataUiState(DataContents(0, 0, 0), preview = copy))
         compose.onNodeWithText("This phone holds nothing yet: nothing is lost.").assertExists()
+    }
+
+    @Test
+    fun `on a phone with games under way and none over, the question says them`() {
+        val state = mutableStateOf(DataUiState(DataContents(0, 0, 0, underWay = 1), preview = copy))
+        compose.setContent {
+            ThatsTheNumberTheme { DataScreen(state = state.value, onBack = {}, actions = DataActions()) }
+        }
+        compose.onNodeWithText("It will take the place of the game under way on this phone.").assertExists()
+        compose.onNodeWithText("This phone holds nothing yet", substring = true).assertDoesNotExist()
+        compose.writeScreenshot("data-question-under-way")
+        state.value = DataUiState(DataContents(0, 0, 0, underWay = 3), preview = copy)
+        compose.waitForIdle()
+        compose.onNodeWithText("It will take the place of the 3 games under way on this phone.").assertExists()
+        // A classic still under way has its 256's milestone already: both are said.
+        state.value = DataUiState(DataContents(0, 0, milestones = 1, underWay = 1), preview = copy)
+        compose.waitForIdle()
+        compose.onNodeWithText("It will take the place of what this phone holds: ", substring = true).assertExists()
+        compose.onNodeWithText("It will take the place of the game under way on this phone.").assertExists()
+        // With games over, what the phone holds is said as it was.
+        state.value = DataUiState(held.copy(underWay = 2), preview = copy)
+        compose.waitForIdle()
+        compose.onNodeWithText("under way", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `the games under way in Italian`() {
+        draw(DataUiState(DataContents(0, 0, 0, underWay = 2), preview = copy))
+        compose.onNodeWithText("Prenderà il posto delle 2 partite in corso su questo telefono.").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
+    fun `the game under way in Spanish`() {
+        draw(DataUiState(DataContents(0, 0, 0, underWay = 1), preview = copy))
+        compose.onNodeWithText("Ocupará el lugar de la partida en curso en este teléfono.").assertExists()
     }
 
     @Test

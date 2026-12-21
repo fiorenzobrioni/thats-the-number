@@ -29,6 +29,7 @@ import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Motion
+import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.callbackdev.thatsthenumber.core.model.UserSettings
 import com.callbackdev.thatsthenumber.core.testing.assertAccessible
@@ -43,7 +44,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Settings drawn from the player's choices (PLANNING.md §7.22, §7.23): how to play first, with its
- * two pictures said as examples and the guided game again; every choice said with its line, and a
+ * three pictures said as examples and the guided game again; every choice said with its line, and a
  * touch on it asking for it; the motion's line under the phone's two answers; the rows that open the
  * system's language page, the licence, the source code, Your data and the licences; the page in
  * other states, in the three languages, dark, at twice the text size, on a narrow phone and an open
@@ -61,6 +62,7 @@ class SettingsScreenTest {
     private var data = 0
     private var licences = 0
     private val levels = mutableListOf<Pair<GameKind, Level>>()
+    private val slideLevels = mutableListOf<Pair<SlideMode, Level>>()
     private val sounds = mutableListOf<Boolean>()
     private val haptics = mutableListOf<Boolean>()
     private val motions = mutableListOf<Motion>()
@@ -85,6 +87,7 @@ class SettingsScreenTest {
                         onBack = { backs++ },
                         actions = SettingsActions(
                             level = { kind, level -> levels += kind to level },
+                            slideLevel = { mode, level -> slideLevels += mode to level },
                             appLanguage = { languages++ },
                             sound = { sounds += it },
                             haptics = { haptics += it },
@@ -123,10 +126,17 @@ class SettingsScreenTest {
         assertThat(said(SettingsTags.TARGET_PICTURE)).isEqualTo("An example: 2 times 3 makes 6.")
         assertThat(said(SettingsTags.RIDDLE_PICTURE))
             .isEqualTo("An example: 50, the number is lower; 25, it is higher; 37, found.")
+        compose.onNodeWithText(
+            "Push the tiles: two equal ones that meet become their sum. Each day make a 256, solve three Problems " +
+                "and empty three Quotients boards; the classic has no end.",
+        ).assertExists()
+        assertThat(said(SettingsTags.SLIDE_PICTURE)).isEqualTo("An example: 2 and 2 make 4.")
         // Pictures, not buttons: nothing in them takes a touch.
-        compose.onNodeWithTag(SettingsTags.TARGET_PICTURE).fetchSemanticsNode().let { node ->
-            assertThat(node.config.getOrNull(SemanticsProperties.Role)).isNull()
-            assertThat(node.children).isEmpty()
+        for (picture in listOf(SettingsTags.TARGET_PICTURE, SettingsTags.SLIDE_PICTURE)) {
+            compose.onNodeWithTag(picture).fetchSemanticsNode().let { node ->
+                assertThat(node.config.getOrNull(SemanticsProperties.Role)).isNull()
+                assertThat(node.children).isEmpty()
+            }
         }
         compose.onNodeWithTag(SettingsTags.PLAY_GUIDED).performScrollTo().assertHasClickAction().performClick()
         assertThat(guided).isEqualTo(1)
@@ -140,9 +150,24 @@ class SettingsScreenTest {
         compose.onNodeWithTag(SettingsTags.level(GameKind.TARGET, Level.BASE)).performScrollTo().assertIsSelected()
         compose.onNodeWithTag(SettingsTags.level(GameKind.RIDDLE, Level.ADVANCED)).assertIsSelected()
         compose.onNodeWithText("The level today’s game opens at, and free play’s.").assertExists()
-        compose.onNodeWithTag(SettingsTags.level(GameKind.TARGET, Level.ADVANCED)).performClick()
-        compose.onNodeWithTag(SettingsTags.level(GameKind.RIDDLE, Level.BASE)).performClick()
+        compose.onNodeWithTag(SettingsTags.level(GameKind.TARGET, Level.ADVANCED)).performScrollTo().performClick()
+        compose.onNodeWithTag(SettingsTags.level(GameKind.RIDDLE, Level.BASE)).performScrollTo().performClick()
         assertThat(levels).containsExactly(GameKind.TARGET to Level.ADVANCED, GameKind.RIDDLE to Level.BASE).inOrder()
+    }
+
+    @Test
+    fun `Slide's two levels stand with the games', the player's selected`() {
+        draw(UserSettings(slideLevels = mapOf(SlideMode.PROBLEM to Level.BASE, SlideMode.QUOTIENTS to Level.ADVANCED)))
+        compose.onNodeWithText("Slide’s Problems").performScrollTo()
+        compose.onNodeWithTag(SettingsTags.level(SlideMode.PROBLEM, Level.BASE)).performScrollTo().assertIsSelected()
+        compose.onNodeWithTag(SettingsTags.level(SlideMode.QUOTIENTS, Level.ADVANCED)).performScrollTo()
+            .assertIsSelected()
+        compose.onNodeWithTag(SettingsTags.level(SlideMode.PROBLEM, Level.ADVANCED)).performScrollTo().performClick()
+        compose.onNodeWithTag(SettingsTags.level(SlideMode.QUOTIENTS, Level.BASE)).performScrollTo().performClick()
+        assertThat(slideLevels)
+            .containsExactly(SlideMode.PROBLEM to Level.ADVANCED, SlideMode.QUOTIENTS to Level.BASE).inOrder()
+        assertThat(levels).isEmpty()
+        compose.writeScreenshot("settings-games")
     }
 
     @Test
@@ -299,6 +324,8 @@ class SettingsScreenTest {
         assertThat(said(SettingsTags.TARGET_PICTURE)).isEqualTo("Un esempio: 2 per 3 fa 6.")
         assertThat(said(SettingsTags.RIDDLE_PICTURE))
             .isEqualTo("Un esempio: 50, il numero è più basso; 25, è più alto; 37, trovato.")
+        assertThat(said(SettingsTags.SLIDE_PICTURE)).isEqualTo("Un esempio: 2 e 2 fanno 4.")
+        compose.onNodeWithText("Problemi di Scorri").assertExists()
         compose.onNodeWithText("Rigioca la prima partita").performScrollTo()
         compose.onNodeWithText("Italiano").performScrollTo()
         compose.onNodeWithText(
@@ -315,6 +342,8 @@ class SettingsScreenTest {
         assertThat(said(SettingsTags.TARGET_PICTURE)).isEqualTo("Un ejemplo: 2 por 3 da 6.")
         assertThat(said(SettingsTags.RIDDLE_PICTURE))
             .isEqualTo("Un ejemplo: 50, el número es menor; 25, es mayor; 37, encontrado.")
+        assertThat(said(SettingsTags.SLIDE_PICTURE)).isEqualTo("Un ejemplo: 2 y 2 hacen 4.")
+        compose.onNodeWithText("Problemas de Desliza").assertExists()
         compose.onNodeWithText("Español").performScrollTo()
         compose.walkPage(page, "settings-es", maxScreens = 20)
     }

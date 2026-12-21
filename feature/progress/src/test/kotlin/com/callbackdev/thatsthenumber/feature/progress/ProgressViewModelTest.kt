@@ -10,10 +10,13 @@ import com.callbackdev.thatsthenumber.core.data.DayTicker
 import com.callbackdev.thatsthenumber.core.data.GameRepository
 import com.callbackdev.thatsthenumber.core.data.ProgressRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
+import com.callbackdev.thatsthenumber.core.data.SlideRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
+import com.callbackdev.thatsthenumber.core.domain.slide.Slide
+import com.callbackdev.thatsthenumber.core.domain.slide.SlidePlay
 import com.callbackdev.thatsthenumber.core.domain.target.Solver
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.domain.target.TargetPlay
@@ -22,7 +25,9 @@ import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
+import com.callbackdev.thatsthenumber.core.model.PuzzleRow
 import com.callbackdev.thatsthenumber.core.model.RiddleState
+import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.model.StatisticsRow
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.core.model.TargetStep
@@ -93,9 +98,12 @@ class ProgressViewModelTest {
 
     private val games by lazy { GameRepository(database) { DailyCalendar(clock) } }
 
+    private val slides by lazy { SlideRepository(database) { DailyCalendar(clock) } }
+
     private fun page(saved: SavedStateHandle = SavedStateHandle()) = ProgressViewModel(
         DayTicker { DailyCalendar(clock) },
         ProgressRepository(database),
+        slides,
         settings,
         { DailyCalendar(clock) },
         saved,
@@ -147,9 +155,9 @@ class ProgressViewModelTest {
         assertThat(empty.reached).isEqualTo(0)
         daily(GameKind.TARGET, today, won = true)
         val one = progress.await { !it.nothingPlayed }
-        assertThat(one.statistics.played).isEqualTo(1)
-        assertThat(one.statistics.shortest).isEqualTo(1)
-        assertThat(one.rows.single { it.latest }.count).isEqualTo(1)
+        assertThat(one.daily.statistics.played).isEqualTo(1)
+        assertThat(one.daily.statistics.shortest).isEqualTo(1)
+        assertThat(one.daily.rows.single { it.latest }.count).isEqualTo(1)
         assertThat(one.streaks.first()).isEqualTo(StreakUi(GameKind.TARGET, current = 1, longest = 1))
         // Today's Riddle won too: both in a day, reached today.
         daily(GameKind.RIDDLE, today, won = true)
@@ -159,9 +167,9 @@ class ProgressViewModelTest {
         assertThat(milestone.reachedOn).isEqualTo(today)
         // Yesterday's Target caught up today is played and counted, but never in the streak.
         daily(GameKind.TARGET, first, won = true)
-        val caughtUp = progress.await { it.statistics.played == 2 }
+        val caughtUp = progress.await { it.daily.statistics.played == 2 }
         assertThat(caughtUp.streaks.first()).isEqualTo(StreakUi(GameKind.TARGET, current = 1, longest = 1))
-        assertThat(caughtUp.statistics.dailies).isEqualTo(2)
+        assertThat(caughtUp.daily.statistics.dailies).isEqualTo(2)
     }
 
     @Test
@@ -169,12 +177,12 @@ class ProgressViewModelTest {
         daily(GameKind.TARGET, first, won = false)
         val progress = page()
         val lost = progress.await { !it.nothingPlayed }
-        assertThat(lost.statistics.played).isEqualTo(1)
-        assertThat(lost.statistics.won).isEqualTo(0)
-        assertThat(lost.rows.single { it.latest }.row).isEqualTo(StatisticsRow.NotFound)
+        assertThat(lost.daily.statistics.played).isEqualTo(1)
+        assertThat(lost.daily.statistics.won).isEqualTo(0)
+        assertThat(lost.daily.rows.single { it.latest }.row).isEqualTo(StatisticsRow.NotFound)
         // The same day played again as a practice, and won: nothing on the page moves.
         playOut(runBlocking { games.practiceGame(GameKind.TARGET, Level.INTERMEDIATE, first) }, won = true)
-        assertThat(progress.await().statistics).isEqualTo(lost.statistics)
+        assertThat(progress.await().daily.statistics).isEqualTo(lost.daily.statistics)
     }
 
     @Test
@@ -183,17 +191,45 @@ class ProgressViewModelTest {
         daily(GameKind.TARGET, first, won = true, level = Level.ADVANCED)
         val saved = SavedStateHandle()
         val progress = page(saved)
-        val opened = progress.await { it.statistics.played == 1 }
-        assertThat(opened.kind).isEqualTo(GameKind.TARGET)
-        assertThat(opened.level).isEqualTo(Level.ADVANCED)
-        progress.showKind(GameKind.RIDDLE)
+        val opened = progress.await { it.daily.statistics.played == 1 }
+        assertThat(opened.game).isEqualTo(ProgressGame.TARGET)
+        assertThat(opened.shown.level).isEqualTo(Level.ADVANCED)
+        progress.showGame(ProgressGame.RIDDLE)
         // The Riddle at its own level, the player's, until a level is chosen.
-        assertThat(progress.await { it.kind == GameKind.RIDDLE }.level).isEqualTo(Level.INTERMEDIATE)
+        assertThat(progress.await { it.game == ProgressGame.RIDDLE }.shown.level).isEqualTo(Level.INTERMEDIATE)
         progress.showLevel(Level.BASE)
-        assertThat(progress.await { it.level == Level.BASE }.levelEmpty).isTrue()
+        assertThat(progress.await { it.shown.level == Level.BASE }.shown.empty).isTrue()
         // The page the system took away, made again on the same saved state.
         val again = page(saved).await()
-        assertThat(again.kind).isEqualTo(GameKind.RIDDLE)
-        assertThat(again.level).isEqualTo(Level.BASE)
+        assertThat(again.game).isEqualTo(ProgressGame.RIDDLE)
+        assertThat(again.shown.level).isEqualTo(Level.BASE)
+    }
+
+    @Test
+    fun `a Slide game is counted as it ends, its mode and level kept with the page`() {
+        val saved = SavedStateHandle()
+        val progress = page(saved)
+        assertThat(progress.await().nothingPlayed).isTrue()
+        val id = checkNotNull(runBlocking { slides.problem(Level.ADVANCED, first.plusDays(1)) })
+        val start = checkNotNull(runBlocking { slides.load(id) }).state
+        val won = start.setup.way.orEmpty().fold(start) { game, push ->
+            (Slide.push(game, push) as SlidePlay.Moved).state
+        }
+        runBlocking { slides.save(id, won) }
+        // An advanced Problem in its fewest is Perfect shot too.
+        val counted = progress.await { !it.nothingPlayed && it.reached == 1 }
+        assertThat(counted.milestones.single { it.reached }.milestone).isEqualTo(Milestone.PERFECT_SHOT)
+        // The page still opens on Target, which has nothing played.
+        assertThat(counted.game).isEqualTo(ProgressGame.TARGET)
+        progress.showGame(ProgressGame.SLIDE)
+        assertThat(progress.await { it.game == ProgressGame.SLIDE }.slide.mode).isEqualTo(SlideMode.CLASSIC)
+        progress.showMode(SlideMode.PROBLEM)
+        assertThat(progress.await { it.slide.mode == SlideMode.PROBLEM }.shown.level).isEqualTo(Level.INTERMEDIATE)
+        progress.showLevel(Level.ADVANCED)
+        val problems = progress.await { it.shown.level == Level.ADVANCED }.slide
+        assertThat(problems.rows.single { it.latest })
+            .isEqualTo(SlideRowUi(SlideRow.Puzzle(PuzzleRow.IN_FEWEST), 1, latest = true))
+        val again = page(saved).await()
+        assertThat(again.shown).isEqualTo(problems)
     }
 }

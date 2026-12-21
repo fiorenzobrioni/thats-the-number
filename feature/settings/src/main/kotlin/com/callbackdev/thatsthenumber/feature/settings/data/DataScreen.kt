@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -336,10 +337,14 @@ private fun RestoreDialog(preview: RestorePreview, here: DataContents, onRestore
     } else {
         stringResource(R.string.data_question_holds, saved, contentsWords(preview.contents))
     }
-    val replaces = if (here.empty) {
-        stringResource(R.string.data_question_nothing_lost)
-    } else {
-        stringResource(R.string.data_question_replaces, contentsWords(here))
+    // Nothing is lost only on a phone with no game at all; with no game over, the ones under way are
+    // said too, a classic's hundreds of pushes among them (Open 77).
+    val replaces = buildList {
+        if (here.nothingToLose) add(stringResource(R.string.data_question_nothing_lost))
+        if (!here.empty) add(stringResource(R.string.data_question_replaces, contentsWords(here)))
+        if (here.games == 0 && here.underWay > 0) {
+            add(pluralStringResource(R.plurals.data_question_under_way, here.underWay, here.underWay))
+        }
     }
     val ink = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
     AlertDialog(
@@ -348,7 +353,7 @@ private fun RestoreDialog(preview: RestorePreview, here: DataContents, onRestore
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(holds, style = MaterialTheme.typography.bodyMedium)
-                Text(replaces, style = MaterialTheme.typography.bodyMedium)
+                replaces.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
             }
         },
         // In the dress's ink, as the app's buttons: its primary would stand beside the pieces' colours.

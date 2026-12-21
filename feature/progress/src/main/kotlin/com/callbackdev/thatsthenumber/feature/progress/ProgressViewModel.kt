@@ -6,9 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.callbackdev.thatsthenumber.core.data.DayTicker
 import com.callbackdev.thatsthenumber.core.data.ProgressRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
+import com.callbackdev.thatsthenumber.core.data.SlideRepository
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
-import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.SlideMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -24,9 +25,10 @@ import javax.inject.Provider
 
 /**
  * The progress page (PLANNING.md §4.8, §7.17): every figure computed from the counted games as they
- * are now, never kept, off the main thread (the shortest ways are the solver's to find).
+ * are now, Slide's among them, never kept, off the main thread (the shortest ways are the solver's to
+ * find).
  *
- * The game and the level looked at are the page's saved state, never stored, so a page the system
+ * The game, Slide's mode and the level looked at are the page's saved state, never stored, so a page the system
  * took away comes back on them. Today is [DayTicker]'s, collected only while the page is seen
  * (`WhileSubscribed`): at midnight a streak that ended is drawn ended; a milestone's day is read in
  * the phone's zone through [DailyCalendar], anew each time.
@@ -36,37 +38,56 @@ import javax.inject.Provider
 class ProgressViewModel @Inject constructor(
     ticker: DayTicker,
     progress: ProgressRepository,
+    slides: SlideRepository,
     settings: SettingsRepository,
     private val calendar: Provider<DailyCalendar>,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
     /** What the player chose on the page, as it is saved. */
-    private val held: Flow<Pair<GameKind?, Level?>> = combine(
-        savedState.getStateFlow<String?>(KIND, null),
+    private val held: Flow<ProgressChoice> = combine(
+        savedState.getStateFlow<String?>(GAME, null),
+        savedState.getStateFlow<String?>(MODE, null),
         savedState.getStateFlow<String?>(LEVEL, null),
-    ) { kind, level -> kind?.let(GameKind::valueOf) to level?.let(Level::valueOf) }
+    ) { game, mode, level ->
+        ProgressChoice(
+            game = game?.let(ProgressGame::valueOf),
+            mode = mode?.let(SlideMode::valueOf),
+            level = level?.let(Level::valueOf),
+        )
+    }
 
     /** The page; null until what is kept is read. */
     val state: StateFlow<ProgressUiState?> = ticker.dates
         .flatMapLatest { today ->
-            combine(progress.games, progress.milestones, settings.settings, held) { games, unlocked, settings, held ->
+            combine(
+                progress.games,
+                slides.observeCounted(),
+                progress.milestones,
+                settings.settings,
+                held,
+            ) { games, slides, unlocked, settings, held ->
                 val calendar = calendar.get()
                 ProgressUiState.of(
                     games = games,
+                    slides = slides,
                     milestones = unlocked.mapValues { (_, at) -> calendar.dateOf(at) },
                     settings = settings,
                     today = today,
-                    kind = held.first,
-                    level = held.second,
+                    choice = held,
                 )
             }
         }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
-    /** [kind]'s statistics shown, at the level held (PLANNING.md §7.17). */
-    fun showKind(kind: GameKind) {
-        savedState[KIND] = kind.name
+    /** [game]'s statistics shown, at the level held (PLANNING.md §7.17). */
+    fun showGame(game: ProgressGame) {
+        savedState[GAME] = game.name
+    }
+
+    /** Slide's [mode] shown; it stays while another game is looked at. */
+    fun showMode(mode: SlideMode) {
+        savedState[MODE] = mode.name
     }
 
     /** The statistics shown at [level]; it stays as the game changes. */
@@ -75,7 +96,8 @@ class ProgressViewModel @Inject constructor(
     }
 
     private companion object {
-        const val KIND = "kind"
+        const val GAME = "game"
+        const val MODE = "mode"
         const val LEVEL = "level"
 
         /** A turn of the phone is not a page left: the flows live through it. */
