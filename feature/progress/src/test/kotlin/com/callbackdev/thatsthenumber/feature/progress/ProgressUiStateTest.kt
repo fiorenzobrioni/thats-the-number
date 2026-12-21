@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.feature.progress
 
+import com.callbackdev.thatsthenumber.core.domain.progress.Milestones
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
@@ -94,7 +95,9 @@ class ProgressUiStateTest {
     fun `the milestones are each reached on its day, or as near as the games bring them`() {
         val page = Scenes.page()
         assertThat(page.reached).isEqualTo(2)
-        assertThat(page.milestones.map { it.milestone }).containsExactlyElementsIn(Milestone.entries).inOrder()
+        // The daily's five; Slide's six join the page with Slide's statistics (PLANNING.md §7.17).
+        assertThat(page.milestones.map { it.milestone })
+            .containsExactlyElementsIn(Milestone.entries - Milestones.SLIDE).inOrder()
         val byName = page.milestones.associateBy { it.milestone }
         assertThat(byName.getValue(Milestone.SEVEN_IN_A_ROW).reachedOn).isEqualTo(TODAY.minusDays(21))
         assertThat(byName.getValue(Milestone.BOTH_IN_A_DAY).reachedOn).isEqualTo(TODAY.minusDays(25))

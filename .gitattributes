@@ -6,3 +6,6 @@ gradlew text eol=lf
 *.keystore binary
 *.ttf binary
 *.png binary
+
+# Slide's frozen files are written by tools/make_slide.py with LF on every machine (PLANNING.md §6.5).
+core/domain/src/main/resources/slide/*.txt text eol=lf

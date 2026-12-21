@@ -90,6 +90,18 @@
     <string name="milestone_ninety_numbers_line">Ninety numbers met, kept in your notebook.</string>
     <string name="milestone_shortest_way">The shortest way</string>
     <string name="milestone_shortest_way_line">An advanced Target built on a shortest way, without help.</string>
+    <string name="milestone_tile_256">The first 256</string>
+    <string name="milestone_tile_256_line">A 256 made, in the classic or the day\'s game.</string>
+    <string name="milestone_tile_512">The first 512</string>
+    <string name="milestone_tile_512_line">A 512 made.</string>
+    <string name="milestone_tile_1024">The first 1024</string>
+    <string name="milestone_tile_1024_line">A 1024 made.</string>
+    <string name="milestone_tile_2048">The first 2048</string>
+    <string name="milestone_tile_2048_line">The summit: a 2048 made.</string>
+    <string name="milestone_perfect_shot">Perfect shot</string>
+    <string name="milestone_perfect_shot_line">An advanced Problem solved in its fewest moves.</string>
+    <string name="milestone_clean_sweep">Clean sweep</string>
+    <string name="milestone_clean_sweep_line">An advanced Quotients board emptied in its fewest moves.</string>
 
     <!-- A number's standing in the notebook (PLANNING.md §4.14, §7.16): the key's words and a
          cell's sentence, on the notebook and the start page's card. -->

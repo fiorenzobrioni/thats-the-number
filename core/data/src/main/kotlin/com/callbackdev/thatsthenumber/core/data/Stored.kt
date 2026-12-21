@@ -61,6 +61,12 @@ internal object Stored {
         Milestone.WHOLE_DAY -> "whole_day"
         Milestone.NINETY_NUMBERS -> "ninety_numbers"
         Milestone.SHORTEST_WAY -> "shortest_way"
+        Milestone.TILE_256 -> "tile_256"
+        Milestone.TILE_512 -> "tile_512"
+        Milestone.TILE_1024 -> "tile_1024"
+        Milestone.TILE_2048 -> "tile_2048"
+        Milestone.PERFECT_SHOT -> "perfect_shot"
+        Milestone.CLEAN_SWEEP -> "clean_sweep"
     }
 
     fun of(operation: Operation): String = when (operation) {

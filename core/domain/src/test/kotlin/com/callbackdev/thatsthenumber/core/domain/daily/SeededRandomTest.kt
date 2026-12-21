@@ -89,4 +89,15 @@ class SeededRandomTest {
         assertThat(SeededRandom(5).shuffled(emptyList<Int>())).isEmpty()
         assertThat(SeededRandom(5).shuffled(listOf(7))).containsExactly(7)
     }
+
+    @Test
+    fun `a generator skipping draws goes on where the same generator drawing them would`() {
+        for (seed in listOf(0L, -1L, 601L shl 32, Long.MAX_VALUE)) {
+            val drawing = SeededRandom(seed)
+            for (draws in 0L until 300) {
+                assertThat(SeededRandom.skipping(seed, draws).next()).isEqualTo(drawing.next())
+            }
+        }
+        assertThrows(IllegalArgumentException::class.java) { SeededRandom.skipping(0, -1) }
+    }
 }

@@ -98,7 +98,7 @@ data class ProgressUiState(
             val shown = kind ?: GameKind.TARGET
             val at = level ?: settings.level(shown)
             val days = games.filter { it.mode == GameMode.DAILY }.map { it.counted() }
-            val near = Milestones.nearness(games)
+            val near = Milestones.nearness(games, emptyList())
             return ProgressUiState(
                 today = today,
                 streaks = GameKind.entries.map {
@@ -108,7 +108,9 @@ data class ProgressUiState(
                 level = at,
                 statistics = Statistics.of(games, shown, at),
                 nothingPlayed = games.isEmpty(),
-                milestones = Milestone.entries.map { MilestoneUi(it, milestones[it], near.getValue(it)) },
+                // Slide's six join the page with Slide's statistics (PLANNING.md §7.17).
+                milestones = Milestone.entries.filter { it !in Milestones.SLIDE }
+                    .map { MilestoneUi(it, milestones[it], near.getValue(it)) },
             )
         }
     }

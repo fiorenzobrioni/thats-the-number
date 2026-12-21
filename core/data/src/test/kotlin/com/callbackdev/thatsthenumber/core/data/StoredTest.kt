@@ -34,6 +34,18 @@ class StoredTest {
             "ninety_numbers",
             Milestone.SHORTEST_WAY,
             "shortest_way",
+            Milestone.TILE_256,
+            "tile_256",
+            Milestone.TILE_512,
+            "tile_512",
+            Milestone.TILE_1024,
+            "tile_1024",
+            Milestone.TILE_2048,
+            "tile_2048",
+            Milestone.PERFECT_SHOT,
+            "perfect_shot",
+            Milestone.CLEAN_SWEEP,
+            "clean_sweep",
         )
         for (milestone in Milestone.entries) assertThat(Stored.milestone(Stored.of(milestone))).isEqualTo(milestone)
         assertThrows(IllegalStateException::class.java) { Stored.milestone("a_hundred_numbers") }

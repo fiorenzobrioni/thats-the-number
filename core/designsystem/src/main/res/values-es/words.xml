@@ -80,6 +80,18 @@
     <string name="milestone_ninety_numbers_line">Noventa números vistos, guardados en tu cuaderno.</string>
     <string name="milestone_shortest_way">El camino más corto</string>
     <string name="milestone_shortest_way_line">Una Diana avanzada construida por el camino más corto, sin ayuda.</string>
+    <string name="milestone_tile_256">El primer 256</string>
+    <string name="milestone_tile_256_line">Un 256 hecho, en la clásica o en la partida del día.</string>
+    <string name="milestone_tile_512">El primer 512</string>
+    <string name="milestone_tile_512_line">Un 512 hecho.</string>
+    <string name="milestone_tile_1024">El primer 1024</string>
+    <string name="milestone_tile_1024_line">Un 1024 hecho.</string>
+    <string name="milestone_tile_2048">El primer 2048</string>
+    <string name="milestone_tile_2048_line">La cima: un 2048 hecho.</string>
+    <string name="milestone_perfect_shot">Tiro perfecto</string>
+    <string name="milestone_perfect_shot_line">Un Problema avanzado resuelto en el mínimo de movimientos.</string>
+    <string name="milestone_clean_sweep">Tablero limpio</string>
+    <string name="milestone_clean_sweep_line">Un tablero avanzado de Cocientes vaciado en el mínimo de movimientos.</string>
 
     <!-- Cómo está un número en el cuaderno (PLANNING.md §4.14, §7.16). -->
     <string name="standing_found">Encontrado</string>

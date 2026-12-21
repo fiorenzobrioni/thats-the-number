@@ -80,6 +80,18 @@
     <string name="milestone_ninety_numbers_line">Novanta numeri incontrati, tenuti nel tuo quaderno.</string>
     <string name="milestone_shortest_way">La via più corta</string>
     <string name="milestone_shortest_way_line">Un Bersaglio avanzato costruito sulla via più corta, senza aiuto.</string>
+    <string name="milestone_tile_256">Il primo 256</string>
+    <string name="milestone_tile_256_line">Un 256 fatto, nella classica o nella partita del giorno.</string>
+    <string name="milestone_tile_512">Il primo 512</string>
+    <string name="milestone_tile_512_line">Un 512 fatto.</string>
+    <string name="milestone_tile_1024">Il primo 1024</string>
+    <string name="milestone_tile_1024_line">Un 1024 fatto.</string>
+    <string name="milestone_tile_2048">Il primo 2048</string>
+    <string name="milestone_tile_2048_line">La vetta: un 2048 fatto.</string>
+    <string name="milestone_perfect_shot">Colpo perfetto</string>
+    <string name="milestone_perfect_shot_line">Un Problema avanzato risolto nel minimo di mosse.</string>
+    <string name="milestone_clean_sweep">Tavola pulita</string>
+    <string name="milestone_clean_sweep_line">Una tavola avanzata di Quozienti svuotata nel minimo di mosse.</string>
 
     <!-- Come sta un numero nel quaderno (PLANNING.md §4.14, §7.16). -->
     <string name="standing_found">Trovato</string>

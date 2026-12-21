@@ -116,6 +116,12 @@ fun milestoneName(milestone: Milestone): Int = when (milestone) {
     Milestone.WHOLE_DAY -> R.string.milestone_whole_day
     Milestone.NINETY_NUMBERS -> R.string.milestone_ninety_numbers
     Milestone.SHORTEST_WAY -> R.string.milestone_shortest_way
+    Milestone.TILE_256 -> R.string.milestone_tile_256
+    Milestone.TILE_512 -> R.string.milestone_tile_512
+    Milestone.TILE_1024 -> R.string.milestone_tile_1024
+    Milestone.TILE_2048 -> R.string.milestone_tile_2048
+    Milestone.PERFECT_SHOT -> R.string.milestone_perfect_shot
+    Milestone.CLEAN_SWEEP -> R.string.milestone_clean_sweep
 }
 
 /** What a milestone asks, in a sentence: "Target and Riddle won on the same day." */
@@ -126,6 +132,12 @@ fun milestoneLine(milestone: Milestone): Int = when (milestone) {
     Milestone.WHOLE_DAY -> R.string.milestone_whole_day_line
     Milestone.NINETY_NUMBERS -> R.string.milestone_ninety_numbers_line
     Milestone.SHORTEST_WAY -> R.string.milestone_shortest_way_line
+    Milestone.TILE_256 -> R.string.milestone_tile_256_line
+    Milestone.TILE_512 -> R.string.milestone_tile_512_line
+    Milestone.TILE_1024 -> R.string.milestone_tile_1024_line
+    Milestone.TILE_2048 -> R.string.milestone_tile_2048_line
+    Milestone.PERFECT_SHOT -> R.string.milestone_perfect_shot_line
+    Milestone.CLEAN_SWEEP -> R.string.milestone_clean_sweep_line
 }
 
 /** A number's standing in the notebook (PLANNING.md §4.14, §7.16); null, not met yet. */
