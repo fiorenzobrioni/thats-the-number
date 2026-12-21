@@ -22,7 +22,7 @@ proposal of Open 35 to 40 (PLANNING §15, «The vision approved, Open 35 to 40 c
 Open 41 (what the app is between step 2 and step 6); the owner took its proposal before step 2, and step 6
 took the provisional page away.
 
-**State (21 Dec 2026): Phase 3, the daily whole, version 0.30.0, is built and accepted on the owner's phone (PLANNING §15, «Phase 3 accepted»). Next: Phase 4, Slide, its planning session: its prototype (`tools/prototype/slide.html`) was played by the owner and Open 9 closed on it (PLANNING §15, «Slide's prototype played: Open 9 closed»): the Problems with the new tile entering opposite the push and one move more than the fewest, «Make the 256» as the game of the day, no undo in the classic, Quotients a mode and Signs left out. Phase 2, what a game leaves, version 0.20.0, is built and accepted. Phase 1, the new daily, version 0.10.0 (built as 1.0.0), is built and accepted**, in six steps (PLANNING §11):
+**State (21 Dec 2026): Phase 3, the daily whole, version 0.30.0, is built and accepted on the owner's phone (PLANNING §15, «Phase 3 accepted»). Phase 4, Slide, version 0.40.0, is planned (PLANNING §15, «Phase 4 planned»), after its prototype (`tools/prototype/slide.html`, Open 9 closed on it): the engine with its two rules (the classic's sum, Quotients' quotient) and four modes (the classic, Make the 256, the Problems, Quotients), version 3 of the database (`slide_games`), six frozen files of a thousand lines made by `tools/make_slide.py`, Slide's page, the board and its end, seven steps. The owner took every proposal of Open 67 to 74 (PLANNING §15, «Open 67 to 74 closed»). Next: step 1, the engine and its files. Phase 2, what a game leaves, version 0.20.0, is built and accepted. Phase 1, the new daily, version 0.10.0 (built as 1.0.0), is built and accepted**, in six steps (PLANNING §11):
 the domain, the data, a board the owner looked at, Target's page, the Riddle's page, the start page
 (`:core:model`'s and `:core:domain`'s Target and Riddle, every value of the reference and every figure
 of PLANNING §4.9 pinned in a test; version 1 of the database written anew for the two games,
@@ -88,8 +88,8 @@ and the problems are pinned for good when the app is whole (Phase 8).
 **A phase is planned before it is built, and a game is played on a prototype before it is planned**
 (PLANNING §15, Open 32). Each phase is built in its own sessions, and a session knows only what this
 repository says. A phase opens with a session that builds nothing and brings its part of PLANNING §4
-to §7 to the detail Phase 1 has; the building sessions follow, one step each. Phases 1 to 3 are
-planned; Phases 4 to 8 are not planned yet. What a session needs and does not find here is asked, not
+to §7 to the detail Phase 1 has; the building sessions follow, one step each. Phases 1 to 4 are
+planned; Phases 5 to 8 are not planned yet. What a session needs and does not find here is asked, not
 guessed. Still open (PLANNING §15), each for the phase that needs it:
 the Lattice's second sign (a daily reminder was answered: none, Open 12). Phase 3 brings one home-screen
 card, «Today's numbers», for the two games, on its own (PLANNING §8; the owner, 20 Dec 2026), on
