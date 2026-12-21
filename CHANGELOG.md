@@ -13,6 +13,20 @@ whichever phase the owner chooses, its section saying what the app is by then.
 
 ## [Unreleased]
 
+### Added
+
+- **Slide**, a new game, from its card at the foot of the start page. Push the tiles with a swipe,
+  with four keys or with a keyboard's arrows, in four ways:
+  - **Make the 256**: once a day, on the same tiles for everyone, in as few moves as you can.
+  - **Problems**: a tile to make in a count of moves, one more than the fewest, always seeing where
+    the next tile will enter. Three a day, one a level, and as many free ones as you like.
+  - **Quotients**: a board to empty, where two equal tiles vanish and a divisor leaves the
+    quotient. Three a day too, and free ones.
+  - **Classic**: the endless one, with your best score and your highest tile.
+- Slide's games end on the card of the tile you reached, or on the fewest way when yours was
+  longer. A game of the day can be played again as practice, and a result shared as a picture of
+  the board, without its numbers, or as text. Six new milestones.
+
 ## [0.30.0] - 2026-12-20
 
 The daily, whole: a first run and a guided first game, settings, sounds, and a card on the home

@@ -14,6 +14,7 @@ import com.callbackdev.thatsthenumber.core.domain.daily.ArchiveMonth
 import com.callbackdev.thatsthenumber.core.domain.daily.DayPlace
 import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
 import com.callbackdev.thatsthenumber.core.domain.daily.GameDay
+import com.callbackdev.thatsthenumber.core.domain.slide.SlideStanding
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import java.time.LocalDate
 import java.time.YearMonth
@@ -174,4 +175,13 @@ internal fun monthSentence(month: ArchiveMonth): String {
     )
     if (month.caughtUp == 0) return counts
     return counts + " " + pluralStringResource(R.plurals.home_month_caught_up, month.caughtUp, month.caughtUp)
+}
+
+/** How Make the 256 stands, inside Slide's card's line: "waiting", "under way" (PLANNING.md §7.11). */
+@StringRes
+internal fun slideStanding(standing: SlideStanding): Int = when (standing) {
+    SlideStanding.WAITING -> R.string.home_slide_waiting
+    SlideStanding.UNDER_WAY -> R.string.home_slide_under_way
+    SlideStanding.WON -> R.string.home_slide_made
+    SlideStanding.LOST -> R.string.home_slide_missed
 }

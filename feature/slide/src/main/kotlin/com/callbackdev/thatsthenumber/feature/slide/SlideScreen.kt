@@ -17,8 +17,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -38,6 +42,8 @@ import com.callbackdev.thatsthenumber.core.designsystem.page.DayLevels
 import com.callbackdev.thatsthenumber.core.designsystem.page.GameTopBar
 import com.callbackdev.thatsthenumber.core.designsystem.page.LeaveQuestion
 import com.callbackdev.thatsthenumber.core.designsystem.page.PageQuestion
+import com.callbackdev.thatsthenumber.core.designsystem.page.SETTLE_MILLIS
+import com.callbackdev.thatsthenumber.core.designsystem.page.TellEnd
 import com.callbackdev.thatsthenumber.core.designsystem.page.Voice
 import com.callbackdev.thatsthenumber.core.designsystem.page.milestoneSaid
 import com.callbackdev.thatsthenumber.core.designsystem.page.rememberVoice
@@ -53,6 +59,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Push
 import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.model.SlideStatus
@@ -72,13 +79,17 @@ class SlideActions(
     val onLevel: (Level) -> Unit = {},
     val onLeave: () -> Unit = {},
     val onKeep: () -> Unit = {},
+    /** The day's game over, played again as practice. */
+    val onPractice: () -> Unit = {},
+    /** Another free one after one over; after the classic, a new game. */
+    val onAnother: () -> Unit = {},
 )
 
 /**
  * Slide's board (PLANNING.md §7.25), one page for the four modes, drawn from its state alone, top to
  * bottom in the page's column: the top bar, a day's three levels, what counts, the board, the rule or
  * the line, the four keys, the actions. A question stands in the line's, the keys' and the actions'
- * place; a game over shows its board at rest.
+ * place; a game over shows its board at rest and, in the same place, its end (§7.26).
  *
  * The board is pushed by a swipe on it, by the keys and by a keyboard's arrows, all three the same
  * push. What the page saw when it was drawn is at rest: only what happens on it moves, sounds, is felt
@@ -97,6 +108,28 @@ fun SlideScreen(state: SlideUiState, actions: SlideActions, modifier: Modifier =
     val voice = rememberVoice()
     TellMoment(state, momentAtStart, voice)
     HearMoment(state, momentAtStart, reduced, haptic, sound)
+
+    // The end comes once the last push has been seen: its tiles slide, meet and settle first.
+    val overAtStart = remember { state.finished }
+    var ending by remember { mutableStateOf(state.finished) }
+    LaunchedEffect(state.finished) {
+        if (state.finished && !ending) {
+            if (!reduced && state.moment?.what is SlideMoment.Moved) delay(SETTLE_MILLIS)
+            ending = true
+        }
+    }
+    // A milestone greeted in the middle of the game stands on its end card, and its bells do not
+    // sound for it again.
+    val greeted = remember { mutableStateSetOf<Milestone>() }
+    LaunchedEffect(state.note) { state.note?.let(greeted::add) }
+    val resources = LocalResources.current
+    TellEnd(
+        voice = voice,
+        ending = ending,
+        endedHere = !overAtStart,
+        line = state.end?.let { endRead(resources, it) },
+        milestones = state.milestones,
+    )
 
     val playing = !state.finished && !state.asking
     val focus = remember { FocusRequester() }
@@ -150,7 +183,13 @@ fun SlideScreen(state: SlideUiState, actions: SlideActions, modifier: Modifier =
                     )
                     Spacer(Modifier.height(10.dp))
                     when {
-                        state.finished -> Unit
+                        ending -> End(
+                            state = state,
+                            endedHere = !overAtStart,
+                            arriving = !overAtStart && state.milestones.any { it !in greeted },
+                            reduced = reduced,
+                            actions = actions,
+                        )
 
                         state.asking -> Question(state, actions, tap)
 

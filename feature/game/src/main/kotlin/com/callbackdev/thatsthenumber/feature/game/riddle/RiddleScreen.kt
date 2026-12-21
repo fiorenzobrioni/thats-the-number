@@ -66,7 +66,11 @@ import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.designsystem.page.Announcer
 import com.callbackdev.thatsthenumber.core.designsystem.page.DayLevels
 import com.callbackdev.thatsthenumber.core.designsystem.page.GameTopBar
+import com.callbackdev.thatsthenumber.core.designsystem.page.LIFT_MILLIS
 import com.callbackdev.thatsthenumber.core.designsystem.page.LeaveQuestion
+import com.callbackdev.thatsthenumber.core.designsystem.page.RisingEnd
+import com.callbackdev.thatsthenumber.core.designsystem.page.SETTLE_MILLIS
+import com.callbackdev.thatsthenumber.core.designsystem.page.TellEnd
 import com.callbackdev.thatsthenumber.core.designsystem.page.TellQuestion
 import com.callbackdev.thatsthenumber.core.designsystem.page.Voice
 import com.callbackdev.thatsthenumber.core.designsystem.page.rememberVoice
@@ -89,13 +93,9 @@ import com.callbackdev.thatsthenumber.core.model.Direction
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.feature.game.GameTags
-import com.callbackdev.thatsthenumber.feature.game.LIFT_MILLIS
 import com.callbackdev.thatsthenumber.feature.game.R
-import com.callbackdev.thatsthenumber.feature.game.RisingEnd
 import com.callbackdev.thatsthenumber.feature.game.RuleOrLesson
-import com.callbackdev.thatsthenumber.feature.game.SETTLE_MILLIS
 import com.callbackdev.thatsthenumber.feature.game.SaidLine
-import com.callbackdev.thatsthenumber.feature.game.TellEnd
 import com.callbackdev.thatsthenumber.feature.game.gameLine
 import com.callbackdev.thatsthenumber.feature.game.lessonText
 import com.callbackdev.thatsthenumber.feature.game.share.ShareSheet

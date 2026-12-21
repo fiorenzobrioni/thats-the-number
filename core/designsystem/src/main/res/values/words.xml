@@ -91,7 +91,7 @@
     <string name="milestone_shortest_way">The shortest way</string>
     <string name="milestone_shortest_way_line">An advanced Target built on a shortest way, without help.</string>
     <string name="milestone_tile_256">The first 256</string>
-    <string name="milestone_tile_256_line">A 256 made, in the classic or the day\'s game.</string>
+    <string name="milestone_tile_256_line">A 256 made, in the classic or the day’s game.</string>
     <string name="milestone_tile_512">The first 512</string>
     <string name="milestone_tile_512_line">A 512 made.</string>
     <string name="milestone_tile_1024">The first 1024</string>
@@ -131,4 +131,27 @@
     <!-- A milestone reached by this game (PLANNING.md §7.5): the eyebrow over its name and line. -->
     <string name="milestone_eyebrow">Milestone</string>
     <string name="milestone_said">%1$s: %2$s</string>
+
+    <!-- What a practice is, and what comes after a game over (PLANNING.md §7.5). -->
+    <string name="end_practice">Practice: the day keeps its first result.</string>
+    <string name="next_practice">Play it again, as practice</string>
+    <string name="next_level">Play %1$s</string>
+    <string name="next_another">Another one</string>
+    <string name="next_start_playing">Start playing</string>
+
+    <!-- Sharing a result (PLANNING.md §4.16, §7.19): without the number. -->
+    <string name="end_share">Share the result</string>
+    <string name="share_sheet_line">Your game, without the number.</string>
+    <string name="share_picture">Share the picture</string>
+    <string name="share_as_text">Share as text</string>
+    <string name="share_picture_description">The picture to share: your game, without the number.</string>
+    <string name="share_free_play">Free play</string>
+    <string name="share_app_name" translatable="false">That’s The Number</string>
+
+    <!-- Slide (PLANNING.md §7.24, §7.25): its name, and its four modes', on its pages, on the start page and in what is shared. -->
+    <string name="slide_name">Slide</string>
+    <string name="slide_mode_classic">Classic</string>
+    <string name="slide_mode_day">Make the 256</string>
+    <string name="slide_mode_problem">Problem</string>
+    <string name="slide_mode_quotients">Quotients</string>
 </resources>

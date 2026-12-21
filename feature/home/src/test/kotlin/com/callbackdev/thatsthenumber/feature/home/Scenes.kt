@@ -7,6 +7,9 @@ import com.callbackdev.thatsthenumber.core.domain.level.FreePlay
 import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
+import com.callbackdev.thatsthenumber.core.domain.slide.Slide
+import com.callbackdev.thatsthenumber.core.domain.slide.SlideGames
+import com.callbackdev.thatsthenumber.core.domain.slide.SlidePlay
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.domain.target.TargetPlay
 import com.callbackdev.thatsthenumber.core.model.GameKind
@@ -15,7 +18,10 @@ import com.callbackdev.thatsthenumber.core.model.GameRecord
 import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Push
 import com.callbackdev.thatsthenumber.core.model.RiddleState
+import com.callbackdev.thatsthenumber.core.model.SlideMode
+import com.callbackdev.thatsthenumber.core.model.SlideState
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.core.model.TargetStep
 import com.callbackdev.thatsthenumber.core.model.UserSettings
@@ -157,6 +163,7 @@ internal object Scenes {
         month: YearMonth? = null,
         opened: LocalDate? = null,
         notebook: Notebook? = null,
+        slides: List<SlideState> = emptyList(),
     ): HomeUiState = HomeUiState.of(
         date = date,
         counted = counted(games.filter { checkNotNull(it.state.setup.date) <= date }),
@@ -168,7 +175,28 @@ internal object Scenes {
         opened = opened,
         openedGames = games.filter { opened != null && it.state.setup.date == opened },
         notebook = notebook,
+        slides = slides,
     )
+
+    private fun moved(state: SlideState, push: Push): SlideState = (Slide.push(state, push) as SlidePlay.Moved).state
+
+    /**
+     * Slide's day half played, as the approved picture has it: Make the 256 under way, one Problem of
+     * three over, two boards of Quotients of three, one of them its way seen.
+     */
+    fun slides(date: LocalDate = TODAY): List<SlideState> {
+        fun solved(mode: SlideMode, level: Level): SlideState {
+            val start = Slide.start(SlideGames.daily(mode, level, date))
+            return checkNotNull(start.setup.way).fold(start) { state, push -> moved(state, push) }
+        }
+        val make = Slide.start(SlideGames.day(date))
+        return listOf(
+            moved(make, Push.entries.first { Slide.push(make, it) is SlidePlay.Moved }),
+            solved(SlideMode.PROBLEM, Level.BASE),
+            solved(SlideMode.QUOTIENTS, Level.BASE),
+            Slide.seeTheWay(Slide.start(SlideGames.daily(SlideMode.QUOTIENTS, Level.ADVANCED, date))),
+        )
+    }
 
     /**
      * The Notebook of [games]' counted dailies (PLANNING.md §4.14), those over, each ended a second

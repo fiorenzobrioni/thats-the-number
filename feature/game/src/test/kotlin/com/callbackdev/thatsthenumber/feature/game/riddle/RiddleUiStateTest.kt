@@ -1,6 +1,7 @@
 package com.callbackdev.thatsthenumber.feature.game.riddle
 
 import com.callbackdev.thatsthenumber.core.data.SavedGame
+import com.callbackdev.thatsthenumber.core.designsystem.page.WhatNext
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.Clue
@@ -10,7 +11,6 @@ import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.RiddleRefusal
 import com.callbackdev.thatsthenumber.feature.game.Said
-import com.callbackdev.thatsthenumber.feature.game.WhatNext
 import com.callbackdev.thatsthenumber.feature.game.nearestToPlay
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles.DAY
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles.free

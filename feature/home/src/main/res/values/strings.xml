@@ -132,4 +132,13 @@
         <item quantity="other">%d numbers met, each with its card.</item>
     </plurals>
     <string name="home_notebook_open">Open the notebook</string>
+
+    <!-- Slide's card, the last (PLANNING.md §7.11): how its day stands, a part a mode, each a sentence's piece of its own. -->
+    <string name="home_slide_line">Tiles that slide and add up.</string>
+    <string name="home_slide_day">Make the 256: %1$s · Problems: %2$d of 3 · Quotients: %3$d of 3</string>
+    <string name="home_slide_waiting">waiting</string>
+    <string name="home_slide_under_way">under way</string>
+    <string name="home_slide_made">made</string>
+    <string name="home_slide_missed">missed</string>
+    <string name="home_slide_open">Open Slide</string>
 </resources>

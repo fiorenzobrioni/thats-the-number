@@ -4,9 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.callbackdev.thatsthenumber.core.data.DayTicker
+import com.callbackdev.thatsthenumber.core.data.NewFree
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.SlideRepository
 import com.callbackdev.thatsthenumber.core.domain.slide.Slide
+import com.callbackdev.thatsthenumber.core.domain.slide.SlideDay
 import com.callbackdev.thatsthenumber.core.domain.slide.SlidePlay
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
@@ -38,8 +40,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/** The game begun from this page (a level of the day, a new classic), to take this one's place. */
-data class NextSlide(val id: Long)
+/**
+ * The game begun from this page (a level of the day, a practice, another free one, a new classic), to
+ * take this one's place. [askToLeave] when it is a free one with a push still under way, which its
+ * page asks about before another is drawn.
+ */
+data class NextSlide(val id: Long, val askToLeave: Boolean = false)
 
 /**
  * One game of Slide on screen, whatever its mode (PLANNING.md §4.10, §7.25): each push asked of the
@@ -100,6 +106,12 @@ class SlideViewModel @AssistedInject constructor(
                     it == setup.level || date == today || slides.begun(setup, it) != null
                 }
                 DayLevelsOf(setup, open)
+            }.flatMapLatest { levels ->
+                val level = setup.level ?: return@flatMapLatest flowOf(levels)
+                slides.dayGames(date).map { games ->
+                    val day = SlideDay(games.map { it.state })
+                    levels.copy(toPlay = day.nearestToPlay(setup.mode, level, levels.open))
+                }
             }
         }
     }
@@ -123,6 +135,7 @@ class SlideViewModel @AssistedInject constructor(
                 milestones = reached,
                 levels = levels.open,
                 asking = asking,
+                dayToPlay = levels.toPlay,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MILLIS), null)
@@ -231,6 +244,33 @@ class SlideViewModel @AssistedInject constructor(
         }
     }
 
+    /** "Play it again, as practice" (PLANNING.md §4.13): the day's game over, on its own tiles, counting nowhere. */
+    fun playPractice() {
+        val setup = over()?.state?.setup ?: return
+        val date = setup.date ?: return
+        open { NextSlide(slides.practice(setup.mode, setup.level, date)) }
+    }
+
+    /**
+     * After a game of no day: another free one, at the player's level; after the classic, a new one. A
+     * game begun meanwhile elsewhere is not lost to it: the classic is taken up, a free one asked about.
+     */
+    fun playAnother() {
+        val setup = over()?.state?.setup?.takeIf { it.date == null } ?: return
+        open {
+            when (setup.mode) {
+                SlideMode.CLASSIC -> NextSlide(slides.classic())
+                SlideMode.PROBLEM -> nextOf(slides.newFreeProblem(settings.current().level(setup.mode)))
+                SlideMode.QUOTIENTS -> nextOf(slides.newFreeQuotients(settings.current().level(setup.mode)))
+                SlideMode.DAY -> null
+            }
+        }
+    }
+
+    private fun nextOf(free: NewFree) = NextSlide(free.id, askToLeave = free is NewFree.Tried)
+
+    private fun over(): Kept? = game.value?.takeIf { it.state.status.finished }
+
     /** Whether a push can be asked for now: the game read, not over, and no question asked over it. */
     private fun playable(): Kept? = game.value?.takeIf { !it.state.status.finished && !asking.value }
 
@@ -309,8 +349,8 @@ class SlideViewModel @AssistedInject constructor(
     private fun piecesOf(state: SlideState): Pieces =
         if (state.setup.mode.leveled) Pieces.replayed(state.setup, state.pushes) else Pieces.of(state.board)
 
-    /** The levels the day of [setup] can open. */
-    private data class DayLevelsOf(val setup: SlideSetup?, val open: List<Level>)
+    /** The levels the day of [setup] can open, and the nearest of them still to play. */
+    private data class DayLevelsOf(val setup: SlideSetup?, val open: List<Level>, val toPlay: Level? = null)
 
     /** The game as it is, its tiles, what was last done to it, and whether it is a practice replay. */
     private data class Kept(

@@ -1,11 +1,18 @@
 package com.callbackdev.thatsthenumber.feature.slide
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -18,6 +25,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipe
@@ -25,11 +33,16 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.designsystem.page.PageTags
 import com.callbackdev.thatsthenumber.core.designsystem.page.brokenAtDots
+import com.callbackdev.thatsthenumber.core.designsystem.share.PictureShape
+import com.callbackdev.thatsthenumber.core.designsystem.share.PictureSpec
+import com.callbackdev.thatsthenumber.core.designsystem.share.ResultPicture
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
+import com.callbackdev.thatsthenumber.core.domain.share.ShareText
 import com.callbackdev.thatsthenumber.core.domain.slide.Slide
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Push
+import com.callbackdev.thatsthenumber.core.model.QuotientsBoard
 import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.testing.assertAccessible
 import com.callbackdev.thatsthenumber.core.testing.walkPage
@@ -67,6 +80,8 @@ class SlideScreenTest {
         onLevel = { touched += "level $it" },
         onLeave = { touched += "leave" },
         onKeep = { touched += "keep" },
+        onPractice = { touched += "practice" },
+        onAnother = { touched += "another" },
     )
 
     private fun draw(state: SlideUiState, dark: Boolean = false) {
@@ -258,15 +273,156 @@ class SlideScreenTest {
         compose.assertAccessible()
     }
 
+    // -- The end --------------------------------------------------------------------------------
+
+    /** The day's Make the 256 played to its end by the corner's player. */
+    private fun dayOver() = SlideGame.corner(SlideGame.day(), 1_000)
+
+    private fun walk(name: String) = compose.walkPage(hasTestTag(SlideTags.PAGE), name)
+
     @Test
-    fun `a game over is its board at rest, and takes no push`() {
-        val game = SlideGame.problem(Level.BASE)
-        draw(SlideUiState.of(game.play(*game.setup.way!!.toTypedArray())))
+    fun `a Problem over is its board at rest with its end under it, and takes no push`() {
+        draw(SlideUiState.of(SlideGame.solved(SlideGame.problem(Level.BASE)), dayToPlay = Level.INTERMEDIATE))
         compose.onNodeWithTag(SlideTags.KEYS).assertDoesNotExist()
         compose.onNodeWithTag(SlideTags.SAYING).assertDoesNotExist()
         compose.onNodeWithTag(SlideTags.BOARD).performTouchInput { swipe(center, center - Offset(300f, 0f)) }
         assertThat(touched).isEmpty()
-        compose.writeScreenshot("slide-problem-over")
+        compose.onNodeWithText("Perfect shot.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(SlideTags.WAY).assertDoesNotExist()
+        compose.onNodeWithTag(PageTags.NEXT_LEVEL).performScrollTo().performClick()
+        compose.onNodeWithTag(PageTags.NEXT_PRACTICE).performScrollTo().performClick()
+        assertThat(touched).containsExactly("level INTERMEDIATE", "practice").inOrder()
+        walk("end-problem")
+    }
+
+    @Test
+    fun `a Problem made in the push more shows its way, read as words`() {
+        val game = SlideGame.solved(SlideGame.problem(Level.BASE), over = true)
+        draw(SlideUiState.of(game))
+        compose.onNodeWithText("Made in 6 moves; the fewest was 5.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("The way, in 5 moves:").assertExists()
+        val names = mapOf(Push.LEFT to "left", Push.UP to "up", Push.RIGHT to "right", Push.DOWN to "down")
+        val read = game.setup.way!!.joinToString(", ") { names.getValue(it) }
+        compose.onNodeWithTag(SlideTags.WAY).assertContentDescriptionEquals(read)
+        walk("end-problem-longer")
+    }
+
+    @Test
+    fun `the way seen is the end's own line`() {
+        draw(SlideUiState.of(Slide.seeTheWay(SlideGame.quotients())))
+        compose.onNodeWithText("The way, in ${SlideGame.quotients().setup.fewest} moves:").performScrollTo()
+        walk("end-way")
+    }
+
+    @Test
+    fun `Make the 256 ends on its tile, with the number's card under it`() {
+        val game = dayOver()
+        draw(SlideUiState.of(game))
+        compose.onNodeWithTag(PageTags.NEXT_PRACTICE).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(PageTags.NEXT_LEVEL).assertDoesNotExist()
+        walk("end-day")
+    }
+
+    @Test
+    fun `the classic ends on its score, with a new game and nothing to share`() {
+        draw(SlideUiState.of(classicUnderWay(1_000), milestones = listOf(Milestone.TILE_256, Milestone.TILE_512)))
+        compose.onNodeWithText("The game is over: no move changes the board.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Score 6,212 · Highest tile 512 · 440 moves".brokenAtDots()).performScrollTo()
+        compose.onNodeWithTag(PageTags.milestone(Milestone.TILE_256.name)).assertExists()
+        compose.onNodeWithTag(PageTags.SHARE).assertDoesNotExist()
+        compose.onNodeWithText("A new game").performScrollTo().performClick()
+        assertThat(touched).containsExactly("another")
+        walk("end-classic")
+    }
+
+    @Test
+    fun `a free board offers another, and Share the result opens its picture and its text`() {
+        draw(SlideUiState.of(SlideGame.solved(SlideGame.free(SlideMode.QUOTIENTS), over = true)))
+        compose.onNodeWithText("Another one").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(PageTags.SHARE).performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Your board, without its numbers.").assertExists()
+        compose.onNodeWithTag(PageTags.SHARE_PICTURE).assertExists()
+        compose.onNodeWithTag(PageTags.SHARE_TEXT).assertExists()
+        compose.writeScreenshot("end-share")
+    }
+
+    @Test
+    fun `the result's text, each mode's own`() {
+        val texts = mutableListOf<String>()
+        val games = listOf(
+            SlideGame.solved(SlideGame.problem(Level.BASE)),
+            SlideGame.solved(SlideGame.problem(Level.BASE), over = true),
+            Slide.seeTheWay(SlideGame.problem()),
+            SlideGame.solved(SlideGame.quotients(Level.BASE)),
+            Slide.seeTheWay(SlideGame.free(SlideMode.QUOTIENTS)),
+        )
+        compose.setContent { ThatsTheNumberTheme { games.forEach { texts += shareText(it) } } }
+        compose.waitForIdle()
+        val fewest = SlideGame.quotients(Level.BASE).setup.fewest
+        assertThat(texts.take(games.size)).containsExactly(
+            "That’s The Number · Slide #28 · Problem · Base · 5/6 $STAR",
+            "That’s The Number · Slide #28 · Problem · Base · 6/6",
+            "That’s The Number · Slide #28 · Problem · Advanced · X/10",
+            "That’s The Number · Slide #28 · Quotients · Base · $fewest, fewest $fewest",
+            "That’s The Number · Slide · Quotients · Free play · Base · X",
+        ).inOrder()
+    }
+
+    @Test
+    fun `the pictures shared, never a numeral of the board`() {
+        lateinit var specs: List<PictureSpec>
+        val games = listOf(
+            dayOver(),
+            SlideGame.solved(SlideGame.problem()),
+            SlideGame.solved(SlideGame.quotients(), over = true),
+        )
+        var shown by mutableIntStateOf(0)
+        compose.setContent {
+            ThatsTheNumberTheme {
+                specs = games.map { pictureSpec(it) }
+                val picture = ResultPicture.draw(LocalContext.current, specs[shown])
+                Image(picture.asImageBitmap(), null, Modifier.fillMaxWidth())
+            }
+        }
+        for (game in games.indices) {
+            shown = game
+            compose.waitForIdle()
+            compose.writeScreenshot("end-picture-$game")
+        }
+        val asked = SlideGame.quotients().setup.puzzle as QuotientsBoard
+        assertWithMessage("a board to empty is drawn as it stood at its start (Open 81)")
+            .that((specs[2].shape as PictureShape.Board).tones.count { it != null }).isEqualTo(asked.board.tiles)
+    }
+
+    @Test
+    @Config(qualifiers = "it-w360dp-h800dp-xxhdpi")
+    fun `a board's end in Italian`() {
+        draw(SlideUiState.of(SlideGame.solved(SlideGame.quotients(), over = true), dayToPlay = Level.INTERMEDIATE))
+        compose.onNodeWithText("Rigiocala, per esercizio").performScrollTo().assertIsDisplayed()
+        walk("end-quotients-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-w360dp-h800dp-xxhdpi")
+    fun `Make the 256's end in Spanish, a practice`() {
+        draw(SlideUiState.of(dayOver(), practice = true))
+        compose.onNodeWithTag(PageTags.SHARE).assertDoesNotExist()
+        walk("end-day-es")
+    }
+
+    @Test
+    @Config(qualifiers = "it-w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun `the end at twice the text size on a 320dp phone`() {
+        draw(SlideUiState.of(SlideGame.solved(SlideGame.problem(), over = true), dayToPlay = Level.BASE))
+        walk("end-problem-large-320-it")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w841dp-h1000dp-xhdpi")
+    fun `the classic's end on an open foldable`() {
+        draw(SlideUiState.of(classicUnderWay(1_000)), dark = true)
+        walk("end-classic-foldable-dark")
     }
 
     // -- The three ways to push -----------------------------------------------------------------
@@ -406,6 +562,8 @@ class SlideScreenTest {
     }
 
     private companion object {
+        const val STAR = ShareText.STAR
+
         /** xxhdpi's pixels a dp. */
         const val DENSITY = 3f
     }

@@ -114,13 +114,13 @@ object GameTags {
     const val START_AGAIN = "game_start_again"
     const val HELP = "game_help"
     const val GIVE_UP = "game_give_up"
-    const val END_LINE = "game_end_line"
-    const val END_CARD = "game_end_card"
-    const val END_NUMBER = "game_end_number"
-    const val NEXT_LEVEL = "game_next_level"
-    const val NEXT_PRACTICE = "game_next_practice"
-    const val NEXT_ANOTHER = "game_next_another"
-    const val NEXT_START = "game_next_start"
+    const val END_LINE = PageTags.END_LINE
+    const val END_CARD = PageTags.END_CARD
+    const val END_NUMBER = PageTags.END_NUMBER
+    const val NEXT_LEVEL = PageTags.NEXT_LEVEL
+    const val NEXT_PRACTICE = PageTags.NEXT_PRACTICE
+    const val NEXT_ANOTHER = PageTags.NEXT_ANOTHER
+    const val NEXT_START = PageTags.NEXT_START
     const val LESSON = "game_lesson"
     const val LESSON_BOX = "game_lesson_box"
     const val LEAVE = PageTags.LEAVE
@@ -137,11 +137,11 @@ object GameTags {
     const val TYPED = "game_typed"
     const val DELETE = "game_delete"
     const val TRY = "game_try"
-    const val SHARE = "game_share"
-    const val SHEET = "game_share_sheet"
-    const val PICTURE = "game_share_picture"
-    const val SHARE_PICTURE = "game_share_picture_button"
-    const val SHARE_TEXT = "game_share_text_button"
+    const val SHARE = PageTags.SHARE
+    const val SHEET = PageTags.SHEET
+    const val PICTURE = PageTags.PICTURE
+    const val SHARE_PICTURE = PageTags.SHARE_PICTURE
+    const val SHARE_TEXT = PageTags.SHARE_TEXT
 
     fun milestone(name: String) = PageTags.milestone(name)
 

@@ -58,6 +58,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.components.ChoiceRow
 import com.callbackdev.thatsthenumber.core.designsystem.components.ChoiceSegments
 import com.callbackdev.thatsthenumber.core.designsystem.components.StandingCell
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
+import com.callbackdev.thatsthenumber.core.designsystem.page.brokenAtDots
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
@@ -77,10 +78,12 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import java.time.LocalDate
 import java.time.YearMonth
+import com.callbackdev.thatsthenumber.core.designsystem.R as DSR
 
 /**
  * The start page (PLANNING.md §7.11), drawn from [state]: the name, today's card with its streaks,
- * the calendar (§7.12), free play and the Notebook's card, one column in a scrolling page, centred on an open foldable.
+ * the calendar (§7.12), free play, the Notebook's card and Slide's, one column in a scrolling page, centred on an
+ * open foldable.
  * The streaks are the door to the progress page ([onProgress]).
  * Nothing on it moves when it is drawn: a number found in a game is found here at rest; what moves
  * is what is touched.
@@ -100,6 +103,7 @@ fun HomeScreen(
     onNotebook: () -> Unit,
     onProgress: () -> Unit,
     onSettings: () -> Unit,
+    onSlide: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier.fillMaxSize()) {
@@ -119,6 +123,7 @@ fun HomeScreen(
             Calendar(state, onMonth, onDay, onDaily)
             FreeCard(state.free, onLevel, onTakeUpFree, onNewFree)
             state.notebook?.let { NotebookCard(it, onNotebook) }
+            SlideCard(state.slide, onSlide)
         }
     }
 }
@@ -575,6 +580,59 @@ private fun NotebookCard(notebook: NotebookCardUi, onNotebook: () -> Unit) {
     }
 }
 
+/**
+ * Slide's card (PLANNING.md §7.11), the last, since the daily is the first thing seen: its name, its
+ * line, how its day stands, and the ink button that opens its page. TalkBack hears the line and the
+ * day as one sentence.
+ */
+@Composable
+private fun SlideCard(slide: SlideCardUi?, onSlide: () -> Unit) {
+    val line = stringResource(R.string.home_slide_line)
+    val day = slide?.let {
+        stringResource(R.string.home_slide_day, stringResource(slideStanding(it.make)), it.problems, it.quotients)
+    }
+    val said = listOfNotNull(line, day?.replace(" · ", ", ")?.plus(".")).joinToString(" ")
+    Group(Modifier.testTag(HomeTags.SLIDE)) {
+        Eyebrow(stringResource(DSR.string.slide_name))
+        Spacer(Modifier.height(8.dp))
+        Column(
+            Modifier
+                .testTag(HomeTags.SLIDE_DAY)
+                .clearAndSetSemantics { contentDescription = said },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = line,
+                style = MaterialTheme.typography.bodyMedium.balanced(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            if (day != null) {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = day.brokenAtDots(),
+                    style = MaterialTheme.typography.titleSmall.balanced(),
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = onSlide,
+            colors = inkButtonColors(),
+            modifier = Modifier
+                .heightIn(min = 56.dp)
+                .testTag(HomeTags.SLIDE_OPEN),
+        ) {
+            Text(
+                stringResource(R.string.home_slide_open),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
 /** What the tests find the page's parts by. */
 object HomeTags {
     const val PAGE = "home_page"
@@ -593,6 +651,9 @@ object HomeTags {
     const val NOTEBOOK = "home_notebook"
     const val NOTEBOOK_LATEST = "home_notebook_latest"
     const val NOTEBOOK_OPEN = "home_notebook_open"
+    const val SLIDE = "home_slide"
+    const val SLIDE_DAY = "home_slide_day"
+    const val SLIDE_OPEN = "home_slide_open"
 
     fun today(kind: GameKind) = "home_today_${kind.name.lowercase()}"
 

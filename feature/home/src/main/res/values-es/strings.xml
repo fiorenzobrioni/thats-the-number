@@ -105,4 +105,12 @@
         <item quantity="other">%d números vistos, cada uno con su ficha.</item>
     </plurals>
     <string name="home_notebook_open">Abrir el cuaderno</string>
+
+    <string name="home_slide_line">Fichas que se deslizan y se suman.</string>
+    <string name="home_slide_day">Haz el 256: %1$s · Problemas: %2$d de 3 · Cocientes: %3$d de 3</string>
+    <string name="home_slide_waiting">te espera</string>
+    <string name="home_slide_under_way">en curso</string>
+    <string name="home_slide_made">hecho</string>
+    <string name="home_slide_missed">fallado</string>
+    <string name="home_slide_open">Abrir Desliza</string>
 </resources>

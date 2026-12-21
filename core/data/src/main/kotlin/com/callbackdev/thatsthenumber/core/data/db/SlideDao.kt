@@ -58,6 +58,14 @@ interface SlideDao {
     @Query("$SLIDE_RECORDS ORDER BY id")
     fun observeRecords(): Flow<List<SlideRecordRow>>
 
+    /** The counted games of a date that were begun, over or not, as they change. */
+    @Query("SELECT * FROM slide_games WHERE daily_date = :date AND practice = 0 ORDER BY id")
+    fun observeDay(date: Long): Flow<List<SlideEntity>>
+
+    /** The games of no day under way, one a mode at the most, as they change: the classic, a free Problem, a free board. */
+    @Query("SELECT * FROM slide_games WHERE daily_date IS NULL AND status = :playing ORDER BY id")
+    fun observeUnderWay(playing: String): Flow<List<SlideEntity>>
+
     /** Every game kept, practices and games under way among them: what a copy holds. */
     @Query("SELECT * FROM slide_games ORDER BY id")
     suspend fun everything(): List<SlideEntity>

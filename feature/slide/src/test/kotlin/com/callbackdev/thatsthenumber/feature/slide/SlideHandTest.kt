@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.designsystem.page.PageTags
+import com.callbackdev.thatsthenumber.core.designsystem.page.SETTLE_MILLIS
 import com.callbackdev.thatsthenumber.core.designsystem.sound.Feel
 import com.callbackdev.thatsthenumber.core.designsystem.sound.GameSound
 import com.callbackdev.thatsthenumber.core.designsystem.sound.LocalFeel
@@ -27,10 +28,12 @@ import com.callbackdev.thatsthenumber.core.designsystem.sound.SlideNote
 import com.callbackdev.thatsthenumber.core.designsystem.sound.SoundPlayer
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.domain.slide.Slide
+import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Push
 import com.callbackdev.thatsthenumber.core.model.SlideStatus
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
+import com.callbackdev.thatsthenumber.feature.slide.SlideGame.play
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Rule
@@ -326,7 +329,7 @@ class SlideHandTest {
         give(page.copy(note = Milestone.TILE_256))
         pass(300)
         assertThat(heard).containsExactly(Heard(GameSound.MILESTONE))
-        assertThat(said()).isEqualTo("Milestone: The first 256. A 256 made, in the classic or the day's game.")
+        assertThat(said()).isEqualTo("Milestone: The first 256. A 256 made, in the classic or the day’s game.")
         pass(1_500)
         heard.clear()
         openAgain()
@@ -342,5 +345,68 @@ class SlideHandTest {
         pass(300)
         assertThat(heard).isEmpty()
         assertThat(felt()).isNotEqualTo(HapticFeedbackConstants.KEYBOARD_TAP)
+    }
+
+    /** The day's Base Problem, a push from its goal, and the page after that push. */
+    private fun lastPush(): Pair<SlideUiState, SlideUiState> {
+        val problem = SlideGame.problem(Level.BASE)
+        val way = checkNotNull(problem.setup.way)
+        val page = SlideUiState.of(problem.play(*way.dropLast(1).toTypedArray()))
+        return page to SlideGame.after(page, way.last()).page
+    }
+
+    @Test
+    fun `the end comes once the last push has settled, heard after it, and is told`() {
+        val (page, won) = lastPush()
+        draw(page)
+        give(won)
+        // The tiles are still sliding: the keys keep their place, and nothing of the end is there.
+        pass(100)
+        assertThat(exists(SlideTags.KEYS)).isTrue()
+        assertThat(exists(PageTags.END_CARD)).isFalse()
+        pass(SETTLE_MILLIS)
+        assertThat(exists(SlideTags.KEYS)).isFalse()
+        assertThat(exists(PageTags.END_CARD)).isTrue()
+        assertThat(heard.map { it.sound }).containsAtLeast(GameSound.SLIDE, GameSound.WIN).inOrder()
+        val told = mutableSetOf<String>()
+        repeat(80) {
+            told += said()
+            pass(50)
+        }
+        assertThat(told.joinToString(" ")).contains("Perfect shot.")
+        // The board stays on the page as its end comes in under it.
+        assertThat(node(SlideTags.BOARD).boundsInRoot.bottom).isGreaterThan(0f)
+        openAgain()
+        assertWithMessage("opened over, the end is there at once").that(exists(PageTags.END_CARD)).isTrue()
+        heard.clear()
+        pass(1_000)
+        assertThat(heard).isEmpty()
+        assertThat(said()).isEmpty()
+    }
+
+    @Test
+    fun `under reduced motion the end comes at once, and the way seen waits for nothing`() {
+        val (page, won) = lastPush()
+        draw(page, reduced = true)
+        give(won)
+        frame()
+        assertThat(exists(PageTags.END_CARD)).isTrue()
+    }
+
+    @Test
+    fun `a milestone greeted in the middle of the game stands on the end card, its bells not rung again`() {
+        val under = SlideUiState.of(SlideGame.corner(SlideGame.classic(), 439))
+        draw(under)
+        val reached = listOf(Milestone.TILE_256)
+        val said = under.copy(note = Milestone.TILE_256, milestones = reached)
+        give(said)
+        pass(300)
+        heard.clear()
+        val over = SlideUiState.of(SlideGame.corner(under.game, 1), milestones = reached)
+        assertThat(over.finished).isTrue()
+        give(over)
+        pass(2_000)
+        assertThat(exists(PageTags.milestone(Milestone.TILE_256.name))).isTrue()
+        assertThat(heard.map { it.sound }).doesNotContain(GameSound.MILESTONE)
     }
 }

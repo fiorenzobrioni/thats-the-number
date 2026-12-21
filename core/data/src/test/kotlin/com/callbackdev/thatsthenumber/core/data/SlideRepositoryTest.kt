@@ -302,4 +302,38 @@ class SlideRepositoryTest {
         assertThat(state(id)).isEqualTo(state)
         return told
     }
+
+    @Test
+    fun `a day's games are its counted ones as they change, never a practice nor another day's`() = runTest {
+        assertThat(repository().dayGames(today).first()).isEmpty()
+        val make = checkNotNull(repository().dayGame(today))
+        val problem = checkNotNull(repository().problem(Level.BASE, today))
+        repository().classic()
+        repository().freeProblem(Level.BASE)
+        repository().save(problem, state(problem).alongTheWay())
+        repository().practice(SlideMode.PROBLEM, Level.BASE, today)
+        val day = repository().dayGames(today).first()
+        assertThat(day.map { it.id }).containsExactly(make, problem)
+        assertThat(day.single { it.id == problem }.state).isEqualTo(state(problem))
+        assertThat(repository().dayGames(today.plusDays(1)).first()).isEmpty()
+    }
+
+    @Test
+    fun `the games under way are of no day, one a mode, and go as they end`() = runTest {
+        repository().dayGame(today)
+        assertThat(repository().underWay().first()).isEmpty()
+        val classic = repository().classic()
+        val problem = (repository().freeProblem(Level.ADVANCED) as Free.Begun).id
+        val board = (repository().freeQuotients(Level.BASE) as Free.Begun).id
+        assertThat(repository().underWay().first().mapValues { it.value.id }).containsExactly(
+            SlideMode.CLASSIC,
+            classic,
+            SlideMode.PROBLEM,
+            problem,
+            SlideMode.QUOTIENTS,
+            board,
+        )
+        repository().save(board, state(board).alongTheWay())
+        assertThat(repository().underWay().first().keys).containsExactly(SlideMode.CLASSIC, SlideMode.PROBLEM)
+    }
 }

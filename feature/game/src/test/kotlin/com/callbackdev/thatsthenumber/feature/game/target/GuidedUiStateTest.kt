@@ -1,12 +1,12 @@
 package com.callbackdev.thatsthenumber.feature.game.target
 
+import com.callbackdev.thatsthenumber.core.designsystem.page.WhatNext
 import com.callbackdev.thatsthenumber.core.domain.game.Guided
 import com.callbackdev.thatsthenumber.core.domain.game.Lesson
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.TargetState
-import com.callbackdev.thatsthenumber.feature.game.WhatNext
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.places
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.start
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.step

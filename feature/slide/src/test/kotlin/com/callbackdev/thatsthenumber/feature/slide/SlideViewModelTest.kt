@@ -356,6 +356,84 @@ class SlideViewModelTest {
         assertThat(model.state.value).isNull()
     }
 
+    /** The game played to its end along its fewest way. */
+    private fun SlideViewModel.solve(): SlideUiState {
+        checkNotNull(awaitState().game.setup.way).forEach(::push)
+        return awaitState { it.finished }
+    }
+
+    @Test
+    fun `a day's Problem over offers the nearest level to play, and its own as practice, once`() {
+        val id = problem(Level.INTERMEDIATE)
+        val advanced = open(problem(Level.ADVANCED))
+        advanced.solve()
+        val model = open(id)
+        model.solve()
+        // Advanced is over already: the nearest left is below.
+        assertThat(model.awaitState { it.end?.next?.level == Level.BASE }.end?.next?.practice).isTrue()
+        settle(id) { it.status == SlideStatus.WON }
+        model.playPractice()
+        val practice = model.awaitNext()
+        assertThat(practice).isNotEqualTo(id)
+        assertThat(kept(practice).setup).isEqualTo(kept(id).setup)
+        val replay = open(practice)
+        assertThat(replay.awaitState().practice).isTrue()
+        assertThat(replay.solve().shareable).isFalse()
+        // From a practice its own level is another game: the counted one, over.
+        replay.playLevel(Level.INTERMEDIATE)
+        assertThat(replay.awaitNext()).isEqualTo(id)
+    }
+
+    @Test
+    fun `under way nothing comes next`() {
+        val model = open(problem())
+        model.awaitState()
+        model.playPractice()
+        model.playAnother()
+        assertThat(model.next.value).isNull()
+    }
+
+    @Test
+    fun `after a free board another is drawn at the player's level, or the one begun meanwhile is asked about`() {
+        val id = runBlocking { slides().freeQuotients(Level.BASE) }.let { (it as Free.Begun).id }
+        val model = open(id)
+        model.solve()
+        settle(id) { it.status == SlideStatus.WON }
+        runBlocking { settings.setLevel(SlideMode.QUOTIENTS, Level.ADVANCED) }
+        model.playAnother()
+        val another = model.awaitNext()
+        assertThat(kept(another).setup.level).isEqualTo(Level.ADVANCED)
+        assertThat(kept(another).setup.free).isTrue()
+
+        val other = open(another)
+        other.push(moving(other.awaitState().game))
+        settle(another) { it.moves == 1 }
+        val again = open(id)
+        again.awaitState { it.finished }
+        again.playAnother()
+        assertThat(again.awaitNext()).isEqualTo(another)
+        assertThat(again.next.value?.askToLeave).isTrue()
+    }
+
+    @Test
+    fun `after a classic over a new one begins, and never ends the one under way`() {
+        val id = classicOf37()
+        val model = open(id)
+        while (!model.awaitState().finished) model.pushToCorner()
+        settle(id) { it.status == SlideStatus.ENDED }
+        model.playAnother()
+        val second = model.awaitNext()
+        assertThat(kept(second).moves).isEqualTo(0)
+        val played = open(second)
+        played.push(moving(played.awaitState().game))
+        settle(second) { it.moves == 1 }
+        val again = open(id)
+        again.awaitState { it.finished }
+        again.playAnother()
+        assertThat(again.awaitNext()).isEqualTo(second)
+        assertThat(kept(second).status).isEqualTo(SlideStatus.PLAYING)
+    }
+
     private companion object {
         val CORNER = listOf(Push.LEFT, Push.DOWN, Push.RIGHT, Push.UP)
     }

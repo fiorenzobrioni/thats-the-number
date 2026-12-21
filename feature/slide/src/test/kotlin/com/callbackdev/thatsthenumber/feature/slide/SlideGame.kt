@@ -69,6 +69,21 @@ internal object SlideGame {
 
     fun SlideState.moved(push: Push): SlidePlay.Moved = Slide.push(this, push) as SlidePlay.Moved
 
+    /** A Problem or a board played to its end along its fewest way, or in more pushes ([over]). */
+    fun solved(from: SlideState, over: Boolean = false): SlideState {
+        if (!over) return from.play(*checkNotNull(from.setup.way).toTypedArray())
+        // One push more than the fewest, whatever the way: the nearest end of that length.
+        val length = checkNotNull(from.setup.fewest) + 1
+        fun search(state: SlideState): SlideState? {
+            if (state.status.finished) return state.takeIf { it.moves == length }
+            if (state.moves == length) return null
+            return Push.entries.firstNotNullOfOrNull { push ->
+                (Slide.push(state, push) as? SlidePlay.Moved)?.let { search(it.state) }
+            }
+        }
+        return checkNotNull(search(from))
+    }
+
     /** The first pushes that spend a Problem's moves without its goal. */
     fun spent(from: SlideState): SlideState {
         fun search(state: SlideState): SlideState? {

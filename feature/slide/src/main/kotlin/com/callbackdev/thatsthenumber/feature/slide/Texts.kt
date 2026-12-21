@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
+import com.callbackdev.thatsthenumber.core.domain.slide.SlideStanding
 import com.callbackdev.thatsthenumber.core.model.Push
 import com.callbackdev.thatsthenumber.core.model.SlideBoard
 import com.callbackdev.thatsthenumber.core.model.SlideMode
@@ -55,6 +56,28 @@ internal fun lineText(resources: Resources, line: SlideLine): String = when (lin
     SlideLine.Stuck -> resources.getString(R.string.slide_stuck)
     SlideLine.Hopeless -> resources.getString(R.string.slide_hopeless)
     is SlideLine.Summit -> resources.getString(R.string.slide_summit, line.value.toString())
+}
+
+/** The end card's line (PLANNING.md §7.26). */
+internal fun endLine(resources: Resources, line: EndLine): String = when (line) {
+    is EndLine.Made -> resources.getQuantityString(R.plurals.slide_made, line.moves, line.moves)
+    is EndLine.Blocked -> resources.getQuantityString(R.plurals.slide_blocked, line.moves, line.moves)
+    EndLine.Over -> resources.getString(R.string.slide_over)
+    EndLine.Perfect -> resources.getString(R.string.slide_perfect)
+    is EndLine.Solved -> resources.getString(R.string.slide_solved, line.moves, line.fewest)
+    EndLine.Empty -> resources.getString(R.string.slide_empty)
+    is EndLine.Emptied -> resources.getString(R.string.slide_emptied, line.moves, line.fewest)
+    is EndLine.TheWay -> resources.getQuantityString(R.plurals.slide_the_way, line.moves, line.moves)
+}
+
+/** A way as TalkBack reads it: "left, up, left". */
+internal fun wayRead(resources: Resources, way: List<Push>): String =
+    way.joinToString(", ") { resources.getString(pushName(it)) }
+
+/** The end as TalkBack is told it: its line, and the way itself when the line only names it. */
+internal fun endRead(resources: Resources, end: SlideEnd): String {
+    val line = endLine(resources, end.line)
+    return if (end.line is EndLine.TheWay) "$line ${wayRead(resources, end.way.orEmpty())}." else line
 }
 
 /** A key as TalkBack reads it: "Push left". */
@@ -139,4 +162,43 @@ private fun pushedName(push: Push): Int = when (push) {
     Push.UP -> R.string.slide_pushed_up
     Push.RIGHT -> R.string.slide_pushed_right
     Push.DOWN -> R.string.slide_pushed_down
+}
+
+/** How Make the 256 stands today, on Slide's page (PLANNING.md §7.24). */
+internal fun makeStanding(resources: Resources, make: MakeUi): String = when (make.standing) {
+    SlideStanding.WAITING -> resources.getString(R.string.slide_standing_waiting)
+    SlideStanding.UNDER_WAY -> resources.getQuantityString(R.plurals.slide_standing_moves, make.moves, make.moves)
+    SlideStanding.WON -> resources.getQuantityString(R.plurals.slide_standing_made, make.moves, make.moves)
+    SlideStanding.LOST -> resources.getString(R.string.slide_standing_missed, make.highest.toString())
+}
+
+/** How one of the day's three stands: "Under way · 3 of 6", "Perfect", "Emptied in 6 · fewest 4". */
+internal fun rowStanding(resources: Resources, row: PuzzleRowUi): String {
+    val problem = row.mode == SlideMode.PROBLEM
+    val inFewest = row.moves <= row.fewest
+    return when (row.standing) {
+        SlideStanding.WAITING -> resources.getString(R.string.slide_standing_waiting)
+
+        SlideStanding.UNDER_WAY -> if (problem) {
+            resources.getString(R.string.slide_standing_of, row.moves, row.allowed)
+        } else {
+            resources.getQuantityString(R.plurals.slide_standing_moves, row.moves, row.moves)
+        }
+
+        SlideStanding.WON -> when {
+            problem && inFewest -> resources.getString(R.string.slide_standing_perfect)
+            problem -> resources.getString(R.string.slide_standing_solved, row.moves)
+            inFewest -> resources.getString(R.string.slide_standing_emptied_fewest, row.moves)
+            else -> resources.getString(R.string.slide_standing_emptied, row.moves, row.fewest)
+        }
+
+        SlideStanding.LOST -> resources.getString(R.string.slide_standing_way)
+    }
+}
+
+/** A row as TalkBack hears it, one sentence: "Problem, Advanced: solved in 10." */
+internal fun rowRead(resources: Resources, mode: String, level: String, standing: String): String {
+    val locale = resources.configuration.locales[0]
+    val inside = standing.replaceFirstChar { it.lowercase(locale) }.replace(" · ", ", ")
+    return resources.getString(R.string.slide_row_said, mode, level, inside)
 }

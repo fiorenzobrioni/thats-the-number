@@ -1,6 +1,7 @@
 package com.callbackdev.thatsthenumber.feature.game.target
 
 import com.callbackdev.thatsthenumber.core.data.SavedGame
+import com.callbackdev.thatsthenumber.core.designsystem.page.WhatNext
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.Equation
 import com.callbackdev.thatsthenumber.core.model.GameKind
@@ -9,7 +10,6 @@ import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.feature.game.Said
-import com.callbackdev.thatsthenumber.feature.game.WhatNext
 import com.callbackdev.thatsthenumber.feature.game.nearestToPlay
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.DAY
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.daily

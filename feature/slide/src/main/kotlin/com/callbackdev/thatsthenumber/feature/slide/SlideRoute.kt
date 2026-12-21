@@ -13,8 +13,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
  *
  * @param askToLeave whether the page opens asking if this game is to be left (PLANNING.md §4.10): a
  *   new one touched over a free one with a push, or over the classic.
- * @param onNext the game this page began (a level of the day, a new classic), to take this one's
- *   place on the back stack.
+ * @param onNext the game this page began (a level of the day, a practice, another free one, a new
+ *   classic), to take this one's place on the back stack.
  */
 @Composable
 fun SlideRoute(
@@ -46,6 +46,8 @@ fun SlideRoute(
             onLevel = viewModel::playLevel,
             onLeave = viewModel::leave,
             onKeep = viewModel::keep,
+            onPractice = viewModel::playPractice,
+            onAnother = viewModel::playAnother,
         ),
         modifier = modifier,
     )
