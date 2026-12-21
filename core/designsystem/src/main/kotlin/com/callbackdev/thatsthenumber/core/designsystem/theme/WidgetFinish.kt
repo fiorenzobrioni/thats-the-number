@@ -15,7 +15,7 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * What a finish ([WidgetFinish], PLANNING.md §8, the family's finishes (the twin's ADR 0004, decision 8)) paints over a
+ * What a finish ([WidgetFinish], PLANNING.md §8, the family's finishes) paints over a
  * card, in the order it is painted: the [base], then a [linear] gradient (its angle read as a page
  * reads one: 180 is top to bottom, 135 upper left to lower right), then each of the [washes], then
  * a hairline along one [edge].

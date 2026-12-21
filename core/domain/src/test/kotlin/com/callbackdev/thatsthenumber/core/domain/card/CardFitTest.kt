@@ -93,13 +93,15 @@ class CardFitTest {
     }
 
     @Test
-    fun `two by two - the names and their marks, the standing given up, the streaks short`() {
+    fun `two by two - the names, the standing under them in the level's place, the streaks short`() {
         val plan = plan(159f, 189f)
         assertThat(plan.form).isEqualTo(CardForm.TALL)
         assertThat(plan.label).isEqualTo(RowLabel.NAME)
         assertThat(plan.date).isFalse()
         assertThat(plan.level).isFalse()
         assertThat(plan.standing).isFalse()
+        assertThat(plan.standingUnder).isTrue()
+        assertThat(plan.mark).isAtLeast(CardFit.GOOD_MARK)
         assertThat(plan.streak).isTrue()
         assertThat(plan.streakShort).isTrue()
         assertThat(plan.eyebrow).isEqualTo(Eyebrow.SHORT)
@@ -134,19 +136,61 @@ class CardFitTest {
     }
 
     @Test
-    fun `one cell - the day's number over two initials and two marks`() {
+    fun `one cell - a row a game, its initial beside its mark, no eyebrow`() {
         val plan = plan(85f, 85f)
         assertThat(plan.form).isEqualTo(CardForm.CELL)
-        assertThat(plan.eyebrow).isEqualTo(Eyebrow.SHORT)
+        assertThat(plan.eyebrow).isEqualTo(Eyebrow.NONE)
         assertThat(plan.label).isEqualTo(RowLabel.INITIAL)
+        assertThat(plan.labelSp).isEqualTo(WidgetType.LABEL)
         assertThat(plan.mark).isEqualTo(CardFit.MAX_CELL_MARK)
     }
 
     @Test
-    fun `one cell at twice the text size - the number gives way before the initials`() {
+    fun `one cell at twice the text size - the initials stay`() {
         val plan = plan(85f, 85f, scale = 2f)
         assertThat(plan.eyebrow).isEqualTo(Eyebrow.NONE)
         assertThat(plan.label).isEqualTo(RowLabel.INITIAL)
+    }
+
+    // On a phone (the owner's, 20 Dec 2026): Italian, both games found, the short standing.
+    private val italianFound = italian.copy(standingEm = 3.6f)
+
+    @Test
+    fun `two by one, on a phone - the standing under the marks, where it fits`() {
+        for (width in listOf(159f, 167f, 188f)) {
+            val plan = plan(width, 85f, words = italianFound)
+            assertWithMessage("$width").that(plan.standing).isTrue()
+            assertWithMessage("$width").that(plan.mark).isEqualTo(CardFit.MAX_ROW_MARK)
+        }
+    }
+
+    @Test
+    fun `two by two, on a phone - the standing under the name, the help said`() {
+        for (words in listOf(italian, italianFound)) {
+            val plan = plan(167f, 194f, words = words)
+            assertWithMessage("$words").that(plan.standingUnder).isTrue()
+            assertWithMessage("$words").that(plan.level).isFalse()
+            assertWithMessage("$words").that(plan.mark).isAtLeast(CardFit.GOOD_MARK)
+        }
+    }
+
+    @Test
+    fun `two by two, a standing too long even under the name - the mark alone says it`() {
+        val plan = plan(159f, 189f, words = spanish)
+        assertThat(plan.standing).isFalse()
+        assertThat(plan.standingUnder).isFalse()
+        assertThat(plan.label).isEqualTo(RowLabel.NAME)
+    }
+
+    @Test
+    fun `three and four by two - the level under the name, the standing beside the mark`() {
+        val cases = listOf(250f to italianFound, 340f to english, 340f to italian, 340f to italianFound)
+        for ((width, words) in cases) {
+            val plan = plan(width, 189f, words = words)
+            assertWithMessage("$width, $words").that(plan.standing).isTrue()
+            assertWithMessage("$width, $words").that(plan.level).isTrue()
+            assertWithMessage("$width, $words").that(plan.standingUnder).isFalse()
+        }
     }
 
     @Test
@@ -207,11 +251,16 @@ class CardFitTest {
                     val em = if (plan.streakShort) w.streakShortEm else w.streakEm
                     check("streaks", em * WidgetType.LABEL * s, inner)
                 }
-                val left = max(label, if (plan.level) w.levelEm * WidgetType.CAPTION * s else 0f)
+                val under = when {
+                    plan.level -> w.levelEm * WidgetType.CAPTION * s
+                    plan.standingUnder -> w.standingEm * WidgetType.CAPTION * s
+                    else -> 0f
+                }
+                val left = max(label, under)
                 val standing = if (plan.standing) COLUMN_GAP + w.standingEm * WidgetType.LABEL * s else 0f
                 check("a row's width", left + COLUMN_GAP + plan.mark + standing, inner)
                 val words = max(
-                    labelLine + if (plan.level) STACK_GAP + line(WidgetType.CAPTION) else 0f,
+                    labelLine + if (plan.level || plan.standingUnder) STACK_GAP + line(WidgetType.CAPTION) else 0f,
                     if (plan.standing) line(WidgetType.LABEL) else 0f,
                 )
                 val row = max(plan.mark, words)
@@ -242,13 +291,8 @@ class CardFitTest {
             CardForm.CELL -> {
                 val inner = spec.width - CELL_PADDING * 2
                 val high = spec.height - CARD_PADDING_SNUG * 2
-                val column = (inner - COLUMN_GAP) / 2
-                check("an initial", label, column)
-                check("a mark's width", plan.mark, column)
-                if (plan.eyebrow == Eyebrow.SHORT) check("number", w.eyebrowShortEm * WidgetType.CAPTION * s, inner)
-                val stack = (if (plan.eyebrow == Eyebrow.SHORT) line(WidgetType.CAPTION) + STACK_GAP else 0f) +
-                    (if (labelLine > 0f) labelLine + STACK_GAP else 0f) + plan.mark
-                if (plan.label != RowLabel.NONE || plan.eyebrow != Eyebrow.NONE) check("the cell's height", stack, high)
+                check("a row's width", (if (label > 0f) label + COLUMN_GAP else 0f) + plan.mark, inner)
+                check("the cell's height", max(labelLine, plan.mark) * 2 + STACK_GAP, high)
             }
         }
         return out

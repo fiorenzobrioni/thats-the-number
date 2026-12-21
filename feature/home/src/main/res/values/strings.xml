@@ -13,7 +13,7 @@
 
     <!-- How a day's game stands at the player's level, at its row's end (PLANNING.md §7.9, a daily's
          state). -->
-    <string name="home_row_to_play">To play</string>
+    <string name="home_row_to_play">Waiting</string>
     <string name="home_row_not_played">Not played</string>
     <string name="home_row_found">Found</string>
     <string name="home_row_found_help">Found with help</string>

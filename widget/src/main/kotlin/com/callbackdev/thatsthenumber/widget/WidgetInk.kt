@@ -4,7 +4,7 @@ import com.callbackdev.thatsthenumber.core.model.WidgetGround
 
 /**
  * Which set of inks a card writes with, named after the ground it is written on
- * (PLANNING.md §8; the twin's ADR 0004), kept pure so a test pins it: [OVER_COLOR] is the white
+ * (PLANNING.md §8), kept pure so a test pins it: [OVER_COLOR] is the white
  * pair every card colour is picked dark enough to carry; the other two are the dresses' own.
  */
 enum class WidgetInk {

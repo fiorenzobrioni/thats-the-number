@@ -437,7 +437,7 @@ private fun ColorSwatches(selected: WidgetCardColor, onPick: (WidgetCardColor) -
 
 /**
  * Flat, or one of the three lights over whichever ground was picked
- * (PLANNING.md §8; the twin's ADR 0004, decision 8), as four tiles side by side, each this card's
+ * (PLANNING.md §8), as four tiles side by side, each this card's
  * own ground so finished and large enough to show it (at a swatch's size the four can hardly be
  * told apart), the name under each. Four to a row where a tile keeps its width at the player's
  * text size, else two over two.

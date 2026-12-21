@@ -8,7 +8,7 @@ import com.callbackdev.thatsthenumber.core.model.WidgetGround
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
-/** The ink rule (PLANNING.md §8; the twin's ADR 0004), every ground, solid and see-through. */
+/** The ink rule (PLANNING.md §8), every ground, solid and see-through. */
 class WidgetInkTest {
     @Test
     fun `a solid card is its own ground`() {

@@ -9,8 +9,7 @@ import com.callbackdev.thatsthenumber.core.model.WidgetCardColor
  * The colours a home-screen card can wear ([WidgetCardColor], PLANNING.md §8): the family's seven,
  * hex for hex, each a dark ground under white ink, measured against the inks they carry: white
  * never under 7.8:1, the 75% quiet ink never under 5.2:1 (`ContrastTest`). A new card wears the
- * azure, the nearest of the seven to the pavone (Open 63; `tools/measure/card_colour.py`), where the
- * twin's wears the clay.
+ * azure, the nearest of the seven to the pavone (Open 63; `tools/measure/card_colour.py`).
  *
  * They are not roles and they do not follow the dress: the player is choosing what colour a card
  * on their wallpaper is, which is a different act from the app's own colour. So this is a table
