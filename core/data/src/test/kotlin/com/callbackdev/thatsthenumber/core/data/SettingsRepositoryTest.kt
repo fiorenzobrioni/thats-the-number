@@ -13,6 +13,7 @@ import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Motion
+import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.callbackdev.thatsthenumber.core.model.UserSettings
 import com.google.common.truth.Truth.assertThat
@@ -212,6 +213,47 @@ class SettingsRepositoryTest {
             settings.setLevel(GameKind.TARGET, Level.INTERMEDIATE)
             assertThat(settings.current().level(GameKind.TARGET)).isEqualTo(Level.INTERMEDIATE)
             assertThat(settings.current().level(GameKind.RIDDLE)).isEqualTo(Level.BASE)
+        }
+    }
+
+    @Test
+    fun `Slide's Problems and Quotients have a level each, kept, copied and brought back`() = runTest {
+        opened { settings, store ->
+            assertThat(settings.current().level(SlideMode.PROBLEM)).isEqualTo(Level.INTERMEDIATE)
+            assertThat(settings.current().level(SlideMode.QUOTIENTS)).isEqualTo(Level.INTERMEDIATE)
+            settings.setLevel(SlideMode.PROBLEM, Level.ADVANCED)
+            settings.setLevel(SlideMode.QUOTIENTS, Level.BASE)
+            assertThat(store.data.first().asMap().mapKeys { it.key.name })
+                .containsExactly("level_slide_problems", "advanced", "level_slide_quotients", "base")
+        }
+        opened { settings, store ->
+            assertThat(settings.current().level(SlideMode.PROBLEM)).isEqualTo(Level.ADVANCED)
+            assertThat(settings.current().level(SlideMode.QUOTIENTS)).isEqualTo(Level.BASE)
+            assertThat(settings.current().level(GameKind.TARGET)).isEqualTo(Level.INTERMEDIATE)
+            val copy = settings.backup()
+            assertThat(copy.levels).containsExactly(
+                "target",
+                "intermediate",
+                "riddle",
+                "intermediate",
+                "slide_problems",
+                "advanced",
+                "slide_quotients",
+                "base",
+            )
+            // A copy saved before Slide has neither: both read as their default.
+            settings.restore(BackupSettings(levels = mapOf("target" to "base")))
+            assertThat(settings.current().level(SlideMode.PROBLEM)).isEqualTo(Level.INTERMEDIATE)
+            assertThat(settings.current().level(SlideMode.QUOTIENTS)).isEqualTo(Level.INTERMEDIATE)
+            settings.restore(copy)
+            assertThat(settings.current().level(SlideMode.PROBLEM)).isEqualTo(Level.ADVANCED)
+            assertThat(settings.current().level(SlideMode.QUOTIENTS)).isEqualTo(Level.BASE)
+            store.edit { it[stringPreferencesKey("level_slide_problems")] = "expert" }
+            assertThat(settings.current().level(SlideMode.PROBLEM)).isEqualTo(Level.INTERMEDIATE)
+            for (mode in listOf(SlideMode.CLASSIC, SlideMode.DAY)) {
+                assertThat(runCatching { settings.setLevel(mode, Level.BASE) }.exceptionOrNull())
+                    .isInstanceOf(IllegalArgumentException::class.java)
+            }
         }
     }
 

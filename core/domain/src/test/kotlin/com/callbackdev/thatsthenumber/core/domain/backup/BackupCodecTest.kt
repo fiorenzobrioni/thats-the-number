@@ -124,6 +124,48 @@ class BackupCodecTest {
     }
 
     @Test
+    fun `Slide's games travel beside the others, a seed whole, and a copy without them has none`() {
+        val slide = listOf(
+            BackupSlide(
+                mode = "classic",
+                seed = Long.MIN_VALUE + 1,
+                pushes = "ldru",
+                status = "ended",
+                score = 12,
+                top = 8,
+                startedAtMillis = 1_797_400_000_000,
+                startedOn = "2026-12-21",
+                finishedAtMillis = 1_797_400_050_000,
+            ),
+            BackupSlide(
+                mode = "quotients",
+                level = 1,
+                dailyDate = "2026-12-21",
+                puzzle = 7,
+                board = List(14) { 0 } + listOf(6, 6),
+                fewest = 1,
+                way = "l",
+                status = "playing",
+                score = 0,
+                top = 6,
+                startedAtMillis = 1_797_400_000_000,
+                startedOn = "2026-12-21",
+            ),
+        )
+        val copy = backup.copy(slide = slide)
+        val text = BackupCodec.encode(copy)
+        assertThat(BackupCodec.decode(text)).isEqualTo(BackupRead.Ok(copy))
+        assertThat(text).contains("\"version\": 1")
+        val older = text.replace("\"slide\"", "\"later\"")
+        assertThat(BackupCodec.decode(older)).isEqualTo(BackupRead.Ok(backup))
+        // A date that is none is a copy damaged, in Slide's games as in the others.
+        for (broken in listOf(slide[0].copy(startedOn = "yesterday"), slide[1].copy(dailyDate = "2026-02-30"))) {
+            assertThat(BackupCodec.decode(BackupCodec.encode(copy.copy(slide = listOf(broken)))))
+                .isEqualTo(BackupRead.Damaged)
+        }
+    }
+
+    @Test
     fun `a file that is not JSON, or JSON of another app, is no copy`() {
         assertThat(BackupCodec.decode("")).isEqualTo(BackupRead.NotABackup)
         assertThat(BackupCodec.decode("A shopping list: milk, bread.")).isEqualTo(BackupRead.NotABackup)

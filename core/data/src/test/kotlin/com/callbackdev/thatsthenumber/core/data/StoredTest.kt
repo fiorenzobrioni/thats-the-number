@@ -10,6 +10,9 @@ import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Motion
 import com.callbackdev.thatsthenumber.core.model.Operation
+import com.callbackdev.thatsthenumber.core.model.Push
+import com.callbackdev.thatsthenumber.core.model.SlideMode
+import com.callbackdev.thatsthenumber.core.model.SlideStatus
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.google.common.truth.Truth.assertThat
 import org.junit.Assert.assertThrows
@@ -75,6 +78,62 @@ class StoredTest {
             Operation.DIVIDED,
             "/",
         )
+    }
+
+    @Test
+    fun `Slide's modes and statuses by the names they are stored under, its levels, its pushes`() {
+        assertThat(SlideMode.entries.associateWith { Stored.of(it) }).containsExactly(
+            SlideMode.CLASSIC,
+            "classic",
+            SlideMode.DAY,
+            "day",
+            SlideMode.PROBLEM,
+            "problem",
+            SlideMode.QUOTIENTS,
+            "quotients",
+        )
+        assertThat(SlideStatus.entries.associateWith { Stored.of(it) }).containsExactly(
+            SlideStatus.PLAYING,
+            "playing",
+            SlideStatus.WON,
+            "won",
+            SlideStatus.LOST,
+            "lost",
+            SlideStatus.ENDED,
+            "ended",
+        )
+        for (mode in SlideMode.entries) assertThat(Stored.slideMode(Stored.of(mode))).isEqualTo(mode)
+        for (status in SlideStatus.entries) assertThat(Stored.slideStatus(Stored.of(status))).isEqualTo(status)
+        // No level is 0, so that a day's index holds; a level is a game's.
+        assertThat(Stored.slideLevel(null)).isEqualTo(0)
+        assertThat(Stored.slideLevel(0)).isNull()
+        for (level in Level.entries) {
+            assertThat(Stored.slideLevel(level)).isEqualTo(Stored.of(level))
+            assertThat(Stored.slideLevel(Stored.of(level))).isEqualTo(level)
+        }
+        assertThat(Push.entries.associateWith { Stored.pushes(listOf(it)) })
+            .containsExactly(Push.LEFT, "l", Push.UP, "u", Push.RIGHT, "r", Push.DOWN, "d")
+        assertThat(Stored.pushes("lurdl")).isEqualTo(Push.entries + Push.LEFT)
+        assertThat(Stored.pushes("")).isEmpty()
+
+        assertThrows(IllegalStateException::class.java) { Stored.slideMode("signs") }
+        assertThrows(IllegalStateException::class.java) { Stored.slideStatus("blocked") }
+        assertThrows(IllegalStateException::class.java) { Stored.slideLevel(4) }
+        assertThrows(IllegalStateException::class.java) { Stored.pushes("lL") }
+    }
+
+    @Test
+    fun `Slide's two levels under their own keys, and none for the modes that have no level`() {
+        assertThat(SlideMode.entries.filter { it.leveled }.associateWith { Stored.levelKey(it) }).containsExactly(
+            SlideMode.PROBLEM,
+            "level_slide_problems",
+            SlideMode.QUOTIENTS,
+            "level_slide_quotients",
+        )
+        assertThat(Stored.choice(SlideMode.PROBLEM)).isEqualTo("slide_problems")
+        assertThat(Stored.choice(SlideMode.QUOTIENTS)).isEqualTo("slide_quotients")
+        assertThrows(IllegalArgumentException::class.java) { Stored.levelKey(SlideMode.CLASSIC) }
+        assertThrows(IllegalArgumentException::class.java) { Stored.levelKey(SlideMode.DAY) }
     }
 
     @Test

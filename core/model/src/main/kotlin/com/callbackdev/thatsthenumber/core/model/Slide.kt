@@ -39,6 +39,10 @@ enum class SlideMode(val rule: JoinRule) {
 
     /** A board to empty: three a day and free ones. */
     QUOTIENTS(JoinRule.QUOTIENT),
+    ;
+
+    /** Whether it is played at a level: a Problem and a board are, the classic and Make the 256 have none. */
+    val leveled: Boolean get() = this == PROBLEM || this == QUOTIENTS
 }
 
 /**
@@ -169,7 +173,7 @@ data class SlideSetup(
 
             SlideMode.QUOTIENTS -> require(puzzle is QuotientsBoard) { "Quotients is played on a board" }
         }
-        if (mode == SlideMode.PROBLEM || mode == SlideMode.QUOTIENTS) {
+        if (mode.leveled) {
             require(level != null && place != null && place >= 0) { "a $mode has its level and its place" }
         }
     }
@@ -250,7 +254,7 @@ data class SlideRecord(
         require((status == SlideStatus.ENDED) == (mode == SlideMode.CLASSIC)) {
             "only the classic ends, and it only ends"
         }
-        require((level == null) == (mode == SlideMode.CLASSIC || mode == SlideMode.DAY)) { "$mode and its level" }
+        require((level != null) == mode.leveled) { "$mode and its level" }
         require((fewest == null) == (level == null)) { "a Problem and a board have their fewest" }
         require(mode != SlideMode.DAY || date != null) { "Make the 256 has its date" }
         require(mode != SlideMode.CLASSIC || date == null) { "the classic belongs to no day" }

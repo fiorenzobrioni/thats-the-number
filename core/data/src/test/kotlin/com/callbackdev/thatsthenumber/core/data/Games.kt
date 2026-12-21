@@ -5,13 +5,17 @@ import androidx.room.Room
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
+import com.callbackdev.thatsthenumber.core.domain.slide.Slide
+import com.callbackdev.thatsthenumber.core.domain.slide.SlidePlay
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.domain.target.TargetHelp
 import com.callbackdev.thatsthenumber.core.domain.target.TargetPlay
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Operation
+import com.callbackdev.thatsthenumber.core.model.Push
 import com.callbackdev.thatsthenumber.core.model.RiddleState
+import com.callbackdev.thatsthenumber.core.model.SlideState
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.core.model.TargetStep
 import java.time.Clock
@@ -62,3 +66,13 @@ fun GameState.won(): GameState = when (this) {
 
     is RiddleState -> attempt(puzzle.number)
 }
+
+/** A Slide push played; it must change the board. */
+fun SlideState.pushed(push: Push): SlideState = (Slide.push(this, push) as SlidePlay.Moved).state
+
+/** The reference's player's push (`tools/reference/slide.py`): left, down, right or up, the first that changes the board. */
+fun SlideState.corner(): SlideState = listOf(Push.LEFT, Push.DOWN, Push.RIGHT, Push.UP)
+    .firstNotNullOf { (Slide.push(this, it) as? SlidePlay.Moved)?.state }
+
+/** A Problem or a board played along its file's way, to its win in the fewest pushes. */
+fun SlideState.alongTheWay(): SlideState = checkNotNull(setup.way).fold(this) { state, push -> state.pushed(push) }

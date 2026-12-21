@@ -83,6 +83,10 @@ object BackupCodec {
             LocalDate.parse(game.startedOn)
             game.dailyDate?.let(LocalDate::parse)
         }
+        backup.slide.forEach { game ->
+            LocalDate.parse(game.startedOn)
+            game.dailyDate?.let(LocalDate::parse)
+        }
         true
     } catch (_: DateTimeException) {
         false

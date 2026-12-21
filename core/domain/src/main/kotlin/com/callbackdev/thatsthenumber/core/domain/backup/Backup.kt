@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
  * is replaced.
  *
  * @property exportedAtMillis when the copy was saved, in milliseconds from the epoch, in [zone].
+ * @property slide Slide's games (Phase 4): a field added, so a copy saved before has none.
  * @property app the version name of the app that saved it.
  */
 @Serializable
@@ -25,6 +26,7 @@ data class Backup(
     val settings: BackupSettings = BackupSettings(),
     val games: List<BackupGame> = emptyList(),
     val milestones: List<BackupMilestone> = emptyList(),
+    val slide: List<BackupSlide> = emptyList(),
 )
 
 /**
@@ -33,7 +35,8 @@ data class Backup(
  * their defaults (PLANNING.md §5). The phone's own flags, the first run and the first Riddle's
  * lines, are never in a copy.
  *
- * @property levels a game's level by its kind: `target` to `intermediate`, say.
+ * @property levels a game's level by its kind, `target` to `intermediate`, say; and Slide's two,
+ *   `slide_problems` and `slide_quotients`.
  * @property motion `system`, `less` or `full`.
  */
 @Serializable
@@ -78,6 +81,38 @@ data class BackupGame(
 /** A step of Target's line: two places on the table as it stood, and the operation's stored sign. */
 @Serializable
 data class BackupStep(val first: Int, val operation: String, val second: Int)
+
+/**
+ * A Slide game, as the `slide_games` table keeps it (PLANNING.md §5). Dates are ISO, local; a way and
+ * the pushes are a letter each, `l`, `u`, `r`, `d`.
+ *
+ * @property level 1, 2 or 3 for a Problem and a Quotients board; 0 for the classic and Make the 256.
+ * @property puzzle a Problem's or a board's place in its file, with the puzzle itself: [board],
+ *   [fewest] and [way], and a Problem's [queue] and [goal]; all null for drawn tiles.
+ * @property seed the classic's and Make the 256's; null for a Problem and a board.
+ */
+@Serializable
+data class BackupSlide(
+    val mode: String,
+    val level: Int = 0,
+    val dailyDate: String? = null,
+    val puzzle: Int? = null,
+    val board: List<Int>? = null,
+    val queue: List<Int>? = null,
+    val goal: Int? = null,
+    val fewest: Int? = null,
+    val way: String? = null,
+    val seed: Long? = null,
+    val pushes: String = "",
+    val status: String,
+    val left: Boolean = false,
+    val score: Int,
+    val top: Int,
+    val startedAtMillis: Long,
+    val startedOn: String,
+    val finishedAtMillis: Long? = null,
+    val practice: Int = 0,
+)
 
 /** A milestone reached: its stored name and when. */
 @Serializable

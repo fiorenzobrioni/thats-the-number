@@ -5,11 +5,13 @@ import com.callbackdev.thatsthenumber.core.data.db.AttemptEntity
 import com.callbackdev.thatsthenumber.core.data.db.GameEntity
 import com.callbackdev.thatsthenumber.core.data.db.GameWithMoves
 import com.callbackdev.thatsthenumber.core.data.db.MilestoneEntity
+import com.callbackdev.thatsthenumber.core.data.db.SlideEntity
 import com.callbackdev.thatsthenumber.core.data.db.StepEntity
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.backup.Backup
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupGame
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupMilestone
+import com.callbackdev.thatsthenumber.core.domain.backup.BackupSlide
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupStep
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
@@ -17,6 +19,7 @@ import com.callbackdev.thatsthenumber.core.domain.game.Guided
 import com.callbackdev.thatsthenumber.core.domain.riddle.Clues
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddleLevel
+import com.callbackdev.thatsthenumber.core.domain.slide.Slide
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
@@ -24,6 +27,8 @@ import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.RiddlePuzzle
+import com.callbackdev.thatsthenumber.core.model.SlideMode
+import com.callbackdev.thatsthenumber.core.model.SlideStatus
 import com.callbackdev.thatsthenumber.core.model.TargetPuzzle
 import com.callbackdev.thatsthenumber.core.model.TargetStep
 import kotlinx.coroutines.flow.Flow
@@ -36,8 +41,8 @@ import javax.inject.Inject
 import javax.inject.Provider
 
 /**
- * What a copy holds, and what a phone does (PLANNING.md §7.18): the counted games, the numbers in the
- * Notebook, the milestones.
+ * What a copy holds, and what a phone does (PLANNING.md §7.18): the counted games, Slide's among them,
+ * the numbers in the Notebook, the milestones.
  */
 data class DataContents(val games: Int, val numbers: Int, val milestones: Int) {
     /** No game, and so no number and no milestone: a copy of the choices alone, or a phone new. */
@@ -55,11 +60,13 @@ class BackupRepository @Inject constructor(
     private val calendar: Provider<DailyCalendar>,
 ) {
     private val dao = database.games()
+    private val slides = database.slides()
 
     /** What this phone holds, as it changes. */
-    val contents: Flow<DataContents> = combine(dao.observeRecords(), dao.observeMilestones()) { records, milestones ->
-        DataContents(records.size, records.map { it.number }.distinct().size, milestones.size)
-    }.distinctUntilChanged()
+    val contents: Flow<DataContents> =
+        combine(dao.observeRecords(), slides.observeRecords(), dao.observeMilestones()) { records, slide, milestones ->
+            DataContents(records.size + slide.size, records.map { it.number }.distinct().size, milestones.size)
+        }.distinctUntilChanged()
 
     /**
      * Everything this phone holds, read in one transaction: every game, practices and games under
@@ -68,7 +75,9 @@ class BackupRepository @Inject constructor(
      */
     suspend fun backup(app: String): Backup {
         val now = calendar.get()
-        val (games, milestones) = database.withTransaction { dao.everything() to dao.milestones() }
+        val (games, slide, milestones) = database.withTransaction {
+            Triple(dao.everything(), slides.everything(), dao.milestones())
+        }
         return Backup(
             exportedAtMillis = now.now().toEpochMilli(),
             zone = now.zone().id,
@@ -76,6 +85,7 @@ class BackupRepository @Inject constructor(
             settings = settings.backup(),
             games = games.map(::backupOf),
             milestones = milestones.map { BackupMilestone(it.id, it.unlockedAt) },
+            slide = slide.map(::backupOf),
         )
     }
 
@@ -84,7 +94,8 @@ class BackupRepository @Inject constructor(
         val counted = backup.games.filter {
             it.practice == 0 && it.status != Stored.of(GameStatus.PLAYING) && it.mode != Stored.of(GameMode.GUIDED)
         }
-        return DataContents(counted.size, counted.map { it.number }.distinct().size, backup.milestones.size)
+        val slide = backup.slide.count { it.practice == 0 && it.status != Stored.of(SlideStatus.PLAYING) }
+        return DataContents(counted.size + slide, counted.map { it.number }.distinct().size, backup.milestones.size)
     }
 
     /**
@@ -93,6 +104,8 @@ class BackupRepository @Inject constructor(
      * generators give today: a game keeps its puzzle); a day's counted game once a kind, a level and
      * a date, its practices only once it is over; one free game under way a kind; a daily's date
      * from the first daily to the copy's own day; every milestone a name this version knows, once.
+     * Slide's games the same (§5): each played again into its status, its score and its highest tile,
+     * its puzzle's own way making what it says in the fewest pushes.
      *
      * Any fault is the copy's, whatever it is: a name unknown, a move the engine refuses, a number
      * past what a level gives. So any failure of the check reads as a copy damaged, never as an app
@@ -117,6 +130,7 @@ class BackupRepository @Inject constructor(
         require(fits(backup)) { "the copy does not fit: nothing is changed" }
         database.withTransaction {
             dao.deleteAll()
+            slides.deleteAll()
             dao.deleteMilestones()
             for (game in backup.games) {
                 val id = dao.insertGame(entityOf(game))
@@ -127,6 +141,7 @@ class BackupRepository @Inject constructor(
                 )
                 dao.insertAttempts(game.attempts.mapIndexed { position, value -> AttemptEntity(id, position, value) })
             }
+            for (game in backup.slide) slides.insert(entityOf(game))
             dao.insertMilestones(backup.milestones.map { MilestoneEntity(it.id, it.unlockedAtMillis) })
         }
         settings.restore(backup.settings)
@@ -159,6 +174,8 @@ class BackupRepository @Inject constructor(
                 it.mode == Stored.of(GameMode.GUIDED) && it.status == Stored.of(GameStatus.PLAYING)
             } <= 1,
         ) { "two guided games under way" }
+
+        checkSlide(backup.slide, fileDay)
 
         val milestones = backup.milestones.map { Stored.milestone(it.id) }
         require(milestones.distinct().size == milestones.size) { "a milestone twice" }
@@ -213,6 +230,82 @@ class BackupRepository @Inject constructor(
         require(state.status == status) { "moves that lead to ${state.status}, kept as $status" }
     }
 
+    /** Slide's games of a copy: each on its own, then a day's counted once, and one of no day under way a mode. */
+    private fun checkSlide(games: List<BackupSlide>, fileDay: LocalDate) {
+        games.forEach { checkSlideGame(it, fileDay) }
+
+        val dailies = games.filter { it.dailyDate != null }.groupBy { Triple(it.mode, it.level, it.dailyDate) }
+        for ((day, played) in dailies) {
+            require(played.distinctBy { it.practice }.size == played.size) { "a day's Slide game twice: $day" }
+            val counted = played.firstOrNull { it.practice == 0 }
+            require(counted != null && (played.size == 1 || counted.status != Stored.of(SlideStatus.PLAYING))) {
+                "a practice before its day's Slide game is over: $day"
+            }
+        }
+
+        val underWay = games.filter { it.dailyDate == null && it.status == Stored.of(SlideStatus.PLAYING) }
+        require(underWay.distinctBy { it.mode }.size == underWay.size) { "two Slide games of one mode under way" }
+    }
+
+    /** One Slide game of a copy: its dates, its puzzle, and its pushes played again ([slideStateOf]). */
+    private fun checkSlideGame(game: BackupSlide, fileDay: LocalDate) {
+        val state = slideStateOf(entityOf(game))
+        val setup = state.setup
+        setup.date?.let { require(Dailies.has(it) && !it.isAfter(fileDay)) { "a day of $it" } }
+        require(game.practice >= 0 && (setup.date != null || game.practice == 0)) { "a practice of no day" }
+        require((game.finishedAtMillis != null) == state.status.finished) { "an end without its instant" }
+        val way = setup.way ?: return
+        val tiles = Slide.start(setup).board.cells.filter { it != 0 }
+        val known: Iterable<Int> = if (setup.mode == SlideMode.PROBLEM) PROBLEM_TILES else QUOTIENTS_TILES
+        require(tiles.all { it in known }) { "a tile no level gives: $tiles" }
+        // Its own way must win, and at its last push: a way that wins sooner has a push after the end.
+        Slide.resume(setup, way, SlideStatus.WON, left = false)
+    }
+
+    private fun backupOf(game: SlideEntity) = BackupSlide(
+        mode = game.mode,
+        level = game.level,
+        dailyDate = game.dailyDate?.let { LocalDate.ofEpochDay(it).toString() },
+        puzzle = game.puzzle,
+        board = game.board?.let(Stored::numbers),
+        queue = game.queue?.let(Stored::numbers),
+        goal = game.goal,
+        fewest = game.fewest,
+        way = game.way,
+        seed = game.seed,
+        pushes = game.pushes,
+        status = game.status,
+        left = game.left,
+        score = game.score,
+        top = game.top,
+        startedAtMillis = game.startedAt,
+        startedOn = LocalDate.ofEpochDay(game.startedOn).toString(),
+        finishedAtMillis = game.finishedAt,
+        practice = game.practice,
+    )
+
+    private fun entityOf(game: BackupSlide) = SlideEntity(
+        mode = game.mode,
+        level = game.level,
+        dailyDate = game.dailyDate?.let { LocalDate.parse(it).toEpochDay() },
+        puzzle = game.puzzle,
+        board = game.board?.let(Stored::numbers),
+        queue = game.queue?.let(Stored::numbers),
+        goal = game.goal,
+        fewest = game.fewest,
+        way = game.way,
+        seed = game.seed,
+        pushes = game.pushes,
+        status = game.status,
+        left = game.left,
+        score = game.score,
+        top = game.top,
+        startedAt = game.startedAtMillis,
+        startedOn = LocalDate.parse(game.startedOn).toEpochDay(),
+        finishedAt = game.finishedAtMillis,
+        practice = game.practice,
+    )
+
     private fun backupOf(kept: GameWithMoves): BackupGame {
         val game = kept.game
         return BackupGame(
@@ -251,4 +344,12 @@ class BackupRepository @Inject constructor(
         left = game.left,
         practice = game.practice,
     )
+
+    private companion object {
+        /** The tiles a Problem starts with, at any level (PLANNING.md §4.10): 2 to 32. */
+        val PROBLEM_TILES = setOf(2, 4, 8, 16, 32)
+
+        /** The tiles a Quotients board starts with (PLANNING.md §4.10): none above 99. */
+        val QUOTIENTS_TILES = 2..99
+    }
 }

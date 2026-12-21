@@ -46,6 +46,8 @@ enum class Motion {
  * @property levels the player's level, one a game (Open 37): the level today's game opens at and
  *   free play is played at, kept when it is chosen on the game page or in free play. A game missing
  *   here is at the intermediate level.
+ * @property slideLevels the player's level at Slide's Problems and at its Quotients (Phase 4, §4.10),
+ *   kept and read as [levels] are.
  * @property sound the game's sounds (PLANNING.md §6.6); on until turned off (Open 64).
  * @property haptics the touch under a number, a key and a refusal (§7.7); on until turned off.
  * @property firstRunDone the first run seen or skipped (§4.17): the phone's, never in a copy.
@@ -57,6 +59,8 @@ data class UserSettings(
     val palette: AppPalette = AppPalette.VIVID,
     val font: AppFont = AppFont.GOOGLE_SANS,
     val levels: Map<GameKind, Level> = GameKind.entries.associateWith { Level.INTERMEDIATE },
+    val slideLevels: Map<SlideMode, Level> = SlideMode.entries.filter { it.leveled }
+        .associateWith { Level.INTERMEDIATE },
     val sound: Boolean = true,
     val haptics: Boolean = true,
     val motion: Motion = Motion.SYSTEM,
@@ -65,4 +69,10 @@ data class UserSettings(
 ) {
     /** The player's level at [kind]. */
     fun level(kind: GameKind): Level = levels[kind] ?: Level.INTERMEDIATE
+
+    /** The player's level at Slide's [mode], one that is played at a level. */
+    fun level(mode: SlideMode): Level {
+        require(mode.leveled) { "$mode has no level" }
+        return slideLevels[mode] ?: Level.INTERMEDIATE
+    }
 }

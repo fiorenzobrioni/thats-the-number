@@ -33,7 +33,7 @@ sealed interface SlidePlay {
  *   changes the board before. No undo.
  * - **A Problem**: its tiles to come, one after every push on the edge the tiles left; won the moment
  *   the goal is on the board. Its pushes spent, it stays under way: undo, start again, or see the way.
- * - **Quotients**: nothing enters; won when the board is empty. Stuck, it stays under way too.
+ * - **Quotients**: nothing enters; won when the board is empty. Stuck or [hopeless], it stays under way too.
  */
 object Slide {
     /** The tile Make the 256 is won by. */
@@ -79,6 +79,16 @@ object Slide {
      * board stuck, still under way.
      */
     fun blocked(state: SlideState): Boolean = !Slides.anyMove(state.board, state.setup.mode.rule)
+
+    /**
+     * Whether a Quotients board under way can no longer be emptied, its tiles' values never all
+     * going whatever their places (PLANNING.md §4.10; Open 76). True from the push that makes it so
+     * and after every push that follows, until an undo: the page says it once, at that push. A board
+     * whose places alone keep its tiles apart is not called hopeless, and no other mode ever is.
+     */
+    fun hopeless(state: SlideState): Boolean = state.setup.mode == SlideMode.QUOTIENTS &&
+        state.status == SlideStatus.PLAYING &&
+        !Emptying.possible(state.board.cells.filter { it != 0 })
 
     /** Whether a Problem under way has spent its pushes without its goal. */
     fun spent(state: SlideState): Boolean {
