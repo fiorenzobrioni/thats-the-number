@@ -113,4 +113,22 @@
     <string name="standing_said_found_with_help">%s, found with help</string>
     <string name="standing_said_missed">%s, missed</string>
     <string name="standing_said_not_met">%s, not met yet</string>
+
+    <!-- What every game's page says (PLANNING.md §7.9, §7.25): its way back, the two actions that
+         take moves back, and what TalkBack is told of them ("Undone: 25 plus 6 makes 31."). -->
+    <string name="page_back">Back</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_start_again">Start again</string>
+    <string name="said_undone">Undone: %1$s.</string>
+    <string name="said_started_again">Back to the start.</string>
+
+    <!-- A free game with a move, asked about when a new one is wanted, in the play's place. -->
+    <string name="leave_title">Leave this one?</string>
+    <string name="leave_text">It counts as missed. You will see the answer, and a new one is one touch away.</string>
+    <string name="leave_yes">Leave it</string>
+    <string name="leave_no">Keep playing</string>
+
+    <!-- A milestone reached by this game (PLANNING.md §7.5): the eyebrow over its name and line. -->
+    <string name="milestone_eyebrow">Milestone</string>
+    <string name="milestone_said">%1$s: %2$s</string>
 </resources>

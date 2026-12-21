@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slide_line_classic">Scorri · Classica</string>
+    <string name="slide_line_day">Scorri · Fai il 256 · #%1$d</string>
+    <string name="slide_line_day_practice">Scorri · Fai il 256 · #%1$d · esercizio</string>
+    <string name="slide_line_problem">Scorri · Problema · %1$s · #%2$d</string>
+    <string name="slide_line_problem_practice">Scorri · Problema · %1$s · #%2$d · esercizio</string>
+    <string name="slide_line_problem_free">Scorri · Problema · %1$s · Libero</string>
+    <string name="slide_line_quotients">Scorri · Quozienti · %1$s · #%2$d</string>
+    <string name="slide_line_quotients_practice">Scorri · Quozienti · %1$s · #%2$d · esercizio</string>
+    <string name="slide_line_quotients_free">Scorri · Quozienti · %1$s · Libero</string>
+
+    <string name="slide_rule_classic">Spingi le tessere: due uguali che si toccano diventano la loro somma. Dopo ogni mossa entra una tessera; la partita finisce quando nessuna mossa cambia la tavola.</string>
+    <string name="slide_rule_day">Fai un 256 nel minor numero di mosse. Dopo ogni mossa entra una tessera, uguale per tutti oggi.</string>
+    <string name="slide_rule_problem">Fai la tessera nelle mosse concesse. Ogni tessera nuova entra dal lato che le tessere lasciano; le sue frecce mostrano dove.</string>
+    <string name="slide_rule_quotients">Svuota la tavola. Due tessere uguali spariscono; una tessera che divide quella che incontra lascia il quoziente.</string>
+
+    <string name="slide_counts_classic">Punti %1$s · Più alta %2$s</string>
+    <string name="slide_counts_day">Mosse %1$s · Più alta %2$s</string>
+    <string name="slide_counts_quotients">Tessere %1$s · Mosse %2$s · Minimo %3$s</string>
+    <string name="slide_make">Fai</string>
+    <string name="slide_moves_of">Mosse %1$s di %2$s</string>
+    <string name="slide_can_be">si può in %1$s</string>
+    <string name="slide_panel_read">Fai %1$s. Mosse %2$s di %3$s; si può in %4$s.</string>
+    <string name="slide_coming">In arrivo: %1$s</string>
+
+    <string name="slide_spent">Le mosse sono finite, e niente %1$s. Annulla, ricomincia o guarda la soluzione.</string>
+    <string name="slide_stuck">Nessuna mossa cambia la tavola. Annulla, o ricomincia.</string>
+    <string name="slide_hopeless">Questa tavola non si può più svuotare. Annulla, o ricomincia.</string>
+    <string name="slide_summit">%1$s: oltre la vetta.</string>
+
+    <string name="slide_see_way">Guarda la soluzione</string>
+    <string name="slide_new_game">Nuova partita</string>
+    <string name="slide_end_title">Chiudere questa partita?</string>
+    <string name="slide_end_text">I punti restano: %1$s, tessera più alta %2$s.</string>
+    <string name="slide_end_yes">Chiudila</string>
+
+    <string name="slide_push_left">Spingi a sinistra</string>
+    <string name="slide_push_up">Spingi in su</string>
+    <string name="slide_push_right">Spingi a destra</string>
+    <string name="slide_push_down">Spingi in giù</string>
+    <string name="slide_left">a sinistra</string>
+    <string name="slide_up">in su</string>
+    <string name="slide_right">a destra</string>
+    <string name="slide_down">in giù</string>
+    <string name="slide_or">%1$s o %2$s</string>
+
+    <string name="slide_pushed_left">A sinistra.</string>
+    <string name="slide_pushed_up">In su.</string>
+    <string name="slide_pushed_right">A destra.</string>
+    <string name="slide_pushed_down">In giù.</string>
+    <string name="slide_joined">%1$s e %2$s fanno %3$s.</string>
+    <string name="slide_vanished">%1$s e %2$s spariscono.</string>
+    <string name="slide_entered">Entra un %1$s in riga %2$d, colonna %3$d.</string>
+    <string name="slide_still">Niente si muove %1$s.</string>
+    <string name="slide_cell">Riga %1$d, colonna %2$d: %3$s</string>
+    <string name="slide_cell_empty">vuota</string>
+    <string name="slide_cell_entering">%1$s. Il prossimo %2$s entra qui dopo una spinta %3$s.</string>
+</resources>

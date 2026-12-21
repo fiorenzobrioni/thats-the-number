@@ -102,4 +102,18 @@
     <string name="standing_said_found_with_help">%s, encontrado con ayuda</string>
     <string name="standing_said_missed">%s, fallado</string>
     <string name="standing_said_not_met">%s, aún no visto</string>
+
+    <string name="page_back">Atrás</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_start_again">Empezar de nuevo</string>
+    <string name="said_undone">Deshecho: %1$s.</string>
+    <string name="said_started_again">De nuevo desde el principio.</string>
+
+    <string name="leave_title">¿Dejar esta partida?</string>
+    <string name="leave_text">Cuenta como fallada. Verás la respuesta, y una nueva estará a un toque.</string>
+    <string name="leave_yes">Déjala</string>
+    <string name="leave_no">Sigue jugando</string>
+
+    <string name="milestone_eyebrow">Hito</string>
+    <string name="milestone_said">%1$s: %2$s</string>
 </resources>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="slide_line_classic">Desliza · Clásica</string>
+    <string name="slide_line_day">Desliza · Haz el 256 · #%1$d</string>
+    <string name="slide_line_day_practice">Desliza · Haz el 256 · #%1$d · práctica</string>
+    <string name="slide_line_problem">Desliza · Problema · %1$s · #%2$d</string>
+    <string name="slide_line_problem_practice">Desliza · Problema · %1$s · #%2$d · práctica</string>
+    <string name="slide_line_problem_free">Desliza · Problema · %1$s · Libre</string>
+    <string name="slide_line_quotients">Desliza · Cocientes · %1$s · #%2$d</string>
+    <string name="slide_line_quotients_practice">Desliza · Cocientes · %1$s · #%2$d · práctica</string>
+    <string name="slide_line_quotients_free">Desliza · Cocientes · %1$s · Libre</string>
+
+    <string name="slide_rule_classic">Empuja las fichas: dos iguales que se tocan se vuelven su suma. Tras cada movimiento entra una ficha; la partida acaba cuando ningún movimiento cambia el tablero.</string>
+    <string name="slide_rule_day">Haz un 256 en los menos movimientos posibles. Tras cada movimiento entra una ficha, la misma para todos hoy.</string>
+    <string name="slide_rule_problem">Haz la ficha en los movimientos permitidos. Cada ficha nueva entra por el lado que dejan las fichas; sus flechas muestran dónde.</string>
+    <string name="slide_rule_quotients">Vacía el tablero. Dos fichas iguales desaparecen; una ficha que divide a la que encuentra deja su cociente.</string>
+
+    <string name="slide_counts_classic">Puntos %1$s · Más alta %2$s</string>
+    <string name="slide_counts_day">Movimientos %1$s · Más alta %2$s</string>
+    <string name="slide_counts_quotients">Fichas %1$s · Movimientos %2$s · Mínimo %3$s</string>
+    <string name="slide_make">Haz</string>
+    <string name="slide_moves_of">Movimientos %1$s de %2$s</string>
+    <string name="slide_can_be">se puede en %1$s</string>
+    <string name="slide_panel_read">Haz %1$s. Movimientos %2$s de %3$s; se puede en %4$s.</string>
+    <string name="slide_coming">Llegan: %1$s</string>
+
+    <string name="slide_spent">Se acabaron los movimientos, y ningún %1$s. Deshaz, empieza de nuevo o mira la solución.</string>
+    <string name="slide_stuck">Ningún movimiento cambia el tablero. Deshaz, o empieza de nuevo.</string>
+    <string name="slide_hopeless">Este tablero ya no se puede vaciar. Deshaz, o empieza de nuevo.</string>
+    <string name="slide_summit">%1$s: más allá de la cima.</string>
+
+    <string name="slide_see_way">Ver la solución</string>
+    <string name="slide_new_game">Nueva partida</string>
+    <string name="slide_end_title">¿Terminar esta partida?</string>
+    <string name="slide_end_text">Los puntos se quedan: %1$s, ficha más alta %2$s.</string>
+    <string name="slide_end_yes">Terminarla</string>
+
+    <string name="slide_push_left">Empuja a la izquierda</string>
+    <string name="slide_push_up">Empuja arriba</string>
+    <string name="slide_push_right">Empuja a la derecha</string>
+    <string name="slide_push_down">Empuja abajo</string>
+    <string name="slide_left">a la izquierda</string>
+    <string name="slide_up">arriba</string>
+    <string name="slide_right">a la derecha</string>
+    <string name="slide_down">abajo</string>
+    <string name="slide_or">%1$s o %2$s</string>
+
+    <string name="slide_pushed_left">A la izquierda.</string>
+    <string name="slide_pushed_up">Arriba.</string>
+    <string name="slide_pushed_right">A la derecha.</string>
+    <string name="slide_pushed_down">Abajo.</string>
+    <string name="slide_joined">%1$s y %2$s hacen %3$s.</string>
+    <string name="slide_vanished">%1$s y %2$s desaparecen.</string>
+    <string name="slide_entered">Entra un %1$s en la fila %2$d, columna %3$d.</string>
+    <string name="slide_still">Nada se mueve %1$s.</string>
+    <string name="slide_cell">Fila %1$d, columna %2$d: %3$s</string>
+    <string name="slide_cell_empty">vacía</string>
+    <string name="slide_cell_entering">%1$s. La próxima %2$s entra aquí tras un empujón %3$s.</string>
+</resources>

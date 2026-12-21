@@ -10,7 +10,7 @@ files are this script's output and are never edited by hand: change the script a
 The instruments are the twin's (a wooden tick, a marimba, a bell) on its pentatonic scale around
 C5, so the two apps sound like one family's.
 
-What they are (PLANNING.md §6.6; Open 64): soft and short, eight.
+What they are (PLANNING.md §6.6; Open 64): soft and short, ten.
 
 - key: a number or an operation chosen, a cell touched, a digit typed; a muted wooden tick.
 - step: a step made, as two numbers meet; two marimba notes struck together, then the result's a
@@ -21,6 +21,9 @@ What they are (PLANNING.md §6.6; Open 64): soft and short, eight.
 - clue: a clue arriving after its direction; one soft bell note.
 - win: a number found; the rising arpeggio, on a bell over the marimba (the twin's).
 - milestone: a milestone said; a slow shimmer of bells, softer than the win (the twin's).
+- slide: Slide's tiles pushed (Phase 4; Open 73); a soft wooden brush, short, under their slide.
+- join: two of them joined; one marimba note, C5, which the app plays higher or lower with the tile
+  made, up the scale from a 4 to a 2048.
 
 A game lost has none: its end card says it. Each is 22,050 Hz, 16-bit mono PCM, a few kilobytes,
 decoded once by SoundPool while a game page is started.
@@ -132,6 +135,23 @@ def tick():
     return [a * 0.12 + b for a, b in zip(out, body)]
 
 
+def brush():
+    """Tiles sliding on wood: a breath of noise, low and round, rising and falling with the slide."""
+    n = int(0.13 * RATE)
+    seed = 0x1B873593
+    low, lower, out = 0.0, 0.0, []
+    for i in range(n):
+        seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+        noise = seed / 0x3FFFFFFF - 1.0
+        # Two one-pole filters around 900 Hz leave the rustle and take the hiss.
+        low += 0.23 * (noise - low)
+        lower += 0.23 * (low - lower)
+        # A rise over a third of it, then a fall: no attack, so it lies under the join's note.
+        t = i / n
+        out.append(lower * math.sin(math.pi * t ** 0.7) ** 2)
+    return out
+
+
 def normalise(samples, peak):
     top = max(abs(s) for s in samples) or 1.0
     # A short fade at the very end, so no sound stops on a click.
@@ -190,6 +210,8 @@ def sounds():
             ),
             0.50,
         ),
+        "sound_slide": normalise(brush(), 0.16),
+        "sound_join": normalise(marimba(C5, 0.45, bright=0.7), 0.40),
     }
 
 

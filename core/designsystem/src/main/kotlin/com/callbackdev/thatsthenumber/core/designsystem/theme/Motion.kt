@@ -53,6 +53,15 @@ object ThatsTheNumberMotion {
     fun <T> playful(reduced: Boolean = false): FiniteAnimationSpec<T> =
         if (reduced) fade() else spring(dampingRatio = 0.55f, stiffness = 420f)
 
+    /**
+     * Slide's tiles pushed (PLANNING.md §7.25): they are where they go in [SLIDE_MILLIS], fast enough
+     * for the next push, and settle without passing it. Reduced motion puts them there at once.
+     */
+    fun <T> slide(): FiniteAnimationSpec<T> = spring(dampingRatio = 0.9f, stiffness = 1600f)
+
+    /** When two tiles pushed together have met, and the one they make is seen. */
+    const val SLIDE_MILLIS = 110L
+
     /** A row revealed: how long after a tile the next one takes its mark. */
     const val TILE_STAGGER_MILLIS = 70L
 
