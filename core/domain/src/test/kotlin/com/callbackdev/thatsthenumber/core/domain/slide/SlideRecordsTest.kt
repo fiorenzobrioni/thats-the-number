@@ -158,6 +158,15 @@ class SlideRecordsTest {
     }
 
     @Test
+    fun `a classic under way has made every tile up to its highest`() {
+        assertThat(Milestones.tilesMade(128)).isEmpty()
+        assertThat(Milestones.tilesMade(256)).containsExactly(Milestone.TILE_256)
+        assertThat(Milestones.tilesMade(1024))
+            .containsExactly(Milestone.TILE_256, Milestone.TILE_512, Milestone.TILE_1024)
+        assertThat(Milestones.tilesMade(4096)).isEqualTo(Milestones.TILES.keys)
+    }
+
+    @Test
     fun `Perfect shot only at the advanced level in the fewest, Clean sweep only in the fewest`() {
         assertThat(Milestones.reached(emptyList(), listOf(record(PROBLEM, WON, level = INTERMEDIATE))))
             .doesNotContain(Milestone.PERFECT_SHOT)

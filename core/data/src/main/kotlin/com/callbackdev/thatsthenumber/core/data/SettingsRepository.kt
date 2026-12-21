@@ -15,6 +15,7 @@ import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Motion
+import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.callbackdev.thatsthenumber.core.model.UserSettings
 import kotlinx.coroutines.CoroutineScope
@@ -31,7 +32,7 @@ import javax.inject.Inject
 
 /**
  * What the player chose (PLANNING.md §5), in the `settings` file: the look, the phone's light or
- * dark, the dress and the typeface; the player's level, one a game (Open 37); the feel, the sounds,
+ * dark, the dress and the typeface; the player's level, one a game (Open 37), and Slide's two (Phase 4); the feel, the sounds,
  * the vibration and the motion (Phase 3); and the phone's two flags, the first run done and the
  * first Riddle's lines said (§4.17). What was never chosen reads as its default, and the defaults
  * are [UserSettings]'s own.
@@ -55,6 +56,9 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
             font = preferences.text(FONT)?.let(Stored::font) ?: defaults.font,
             levels = GameKind.entries.associateWith { kind ->
                 preferences.text(LEVELS.getValue(kind))?.let(Stored::levelSetting) ?: defaults.level(kind)
+            },
+            slideLevels = SLIDE_LEVELS.mapValues { (mode, key) ->
+                preferences.text(key)?.let(Stored::levelSetting) ?: defaults.level(mode)
             },
             sound = preferences.flag(SOUND) ?: defaults.sound,
             haptics = preferences.flag(HAPTICS) ?: defaults.haptics,
@@ -89,6 +93,12 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         store.edit { it[LEVELS.getValue(kind)] = Stored.setting(level) }
     }
 
+    /** The player's level at Slide's [mode] from now on, its Problems or its Quotients (PLANNING.md §4.10). */
+    suspend fun setLevel(mode: SlideMode, level: Level) {
+        require(mode.leveled) { "$mode has no level" }
+        store.edit { it[SLIDE_LEVELS.getValue(mode)] = Stored.setting(level) }
+    }
+
     /** The game's sounds (PLANNING.md §6.6), on or off. */
     suspend fun setSound(on: Boolean) {
         store.edit { it[SOUND] = on }
@@ -114,8 +124,8 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
     }
 
     /**
-     * The choices as a copy carries them (PLANNING.md §4.15): the look, a level a game and the feel,
-     * by their stored names. The phone's two flags stay the phone's.
+     * The choices as a copy carries them (PLANNING.md §4.15): the look, a level a game, Slide's two
+     * and the feel, by their stored names. The phone's two flags stay the phone's.
      */
     suspend fun backup(): BackupSettings {
         val current = current()
@@ -123,7 +133,8 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
             theme = Stored.of(current.themeMode),
             palette = Stored.of(current.palette),
             font = Stored.of(current.font),
-            levels = GameKind.entries.associate { Stored.of(it) to Stored.setting(current.level(it)) },
+            levels = GameKind.entries.associate { Stored.of(it) to Stored.setting(current.level(it)) } +
+                SLIDE_LEVELS.keys.associate { Stored.choice(it) to Stored.setting(current.level(it)) },
             sound = current.sound,
             haptics = current.haptics,
             motion = Stored.of(current.motion),
@@ -147,6 +158,9 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
             for (kind in GameKind.entries) {
                 put(LEVELS.getValue(kind), settings.levels[Stored.of(kind)]) { Stored.levelSetting(it) != null }
             }
+            for ((mode, key) in SLIDE_LEVELS) {
+                put(key, settings.levels[Stored.choice(mode)]) { Stored.levelSetting(it) != null }
+            }
             put(MOTION, settings.motion) { Stored.motion(it) != null }
             fun flag(key: Preferences.Key<Boolean>, on: Boolean?) {
                 if (on != null) preferences[key] = on else preferences.remove(key)
@@ -162,6 +176,8 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         val PALETTE = stringPreferencesKey("palette")
         val FONT = stringPreferencesKey("font")
         val LEVELS = GameKind.entries.associateWith { stringPreferencesKey(Stored.levelKey(it)) }
+        val SLIDE_LEVELS = SlideMode.entries.filter { it.leveled }
+            .associateWith { stringPreferencesKey(Stored.levelKey(it)) }
         val SOUND = booleanPreferencesKey("sound")
         val HAPTICS = booleanPreferencesKey("haptics")
         val MOTION = stringPreferencesKey("motion")

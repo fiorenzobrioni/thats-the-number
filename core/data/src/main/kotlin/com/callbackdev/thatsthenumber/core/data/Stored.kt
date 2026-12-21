@@ -1,6 +1,7 @@
 package com.callbackdev.thatsthenumber.core.data
 
 import com.callbackdev.thatsthenumber.core.domain.riddle.Clues
+import com.callbackdev.thatsthenumber.core.domain.slide.WayLetters
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.Clue
@@ -11,6 +12,9 @@ import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Motion
 import com.callbackdev.thatsthenumber.core.model.Operation
+import com.callbackdev.thatsthenumber.core.model.Push
+import com.callbackdev.thatsthenumber.core.model.SlideMode
+import com.callbackdev.thatsthenumber.core.model.SlideStatus
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 
 /**
@@ -47,6 +51,34 @@ internal object Stored {
 
     /** The settings file's key for the player's level at [kind]. */
     fun levelKey(kind: GameKind): String = "level_${of(kind)}"
+
+    /** Slide's modes, as the `slide_games` table and a copy keep them (PLANNING.md §5). */
+    fun of(mode: SlideMode): String = when (mode) {
+        SlideMode.CLASSIC -> "classic"
+        SlideMode.DAY -> "day"
+        SlideMode.PROBLEM -> "problem"
+        SlideMode.QUOTIENTS -> "quotients"
+    }
+
+    fun of(status: SlideStatus): String = when (status) {
+        SlideStatus.PLAYING -> "playing"
+        SlideStatus.WON -> "won"
+        SlideStatus.LOST -> "lost"
+        SlideStatus.ENDED -> "ended"
+    }
+
+    /** A Slide game's level: a game's, or 0 for the classic and Make the 256, which have none. */
+    fun slideLevel(level: Level?): Int = level?.let(::of) ?: 0
+
+    /** What Slide's [mode] is called where the choices are kept, one that is played at a level. */
+    fun choice(mode: SlideMode): String = when (mode) {
+        SlideMode.PROBLEM -> "slide_problems"
+        SlideMode.QUOTIENTS -> "slide_quotients"
+        SlideMode.CLASSIC, SlideMode.DAY -> throw IllegalArgumentException("$mode has no level to choose")
+    }
+
+    /** The settings file's key for the player's level at Slide's [mode]. */
+    fun levelKey(mode: SlideMode): String = "level_${choice(mode)}"
 
     fun of(status: GameStatus): String = when (status) {
         GameStatus.PLAYING -> "playing"
@@ -105,6 +137,15 @@ internal object Stored {
 
     fun status(name: String): GameStatus = GameStatus.entries.firstOrNull { of(it) == name } ?: unknown("status", name)
 
+    fun slideMode(name: String): SlideMode =
+        SlideMode.entries.firstOrNull { of(it) == name } ?: unknown("Slide mode", name)
+
+    fun slideStatus(name: String): SlideStatus =
+        SlideStatus.entries.firstOrNull { of(it) == name } ?: unknown("Slide status", name)
+
+    /** A Slide game's level read back: null for 0. */
+    fun slideLevel(number: Int): Level? = if (number == 0) null else level(number)
+
     fun milestone(name: String): Milestone =
         Milestone.entries.firstOrNull { of(it) == name } ?: unknown("milestone", name)
 
@@ -124,7 +165,10 @@ internal object Stored {
 
     fun levelSetting(name: String): Level? = Level.entries.firstOrNull { setting(it) == name }
 
-    /** Target's numbers as they are kept: in the order shown, a space between. */
+    /**
+     * Target's numbers as they are kept: in the order shown, a space between. A Slide board's cells
+     * and a Problem's tiles to come are written the same way.
+     */
     fun numbers(numbers: List<Int>): String = numbers.joinToString(" ")
 
     fun numbers(text: String): List<Int> = text.split(' ').map { number ->
@@ -137,6 +181,11 @@ internal object Stored {
     fun clues(text: String): List<Clue> = text.split(' ').map { id ->
         runCatching { Clues.parse(id) }.getOrNull() ?: unknown("clue", id)
     }
+
+    /** Slide's pushes as they are kept, a letter each: `l`, `u`, `r`, `d`, as in the files' ways. */
+    fun pushes(pushes: List<Push>): String = pushes.joinToString("") { WayLetters.of(it).toString() }
+
+    fun pushes(text: String): List<Push> = text.map { WayLetters.push(it) ?: unknown("push", it.toString()) }
 
     // A game's own words are never guessed at: a database this version cannot read says so.
     private fun unknown(what: String, name: String): Nothing = error("no $what is stored as «$name»")

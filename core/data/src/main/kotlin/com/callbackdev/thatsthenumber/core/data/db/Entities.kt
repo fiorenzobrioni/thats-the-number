@@ -108,3 +108,56 @@ data class GameWithMoves(
  */
 @Entity(tableName = "milestones")
 data class MilestoneEntity(@PrimaryKey val id: String, @ColumnInfo(name = "unlocked_at") val unlockedAt: Long)
+
+/**
+ * A Slide game (PLANNING.md §5; version 3): its mode, its level, its puzzle, and its pushes as the
+ * line stands, a letter each. The puzzle is stored with its game, as `games`' are: a Problem or a
+ * board whole with its place in its file, or the seed the classic's and Make the 256's tiles are
+ * drawn from.
+ *
+ * [level] is 0 for the classic and Make the 256, which have none, so that the unique index holds: a
+ * NULL would let two of a day stand side by side. [practice] is `games`'. [score] and [top] follow
+ * from the pushes and are written with them, so the records need not play a classic of a thousand
+ * pushes again. [left] is the one fact the pushes cannot say: a free Problem or board left is lost,
+ * and so is one whose way was seen.
+ */
+@Entity(
+    tableName = "slide_games",
+    indices = [Index(value = ["mode", "level", "daily_date", "practice"], unique = true)],
+)
+data class SlideEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** `classic`, `day`, `problem` or `quotients`. */
+    val mode: String,
+    /** 1, 2 or 3 for a Problem and a board; 0 for the other two. */
+    val level: Int,
+    /** Make the 256's date and a day's Problem's or board's, as an epoch day; NULL for the classic and a free one. */
+    @ColumnInfo(name = "daily_date") val dailyDate: Long?,
+    /** A Problem's or a board's place in its level's file, as it was given; NULL for drawn tiles. */
+    val puzzle: Int?,
+    /** Its sixteen cells at the start, a space between, 0 for an empty one; NULL for drawn tiles. */
+    val board: String?,
+    /** A Problem's tiles to come, a space between; NULL else. */
+    val queue: String?,
+    /** A Problem's tile to make; NULL else. */
+    val goal: Int?,
+    /** A Problem's or a board's fewest pushes; NULL for drawn tiles. */
+    val fewest: Int?,
+    /** The file's way, a letter a push; NULL for drawn tiles. */
+    val way: String?,
+    /** The seed the tiles are drawn from; NULL for a Problem and a board. */
+    val seed: Long?,
+    /** The pushes as the line stands, `l`, `u`, `r`, `d`: an undo shortens it. */
+    val pushes: String,
+    /** `playing`, `won`, `lost` or `ended`. */
+    val status: String,
+    val left: Boolean,
+    /** The sum of the tiles made. */
+    val score: Int,
+    /** The highest tile the game has stood on. */
+    val top: Int,
+    @ColumnInfo(name = "started_at") val startedAt: Long,
+    @ColumnInfo(name = "started_on") val startedOn: Long,
+    @ColumnInfo(name = "finished_at") val finishedAt: Long?,
+    val practice: Int,
+)

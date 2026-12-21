@@ -15,7 +15,8 @@ import java.time.LocalDate
 /**
  * The milestones (PLANNING.md §4.8; Open 49, 55 and 70): a closed list, each a predicate over the
  * counted games, the daily's and Slide's, with how near it is. Checked in the transaction that ends
- * a game, unlocked once, never taken back; recognition, never a key.
+ * a game, and for a classic's tiles in the one that makes them ([tilesMade]); unlocked once, never
+ * taken back; recognition, never a key.
  */
 object Milestones {
     /** A game's streak that is a milestone. */
@@ -97,6 +98,12 @@ object Milestones {
         slides: Collection<SlideRecord>,
         unlocked: Set<Milestone>,
     ): Set<Milestone> = Milestone.entries.filter { it !in unlocked && nearness(games, slides, it).reached }.toSet()
+
+    /**
+     * The milestones a game whose highest tile is [top] has made on its way, itself still under way
+     * (PLANNING.md §4.10): the classic's, whose first 512 can come hundreds of pushes before its end.
+     */
+    fun tilesMade(top: Int): Set<Milestone> = TILES.filterValues { it <= top }.keys
 
     /** [tile]'s power of two: 8 for 256, 7 for 128, 0 for no tile. */
     private fun doublings(tile: Int): Int = if (tile < 2) 0 else 31 - Integer.numberOfLeadingZeros(tile)
