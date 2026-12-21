@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Slide's board (PLANNING.md §7.25). Short, calm; no exclamation marks. Sentence case: the page
+         draws its capitals. -->
+
+    <!-- The page's line (PLANNING.md §7.25): "Slide · Problem · Advanced · #4". The day's games carry
+         their number, a free one its word, a replay "practice"; the page draws the capitals. -->
+    <string name="slide_line_classic">Slide · Classic</string>
+    <string name="slide_line_day">Slide · Make the 256 · #%1$d</string>
+    <string name="slide_line_day_practice">Slide · Make the 256 · #%1$d · practice</string>
+    <string name="slide_line_problem">Slide · Problem · %1$s · #%2$d</string>
+    <string name="slide_line_problem_practice">Slide · Problem · %1$s · #%2$d · practice</string>
+    <string name="slide_line_problem_free">Slide · Problem · %1$s · Free</string>
+    <string name="slide_line_quotients">Slide · Quotients · %1$s · #%2$d</string>
+    <string name="slide_line_quotients_practice">Slide · Quotients · %1$s · #%2$d · practice</string>
+    <string name="slide_line_quotients_free">Slide · Quotients · %1$s · Free</string>
+
+    <!-- Each mode's rule, one sentence or two, quiet between the board and the keys. -->
+    <string name="slide_rule_classic">Push the tiles: two equal ones that meet become their sum. A tile enters after every move; the game ends when no move changes the board.</string>
+    <string name="slide_rule_day">Make a 256 in as few moves as you can. A tile enters after every move, the same for everyone today.</string>
+    <string name="slide_rule_problem">Make the tile in the moves allowed. Each new tile enters on the side the tiles leave; its arrows show where.</string>
+    <string name="slide_rule_quotients">Empty the board. Two equal tiles vanish; a tile that divides the one it meets leaves their quotient.</string>
+
+    <!-- What counts, over the board: a number comes already formatted. The Problem's panel says its goal
+         and its moves; what TalkBack reads of it is one sentence. -->
+    <string name="slide_counts_classic">Score %1$s · Highest %2$s</string>
+    <string name="slide_counts_day">Moves %1$s · Highest %2$s</string>
+    <string name="slide_counts_quotients">Tiles %1$s · Moves %2$s · Fewest %3$s</string>
+    <string name="slide_make">Make</string>
+    <string name="slide_moves_of">Moves %1$s of %2$s</string>
+    <string name="slide_can_be">it can be done in %1$s</string>
+    <string name="slide_panel_read">Make %1$s. Moves %2$s of %3$s; it can be done in %4$s.</string>
+    <string name="slide_coming">Coming: %1$s</string>
+
+    <!-- The lines, in the rule's place when there is something to say. -->
+    <string name="slide_spent">The moves are spent, and no %1$s. Undo, start again, or see the way.</string>
+    <string name="slide_stuck">No move changes the board. Undo, or start again.</string>
+    <string name="slide_hopeless">This board can no longer be emptied. Undo, or start again.</string>
+    <string name="slide_summit">%1$s: past the summit.</string>
+
+    <!-- The actions, and the classic's question; "Undo", "Start again" and "Keep playing" are every
+         game's. -->
+    <string name="slide_see_way">See the way</string>
+    <string name="slide_new_game">A new game</string>
+    <string name="slide_end_title">End this game?</string>
+    <string name="slide_end_text">Its score stays: %1$s, its highest tile %2$s.</string>
+    <string name="slide_end_yes">End it</string>
+
+    <!-- The four keys, as TalkBack reads them, and the pushes as words inside a sentence. -->
+    <string name="slide_push_left">Push left</string>
+    <string name="slide_push_up">Push up</string>
+    <string name="slide_push_right">Push right</string>
+    <string name="slide_push_down">Push down</string>
+    <string name="slide_left">left</string>
+    <string name="slide_up">up</string>
+    <string name="slide_right">right</string>
+    <string name="slide_down">down</string>
+    <string name="slide_or">%1$s or %2$s</string>
+
+    <!-- What TalkBack is told of a push, and reads on a cell (PLANNING.md §7.25). -->
+    <string name="slide_pushed_left">Left.</string>
+    <string name="slide_pushed_up">Up.</string>
+    <string name="slide_pushed_right">Right.</string>
+    <string name="slide_pushed_down">Down.</string>
+    <string name="slide_joined">%1$s and %2$s make %3$s.</string>
+    <string name="slide_vanished">%1$s and %2$s vanish.</string>
+    <string name="slide_entered">A %1$s enters row %2$d, column %3$d.</string>
+    <string name="slide_still">Nothing moves %1$s.</string>
+    <string name="slide_cell">Row %1$d, column %2$d: %3$s</string>
+    <string name="slide_cell_empty">empty</string>
+    <string name="slide_cell_entering">%1$s. The next %2$s enters here after a push %3$s.</string>
+</resources>

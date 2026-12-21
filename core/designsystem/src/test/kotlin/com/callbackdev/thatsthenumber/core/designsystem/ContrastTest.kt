@@ -6,8 +6,10 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.callbackdev.thatsthenumber.core.designsystem.theme.AccentColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.PieceColors
+import com.callbackdev.thatsthenumber.core.designsystem.theme.SlideTones
 import com.callbackdev.thatsthenumber.core.designsystem.theme.accentOn
 import com.callbackdev.thatsthenumber.core.designsystem.theme.schemeFor
+import com.callbackdev.thatsthenumber.core.designsystem.theme.slideBoard
 import com.callbackdev.thatsthenumber.core.designsystem.theme.widgetCardContainer
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.WidgetCardColor
@@ -63,6 +65,35 @@ class ContrastTest {
             val s = dress.scheme
             // A key's symbol: the only piece's ground that follows the dress.
             expect(dress.name, "a key's symbol", s.onSurface, s.surfaceContainerHighest)
+        }
+    }
+
+    /** Slide's tiles (PLANNING.md §7.2): every tone under its numeral, and its place in the series. */
+    @Test
+    fun `a Slide tile's numeral reads on its tone, and the ink blue is the 128's`() {
+        SlideTones.ALL.forEachIndexed { step, tone ->
+            expect("Slide's tones", "the numeral of ${2 shl step}", tone.ink, tone.ground)
+        }
+        assertWithMessage("the 128").that(SlideTones.of(6).ground).isEqualTo(PieceColors.Number)
+        assertWithMessage("the 2048").that(SlideTones.of(10).ground).isEqualTo(PieceColors.Chosen)
+        assertWithMessage("past the summit").that(SlideTones.of(12)).isEqualTo(SlideTones.of(10))
+    }
+
+    /**
+     * On the board a tile is told from an empty cell by its numeral and its edge; where the tone is
+     * nearly as dark as a dark page's cells its rim tells it, 3:1. The dashed outline of a cell where
+     * a tile will enter, in the page's ink, is seen on every cell.
+     */
+    @Test
+    fun `a Slide tile stands apart from the board's cells`() {
+        for (dress in dresses) {
+            val board = dress.scheme.slideBoard()
+            expect(dress.name, "the outline on a cell", dress.scheme.onSurface, board.cell, SHAPE_CONTRAST)
+            if (dress.scheme.surface.luminance() >= 0.2f) continue
+            for (tone in SlideTones.ALL) {
+                val edge = if (tone.rimmed) PieceColors.NumberRim else tone.ground
+                expect(dress.name, "a tile against its cell", edge, board.cell, SHAPE_CONTRAST)
+            }
         }
     }
 

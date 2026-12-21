@@ -67,6 +67,50 @@ object GameIcons {
         }
     }
 
+    /** A push to the left (PLANNING.md §7.25): on a key, and on where a tile will enter. */
+    val ArrowLeft: ImageVector by lazy {
+        icon("ArrowLeft") {
+            moveTo(20f, 12f)
+            lineTo(4f, 12f)
+            moveTo(11f, 5f)
+            lineTo(4f, 12f)
+            lineTo(11f, 19f)
+        }
+    }
+
+    /** A push up. */
+    val ArrowUp: ImageVector by lazy {
+        icon("ArrowUp") {
+            moveTo(12f, 20f)
+            lineTo(12f, 4f)
+            moveTo(5f, 11f)
+            lineTo(12f, 4f)
+            lineTo(19f, 11f)
+        }
+    }
+
+    /** A push to the right. */
+    val ArrowRight: ImageVector by lazy {
+        icon("ArrowRight") {
+            moveTo(4f, 12f)
+            lineTo(20f, 12f)
+            moveTo(13f, 5f)
+            lineTo(20f, 12f)
+            lineTo(13f, 19f)
+        }
+    }
+
+    /** A push down. */
+    val ArrowDown: ImageVector by lazy {
+        icon("ArrowDown") {
+            moveTo(12f, 4f)
+            lineTo(12f, 20f)
+            moveTo(5f, 13f)
+            lineTo(12f, 20f)
+            lineTo(19f, 13f)
+        }
+    }
+
     /** A milestone reached: the check on its badge. */
     val Check: ImageVector by lazy {
         icon("Check") {

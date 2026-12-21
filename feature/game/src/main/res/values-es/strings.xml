@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="game_back">Atrás</string>
-
     <string name="line_daily">%1$s · #%2$d</string>
     <string name="line_practice">%1$s · #%2$d · práctica</string>
     <string name="line_free">%1$s · %2$s</string>
@@ -28,10 +26,6 @@
     <string name="target_help">Prueba %1$s.</string>
     <string name="target_unreachable">Desde aquí no se llega a la diana. Deshaz un paso.</string>
 
-    <string name="target_undo">Deshacer</string>
-    <string name="target_start_again">Empezar de nuevo</string>
-    <string name="target_undone">Deshecho: %1$s.</string>
-    <string name="target_started_again">De nuevo desde el principio.</string>
     <string name="target_help_action">Ayuda</string>
     <string name="target_give_up">Me rindo</string>
 
@@ -110,15 +104,6 @@
     <string name="next_level">Juega %1$s</string>
     <string name="next_another">Otra</string>
     <string name="next_start_playing">Empezar a jugar</string>
-
-    <string name="leave_title">¿Dejar esta partida?</string>
-    <string name="leave_text">Cuenta como fallada. Verás la respuesta, y una nueva estará a un toque.</string>
-    <string name="leave_yes">Déjala</string>
-    <string name="leave_no">Sigue jugando</string>
-
-    <!-- Un hito alcanzado por esta partida (PLANNING.md §7.5). -->
-    <string name="milestone_eyebrow">Hito</string>
-    <string name="milestone_said">%1$s: %2$s</string>
 
     <!-- Compartir un resultado (PLANNING.md §4.16, §7.19): sin el número. -->
     <string name="end_share">Compartir el resultado</string>

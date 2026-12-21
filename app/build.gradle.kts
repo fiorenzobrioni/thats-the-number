@@ -111,6 +111,7 @@ dependencies {
     implementation(project(":feature:onboarding"))
     implementation(project(":feature:progress"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:slide"))
     // The home-screen card (PLANNING.md §8): its receiver, its settings page and its Hilt module.
     implementation(project(":widget"))
 

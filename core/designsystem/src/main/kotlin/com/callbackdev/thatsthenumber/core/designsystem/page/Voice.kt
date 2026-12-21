@@ -1,0 +1,86 @@
+package com.callbackdev.thatsthenumber.core.designsystem.page
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+
+/**
+ * What the page tells TalkBack (PLANNING.md §7.8), a sentence at a time and in the order its moments
+ * come: a step, its undoing, a refusal or the help, an attempt with the clue it brought, a lesson,
+ * the question, how the game ended, a milestone. The page tells its [Announcer], which says each.
+ */
+@Stable
+class Voice {
+    private val sentences = Channel<String>(Channel.UNLIMITED)
+
+    /** [words] said after what was told before them; nothing is said for no words. */
+    fun tell(words: String?) {
+        if (!words.isNullOrEmpty()) sentences.trySend(words)
+    }
+
+    internal suspend fun next(): String = sentences.receive()
+}
+
+@Composable
+fun rememberVoice(): Voice = remember { Voice() }
+
+/**
+ * The page's voice: nodes that are always there, whose words change (PLANNING.md §7.8). The phone
+ * looks at a page's words every tenth of a second and TalkBack speaks a polite live region whose
+ * words changed, as they are then: so the voice is seen silent first, each sentence is given a look
+ * of its own before the next comes, and each goes to the next of three nodes in turn, the others
+ * falling silent, so that the same sentence twice (one refusal made twice, "2 plus 2 makes 4"
+ * twice) is a change, and heard twice.
+ */
+@Composable
+fun Announcer(voice: Voice, modifier: Modifier = Modifier) {
+    var said by remember { mutableStateOf(Told("", 0)) }
+    LaunchedEffect(voice) {
+        // The phone has seen the voice silent before its first sentence: a node it never saw
+        // without words did not change, and would not be heard.
+        delay(LOOK_MILLIS)
+        while (true) {
+            val words = voice.next()
+            said = Told(words, said.count + 1)
+            delay(LOOK_MILLIS)
+        }
+    }
+    Box(modifier) {
+        for (slot in 0 until VOICES) {
+            val words = if (said.count % VOICES == slot) said.words else ""
+            Box(
+                Modifier
+                    .size(1.dp)
+                    .testTag(PageTags.ANNOUNCER)
+                    .semantics {
+                        liveRegion = LiveRegionMode.Polite
+                        if (words.isNotEmpty()) contentDescription = words
+                    },
+            )
+        }
+    }
+}
+
+/** The sentence the voice says now, and how many it has said. */
+private data class Told(val words: String, val count: Int)
+
+/** How many nodes the voice speaks from, in turn. */
+private const val VOICES = 3
+
+/** Long enough for the phone to see each sentence: it looks every 100 ms. */
+private const val LOOK_MILLIS = 200L

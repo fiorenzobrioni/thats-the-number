@@ -63,6 +63,13 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.callbackdev.thatsthenumber.core.designsystem.page.Announcer
+import com.callbackdev.thatsthenumber.core.designsystem.page.DayLevels
+import com.callbackdev.thatsthenumber.core.designsystem.page.GameTopBar
+import com.callbackdev.thatsthenumber.core.designsystem.page.LeaveQuestion
+import com.callbackdev.thatsthenumber.core.designsystem.page.TellQuestion
+import com.callbackdev.thatsthenumber.core.designsystem.page.Voice
+import com.callbackdev.thatsthenumber.core.designsystem.page.rememberVoice
 import com.callbackdev.thatsthenumber.core.designsystem.sound.GameSound
 import com.callbackdev.thatsthenumber.core.designsystem.sound.rememberHaptics
 import com.callbackdev.thatsthenumber.core.designsystem.sound.rememberSounds
@@ -81,23 +88,16 @@ import com.callbackdev.thatsthenumber.core.model.Clue
 import com.callbackdev.thatsthenumber.core.model.Direction
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
-import com.callbackdev.thatsthenumber.feature.game.Announcer
-import com.callbackdev.thatsthenumber.feature.game.DayLevels
 import com.callbackdev.thatsthenumber.feature.game.GameTags
 import com.callbackdev.thatsthenumber.feature.game.LIFT_MILLIS
-import com.callbackdev.thatsthenumber.feature.game.LeaveQuestion
 import com.callbackdev.thatsthenumber.feature.game.R
 import com.callbackdev.thatsthenumber.feature.game.RisingEnd
 import com.callbackdev.thatsthenumber.feature.game.RuleOrLesson
 import com.callbackdev.thatsthenumber.feature.game.SETTLE_MILLIS
 import com.callbackdev.thatsthenumber.feature.game.SaidLine
 import com.callbackdev.thatsthenumber.feature.game.TellEnd
-import com.callbackdev.thatsthenumber.feature.game.TellQuestion
-import com.callbackdev.thatsthenumber.feature.game.TopBar
-import com.callbackdev.thatsthenumber.feature.game.Voice
 import com.callbackdev.thatsthenumber.feature.game.gameLine
 import com.callbackdev.thatsthenumber.feature.game.lessonText
-import com.callbackdev.thatsthenumber.feature.game.rememberVoice
 import com.callbackdev.thatsthenumber.feature.game.share.ShareSheet
 import kotlinx.coroutines.delay
 
@@ -238,7 +238,7 @@ fun RiddleScreen(state: RiddleUiState, actions: RiddleActions, modifier: Modifie
                 }
                 .focusable(enabled = typing),
         ) {
-            TopBar(gameLine(state.setup, state.practice), actions.onBack)
+            GameTopBar(gameLine(state.setup, state.practice), actions.onBack)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 Column(
                     Modifier

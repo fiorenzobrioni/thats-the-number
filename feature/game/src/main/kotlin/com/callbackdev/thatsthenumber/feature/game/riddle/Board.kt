@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.designsystem.components.DENSE_TARGETS_TAG
+import com.callbackdev.thatsthenumber.core.designsystem.page.QUIET_ALPHA
 import com.callbackdev.thatsthenumber.core.designsystem.theme.PieceColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.RIM_WIDTH
 import com.callbackdev.thatsthenumber.core.designsystem.theme.TILE_CORNER_PERCENT
@@ -51,7 +52,6 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.numberRim
 import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
 import com.callbackdev.thatsthenumber.feature.game.GameTags
-import com.callbackdev.thatsthenumber.feature.game.QUIET_ALPHA
 import kotlinx.coroutines.delay
 
 /**

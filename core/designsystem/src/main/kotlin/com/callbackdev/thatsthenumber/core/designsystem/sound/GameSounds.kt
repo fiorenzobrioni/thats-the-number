@@ -8,6 +8,7 @@ import android.view.View
 import androidx.annotation.RawRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -22,7 +23,8 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The game's sounds (PLANNING.md §6.6), written by `tools/make_sounds.py`: a key, a step, a refusal,
- * an attempt missed higher or lower, a clue, a number found, a milestone. A game lost has none.
+ * an attempt missed higher or lower, a clue, a number found, a milestone; Slide's tiles pushed and
+ * joined. A game lost has none.
  */
 enum class GameSound(@param:RawRes val res: Int) {
     KEY(R.raw.sound_key),
@@ -33,6 +35,10 @@ enum class GameSound(@param:RawRes val res: Int) {
     CLUE(R.raw.sound_clue),
     WIN(R.raw.sound_win),
     MILESTONE(R.raw.sound_milestone),
+    SLIDE(R.raw.sound_slide),
+
+    /** One note, played higher with the tile made: [SlideNote] gives its rate. */
+    JOIN(R.raw.sound_join),
 }
 
 /**
@@ -49,6 +55,21 @@ val LocalFeel = staticCompositionLocalOf { Feel() }
  */
 fun interface SoundPlayer {
     fun play(sound: GameSound)
+
+    /** [sound] at [rate] times its pitch and at [volume]: Slide's joins alone ask for another than their own. */
+    fun play(sound: GameSound, rate: Float, volume: Float) = play(sound)
+}
+
+/** What a page plays its sounds with ([rememberSounds]): a sound as it is, or at a rate and a volume of its own. */
+@Stable
+class PageSounds internal constructor(private val player: () -> SoundPlayer?) {
+    operator fun invoke(sound: GameSound) {
+        player()?.play(sound)
+    }
+
+    operator fun invoke(sound: GameSound, rate: Float, volume: Float) {
+        player()?.play(sound, rate, volume)
+    }
 }
 
 val LocalSoundPlayer = staticCompositionLocalOf<SoundPlayer?> { null }
@@ -76,10 +97,12 @@ class GameSounds(context: Context) : SoundPlayer {
         .apply { setOnLoadCompleteListener { _, id, status -> if (status == 0) loaded += id } }
     private val ids = GameSound.entries.associateWith { pool.load(context, it.res, 1) }
 
-    override fun play(sound: GameSound) {
+    override fun play(sound: GameSound) = play(sound, 1f, 1f)
+
+    override fun play(sound: GameSound, rate: Float, volume: Float) {
         if (audio?.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
         val id = ids.getValue(sound)
-        if (id in loaded) pool.play(id, 1f, 1f, 1, 0, 1f)
+        if (id in loaded) pool.play(id, volume, volume, 1, 0, rate)
     }
 
     fun release() {
@@ -95,15 +118,15 @@ class GameSounds(context: Context) : SoundPlayer {
 
 /**
  * The sounds for a page, while it is started: decoded at its start, released at its stop, and none
- * at all while the player's switch is off ([LocalFeel]). The function plays a sound, or nothing.
+ * at all while the player's switch is off ([LocalFeel]). What it answers plays a sound, or nothing.
  * A [LocalSoundPlayer] provided (a test's) takes them instead, under the same switch.
  */
 @Composable
-fun rememberSounds(): (GameSound) -> Unit {
+fun rememberSounds(): PageSounds {
     val enabled = LocalFeel.current.sound
     val provided = LocalSoundPlayer.current
     val on by rememberUpdatedState(enabled)
-    if (provided != null) return remember(provided) { { sound -> if (on) provided.play(sound) } }
+    if (provided != null) return remember(provided) { PageSounds { provided.takeIf { on } } }
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     val holder = remember { arrayOfNulls<GameSounds>(1) }
@@ -127,7 +150,7 @@ fun rememberSounds(): (GameSound) -> Unit {
             holder[0] = null
         }
     }
-    return remember { { sound -> if (on) holder[0]?.play(sound) } }
+    return remember { PageSounds { holder[0].takeIf { on } } }
 }
 
 /**
