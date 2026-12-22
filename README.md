@@ -27,8 +27,9 @@ the internet at all.
 > Notebook, your progress with its milestones, a result to share, and a copy of your data to keep;
 > the daily made whole: a first run with a guided first game, settings with how to play, sounds,
 > and a card on the home screen; Slide, a game of the day, puzzles and an endless classic; and the
-> Lattice, a ladder of 780 grids. Every move is saved on the phone. The three versions after it are
-> on the roadmap, one game at a time, and the first release, 1.0.0, comes when the owner chooses.
+> Lattice, a ladder of 780 grids. Every move is saved on the phone. One version is left on
+> the roadmap, the app looked at again as a whole, and the first release, 1.0.0, comes when the
+> owner chooses.
 > There is nothing to install yet: see [Roadmap](#roadmap).
 
 ## What That's The Number is
@@ -243,10 +244,10 @@ one and keep your games.
 
 ## Roadmap
 
-Everything in the vision is planned, in eight phases after the foundations, and each phase
-closes a version, from 0.10.0 to 0.80.0; the first release published will be 1.0.0, after
-whichever phase it comes. Every game is played on a prototype before its phase is planned. The plan, with
-every decision and its reason, is in [PLANNING.md](./PLANNING.md):
+The road is six phases after the foundations, and each phase closes a version, from 0.10.0 to
+0.60.0; the first release published will be 1.0.0, after whichever phase it comes. Every game was
+played on a prototype before its phase was planned. The plan, with every decision and its reason, is
+in [PLANNING.md](./PLANNING.md):
 
 - **Phase 0**, foundations: the build, the design system, CI, the keys. *Done.*
 - **Phase 1** (0.10.0), the new daily: Target and Riddle at three levels, the start page, the
@@ -259,13 +260,10 @@ every decision and its reason, is in [PLANNING.md](./PLANNING.md):
   Problems, Quotients and the classic. *Done.*
 - **Phase 5** (0.50.0), the Lattice: a grid whose symbols are a number's divisors, with a
   sign wherever one divides the other. *Done.*
-- **Phase 6** (0.60.0), Rule: a hidden rule on the numbers from 1 to 100, found by asking, if its
-  prototype plays as a game of its own. *To come.*
-- **Phase 7** (0.70.0), Line: where a number stands between two ends. *To come.*
-- **Phase 8** (0.80.0), everything, looked at again as one app. *To come.*
+- **Phase 6** (0.60.0), everything, looked at again as one app: how each game is found and first
+  met, and the Lattice's levels set by playing. *To come.*
 
-A phase is planned in a session of its own before it is built, and no version is a phase of
-plumbing alone: each ends with something new to play.
+A phase is planned in a session of its own before it is built.
 
 ## Build
 

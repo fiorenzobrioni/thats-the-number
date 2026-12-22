@@ -7,8 +7,8 @@ import com.callbackdev.thatsthenumber.core.model.TargetPuzzle
 
 /**
  * Target's generator (PLANNING.md §4.2), for the intermediate and advanced levels: from a seed, a
- * puzzle whose shortest way takes the level's steps, the same on every phone and in every version
- * until Phase 8, when it is pinned for good (§6.3).
+ * puzzle whose shortest way takes the level's steps, the same on every phone, and fixed for good
+ * from 1.0.0 (§6.3).
  *
  * Draws until a draw passes, every draw from the same [SeededRandom] in this order: the small
  * numbers; the big ones (the level's list shuffled, the first taken); the order of a chain (the

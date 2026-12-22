@@ -8,7 +8,7 @@ import com.callbackdev.thatsthenumber.core.model.Level
 
 /**
  * Free play (PLANNING.md §4.6): as many games as the player likes, at the level chosen, the same
- * puzzles on every phone and in every version until the app is whole (Phase 8).
+ * puzzles on every phone, and from 1.0.0 in every version (§6.3).
  *
  * Which game is the n-th is the data's to count (every free game of the kind at the level it holds,
  * begun or ended, left ones included); what the n-th is, is decided here alone: Target's base level

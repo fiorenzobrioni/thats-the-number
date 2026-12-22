@@ -8,7 +8,7 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The Riddle's generator (PLANNING.md §4.3): from a seed, a hidden number and its clues, the same on
- * every phone and in every version until Phase 8, when it is pinned for good (§6.3).
+ * every phone, and fixed for good from 1.0.0 (§6.3).
  *
  * Draws until a draw passes. A draw takes the hidden number, then each clue in turn among the
  * options: the catalog's clues true of the number, not given yet, within their group's limit, that

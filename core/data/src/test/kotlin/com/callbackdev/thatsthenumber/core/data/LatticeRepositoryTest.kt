@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.game.LatticeLinesDue
 import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeGrids
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeLadder
@@ -304,5 +305,30 @@ class LatticeRepositoryTest {
         assertThat(refusal { repository().load(two) }).isInstanceOf(IllegalStateException::class.java)
         database.lattices().setLine(one, "p0", 0, clock.millis())
         assertThat(refusal { repository().load(one) }).isInstanceOf(IllegalStateException::class.java)
+    }
+
+    @Test
+    fun `the first lines are due until a grid is solved, the silent border's until one that has some`() = runTest {
+        suspend fun due() = repository().linesDue()
+        assertThat(due()).isEqualTo(LatticeLinesDue(first = true, silent = true))
+        val id = repository().grid(12, Level.BASE, 0)
+        repository().save(id, state(id).oneRight())
+        assertThat(due()).isEqualTo(LatticeLinesDue(first = true, silent = true))
+
+        solve(8, Level.BASE, 0)
+        assertThat(due()).isEqualTo(LatticeLinesDue(first = false, silent = true))
+        val replay = repository().practice(8, Level.BASE, 0)
+        repository().save(replay, state(replay).filled())
+        assertThat(due()).isEqualTo(LatticeLinesDue(first = false, silent = true))
+
+        // Solved, with a help as without.
+        repository().save(id, Lattice.help(state(id)).filled())
+        assertThat(due()).isEqualTo(LatticeLinesDue(first = false, silent = false))
+    }
+
+    @Test
+    fun `a first grid of another number than 8 solved ends them all`() = runTest {
+        solve(6, Level.BASE, 3)
+        assertThat(repository().linesDue()).isEqualTo(LatticeLinesDue(first = false, silent = false))
     }
 }

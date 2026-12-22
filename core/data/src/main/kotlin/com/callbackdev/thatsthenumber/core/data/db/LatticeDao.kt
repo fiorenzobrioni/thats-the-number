@@ -45,6 +45,10 @@ interface LatticeDao {
     )
     fun observeLadder(): Flow<List<LatticeStandingRow>>
 
+    /** The numbers with a counted grid solved (PLANNING.md §4.17). */
+    @Query("SELECT DISTINCT number FROM lattice_games WHERE practice = 0 AND status != :playing")
+    suspend fun solvedNumbers(playing: String): List<Int>
+
     /** Every counted grid (PLANNING.md §4.8, §4.11): solved, and not a practice. */
     @Query("$LATTICE_RECORDS ORDER BY id")
     suspend fun records(): List<LatticeRecordRow>

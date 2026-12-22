@@ -1,6 +1,6 @@
 # That's The Number — Vision
 
-> Status: approved by the owner on 18 December 2026 («Approvo tutto quello che hai scritto»), from the proposal of the same day; the summit of Slide and the Lattice, Claude's answers to the two questions the owner asked next, confirmed by the owner the same day. **Rewritten on 19 December 2026 for the new daily, and approved by the owner the same day** («Approvo la vision e ok a tutte le proposte»): the owner tried the first daily, found it too hard and not engaging, chose on a prototype two games in its place, Target and Riddle, and let the three scripts leave the game (PLANNING.md §15, «The daily changes: Target and Riddle», «Open 24 to 31 closed», «The new daily planned», «The vision approved, Open 35 to 40 closed»). Written in English, as the family writes its documents. The owner's answers are at the end.
+> Status: approved by the owner on 18 December 2026 («Approvo tutto quello che hai scritto»), from the proposal of the same day; the summit of Slide and the Lattice, Claude's answers to the two questions the owner asked next, confirmed by the owner the same day. **Rewritten on 19 December 2026 for the new daily, and approved by the owner the same day** («Approvo la vision e ok a tutte le proposte»): the owner tried the first daily, found it too hard and not engaging, chose on a prototype two games in its place, Target and Riddle, and let the three scripts leave the game (PLANNING.md §15, «The daily changes: Target and Riddle», «Open 24 to 31 closed», «The new daily planned», «The vision approved, Open 35 to 40 closed»). On 22 December 2026 the owner took Rule and Line off the road (§8; The owner's answers, 16). Written in English, as the family writes its documents. The owner's answers are at the end.
 
 ## 1. In one sentence
 
@@ -56,8 +56,6 @@ The working names in this document are the English ones. The games' names in the
 | Riddle | Indovinello | Adivinanza |
 | Slide | Scorri | Desliza |
 | Lattice | Reticolo | Retículo |
-| Rule | Regola | Regla |
-| Line | Retta | Recta |
 
 ## 6. Basic rules of the daily
 
@@ -92,11 +90,11 @@ Common to the two games:
 | **Settings** | The level of each game, sounds, vibration, animations, backup, licences. |
 | **Home screen** | One card, «Today's numbers», the twin's made for the two games: which of today's games are done and which are still to play, and the streaks (from 0.30). |
 
-The other games arrive with their phases and are reached from the start page, below the daily: the daily stays the first thing seen. No game is drawn on the start page before it can be played.
+Slide and the Lattice are reached from the start page, below the daily: the daily stays the first thing seen. No game is drawn on the start page before it can be played.
 
 ## 8. The games
 
-**Everything in this section is planned** (the owner, 18 Dec 2026; the road redrawn on 19 Dec 2026), one game at a time, in the order below. Each step closes a version: the first is 0.10, then 0.20, 0.30 and so on to 0.80, the app whole; 1.0 is the first release published, after whichever phase the owner chooses (PLANNING.md §11; the owner's answers, 13). Every game is played by the owner on a prototype before its phase is planned (the owner, 19 Dec 2026).
+**The road** (the owner, 18 Dec 2026; redrawn on 19 and 22 Dec 2026) goes one game at a time, in the order below. Each step closes a version: the first is 0.10, then 0.20, 0.30 and so on to 0.60, the app whole; 1.0 is the first release published, after whichever phase the owner chooses (PLANNING.md §11; the owner's answers, 13). Every game is played by the owner on a prototype before its phase is planned (the owner, 19 Dec 2026). What is not on the road stands apart, at this section's end.
 
 ### The daily (0.10 to 0.30)
 
@@ -135,14 +133,24 @@ The owner asked for a game of the family of the nine-by-nine number grid, with l
 
 What it teaches: the divisors of a number, and how they stand to one another.
 
-### The smaller games (0.60 and 0.70)
+### Everything, as one app (0.60)
 
-| Game | Description |
-|---|---|
-| **Rule** | A hidden rule on the board of the numbers from 1 to 100 (multiples of 3, squares, digits that add up to 10). Numbers are proposed and answered yes or no; then an exam: six numbers never seen, to be told in or out. It teaches how to test an idea: a "no" teaches more than a "yes". It is the nearest to the Riddle: its prototype says whether it plays as a game of its own, and if it does not, it leaves (the owner, 19 Dec 2026). |
-| **Line** | A line with its two ends only: touch where 640 stands between 0 and 1000, or 5/8 between 0 and 1. It trains estimation, in thirty seconds. |
+The last step of the road brings no game and no way to play: the app looked at whole, now that four games stand in it. How each game is found from the start page and met for the first time; the Lattice's levels, set by the hand that played them; what is made by a rule or a script checked, ready to be fixed for good at 1.0.
 
-Bridge, the same number in the three scripts, left with them; Count is Target, made the daily (the owner, 19 Dec 2026). With the Lattice the app has four large games and two small ones. That is the most it can hold (§15).
+**The four games are the app**, since each asks for a gesture of its own: Target builds, the Riddle deduces, Slide plans ahead, the Lattice reasons with certainty.
+
+### Ideas still to weigh, not on the road
+
+Two games left the road before they were begun (the owner, 22 Dec 2026; the owner's answers, 16). They are written here as ideas: no phase, no version, no prototype to make, no date. Neither is planned or built until the owner asks.
+
+| Idea | What it is | Why it is not on the road |
+|---|---|---|
+| **Rule** (Regola, Regla) | A hidden rule on the board of the numbers from 1 to 100 (multiples of 3, squares, digits that add up to 10). Numbers are proposed and answered yes or no; then an exam: six numbers never seen, to be told in or out. It teaches how to test an idea: a "no" teaches more than a "yes". | Sound as a mechanism, and too near the Riddle: a board of numbers, multiples, squares, the sum of the digits, guesses to rule out. It may read as the Riddle in a less immediate form. |
+| **Line** (Retta, Recta) | A line with its two ends only: touch where 640 stands between 0 and 1000, or 5/8 between 0 and 1. It trains estimation, in thirty seconds. | Little depth: it stays a tiny pastime beside rich games, or it needs scores and streaks that bring it near the school exercise §15 leaves out. |
+
+If one is ever taken up, the first to try is Rule, after 1.0 and from a prototype.
+
+Two others had left with the first daily: Bridge, the same number in its three scripts, went with them, and Count is Target, made the daily (the owner, 19 Dec 2026).
 
 ## 9. What a game leaves
 
@@ -172,7 +180,7 @@ Every game ends on a number, and every number has a card: its factors, its divis
 ## 10. The numbers
 
 - **Nothing to download and no list from others.** Every puzzle is made from its rule by a seeded generator: a day's from its date, a free game's from its count; the facts on a card are computed too.
-- **The daily's puzzles are fixed by the date.** Until the app is whole they may still change with the rules; from then on the generator is never changed, and a puzzle already given to a date is never moved. A game already played keeps its puzzle, which is stored with it.
+- **The daily's puzzles are fixed by the date.** Until 1.0, the first release published, they may still change with the rules; from then on the generator is never changed, and a puzzle already given to a date is never moved. A game already played keeps its puzzle, which is stored with it.
 - **The notes are written by hand**, each with its source, in the three languages, and reviewed by the owner before they ship. A number without a note has its computed card, and nothing invented.
 - **The grids and the problems are generated and frozen** by a reproducible script in the repository, each checked to have one solution.
 
@@ -202,7 +210,7 @@ Note: these are informed assessments, not legal advice.
 - **The sliding game.** Its best-known form was published in 2014 by Gabriele Cirulli under the MIT licence, as a clone of 1024, itself a clone of Threes. **"2048" is listed as a registered word mark in the United States** for game software (registration 5075271, first Ketchapp, now Ubisoft Mobile Games; read on Justia, to be confirmed on the official register; nothing was found for the European Union). No mark was found for "1024", whose rights are otherwise in the same position. Consequences: the game has its own name here (Slide) and neither number is ever a name; the code is written anew in Kotlin; the look is the app's own, with nothing of the original's palette or of Threes' characters. A tile that reads 2048 is a number.
 - **The daily.** Target is the arithmetic of the numbers round of a French television game, whose title is a registered mark: the arithmetic only, with the app's own name and look; making a number from a few others with the four operations is a pastime far older than the programme. The Riddle's "higher or lower" is as old as guessing games; its clues and their order are the app's own. The first daily (19 Dec 2026, left) was near two web games, *Primle* and *Primel*: neither name was used, and nothing of them remains.
 - **The Lattice.** "Sudoku" is a registered mark of Nikoli in Japan, and Nikoli has warned apps that use the name; "KenKen" is a mark of Nextoy. Neither name is used, here or in the store. Puzzles with signs of divisibility between cells exist (*Divisidoku*, 2019); a grid whose symbols are the divisors of a number was not found, in one search.
-- **Rule** belongs to a family of games of induction played with cards and pieces (Eleusis, Zendo): their names are not used.
+- **Rule**, an idea and not on the road (§8), belongs to a family of games of induction played with cards and pieces (Eleusis, Zendo): their names are not used.
 - **What was searched and what was not**: every claim above comes from a web search of 18 December 2026, not from the registers. "Nothing was found" is not "there is nothing". On 19 December 2026 the owner looked by hand and confirmed them (The owner's answers, 7).
 - **Consequences for this project**: the names above never present or describe the app (not in the interface, not in the README, not in the release notes, not in the code); this note is the only place where they appear.
 - **The code's licence**: GPL-3.0-or-later. The app's name and logo are not covered by the licence.
@@ -223,8 +231,8 @@ Note: these are informed assessments, not legal advice.
 - Advertising, in-app purchases, themes or unlockable content.
 - Timed arithmetic drills, school exercises, marks.
 - Puzzles in which the numbers are only symbols (principle 3).
-- More games than §8 lists: a new one takes the place of one that is there.
-- Anything beyond the road: what §8 lists is planned, to 0.80, and what is not listed is not.
+- A fifth game: the app is its four (§8). Another enters only if the owner decides it, after playing it on a prototype.
+- Anything beyond the road, which ends at 0.60: §8's ideas are not planned.
 
 ## 16. Open questions
 
@@ -250,6 +258,7 @@ Note: these are informed assessments, not legal advice.
 13. **The versions, 20 Dec 2026**: nothing is published until the owner decides to ("La release 1.0 non la pubblico. Vorrei fare prima le altre fasi"), so every phase is a 0.x version, 0.10 to 0.80, and 1.0 is the first release published on GitHub, after whichever phase it comes ("preferisco fare versioni 0.x per ogni fase e lasciare la 1.0 solo nel momento che decido di pubblicare una release"). This changes answers 3 and 4's numbers, not their rhythm (PLANNING.md §11 and §15).
 14. **Slide on its prototype, 21 Dec 2026**: played ("Ho fatto la partita classica… 330 mosse, tessera più alta 256"), and its open questions closed on two versions of it: the Problems' new tile entering on the side opposite the push, where it enters always shown ("aiuta"), one move allowed over the fewest and the levels moved up ("ora vanno bene"); the game of the day «Make the 256»; no undo in the classic ("No"); Quotients kept and Signs left ("Ok per Quozienti, è un gioco diverso"; PLANNING.md §4.10 and §15, Open 9).
 15. **The Lattice on its prototype, 22 Dec 2026**: played, and every proposal taken ("Ho provato e accetto le tue proposte. Poi giocandoci di più al massimo calibriamo meglio"): every sign drawn, no boxes, three levels by the hardest step of reasoning, notes by hand or by the app, the keys in the number's shape, a clash seen at once and a help that says why. The levels may still be calibrated by playing (PLANNING.md §4.11 and §15, Open 10 and 87 to 90).
+16. **Rule and Line off the road, 22 Dec 2026**: kept as ideas, neither planned nor built ("direi di tenerle come idee ancora da valutare ma non voglio che entrino in sviluppo o che siano pianificate"). The four games are enough and ask for different gestures; thirteen new games come every day (six of the daily, seven of Slide), beside free play and the Lattice's 780 grids; Rule is too near the Riddle, Line has little depth; each would cost almost what a large game costs (a page, its games kept, statistics, the copy, sharing, three languages, TalkBack); and principle 1, "Few things, done very well": the risk now is to scatter, not to lack games. The road ends at 0.60 with the app looked at whole. With it, three proposals taken ("Procedi con le proposte"): what is generated is fixed for good at 1.0, the first release published, not before; the app is its four games, and a fifth enters only if the owner decides it, after a prototype; the Lattice's levels are judged and set in the last phase. This changes answer 10, and answer 13's 0.80 (PLANNING.md §11 and §15).
 
 ## References
 

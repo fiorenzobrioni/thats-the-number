@@ -13,6 +13,7 @@ import com.callbackdev.thatsthenumber.core.domain.backup.BackupRead
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupSlide
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupStep
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.game.LatticeLinesDue
 import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
 import com.callbackdev.thatsthenumber.core.domain.slide.Slide
 import com.callbackdev.thatsthenumber.core.domain.slide.SlideGames
@@ -225,6 +226,12 @@ class BackupRepositoryTest {
                 assertThat(checkNotNull(grids.load(twelve)).state).isEqualTo(kept)
                 assertThat(kept.moves).hasSize(4)
                 assertThat(kept.helps).isEqualTo(1)
+                // It is past the first lines the phone it came from was past.
+                for (mode in SlideMode.entries) {
+                    assertThat(slideGames(clean).linesDue(mode)).isEqualTo(slideGames().linesDue(mode))
+                    assertThat(slideGames(clean).linesDue(mode)).isFalse()
+                }
+                assertThat(grids.linesDue()).isEqualTo(LatticeLinesDue(first = false, silent = false))
                 grids.save(twelve, Lattice.startAgain(kept).filled())
                 assertThat(grids.observeCounted().first()).hasSize(3)
             } finally {
