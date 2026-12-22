@@ -263,4 +263,28 @@ internal object Scenes {
 
     /** Today's settings with [kind] at [level]. */
     fun at(kind: GameKind, level: Level) = UserSettings(levels = UserSettings().levels + (kind to level))
+
+    /** The first week of the dailies played, today half done: the README's start page. */
+    val firstWeek: HomeUiState by lazy {
+        val d = { day: Int -> LocalDate.of(2026, 12, day) }
+        state(
+            date = d(23),
+            games = listOf(
+                game(GameKind.TARGET, d(18), Outcome.WON),
+                game(GameKind.RIDDLE, d(18), Outcome.WON, misses = 2),
+                game(GameKind.TARGET, d(19), Outcome.WON),
+                game(GameKind.RIDDLE, d(19), Outcome.LOST),
+                game(GameKind.TARGET, d(20), Outcome.WON, help = true),
+                game(GameKind.RIDDLE, d(20), Outcome.WON, misses = 3),
+                game(GameKind.TARGET, d(21), Outcome.WON),
+                game(GameKind.RIDDLE, d(21), Outcome.WON, misses = 1, on = d(22)),
+                game(GameKind.TARGET, d(22), Outcome.WON),
+                game(GameKind.RIDDLE, d(22), Outcome.WON, misses = 2),
+                game(GameKind.TARGET, d(23), Outcome.WON),
+                game(GameKind.RIDDLE, d(23), Outcome.UNDER_WAY, misses = 2),
+            ),
+            slides = slides(d(23)),
+            ladder = ladder(31),
+        )
+    }
 }

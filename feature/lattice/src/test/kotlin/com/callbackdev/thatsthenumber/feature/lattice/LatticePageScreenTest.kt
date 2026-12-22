@@ -202,12 +202,4 @@ class LatticePageScreenTest {
         draw(halfClimbed)
         walk("lattices-foldable")
     }
-
-    @Test
-    @Config(qualifiers = "en-rGB-w411dp-h891dp-xxhdpi")
-    fun `the Lattice's page, as the README shows it`() {
-        draw(halfClimbed)
-        compose.onNodeWithTag(LatticePageTags.LADDER).assertIsDisplayed()
-        compose.writeScreenshot("lattices-readme")
-    }
 }

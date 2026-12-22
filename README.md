@@ -277,6 +277,7 @@ Requires JDK 21 (the one bundled with Android Studio works) and the Android SDK.
 ./gradlew :app:lintDebug            # lint, every module
 ./gradlew spotlessApply             # format the code
 ./gradlew :app:checkForbiddenPermissions
+./gradlew test -PupdateScreenshots  # draws this page's pictures again, too
 ```
 
 A few Python scripts stand beside the build, run by hand, with nothing to install:
@@ -314,7 +315,10 @@ then publishes the signed APK, its checksum and the R8 mapping, with the matchin
   writing of the rules in Python; Slide's puzzles are six files of a thousand made by a script,
   each played along its way and searched for a shorter one by the tests; the Lattice's 780 grids
   are seven files made the same, each solved twice by the tests, by two solvers that share no code
-- Compose UI tests with Robolectric, accessibility checks included
+- Compose UI tests with Robolectric, accessibility checks included; the pictures on this page are
+  drawn by them
+- A **Baseline Profile** for the start, the first run and the four games: what Android compiles
+  first, before it has learnt how the app is used
 
 ```text
 Compose UI → ViewModel → :core:data (Room, DataStore)

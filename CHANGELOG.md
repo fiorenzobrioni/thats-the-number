@@ -29,6 +29,8 @@ whichever phase the owner chooses, its section saying what the app is by then.
 - **How to play says Quotients' rule**, with a picture of its own beside the sum's.
 - **The welcome** names Slide and the Lattice, and the level asked there says it is for the day's
   two games.
+- **The start and the four games are the first thing the phone compiles**: the APK carries the list
+  of what to compile, so the phone does not have to learn it from use.
 
 ## [0.50.0] - 2026-12-22
 
