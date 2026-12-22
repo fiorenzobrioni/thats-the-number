@@ -22,6 +22,7 @@ import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.testing.assertAccessible
 import com.callbackdev.thatsthenumber.core.testing.walkPage
+import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
 import com.callbackdev.thatsthenumber.feature.slide.SlidePages.half
 import com.callbackdev.thatsthenumber.feature.slide.SlidePages.page
 import com.callbackdev.thatsthenumber.feature.slide.SlidePages.records
@@ -78,7 +79,7 @@ class SlidePageScreenTest {
         compose.onNodeWithTag(SlidePageTags.MAKE_PLAY).assert(hasText("Play"))
         compose.onNodeWithText("No game yet.").assertExists()
         compose.onNodeWithText("5 moves, 6 allowed", useUnmergedTree = true).assertExists()
-        assertThat(said(SlideMode.PROBLEM, Level.BASE)).isEqualTo("Problem, Base: waiting.")
+        assertThat(said(SlideMode.PROBLEM, Level.BASE)).isEqualTo("Problem, Base: waiting. 5 moves, 6 allowed.")
         compose.onNodeWithTag(SlidePageTags.row(SlideMode.PROBLEM, Level.BASE)).assertHasClickAction()
         compose.onNodeWithTag(SlidePageTags.level(SlideMode.PROBLEM, Level.INTERMEDIATE)).assertIsSelected()
         touch(SlidePageTags.MAKE_PLAY)
@@ -108,14 +109,16 @@ class SlidePageScreenTest {
         val make = half().first()
         compose.onNodeWithText("Under way · ${make.moves} moves".brokenAtDots()).assertIsDisplayed()
         compose.onNodeWithTag(SlidePageTags.MAKE_PLAY).assert(hasText("Take it up"))
-        assertThat(said(SlideMode.PROBLEM, Level.BASE)).isEqualTo("Problem, Base: perfect.")
-        val allowed = page(day = half()).problems.rows[1].allowed
+        assertThat(said(SlideMode.PROBLEM, Level.BASE)).isEqualTo("Problem, Base: perfect. 5 moves, 6 allowed.")
+        val (fewest, allowed) = page(day = half()).problems.rows[1].let { it.fewest to it.allowed }
         assertThat(said(SlideMode.PROBLEM, Level.INTERMEDIATE))
-            .isEqualTo("Problem, Intermediate: under way, 3 of $allowed.")
+            .isEqualTo("Problem, Intermediate: under way, 3 of $allowed. $fewest moves, $allowed allowed.")
         val row = page(day = half()).quotients.rows.first()
         assertThat(said(SlideMode.QUOTIENTS, Level.BASE))
-            .isEqualTo("Quotients, Base: emptied in ${row.moves}, fewest ${row.fewest}.")
-        assertThat(said(SlideMode.QUOTIENTS, Level.INTERMEDIATE)).isEqualTo("Quotients, Intermediate: way seen.")
+            .isEqualTo("Quotients, Base: emptied in ${row.moves}, fewest ${row.fewest}. ${row.tiles} tiles.")
+        assertThat(
+            said(SlideMode.QUOTIENTS, Level.INTERMEDIATE),
+        ).isEqualTo("Quotients, Intermediate: way seen. 8 tiles.")
 
         compose.onNodeWithText("One is under way, at Base: one move.").performScrollTo()
         touch(SlidePageTags.takeUp(SlideMode.PROBLEM))
@@ -136,7 +139,7 @@ class SlidePageScreenTest {
         compose.onNodeWithTag(SlidePageTags.MAKE_PLAY).assertDoesNotExist()
         touch(SlidePageTags.MAKE_PRACTICE)
         assertThat(touched).containsExactly("practice")
-        assertThat(said(SlideMode.PROBLEM, Level.BASE)).isEqualTo("Problem, Base: solved in 6.")
+        assertThat(said(SlideMode.PROBLEM, Level.BASE)).isEqualTo("Problem, Base: solved in 6. 5 moves, 6 allowed.")
         walk("page-whole-dark")
     }
 
@@ -161,7 +164,9 @@ class SlidePageScreenTest {
     @Config(qualifiers = "it-w360dp-h800dp-xxhdpi")
     fun `in Italian`() {
         draw(page(day = half(), underWay = underWay(), counted = records()))
-        assertThat(said(SlideMode.QUOTIENTS, Level.INTERMEDIATE)).isEqualTo("Quozienti, Intermedio: soluzione vista.")
+        assertThat(
+            said(SlideMode.QUOTIENTS, Level.INTERMEDIATE),
+        ).isEqualTo("Quozienti, Intermedio: soluzione vista. 8 tessere.")
         compose.onNodeWithText("Una è in corso, livello Avanzato: 2 mosse.").performScrollTo()
         walk("page-it")
     }
@@ -190,5 +195,13 @@ class SlidePageScreenTest {
         assertThat(card.left - root.left).isWithin(1f).of(root.right - card.right)
         assertThat(card.width).isLessThan(root.width * 0.8f)
         walk("page-foldable")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w411dp-h891dp-xxhdpi")
+    fun `Slide's page, as the README shows it`() {
+        draw(page(day = half(), counted = records()))
+        compose.onNodeWithContentDescription("Make the 256 · #28").assertIsDisplayed()
+        compose.writeScreenshot("page-readme")
     }
 }

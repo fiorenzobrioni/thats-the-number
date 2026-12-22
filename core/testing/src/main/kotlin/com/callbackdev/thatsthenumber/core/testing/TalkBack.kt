@@ -1,13 +1,17 @@
-package com.callbackdev.thatsthenumber.feature.game
+package com.callbackdev.thatsthenumber.core.testing
 
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import com.callbackdev.thatsthenumber.core.designsystem.page.PageTags
 
 /**
  * What TalkBack hears of a page as it is played (PLANNING.md §7.8), as the phone tells it: Compose
@@ -17,18 +21,26 @@ import androidx.compose.ui.test.onRoot
  * changed, which TalkBack does not speak: so what is said is said by a node that stays, and a
  * sentence written over by another before the next look is never heard.
  *
+ * Nor is a node heard that the phone does not hand over: one lying whole under others drawn after it
+ * is not on the page for TalkBack, though it is in Compose's own tree. So every live region is asked
+ * for as TalkBack asks for it, of the page's view ([handedOver]).
+ *
  * [listen] moves the page's clock a look at a time and writes down, in order, every sentence a
  * live region that was already there says; [appeared] keeps the live regions that came with words
  * already in them, which the phone would not speak.
  */
-internal class TalkBack(private val compose: ComposeTestRule) {
+class TalkBack(private val compose: ComposeTestRule) {
     private var before: Map<Int, Voice> = voices()
 
-    /** What every node on the page says now, and whether it is a live region. */
-    private fun voices(): Map<Int, Voice> = compose
+    /** What every node on the page says now, and whether it is a live region; one covered is not there. */
+    private fun voices(): Map<Int, Voice> = nodes()
+        .map { it to Voice(it.words(), it.config.contains(SemanticsProperties.LiveRegion)) }
+        .filter { (node, voice) -> !voice.live || node.handedOver() }
+        .associate { (node, voice) -> node.id to voice }
+
+    private fun nodes(): List<SemanticsNode> = compose
         .onAllNodes(SemanticsMatcher("anything") { true }, useUnmergedTree = true)
         .fetchSemanticsNodes(atLeastOneRootRequired = false)
-        .associate { it.id to Voice(it.words(), it.config.contains(SemanticsProperties.LiveRegion)) }
 
     /** Every live region that appeared with words, since the page was drawn. */
     val appeared = mutableListOf<String>()
@@ -69,6 +81,12 @@ internal class TalkBack(private val compose: ComposeTestRule) {
     /** What TalkBack reads swiping through the whole page. */
     fun readPage(): List<String> = compose.onRoot().fetchSemanticsNode().stops()
 
+    /**
+     * The words on screen that TalkBack never comes to, their node lying whole under others: none, on
+     * a page made well. What is scrolled out of sight is not counted, since a swipe scrolls to it.
+     */
+    fun covered(): List<String> = compose.onAllNodes(isRoot()).fetchSemanticsNodes().flatMap { it.coveredWords() }
+
     private companion object {
         /** How often Compose looks at the page's words for what changed. */
         const val TICK_MILLIS = 100L
@@ -78,8 +96,35 @@ internal class TalkBack(private val compose: ComposeTestRule) {
     }
 }
 
+/**
+ * Whether the phone gives this node to an accessibility service that asks the page's view for it. For
+ * one it does not give, the view answers with nothing, or, while no service is on, with an empty node:
+ * a node of the page always has its class.
+ */
+private fun SemanticsNode.handedOver(): Boolean {
+    val view = (root as ViewRootForTest).view
+    return view.accessibilityNodeProvider?.createAccessibilityNodeInfo(id)?.className != null
+}
+
+/**
+ * The words on screen under this node, of the merged tree, whose own node the phone does not give: it
+ * lies whole under others. The merged tree, since words a parent says in its own sentence are read
+ * with it, wherever they lie.
+ */
+internal fun SemanticsNode.coveredWords(): List<String> {
+    val covered = mutableListOf<String>()
+    fun walk(node: SemanticsNode) {
+        if (node.config.contains(SemanticsProperties.HideFromAccessibility)) return
+        val onScreen = node.layoutInfo.isPlaced && !node.boundsInRoot.isEmpty
+        if (onScreen && node.words().isNotEmpty() && !node.handedOver()) covered += node.words()
+        node.children.forEach(::walk)
+    }
+    walk(this)
+    return covered
+}
+
 /** A node's words as TalkBack reads them: what describes it, else its text. */
-internal fun SemanticsNode.words(): String {
+fun SemanticsNode.words(): String {
     val description = config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
     if (description.isNotEmpty()) return description.joinToString(" ")
     return config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text }
@@ -99,7 +144,7 @@ private fun SemanticsNode.stops(): List<String> {
 }
 
 /** What the page's voice says now, or nothing: the words of the one of its nodes that speaks. */
-internal fun ComposeTestRule.spoken(): String? = onAllNodesWithTag(GameTags.ANNOUNCER)
+fun ComposeTestRule.spoken(): String? = onAllNodesWithTag(PageTags.ANNOUNCER)
     .fetchSemanticsNodes()
     .map { it.words() }
     .filter { it.isNotEmpty() }
@@ -107,6 +152,6 @@ internal fun ComposeTestRule.spoken(): String? = onAllNodesWithTag(GameTags.ANNO
     .ifEmpty { null }
 
 /** Whether every node the page's voice speaks from is a polite live region. */
-internal fun ComposeTestRule.voiceIsPolite(): Boolean = onAllNodesWithTag(GameTags.ANNOUNCER)
+fun ComposeTestRule.voiceIsPolite(): Boolean = onAllNodesWithTag(PageTags.ANNOUNCER)
     .fetchSemanticsNodes()
-    .all { it.config.getOrNull(SemanticsProperties.LiveRegion) == androidx.compose.ui.semantics.LiveRegionMode.Polite }
+    .all { it.config.getOrNull(SemanticsProperties.LiveRegion) == LiveRegionMode.Polite }

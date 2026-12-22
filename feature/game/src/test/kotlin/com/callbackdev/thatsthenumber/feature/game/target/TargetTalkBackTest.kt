@@ -28,8 +28,8 @@ import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.core.model.TargetStep
+import com.callbackdev.thatsthenumber.core.testing.TalkBack
 import com.callbackdev.thatsthenumber.feature.game.GameTags
-import com.callbackdev.thatsthenumber.feature.game.TalkBack
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.DAY
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CoroutineScope

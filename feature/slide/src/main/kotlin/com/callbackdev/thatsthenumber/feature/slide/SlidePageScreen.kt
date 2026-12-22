@@ -246,7 +246,8 @@ private fun PuzzlesCard(puzzles: PuzzlesUi, actions: SlidePageActions) {
 
 /**
  * One of the day's three (PLANNING.md §7.24): its level over what it asks, how it stands at its end,
- * a chevron. The whole row is the button, heard as one sentence: "Problem, Advanced: solved in 10."
+ * a chevron. The whole row is the button, heard whole:
+ * "Problem, Advanced: solved in 10. 9 moves, 10 allowed."
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -254,7 +255,8 @@ private fun PuzzleRow(row: PuzzleRowUi, onClick: () -> Unit) {
     val resources = LocalResources.current
     val level = stringResource(levelName(row.level))
     val standing = rowStanding(resources, row)
-    val said = rowRead(resources, stringResource(slideModeName(row.mode)), level, standing)
+    val asks = rowAsks(resources, row)
+    val said = rowRead(resources, stringResource(slideModeName(row.mode)), level, standing, asks)
     Row(
         Modifier
             .fillMaxWidth()
@@ -275,11 +277,7 @@ private fun PuzzleRow(row: PuzzleRowUi, onClick: () -> Unit) {
             Column(Modifier.padding(end = 8.dp)) {
                 Text(level, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = if (row.mode == SlideMode.PROBLEM) {
-                        stringResource(R.string.slide_row_problem, row.fewest, row.allowed)
-                    } else {
-                        stringResource(R.string.slide_row_quotients, row.tiles)
-                    },
+                    text = asks,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

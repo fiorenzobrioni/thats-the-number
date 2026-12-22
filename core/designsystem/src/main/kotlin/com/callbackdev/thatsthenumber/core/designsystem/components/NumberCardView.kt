@@ -34,6 +34,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
 import com.callbackdev.thatsthenumber.core.designsystem.words.factorsRead
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
 import com.callbackdev.thatsthenumber.core.designsystem.words.numbersRead
+import com.callbackdev.thatsthenumber.core.designsystem.words.signsRead
 import com.callbackdev.thatsthenumber.core.model.Abundance
 import com.callbackdev.thatsthenumber.core.model.NumberCard
 import com.callbackdev.thatsthenumber.core.model.NumberKind
@@ -141,12 +142,14 @@ fun NumberCardView(
         card.roman?.let { Written(stringResource(R.string.card_roman), it) }
         Written(stringResource(R.string.card_binary), card.binary)
         note?.let {
+            val said = stringResource(it)
             Text(
-                text = stringResource(it),
+                text = said,
                 style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic).balanced(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag(CardTags.NOTE)
+                    .readInWords(said)
                     .background(colors.surfaceContainerHighest, NoteShape)
                     .padding(14.dp),
             )
@@ -156,7 +159,14 @@ fun NumberCardView(
 
 @Composable
 private fun Fact(text: String) {
-    Text(text = text, style = MaterialTheme.typography.bodyLarge)
+    Text(text = text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.readInWords(text))
+}
+
+/** [text] read by TalkBack with its signs in words, when it has any (PLANNING.md §7.8). */
+@Composable
+private fun Modifier.readInWords(text: String): Modifier {
+    val read = signsRead(text)
+    return if (read == text) this else semantics { contentDescription = read }
 }
 
 /**

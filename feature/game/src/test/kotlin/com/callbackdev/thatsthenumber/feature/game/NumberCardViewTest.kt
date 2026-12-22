@@ -102,6 +102,10 @@ class NumberCardViewTest {
         compose.onNodeWithContentDescription("In Roman numerals: C, X, L, I, V").assertExists()
         compose.onNodeWithContentDescription("In binary: 1, 0, 0, 1, 0, 0, 0, 0").assertExists()
         compose.onNodeWithContentDescription("1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 36, 48, 72, 144").assertExists()
+        compose.onNodeWithContentDescription("A square: 12 times 12.").assertExists()
+        compose.onNodeWithContentDescription("A Fibonacci number: 55 plus 89, the two before it.").assertExists()
+        compose.onNodeWithContentDescription("12 times 12, and a Fibonacci number, 55 plus 89.", substring = true)
+            .assertExists()
         compose.assertAccessible()
         compose.writeScreenshot("card-144")
     }
@@ -148,6 +152,10 @@ class NumberCardViewTest {
         draw(gross, dark = true)
         compose.onNodeWithContentDescription("La scheda di 144").assertExists()
         compose.onNodeWithText("Quelli sotto 144 fanno 259: più di 144, quindi è abbondante.").assertExists()
+        compose.onNodeWithContentDescription("Un quadrato: 12 per 12.").assertExists()
+        compose.onNodeWithContentDescription(
+            "Un numero di Fibonacci: 55 più 89, i due che lo precedono.",
+        ).assertExists()
         compose.writeScreenshot("card-144-it-dark")
     }
 

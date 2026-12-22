@@ -11,12 +11,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.testing.assertAccessible
+import com.callbackdev.thatsthenumber.core.testing.spoken
 import com.callbackdev.thatsthenumber.core.testing.walkPage
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
 import com.callbackdev.thatsthenumber.feature.game.GameTags
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles.start
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles.tried
-import com.callbackdev.thatsthenumber.feature.game.spoken
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test

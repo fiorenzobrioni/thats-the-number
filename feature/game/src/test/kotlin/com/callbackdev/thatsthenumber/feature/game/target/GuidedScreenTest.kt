@@ -20,10 +20,10 @@ import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.core.testing.assertAccessible
+import com.callbackdev.thatsthenumber.core.testing.spoken
 import com.callbackdev.thatsthenumber.core.testing.walkPage
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
 import com.callbackdev.thatsthenumber.feature.game.GameTags
-import com.callbackdev.thatsthenumber.feature.game.spoken
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.step
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule

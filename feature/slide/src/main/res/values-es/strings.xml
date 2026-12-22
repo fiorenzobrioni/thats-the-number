@@ -55,7 +55,7 @@
     <string name="slide_still">Nada se mueve %1$s.</string>
     <string name="slide_cell">Fila %1$d, columna %2$d: %3$s</string>
     <string name="slide_cell_empty">vacía</string>
-    <string name="slide_cell_entering">%1$s. La próxima %2$s entra aquí tras un empujón %3$s.</string>
+    <string name="slide_cell_entering">%1$s. El próximo %2$s entra aquí tras un empujón %3$s.</string>
 
     <plurals name="slide_made">
         <item quantity="one">Hecho en un movimiento.</item>
@@ -118,7 +118,7 @@
     <string name="slide_standing_way">Solución vista</string>
     <string name="slide_standing_emptied_fewest">Vaciado en %1$d, el mínimo</string>
     <string name="slide_standing_emptied">Vaciado en %1$d · mínimo %2$d</string>
-    <string name="slide_row_said">%1$s, %2$s: %3$s.</string>
+    <string name="slide_row_said">%1$s, %2$s: %3$s. %4$s.</string>
     <string name="slide_play">Jugar</string>
     <string name="slide_take_up">Retómala</string>
     <string name="slide_free_another_problem">Otro, nivel %1$s</string>

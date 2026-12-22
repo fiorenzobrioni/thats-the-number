@@ -128,7 +128,7 @@
     <string name="slide_standing_way">Way seen</string>
     <string name="slide_standing_emptied_fewest">Emptied in %1$d, the fewest</string>
     <string name="slide_standing_emptied">Emptied in %1$d · fewest %2$d</string>
-    <string name="slide_row_said">%1$s, %2$s: %3$s.</string>
+    <string name="slide_row_said">%1$s, %2$s: %3$s. %4$s.</string>
     <string name="slide_play">Play</string>
     <string name="slide_take_up">Take it up</string>
     <string name="slide_free_another_problem">Another one, at %1$s</string>

@@ -25,8 +25,8 @@ import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Operation
+import com.callbackdev.thatsthenumber.core.testing.TalkBack
 import com.callbackdev.thatsthenumber.feature.game.GameTags
-import com.callbackdev.thatsthenumber.feature.game.TalkBack
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles.DAY
 import com.callbackdev.thatsthenumber.feature.game.target.Targets
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.step
