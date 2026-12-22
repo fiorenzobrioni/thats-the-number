@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.callbackdev.thatsthenumber.core.data.DayTicker
 import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.LatticeRepository
 import com.callbackdev.thatsthenumber.core.data.NewFree
 import com.callbackdev.thatsthenumber.core.data.ProgressRepository
 import com.callbackdev.thatsthenumber.core.data.SavedGame
@@ -47,6 +48,7 @@ class HomeViewModel @Inject constructor(
     ticker: DayTicker,
     private val games: GameRepository,
     private val slides: SlideRepository,
+    private val lattices: LatticeRepository,
     private val settings: SettingsRepository,
     progress: ProgressRepository,
     private val savedState: SavedStateHandle,
@@ -81,8 +83,8 @@ class HomeViewModel @Inject constructor(
                 games.dailies(date),
                 settings.settings,
                 kept,
-                combine(calendar, slides.dayGames(date), ::Pair),
-            ) { counted, todays, settings, kept, (calendar, slides) ->
+                combine(calendar, slides.dayGames(date), lattices.observeLadder(), ::Triple),
+            ) { counted, todays, settings, kept, (calendar, slides, ladder) ->
                 HomeUiState.of(
                     date = date,
                     counted = counted,
@@ -95,6 +97,7 @@ class HomeViewModel @Inject constructor(
                     openedGames = calendar.games,
                     notebook = kept.notebook,
                     slides = slides.map { it.state },
+                    ladder = ladder,
                 )
             }
         }

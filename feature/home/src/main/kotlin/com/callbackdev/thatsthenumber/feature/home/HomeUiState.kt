@@ -8,6 +8,8 @@ import com.callbackdev.thatsthenumber.core.domain.daily.DayGame
 import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
 import com.callbackdev.thatsthenumber.core.domain.daily.DayRow
 import com.callbackdev.thatsthenumber.core.domain.daily.Streaks
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeLadder
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeSpot
 import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddleLevel
 import com.callbackdev.thatsthenumber.core.domain.slide.SlideDay
@@ -16,6 +18,7 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeStanding
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.NumberStanding
 import com.callbackdev.thatsthenumber.core.model.SlideMode
@@ -95,6 +98,22 @@ data class SlideCardUi(val make: SlideStanding, val problems: Int, val quotients
 }
 
 /**
+ * The Lattice's card (PLANNING.md §7.11): how many of the ladder's [grids] are [solved], and the grid
+ * [underWay] that was played last, if there is one.
+ */
+data class LatticeCardUi(val solved: Int, val grids: Int, val underWay: LatticeSpot?) {
+    companion object {
+        fun of(ladder: Collection<LatticeStanding>) = LatticeCardUi(
+            solved = ladder.count { it.solved },
+            grids = LatticeLadder.GRIDS,
+            underWay = ladder.filter { it.underWay }
+                .maxWithOrNull(compareBy({ it.playedAt }, { it.id }))
+                ?.let { LatticeSpot(it.number, it.level, it.place) },
+        )
+    }
+}
+
+/**
  * The start page, from what is kept and the settings (PLANNING.md §7.11, §7.12): drawn from this one
  * state, so a test draws any moment of it without a database.
  *
@@ -106,6 +125,7 @@ data class SlideCardUi(val make: SlideStanding, val problems: Int, val quotients
  * @property opened the day opened under the month, if one is.
  * @property notebook the Notebook's card; none until a number is in it (no dead door).
  * @property slide how Slide's day stands, on its card; null before the first daily.
+ * @property lattice how the Lattice's ladder stands, on its card, always there: it has no day.
  */
 data class HomeUiState(
     val date: LocalDate,
@@ -117,6 +137,7 @@ data class HomeUiState(
     val free: FreeUi,
     val notebook: NotebookCardUi? = null,
     val slide: SlideCardUi? = null,
+    val lattice: LatticeCardUi = LatticeCardUi.of(emptyList()),
 ) {
     /** Whether a streak runs. */
     val streakRunning: Boolean get() = streaks.any { it > 0 }
@@ -135,6 +156,7 @@ data class HomeUiState(
          *   [openedGames] its counted games that were begun.
          * @param notebook the Notebook of every counted game (PLANNING.md §4.14).
          * @param slides Slide's counted games of [date] that were begun.
+         * @param ladder the Lattice's grids that were opened.
          */
         fun of(
             date: LocalDate,
@@ -148,6 +170,7 @@ data class HomeUiState(
             openedGames: Collection<SavedGame> = emptyList(),
             notebook: Notebook? = null,
             slides: List<SlideState> = emptyList(),
+            ladder: List<LatticeStanding> = emptyList(),
         ): HomeUiState {
             fun rowsOf(day: LocalDate, games: Collection<SavedGame>, today: Boolean): List<DayRowUi> =
                 GameKind.entries.map { kind ->
@@ -203,6 +226,7 @@ data class HomeUiState(
                     NotebookCardUi(notebook.size, latest, notebook.entries.getValue(latest).standing)
                 },
                 slide = if (Dailies.has(date)) SlideCardUi.of(SlideDay(slides)) else null,
+                lattice = LatticeCardUi.of(ladder),
             )
         }
     }

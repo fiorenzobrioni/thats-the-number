@@ -185,3 +185,26 @@ internal fun slideStanding(standing: SlideStanding): Int = when (standing) {
     SlideStanding.WON -> R.string.home_slide_made
     SlideStanding.LOST -> R.string.home_slide_missed
 }
+
+/** How the Lattice stands on its card: the grid under way, or how many are solved, or that none is yet. */
+@Composable
+internal fun latticeStanding(lattice: LatticeCardUi): String {
+    val underWay = lattice.underWay
+    return when {
+        underWay != null -> stringResource(
+            R.string.home_lattice_under_way,
+            underWay.number,
+            stringResource(levelName(underWay.level)),
+            underWay.place + 1,
+        )
+
+        lattice.solved == 0 -> stringResource(R.string.home_lattice_none)
+
+        else -> pluralStringResource(
+            R.plurals.home_lattice_solved,
+            lattice.solved,
+            lattice.solved,
+            lattice.grids,
+        )
+    }
+}

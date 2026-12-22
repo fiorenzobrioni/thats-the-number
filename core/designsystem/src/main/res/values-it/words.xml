@@ -146,4 +146,6 @@
     <string name="slide_mode_problem">Problema</string>
     <string name="slide_mode_quotients">Quozienti</string>
     <string name="slide_problems">Problemi</string>
+
+    <string name="lattice_name">Reticolo</string>
 </resources>

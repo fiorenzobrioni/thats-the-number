@@ -1,5 +1,6 @@
-// The Lattice's pages (PLANNING.md §2, §7.27 to §7.29): the grid, with its cells and their signs, the
-// keys in the number's shape, the line, the actions and their question (Phase 5).
+// The Lattice's pages (PLANNING.md §2, §7.27 to §7.29): the ladder of its numbers and their grids; the
+// grid, with its cells and their signs, the keys in the number's shape, the line, the actions and their
+// question; its end (Phase 5).
 plugins {
     alias(libs.plugins.thatsthenumber.android.feature)
 }

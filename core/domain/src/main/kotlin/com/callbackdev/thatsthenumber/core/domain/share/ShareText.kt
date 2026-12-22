@@ -5,6 +5,7 @@ import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.model.Direction
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeState
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.RiddleState
 import com.callbackdev.thatsthenumber.core.model.SlideMode
@@ -43,6 +44,20 @@ data class SlideShareWords(
 )
 
 /**
+ * The words of a grid of the Lattice's (PLANNING.md §7.29), as [ShareWords] are Target's and the Riddle's.
+ *
+ * @property grid which one of its number and level: "Grid 7".
+ * @property solved how it went: "Solved without help".
+ */
+data class LatticeShareWords(
+    val app: String,
+    val game: String,
+    val level: String,
+    val grid: String,
+    val solved: String,
+)
+
+/**
  * A result shared as text (PLANNING.md §4.16; Open 50), without the number: never a numeral of the
  * puzzle, only how the game went. Offered for a counted game, a day's or a free one; never a
  * practice's, which is the page's to leave out.
@@ -55,6 +70,9 @@ data class SlideShareWords(
  * - Slide, one line: "That's The Number · Slide #4 · Make the 256 · 187 moves", missed "X" and the
  *   highest tile; "… · Problem · Advanced · 9/10 ⭐", the star for the fewest, its way seen "X/10";
  *   "… · Quotients · Advanced · 7, fewest 6", its way seen "X". Never the way.
+ * - The Lattice: "That's The Number · Lattice · 36 · Advanced · Grid 7", then "Solved without help".
+ *   36 is the grid's own number, not one of its solution; the grids are the same for everyone, so
+ *   whoever receives it can open the same one.
  */
 object ShareText {
     const val PLUS: String = "\u2795"
@@ -107,6 +125,17 @@ object ShareText {
             words.level,
             if (starred(state)) "$score $STAR" else score,
         ).joinToString(BETWEEN)
+    }
+
+    /**
+     * The text of [state], a grid of the Lattice's solved, in [words].
+     *
+     * @throws IllegalArgumentException for a grid still under way.
+     */
+    fun of(state: LatticeState, words: LatticeShareWords): String {
+        require(state.status.finished) { "a grid is shared once it is solved" }
+        val title = listOf(words.app, words.game, state.grid.number.toString(), words.level, words.grid)
+        return listOf(title.joinToString(BETWEEN), words.solved).joinToString("\n")
     }
 
     /** What a game of Slide's says of itself, in the text and in the picture: [built] when won, "9/10", "X · 128". */

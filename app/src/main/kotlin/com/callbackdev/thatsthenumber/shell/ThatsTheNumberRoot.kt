@@ -24,6 +24,8 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.feature.game.riddle.RiddleRoute
 import com.callbackdev.thatsthenumber.feature.game.target.TargetRoute
 import com.callbackdev.thatsthenumber.feature.home.HomeRoute
+import com.callbackdev.thatsthenumber.feature.lattice.LatticeGridRoute
+import com.callbackdev.thatsthenumber.feature.lattice.LatticePageRoute
 import com.callbackdev.thatsthenumber.feature.notebook.NotebookRoute
 import com.callbackdev.thatsthenumber.feature.onboarding.OnboardingRoute
 import com.callbackdev.thatsthenumber.feature.progress.ProgressRoute
@@ -96,6 +98,14 @@ data object SlideKey : NavKey
 @Serializable
 data class SlideGameKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
 
+/** The Lattice's page (`:feature:lattice`, PLANNING.md §7.27), from its card on the start page. */
+@Serializable
+data object LatticeKey : NavKey
+
+/** A grid of the Lattice by its game's id, counted or a practice. */
+@Serializable
+data class LatticeGridKey(val gameId: Long) : NavKey
+
 /**
  * The app's pages (Navigation 3). Each page's view models live as long as its entry on the back
  * stack; predictive back pops it. [firstRunDue] opens the first run, once, before the start page.
@@ -164,6 +174,7 @@ fun ThatsTheNumberRoot(
                         onOpenProgress = { open(ProgressKey) },
                         onOpenSettings = { open(SettingsKey) },
                         onOpenSlide = { open(SlideKey) },
+                        onOpenLattice = { open(LatticeKey) },
                     )
                 }
                 entry<SlideKey> {
@@ -186,6 +197,24 @@ fun ThatsTheNumberRoot(
                         onNext = { next ->
                             val at = backStack.lastIndexOf(key)
                             if (at >= 0) backStack[at] = SlideGameKey(next.id, next.askToLeave)
+                        },
+                    )
+                }
+                entry<LatticeKey> {
+                    LatticePageRoute(
+                        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                        // One page at a time, as from the start page.
+                        onOpen = { id -> if (backStack.lastOrNull() == LatticeKey) backStack.add(LatticeGridKey(id)) },
+                    )
+                }
+                entry<LatticeGridKey> { key ->
+                    LatticeGridRoute(
+                        gameId = key.gameId,
+                        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                        // The next grid takes the solved one's place, so Back lands on the Lattice's page.
+                        onNext = { id ->
+                            val at = backStack.lastIndexOf(key)
+                            if (at >= 0) backStack[at] = LatticeGridKey(id)
                         },
                     )
                 }

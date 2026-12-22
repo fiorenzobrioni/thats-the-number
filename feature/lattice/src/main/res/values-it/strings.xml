@@ -84,4 +84,47 @@
     <string name="lattice_put">%1$d in riga %2$d, colonna %3$d</string>
     <string name="lattice_noted">nota %1$d in riga %2$d, colonna %3$d</string>
     <string name="lattice_cleared">svuotata riga %1$d, colonna %2$d</string>
+
+    <string name="lattice_page_line">Ogni griglia appartiene a un numero, e si riempie con i suoi divisori.</string>
+    <string name="lattice_page_size">%1$d per %1$d</string>
+    <string name="lattice_page_number_whole">%1$d, %2$s, completate tutte</string>
+    <string name="lattice_page_divisors">I divisori di %1$d: %2$s</string>
+    <string name="lattice_page_base">Bastano i numeri e i segni accanto.</string>
+    <string name="lattice_page_intermediate">Servono anche i segni tra le caselle vuote.</string>
+    <string name="lattice_page_advanced">Servono anche due o tre caselle che si dividono gli stessi numeri.</string>
+    <plurals name="lattice_page_solved">
+        <item quantity="one">Una completata su %2$d</item>
+        <item quantity="many">%1$d completate su %2$d</item>
+        <item quantity="other">%1$d completate su %2$d</item>
+    </plurals>
+    <string name="lattice_page_all">Completate tutte e %d.</string>
+    <string name="lattice_page_play">Gioca la griglia %d</string>
+    <string name="lattice_page_take_up">Riprendi la griglia %d</string>
+    <string name="lattice_page_grid_to_play">Griglia %d, da giocare</string>
+    <string name="lattice_page_grid_under_way">Griglia %d, in corso</string>
+    <string name="lattice_page_grid_solved">Griglia %d, completata</string>
+    <string name="lattice_page_grid_helped">Griglia %d, completata con aiuto</string>
+    <string name="lattice_page_notes">Le note</string>
+    <string name="lattice_page_by_hand">A mano</string>
+    <string name="lattice_page_by_app">Dall’app</string>
+    <string name="lattice_page_notes_line">L’app scrive in ogni casella ciò che i numeri messi e i segni le lasciano.</string>
+
+    <string name="lattice_solved_alone">Completato senza aiuto</string>
+    <plurals name="lattice_solved_helped">
+        <item quantity="one">Completato con un aiuto</item>
+        <item quantity="many">Completato con %d aiuti</item>
+        <item quantity="other">Completato con %d aiuti</item>
+    </plurals>
+    <string name="lattice_figure_lines">Ogni linea unisce un numero ai suoi multipli più vicini.</string>
+    <string name="lattice_figure_apart">%1$d e %2$d non sono uniti: nessuno dei due divide l’altro.</string>
+    <string name="lattice_figure_chain">Qui stanno tutti in fila: ognuno divide quelli che vengono dopo.</string>
+    <string name="lattice_figure_read">I divisori di %d, ognuno unito ai suoi multipli.</string>
+    <string name="lattice_next">Avanti: griglia %d</string>
+    <string name="lattice_next_elsewhere">Avanti: %1$s, griglia %2$d</string>
+    <string name="lattice_next_practice">Rigiocala, per esercizio</string>
+    <string name="lattice_end_practice">Esercizio: la griglia tiene il suo primo risultato.</string>
+
+    <string name="lattice_share_grid">Griglia %d</string>
+    <string name="lattice_share_line">La griglia com’è all’inizio, senza la soluzione.</string>
+    <string name="lattice_share_picture_description">L’immagine da condividere: la griglia com’è all’inizio, senza la soluzione.</string>
 </resources>

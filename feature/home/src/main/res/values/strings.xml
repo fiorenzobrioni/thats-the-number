@@ -133,7 +133,7 @@
     </plurals>
     <string name="home_notebook_open">Open the notebook</string>
 
-    <!-- Slide's card, the last (PLANNING.md §7.11): how its day stands, a part a mode, each a sentence's piece of its own. -->
+    <!-- Slide's card (PLANNING.md §7.11): how its day stands, a part a mode, each a sentence's piece of its own. -->
     <string name="home_slide_line">Tiles that slide and add up.</string>
     <string name="home_slide_day">Make the 256: %1$s · Problems: %2$d of 3 · Quotients: %3$d of 3</string>
     <string name="home_slide_waiting">waiting</string>
@@ -141,4 +141,14 @@
     <string name="home_slide_made">made</string>
     <string name="home_slide_missed">missed</string>
     <string name="home_slide_open">Open Slide</string>
+
+    <!-- The Lattice's card, the last (PLANNING.md §7.11): how many of its grids are solved, or the one under way: its number, its level, which. -->
+    <string name="home_lattice_line">A number’s divisors in a grid, and signs that say who divides whom.</string>
+    <string name="home_lattice_none">No grid solved yet.</string>
+    <plurals name="home_lattice_solved">
+        <item quantity="one">One grid solved of %2$d</item>
+        <item quantity="other">%1$d grids solved of %2$d</item>
+    </plurals>
+    <string name="home_lattice_under_way">Under way: %1$d, %2$s, grid %3$d</string>
+    <string name="home_lattice_open">Open the Lattice</string>
 </resources>

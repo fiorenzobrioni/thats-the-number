@@ -6,13 +6,16 @@ import androidx.lifecycle.viewModelScope
 import com.callbackdev.thatsthenumber.core.data.LatticeRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeLadder
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticePlay
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeSpot
 import com.callbackdev.thatsthenumber.core.domain.lattice.Lattices
 import com.callbackdev.thatsthenumber.core.model.LatticeHint
 import com.callbackdev.thatsthenumber.core.model.LatticeMove
 import com.callbackdev.thatsthenumber.core.model.LatticeNotes
 import com.callbackdev.thatsthenumber.core.model.LatticeRefusal
 import com.callbackdev.thatsthenumber.core.model.LatticeState
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -41,7 +44,7 @@ enum class Step { LEFT, UP, RIGHT, DOWN }
  *
  * The hand is in [SavedStateHandle]: the cell chosen, whether the notes are on, the question asked, and
  * whether the help or a check has spoken since the last move, which the game does not keep. Found
- * again, what it said costs nothing more.
+ * again, what it said costs nothing more. The milestones the grid reached are there too, for its end card.
  */
 @HiltViewModel(assistedFactory = LatticeViewModel.Factory::class)
 class LatticeViewModel @AssistedInject constructor(
@@ -65,11 +68,30 @@ class LatticeViewModel @AssistedInject constructor(
     )
     private val writer = MutableStateFlow<LatticeNotes?>(null)
     private val gone = MutableStateFlow(false)
+    private val nextGame = MutableStateFlow<Long?>(null)
+    private var opening = false
     private val saving = Mutex()
     private var moments = 0
 
-    /** The page; null until the game and who writes its notes are read. */
-    val state: StateFlow<LatticeUiState?> = combine(table, writer) { table, writer ->
+    /** The milestones the grid reached as it was solved here (PLANNING.md §7.29), said on its end card. */
+    private val reached = MutableStateFlow(
+        savedState.get<ArrayList<String>>(MILESTONES).orEmpty().mapNotNull { name ->
+            Milestone.entries.firstOrNull { it.name == name }
+        },
+    )
+
+    /** The grids of the ladder solved: what comes after this one is read from them. */
+    private val solved = lattices.observeLadder().map { ladder ->
+        ladder.filter { it.solved }.map { LatticeSpot(it.number, it.level, it.place) }.toSet()
+    }.distinctUntilChanged()
+
+    /** The page; null until the game, who writes its notes and the ladder are read. */
+    val state: StateFlow<LatticeUiState?> = combine(table, writer, reached, solved) {
+            table,
+            writer,
+            reached,
+            solved,
+        ->
         if (table.game == null || writer == null) return@combine null
         LatticeUiState.of(
             game = table.game,
@@ -80,11 +102,16 @@ class LatticeViewModel @AssistedInject constructor(
             answer = table.answer,
             moment = table.moment,
             asking = table.asking,
+            milestones = reached,
+            next = if (table.game.status.finished) LatticeLadder.next(table.game.spot, solved) else null,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MILLIS), null)
 
     /** True when there is no such game: the page has nothing to show, and goes back. */
     val missing: StateFlow<Boolean> = gone.asStateFlow()
+
+    /** The grid opened from this one's end, once it is: the page gives it this one's place. */
+    val next: StateFlow<Long?> = nextGame.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -205,6 +232,29 @@ class LatticeViewModel @AssistedInject constructor(
         turn(LatticeMoment.What.StartedAgain) { it.copy(asking = false, game = Lattice.startAgain(game)) }
     }
 
+    /** "Next: grid 8" (PLANNING.md §7.29): the first not solved after this one, begun or taken up. */
+    fun playNext() {
+        val next = state.value?.next ?: return
+        open { lattices.grid(next.number, next.level, next.place) }
+    }
+
+    /** "Play it again, as practice": this grid from its start, counting nowhere. */
+    fun playPractice() {
+        val spot = table.value.game?.takeIf { it.status.finished }?.spot ?: return
+        open { lattices.practice(spot.number, spot.level, spot.place) }
+    }
+
+    /** A grid opened from here, once: a second touch before it has opened opens nothing more. */
+    private fun open(begin: suspend () -> Long) {
+        if (opening) return
+        opening = true
+        viewModelScope.launch {
+            // The move that solved this one is written before another is asked for.
+            saving.withLock { }
+            nextGame.value = withContext(NonCancellable) { begin() }
+        }
+    }
+
     /** The game when it can be played now: read, not solved, and no question asked over it. */
     private fun playable(): LatticeState? = table.value.game?.takeIf { !it.status.finished && !table.value.asking }
 
@@ -276,12 +326,16 @@ class LatticeViewModel @AssistedInject constructor(
 
     /**
      * The game as it is now, kept even if the page is left before it is written; what is played after it
-     * is written after it.
+     * is written after it. The milestones the move that solves it reaches are kept for its end card.
      */
     private fun save(before: LatticeState?, game: LatticeState) {
         if (game.moves == before?.moves && game.helps == before.helps) return
         viewModelScope.launch {
-            withContext(NonCancellable) { saving.withLock { lattices.save(gameId, game) } }
+            val unlocked = withContext(NonCancellable) { saving.withLock { lattices.save(gameId, game) } }
+            if (unlocked.isEmpty()) return@launch
+            val all = unlocked.sortedBy { it.ordinal }
+            reached.value = all
+            savedState[MILESTONES] = ArrayList(all.map { it.name })
         }
     }
 
@@ -303,6 +357,7 @@ class LatticeViewModel @AssistedInject constructor(
         const val CHOSEN = "chosen"
         const val NOTES = "notes"
         const val ASKING = "asking"
+        const val MILESTONES = "milestones"
 
         /** How many moves the grid had when the help or a check spoke, while what it said stands. */
         const val HINTED = "hinted"
@@ -311,3 +366,6 @@ class LatticeViewModel @AssistedInject constructor(
         const val STOP_MILLIS = 5_000L
     }
 }
+
+/** Where the game's grid stands on the ladder. */
+private val LatticeState.spot: LatticeSpot get() = LatticeSpot(grid.number, grid.level, grid.place)

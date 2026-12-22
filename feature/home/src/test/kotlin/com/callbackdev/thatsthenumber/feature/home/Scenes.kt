@@ -17,6 +17,8 @@ import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameRecord
 import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.GameState
+import com.callbackdev.thatsthenumber.core.model.LatticeStanding
+import com.callbackdev.thatsthenumber.core.model.LatticeStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Push
 import com.callbackdev.thatsthenumber.core.model.RiddleState
@@ -164,6 +166,7 @@ internal object Scenes {
         opened: LocalDate? = null,
         notebook: Notebook? = null,
         slides: List<SlideState> = emptyList(),
+        ladder: List<LatticeStanding> = emptyList(),
     ): HomeUiState = HomeUiState.of(
         date = date,
         counted = counted(games.filter { checkNotNull(it.state.setup.date) <= date }),
@@ -176,7 +179,18 @@ internal object Scenes {
         openedGames = games.filter { opened != null && it.state.setup.date == opened },
         notebook = notebook,
         slides = slides,
+        ladder = ladder,
     )
+
+    /** The Lattice's ladder with [solved] grids of 8 solved, and the seventh of 12 Intermediate under way if [underWay]. */
+    fun ladder(solved: Int, underWay: Boolean = false): List<LatticeStanding> =
+        List(solved) { LatticeStanding(it + 1L, 8, Level.BASE, it, 0, LatticeStatus.SOLVED, it + 1L) } +
+            listOf(
+                LatticeStanding(900, 12, Level.BASE, 3, 0, LatticeStatus.PLAYING, 1_000),
+                LatticeStanding(901, 12, Level.INTERMEDIATE, 6, 1, LatticeStatus.PLAYING, 2_000),
+            ).filter { underWay } +
+            // Opened and not played, the last of all: it is not under way.
+            LatticeStanding(902, 36, Level.ADVANCED, 0, 0, LatticeStatus.PLAYING, null)
 
     private fun moved(state: SlideState, push: Push): SlideState = (Slide.push(state, push) as SlidePlay.Moved).state
 

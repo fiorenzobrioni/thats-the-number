@@ -15,6 +15,7 @@ object LatticeTags {
     const val HELP = "lattice_help"
     const val CHECK = "lattice_check"
     const val START_AGAIN = "lattice_start_again"
+    const val FIGURE = "lattice_figure"
 
     fun cell(cell: Int) = "lattice_cell_$cell"
 

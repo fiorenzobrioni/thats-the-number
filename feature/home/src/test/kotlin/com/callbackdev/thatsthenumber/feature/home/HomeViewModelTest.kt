@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.data.DayTicker
 import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.LatticeRepository
 import com.callbackdev.thatsthenumber.core.data.ProgressRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.SlideRepository
@@ -15,6 +16,9 @@ import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
 import com.callbackdev.thatsthenumber.core.domain.daily.DayPlace
 import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
+import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticePlay
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeSpot
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
 import com.callbackdev.thatsthenumber.core.domain.target.Solver
@@ -24,6 +28,8 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeMove
+import com.callbackdev.thatsthenumber.core.model.LatticeState
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.NumberStanding
 import com.callbackdev.thatsthenumber.core.model.RiddleState
@@ -107,9 +113,17 @@ class HomeViewModelTest {
 
     private val games by lazy { GameRepository(database) { DailyCalendar(clock) } }
     private val slides by lazy { SlideRepository(database) { DailyCalendar(clock) } }
+    private val lattices by lazy { LatticeRepository(database) { DailyCalendar(clock) } }
 
-    private fun page(saved: SavedStateHandle = SavedStateHandle()) =
-        HomeViewModel(DayTicker { DailyCalendar(clock) }, games, slides, settings, ProgressRepository(database), saved)
+    private fun page(saved: SavedStateHandle = SavedStateHandle()) = HomeViewModel(
+        DayTicker { DailyCalendar(clock) },
+        games,
+        slides,
+        lattices,
+        settings,
+        ProgressRepository(database),
+        saved,
+    )
 
     private fun HomeViewModel.await(until: (HomeUiState) -> Boolean = { true }): HomeUiState =
         runBlocking { withTimeout(10_000) { state.filterNotNull().first(until) } }
@@ -270,6 +284,22 @@ class HomeViewModelTest {
         win(target)
         assertThat(start.await { it.row(GameKind.TARGET).result == DayResult.WON }.row(GameKind.TARGET).helped)
             .isTrue()
+    }
+
+    @Test
+    fun `the Lattice's card follows its ladder`() {
+        val start = page()
+        assertThat(start.await().lattice).isEqualTo(LatticeCardUi(0, 780, null))
+        val id = runBlocking { lattices.grid(12, Level.INTERMEDIATE, 6) }
+        val state = runBlocking { checkNotNull(lattices.load(id)).state }
+        fun put(state: LatticeState, cell: Int) =
+            (Lattice.play(state, LatticeMove.Put(cell, state.grid.solution[cell])) as LatticePlay.Moved).state
+        val open = state.numbers.indices.filter { state.numbers[it] == 0 }
+        runBlocking { lattices.save(id, put(state, open.first())) }
+        assertThat(start.await { it.lattice.underWay != null }.lattice.underWay)
+            .isEqualTo(LatticeSpot(12, Level.INTERMEDIATE, 6))
+        runBlocking { lattices.save(id, open.fold(state, ::put)) }
+        assertThat(start.await { it.lattice.solved == 1 }.lattice).isEqualTo(LatticeCardUi(1, 780, null))
     }
 
     @Test

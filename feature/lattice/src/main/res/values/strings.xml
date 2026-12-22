@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The Lattice's grid (PLANNING.md §7.28). Short, calm; no exclamation marks. Sentence case. -->
+    <!-- The Lattice's pages (PLANNING.md §7.27 to §7.29). Short, calm; no exclamation marks. Sentence case. -->
 
     <!-- The page's line (PLANNING.md §7.28): "Lattice · 12 · Advanced · Grid 7". Capitals are drawn by the page. -->
     <string name="lattice_line">Lattice · %1$s · %2$s · Grid %3$d</string>
@@ -63,7 +63,7 @@
     <string name="lattice_again_title">Start this grid again?</string>
     <string name="lattice_again_text">Its numbers and its notes go. The helps stay counted.</string>
 
-    <!-- The grid solved, as TalkBack is told it. -->
+    <!-- The grid solved, as its end card says it and TalkBack is told it. -->
     <string name="lattice_solved">The lattice is whole.</string>
 
     <!-- What TalkBack reads. A cell: where it is, what it holds (a number, "4, to look at again", "empty, notes 2 and 4"), then its borders, one sentence: "It divides the one on the right; the one below divides it." A border's part is written without its capital, which the first one takes. -->
@@ -97,4 +97,51 @@
     <string name="lattice_put">%1$d in row %2$d, column %3$d</string>
     <string name="lattice_noted">note %1$d in row %2$d, column %3$d</string>
     <string name="lattice_cleared">row %1$d, column %2$d cleared</string>
+
+    <!-- The Lattice's page (PLANNING.md §7.27): its line, a number of the ladder over its grids' size, and as TalkBack reads it. -->
+    <string name="lattice_page_line">Every grid belongs to a number, and is filled with its divisors.</string>
+    <string name="lattice_page_size">%1$d by %1$d</string>
+    <string name="lattice_page_number" translatable="false">%1$d, %2$s</string>
+    <string name="lattice_page_number_whole">%1$d, %2$s, all solved</string>
+    <!-- The number chosen; its levels, what each asks; how many of its grids are solved; its one button. A grid's cell is read. -->
+    <string name="lattice_page_divisors">The divisors of %1$d: %2$s</string>
+    <string name="lattice_page_base">Told by the numbers and the signs beside them.</string>
+    <string name="lattice_page_intermediate">The signs between empty cells are needed too.</string>
+    <string name="lattice_page_advanced">Two or three cells that share the same numbers are needed too.</string>
+    <plurals name="lattice_page_solved">
+        <item quantity="one">One solved of %2$d</item>
+        <item quantity="other">%1$d of %2$d solved</item>
+    </plurals>
+    <string name="lattice_page_all">All %d are solved.</string>
+    <string name="lattice_page_play">Play grid %d</string>
+    <string name="lattice_page_take_up">Take up grid %d</string>
+    <string name="lattice_page_grid_to_play">Grid %d, to play</string>
+    <string name="lattice_page_grid_under_way">Grid %d, under way</string>
+    <string name="lattice_page_grid_solved">Grid %d, solved</string>
+    <string name="lattice_page_grid_helped">Grid %d, solved with help</string>
+    <!-- Who writes the notes. -->
+    <string name="lattice_page_notes">The notes</string>
+    <string name="lattice_page_by_hand">By hand</string>
+    <string name="lattice_page_by_app">By the app</string>
+    <string name="lattice_page_notes_line">The app writes in each cell what the numbers placed and the signs leave it.</string>
+
+    <!-- The end card (PLANNING.md §7.29): how it went, which takes a full stop there and none where it is shared; the figure of the divisors; what comes next, %1$s a level or a number. -->
+    <string name="lattice_solved_alone">Solved without help</string>
+    <plurals name="lattice_solved_helped">
+        <item quantity="one">Solved with one help</item>
+        <item quantity="other">Solved with %d helps</item>
+    </plurals>
+    <string name="lattice_figure_lines">Each line joins a number to its next multiples.</string>
+    <string name="lattice_figure_apart">%1$d and %2$d are not joined: neither divides the other.</string>
+    <string name="lattice_figure_chain">Here they all stand in line: each divides the ones after it.</string>
+    <string name="lattice_figure_read">The divisors of %d, each joined to its multiples.</string>
+    <string name="lattice_next">Next: grid %d</string>
+    <string name="lattice_next_elsewhere">Next: %1$s, grid %2$d</string>
+    <string name="lattice_next_practice">Play it again, as practice</string>
+    <string name="lattice_end_practice">Practice: the grid keeps its first result.</string>
+
+    <!-- What is shared: the grid in the line, the sheet's own line, the picture as TalkBack reads it. -->
+    <string name="lattice_share_grid">Grid %d</string>
+    <string name="lattice_share_line">The grid as it begins, without its solution.</string>
+    <string name="lattice_share_picture_description">The picture to share: the grid as it begins, without its solution.</string>
 </resources>

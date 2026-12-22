@@ -15,7 +15,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -33,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.designsystem.page.Announcer
 import com.callbackdev.thatsthenumber.core.designsystem.page.GameTopBar
 import com.callbackdev.thatsthenumber.core.designsystem.page.PageQuestion
+import com.callbackdev.thatsthenumber.core.designsystem.page.TellEnd
 import com.callbackdev.thatsthenumber.core.designsystem.page.Voice
 import com.callbackdev.thatsthenumber.core.designsystem.page.rememberVoice
 import com.callbackdev.thatsthenumber.core.designsystem.sound.GameSound
@@ -43,6 +47,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
 import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
+import kotlinx.coroutines.delay
 import com.callbackdev.thatsthenumber.core.designsystem.R as DSR
 
 /** What a touch on the grid's page asks of its view model. */
@@ -63,13 +68,16 @@ class LatticeActions(
     val onAskAgain: () -> Unit = {},
     val onStartAgain: () -> Unit = {},
     val onKeep: () -> Unit = {},
+    /** The grid that comes after the one solved. */
+    val onNext: () -> Unit = {},
+    val onPractice: () -> Unit = {},
 )
 
 /**
  * A grid of the Lattice (PLANNING.md §7.28), drawn from its state alone, top to bottom in the page's
  * column: the top bar, the cells still to fill, the board, the rule or the line, the keys in the
  * number's shape, the six actions. The question before a grid is begun again stands in the line's, the
- * keys' and the actions' place.
+ * keys' and the actions' place, and so does the end of a grid solved.
  *
  * It is played by touch and by a keyboard alike. What the page saw when it was drawn is at rest: only
  * what happens on it moves, sounds, is felt and is told to TalkBack. A grid solved shows itself whole.
@@ -87,6 +95,23 @@ fun LatticeScreen(state: LatticeUiState, actions: LatticeActions, modifier: Modi
     val voice = rememberVoice()
     TellMoment(state, momentAtStart, voice)
     HearMoment(state, momentAtStart, haptic, sound)
+
+    // The end comes once the lattice has shown itself whole, its numbers lifted one after another.
+    val overAtStart = remember { state.solved }
+    var ending by remember { mutableStateOf(state.solved) }
+    LaunchedEffect(state.solved) {
+        if (state.solved && !ending) {
+            if (!reduced && state.moment?.what is LatticeMoment.What.Set) delay(WAVE_MILLIS)
+            ending = true
+        }
+    }
+    TellEnd(
+        voice = voice,
+        ending = ending,
+        endedHere = !overAtStart,
+        line = stringResource(R.string.lattice_solved),
+        milestones = state.milestones,
+    )
 
     val playing = !state.solved && !state.asking
     val focus = remember { FocusRequester() }
@@ -111,7 +136,7 @@ fun LatticeScreen(state: LatticeUiState, actions: LatticeActions, modifier: Modi
                         .verticalScroll(rememberScrollState())
                         .padding(pageGutter(sideInsets = false))
                         .padding(horizontal = ScreenMargin)
-                        .padding(bottom = heights.foot),
+                        .padding(bottom = if (ending) END_FOOT else heights.foot),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Fill(state.fill, heights.smallFill)
@@ -119,8 +144,7 @@ fun LatticeScreen(state: LatticeUiState, actions: LatticeActions, modifier: Modi
                     Board(state, momentAtStart, reduced, onCell = actions.onCell.takeIf { playing })
                     Gap(heights.gap)
                     when {
-                        // Its end card comes here with the Lattice's page (PLANNING.md §11, Phase 5, step 5).
-                        state.solved -> Unit
+                        ending -> End(state, endedHere = !overAtStart, reduced, actions)
 
                         state.asking -> Question(actions, tap)
 
@@ -138,6 +162,9 @@ fun LatticeScreen(state: LatticeUiState, actions: LatticeActions, modifier: Modi
         }
     }
 }
+
+/** What the page leaves free under a grid's end. */
+private val END_FOOT = 24.dp
 
 /** Whether to begin the grid again (PLANNING.md §7.28), in the play's place. */
 @Composable
@@ -160,7 +187,7 @@ private fun Question(actions: LatticeActions, tap: () -> Unit) = PageQuestion(
 /**
  * What TalkBack is told (PLANNING.md §7.8, §7.28), as it happens: a number set and the clash it brought,
  * a cell cleared or noted as it now is, why a touch was no move, what the help and the check say, an
- * undo, the grid solved; the question. A cell chosen is told by its own label.
+ * undo; the question. The grid solved is told with its end. A cell chosen is told by its own label.
  */
 @Composable
 private fun TellMoment(state: LatticeUiState, momentAtStart: Int?, voice: Voice) {

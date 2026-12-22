@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -241,7 +242,9 @@ private fun Segment(
             style = style,
             color = ink,
             textAlign = TextAlign.Center,
-            modifier = Modifier.offset(shift.x, shift.y),
+            // Sized by its width alone: the track gives it a line's height, and at twice the text size a
+            // pixel lost in rounding had every size refused and the words drawn at the smallest.
+            modifier = Modifier.offset(shift.x, shift.y).wrapContentHeight(unbounded = true),
             maxLines = text.split(' ').count { it.isNotEmpty() }.coerceAtLeast(1),
             autoSize = TextAutoSize.StepBased(minFontSize = SMALLEST, maxFontSize = style.fontSize),
         )
@@ -303,8 +306,11 @@ fun ChoiceRow(
     }
 }
 
-/** A segment's words are drawn no smaller than this to fit whole. */
-private val SMALLEST = 6.sp
+/**
+ * A segment's words are drawn no smaller than this to fit whole: at twice the text size, the only place
+ * that asks for so little, it is 10dp.
+ */
+private val SMALLEST = 5.sp
 
 /** A block's corner, a single row's own at 48dp, and what its track shows around the ink. */
 private val BLOCK_CORNER = 24.dp

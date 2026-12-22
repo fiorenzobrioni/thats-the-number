@@ -113,4 +113,14 @@
     <string name="home_slide_made">hecho</string>
     <string name="home_slide_missed">fallado</string>
     <string name="home_slide_open">Abrir Desliza</string>
+
+    <string name="home_lattice_line">Los divisores de un número en una cuadrícula, y signos que dicen quién divide a quién.</string>
+    <string name="home_lattice_none">Aún ninguna cuadrícula completada.</string>
+    <plurals name="home_lattice_solved">
+        <item quantity="one">Una cuadrícula completada de %2$d</item>
+        <item quantity="many">%1$d cuadrículas completadas de %2$d</item>
+        <item quantity="other">%1$d cuadrículas completadas de %2$d</item>
+    </plurals>
+    <string name="home_lattice_under_way">En curso: %1$d, %2$s, cuadrícula %3$d</string>
+    <string name="home_lattice_open">Abrir Retículo</string>
 </resources>
