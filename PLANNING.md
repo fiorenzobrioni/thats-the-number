@@ -77,7 +77,8 @@
 - **Built**: Phase 5's step 7, TalkBack, and version 0.50.0 (§15, 22 Dec 2026, «Phase 5, step 7: TalkBack, and version 0.50.0»): grids of the Lattice walked by what TalkBack hears; the help saying which cells it rings, an undo saying what it brings back, "not selected" no longer read before every cell of a board, day of the calendar and number of the Notebook; a small triangular number's sum written right on its card; `CHANGELOG.md`'s 0.50.0, the README's features, roadmap and pictures. **Phase 5 is built.**
 - **Accepted**: Phase 5, on the owner's word, its levels to be judged by playing and calibrated in Phase 6 (§11; §15, 22 Dec 2026, «Phase 5 accepted»).
 - **Decided**: Rule and Line leave the road (§15, 22 Dec 2026, «Rule and Line leave the road»): ideas of the vision's (§8), in no phase. The last phase, everything as one app, is Phase 6, version 0.60.0; what is generated is fixed for good at 1.0.0.
-- **Next**: Phase 6, planned in a session of its own (§11).
+- **Planned**: Phase 6, everything as one app, version 0.60.0 (§15, 22 Dec 2026, «Phase 6 planned»): the other games under today's card, Slide's and the Lattice's first lines, the words left behind, the Notebook's door, how the Lattice's levels are calibrated, the Baseline Profile, the README's pictures drawn by tests, the contract's list, six steps (§11). Its board is drawn.
+- **Next**: the owner's answers to Open 105 to 109; then Phase 6's step 1.
 
 ---
 
@@ -480,6 +481,8 @@ Under `SUM` the rule is the classic's: 2 2 2 2 pushed left becomes 4 4, 4 2 2 be
 
 **The levels** (the app's `Level`; the prototype's Facile, Medio, Difficile) are the hardest step a grid asks: Base step 1 alone, Intermediate step 2, Advanced step 3. A grid of a level is finished by its level's steps and by no fewer. **The owner accepted them as drawn, to be calibrated by playing more** (§15, 22 Dec 2026, «The Lattice's prototype played»): until 1.0.0 (§6.3) a level may ask for more of its hardest step, or for fewer numbers given, and its file be made again (§6.5).
 
+**How they are calibrated** (Phase 6; Open 109). There are 18 rungs, a number at a level (8 has two, 6 one, the others three). Within a rung the grids climb, so its first and its last say what it is: the owner plays those two of each and says easy, right or hard. **A rung found right, or not judged, is not touched**: every grid is drawn from its own rung's seed, so one is made again without the others. One found easy or hard is drawn three times over, and the third with the fewest cells to tell at a time (or the most) is kept, with fewer or more numbers given if that is not enough; its new figures are measured before the owner plays it again. **What cannot move**: what a level means (its hardest step) and how many grids a rung has, since a copy saved before is checked against both and would be refused. A grid solved stays solved, and one begun keeps its own grid.
+
 **The generator** (`tools/make_lattice.py`, §6.5): a whole grid drawn at random, cell by cell, the cell with the fewest choices first; its borders; numbers given one at a time, each at random among the cells the level's steps leave open, until they finish it; then each given number taken away, in random order, while they still do. A grid of Intermediate or Advanced that never asked its level's step is drawn again. No two grids of a number and level are the same one turned, mirrored or with its primes exchanged. **Within a level the grids stand from the one with the most cells to tell at a time to the one with the fewest** (step 1's, the mean over the grid): the only figure there is of how much a grid leaves to look for, so the ladder climbs within a level too.
 
 **Measured** (`tools/measure/lattice_pool.py`, fifty grids of each kind, 900 in all, 45 s of one core; each one's reasoning ends on the grid it was made from):
@@ -564,6 +567,10 @@ Under `SUM` the rule is the classic's: 2 2 2 2 pushed left becomes 4 4, 4 2 2 be
 - **The card's forms** (`CardFit`): every reference grant, at the text sizes from 1 to 2, in the three languages; the parts given up in their order and none cut.
 - **The settings** (Phase 3): a value of a new key this version does not know reads as its default; the motion's three answers against the phone's two; a copy with the new keys and one without them (read as the defaults).
 
+- **Slide's and the Lattice's first lines** (Phase 6): each lesson of §4.17's table at its moment and at no other; none with the kind's first game over, won, lost, left or its way seen, nor in a practice; the classic taken up after two tiles met says none; a Problem undone to its start says its first again, and the voice does not; a first grid that is not of 8 says the silent border's from its first number to its third; the grid of 6 after one of 8 says it alone; a clash, the help and a milestone before any.
+- **The start page's other games** (Phase 6): Slide with none of its seven over, some, all; before the first daily, no standing; the Lattice never played, one under way, some solved, all 780.
+- **The Notebook's door** (Phase 6): under a card of the seven numbers alone, 12 and not 13; from it the ladder on that number, whatever grid was played last.
+
 ### 4.13 The archive, the calendar and practice
 
 - **The archive** is every date from the first daily to today: a day's counted game of a kind at a level is begun by `dailyGame(kind, level, date)` (§5) the first time it is opened, with the puzzle `Dailies` gives that date. A game begun on a later date than its own is **caught up** (`started_on > daily_date`): it is the day's result in the calendar, and it never counts for the streak (§4.8), won or not. A date to come is never played: the phone's clock is taken at its word (§4.5).
@@ -616,6 +623,21 @@ Without the number (VISION §11): a picture of the app's own and a line of text,
 - **Its end card** (§7.5) says "That's the number." and the lesson `DONE`; how it went as any Target's; in what comes next one ink button, "Start playing", which opens the start page in the game's place; no share; the card of 13 under it (§7.15).
 
 **The Riddle's first lines** (Open 61): no second guided game. The player's first Riddle, at whatever level and in whatever mode, says its rules the same way, the moment's in its rule's place: `RIDDLE_GOAL` before the first attempt; after one attempt missed `DIRECTION` on the board (what is greyed, a row folding) or `RANGE` on the keypad (the numbers left above it); after two or more `CLUE` (a clue comes with each, and all of them leave one number); `CROSS` while "Cross out" is on. One a moment, so none hides another. They end with that game, won or lost (`riddle_lessons_done`, the phone's, §5), and change nothing in it: a daily said its lines counts as any daily. **A phone that holds a Riddle over is past them**, as a phone with a game is past the first run: with the key absent and a Riddle ended in the database (the owner's phone, from 0.10.0), the lines are not said and the key is written then (`FirstRunRepository.riddleLinesDue()`; step 4). Every Riddle opened before the first one ends says them, each at its own moment.
+
+**Slide's and the Lattice's first lines** (Phase 6; Open 106). The same thing again: no guided game, but the player's first game of a kind says its rules as they happen, in the rule's place, one at a time, and the game counts as any. `Lesson` gains eleven, `Lessons.slide(game)` and `Lessons.lattice(game, chosen, notesOn, first, silent)` say which a moment asks for: pure functions, nothing stored. **A line that answers a move** (a clash, the help, a Check, the moves spent, a board hopeless, a milestone) always goes before a lesson.
+
+| Where | The moment | Lesson |
+|---|---|---|
+| The classic, Make the 256 | before the first push | `SLIDE_PUSH` |
+| | after it, until two tiles have met; then the rule | `SLIDE_JOIN` |
+| A Problem | before the first push · after it | `PROBLEM_ENTERS` · `PROBLEM_MOVES` |
+| Quotients | before the first push · after it | `QUOTIENT_PAIR` · `QUOTIENT_APART` |
+| The Lattice, no grid solved yet | nothing set, no cell chosen · a cell chosen | `LATTICE_CELL` · `LATTICE_SIGN` |
+| | a number set or more | `LATTICE_HELP` |
+| | while Notes is on, whatever stands on the grid | `LATTICE_NOTE` |
+| The Lattice, no grid with a silent border solved yet (8 has none) | on such a grid: nothing set, when a grid of 8 is solved already; else from the first number set to the third | `LATTICE_SILENT` |
+
+**When they are due** is read from the games kept, so there is no key in the settings: Slide's by three kinds (the classic with Make the 256, the Problems, Quotients), each until one of its games is over, a way seen or a game left among them; the Lattice's first until a grid is solved, its silent border's until one of a number other than 8 is (`SlideRepository.linesDue(mode)`, `LatticeRepository.linesDue()`, asked as a game opens). So the owner's phone, which holds such games, does not say them, and a copy brought back is past them with its games. They stay due through the game that ends them.
 
 ### 4.18 Today's card on the home screen (Phase 3)
 
@@ -724,6 +746,8 @@ The pool of §4.2, 6334 puzzles in ascending order of the numbers and then the t
 ### 6.3 The generators as a contract
 
 A generator is not a file: it is its rule (§4.2, §4.3), its seed and `SeededRandom`, pinned by the tests against `tools/reference/games.py`. **Until 1.0.0, the first release published, a rule or a seed may still change**, a version that changes one saying so in its `CHANGELOG.md` section; from 1.0.0 they never change, and with them the orders and the frozen files (§6.5). Before it no phone but the owner's holds a day to keep, and there a game begun keeps its puzzle (the owner, §15, 22 Dec 2026, «Rule and Line leave the road»; Open 13, in the archive, had it at the last phase). A game already begun keeps its puzzle, which is stored with it.
+
+**What the contract holds** (Phase 6, step 6, checks each against its test, and one with none gets it): `SeededRandom`'s sequence; the seeds' bases (`Seeds`, `SlideOrders`); Target's base pool, its daily and free orders, and its generator at the two other levels; the Riddle's catalog, its order and its generator at the three levels; the guided puzzle; Make the 256's tiles; Slide's six files and their orders; the Lattice's seven files. From 1.0.0 a test of these that fails is a fault in the change, never a value to write again; the tests say so where the value stands.
 
 ### 6.4 The notes
 
@@ -939,6 +963,8 @@ The start page's sentences are §7.11's. In Italian and Spanish "the target" is 
 6. **Slide** (Phase 4; Open 67), its own card, below the daily's (VISION §7: the daily stays the first thing seen): its line, "Slide", in the `eyebrow` role; its sentence; how its day stands, one line ("Make the 256: waiting · Problems: 1 of 3 · Quotients: 0 of 3"), broken only after a "·", each part whole; the ink button "Open Slide" (§7.24). TalkBack hears the card's line and the day's as one sentence. **As built** (step 5): always drawn, since there is always a classic to play; Make the 256 "waiting", "under way", "made" or "missed"; a puzzle counts once it is over, its way seen too (Open 83); before the first daily the day's line is not said.
 7. **The Lattice** (Phase 5; Open 93), its own card, the last, under Slide's: its line, "Lattice", in the `eyebrow` role; its sentence; how the ladder stands, one line, "31 grids solved of 780", or with one under way the last played, "Under way: 12, Intermediate, grid 7"; the ink button "Open the Lattice" (§7.27). TalkBack hears the card's line and its standing as one sentence. **As built** (Phase 5's step 5): always drawn, since the ladder has no day; a grid opened with no move on it is not under way.
 
+**Planned for Phase 6** (Open 105; on its board): **the other games stand right under today's card**, before the calendar, in one card in the place of items 6 and 7. Its line, "Other games", in the `eyebrow` role, then two rows as today's (64 dp at least, the whole row the target, a chevron): a picture of 44 dp drawn with the game's own colours (Slide's board of four with three tiles; four of the Lattice's cells with their signs), passed over by TalkBack; the game's name (`titleMedium`) over a quiet line; at its end how it stands. **Slide's** is one count of its day's seven, "Today 3 of 7", a puzzle counted as before (Open 83), Make the 256 once it is over; its parts are on its own page. **The Lattice's**: "Under way" with a grid under way, else "31 of 780", and "780 grids" before the first is solved. At a large text size the standing goes under the name. Measured on the board, 360 dp wide: Slide's card began at 1 872 dp and the Lattice's at 2 096 of a page of 2 336; the new card begins at 678, and the page is 230 dp shorter. The daily stays the first thing seen, and the one button in the pavone.
+
 Hard's row leaves (Open 29). Every button but the one of item 2 wears the dress's ink (`inkButtonColors`), not its primary. The segments and choice rows are `ChoiceSegments` and `ChoiceRow`. At twice the text size the words wrap, and a row's standing goes under its name rather than squeezing it (step 6); `walkPage()` finds the heading on the first screen.
 
 | What | English | Italian | Spanish |
@@ -951,6 +977,7 @@ Hard's row leaves (Open 29). Every button but the one of item 2 wears the dress'
 | Free under way | One is under way, at %1$s: %2$d of %3$d attempts used. · One is under way, at %1$s: %2$d steps made. | Una partita è in corso, livello %1$s: %2$d tentativi su %3$d. · Una partita è in corso, livello %1$s: %2$d passi fatti. | Hay una partida en curso, nivel %1$s: %2$d intentos de %3$d. · Hay una partida en curso, nivel %1$s: %2$d pasos hechos. |
 | Free play's buttons | Play · Take it up · A new one, at %1$s | Gioca · Riprendila · Una nuova, livello %1$s | Jugar · Retómala · Una nueva, nivel %1$s |
 | Slide's card (Phase 4) | Slide · Tiles that slide and add up. · Make the 256: %s · Problems: %1$d of 3 · Quotients: %1$d of 3 · Open Slide | Scorri · Tessere che scorrono e si sommano. · Fai il 256: %s · Problemi: %1$d su 3 · Quozienti: %1$d su 3 · Apri Scorri | Desliza · Fichas que se deslizan y se suman. · Haz el 256: %s · Problemas: %1$d de 3 · Cocientes: %1$d de 3 · Abrir Desliza |
+| The other games (Phase 6) | Other games · Tiles to push · Today %1$d of 7 · Divisors in a grid · Under way · %1$s of %2$s · %s grids | Altri giochi · Tessere da spingere · Oggi %1$d su 7 · Divisori in griglia · In corso · %1$s su %2$s · %s griglie | Otros juegos · Fichas que empujar · Hoy %1$d de 7 · Divisores en cuadrícula · En curso · %1$s de %2$s · %s cuadrículas |
 | The Lattice's card (Phase 5) | Lattice · A number's divisors in a grid, and signs that say who divides whom. · No grid solved yet. / One grid solved of %2$d. / %1$d grids solved of %2$d. · Under way: %1$s, %2$s, grid %3$d · Open the Lattice | Reticolo · I divisori di un numero in una griglia, e segni che dicono chi divide chi. · Ancora nessuna griglia completata. / Una griglia completata su %2$d. / %1$d griglie completate su %2$d. · In corso: %1$s, %2$s, griglia %3$d · Apri Reticolo | Retículo · Los divisores de un número en una cuadrícula, y signos que dicen quién divide a quién. · Aún ninguna cuadrícula completada. / Una cuadrícula completada de %2$d. / %1$d cuadrículas completadas de %2$d. · En curso: %1$s, %2$s, cuadrícula %3$d · Abrir Retículo |
 
 ### 7.12 The calendar (Phase 1; the first plan's A, two marks a day)
@@ -1026,6 +1053,12 @@ One card (`NumberCardView`, `:core:designsystem`, `components/`), drawn by the e
 | The standings, the key | Found · Found with help · Missed · Not met yet | Trovato · Trovato con aiuto · Mancato · Non ancora incontrato | Encontrado · Encontrado con ayuda · Fallado · Aún no visto |
 | The history | Met once, on %2$s. / Met %1$d times since %2$s. · Found: %d · With help: %d · Missed: %d | Incontrato una volta, il %2$s. / Incontrato %1$d volte dal %2$s. · Trovato: %d · Con aiuto: %d · Mancato: %d | Visto una vez, el %2$s. / Visto %1$d veces desde el %2$s. · Encontrado: %d · Con ayuda: %d · Fallado: %d |
 | The start page's card | Notebook · %d number met, with its card. / %d numbers met, each with its card. · Open the notebook | Quaderno · %d numero incontrato, con la sua scheda. / %d numeri incontrati, ognuno con la sua scheda. · Apri il quaderno | Cuaderno · %d número visto, con su ficha. / %d números vistos, cada uno con su ficha. · Abrir el cuaderno |
+
+**Planned for Phase 6** (Open 108): **the Lattice's numbers stay out of the Notebook** (Open 93, read again with the app whole: a Lattice's number is given, not found; they are always the same seven; and Slide's stay out too), and **a door joins the two**: under the card of an opened number that is one of the ladder's seven, a row on the card's ground, its title and how many of its grids are solved, with a chevron, that opens the Lattice's page on that number, as if it had been touched there (§7.27). The way back is there already: every grid ends on its number's card.
+
+| What | English | Italian | Spanish |
+|---|---|---|---|
+| The door | The grids of %1$d, in Lattice · %1$d of %2$d solved | Le griglie del %1$d, in Reticolo · %1$d completate su %2$d | Las cuadrículas del %1$d, en Retículo · %1$d completadas de %2$d |
 
 ### 7.17 The progress page (Phase 2)
 
@@ -1133,6 +1166,13 @@ The end card's "Share the result" opens a sheet (the twin's): its title, its lin
 | The first game | Your first game · A Target at the base level. Each rule is said when you meet it. | La tua prima partita · Un Bersaglio al livello base. Ogni regola te la dice quando la incontri. | Tu primera partida · Una Diana en el nivel básico. Cada regla se dice cuando la encuentras. |
 | The buttons | Begin · Continue · Play the first game · I know how to play | Cominciamo · Continua · Gioca la prima partita · So già come si gioca | Empezar · Continuar · Jugar la primera partida · Ya sé cómo se juega |
 
+**Planned for Phase 6** (Open 107): the welcome was written for two games, and says "Nothing else" with two more beside them. The first promise's line names them; a fourth promise does not fit a 360 dp phone. The level's line says which two games it is for. The guided game stays as it is.
+
+| What | English | Italian | Spanish |
+|---|---|---|---|
+| Two numbers a day, its line | The same for everyone, at three levels. And beside them, unhurried, Slide and Lattice. | Uguali per tutti, su tre livelli. E accanto, senza fretta, Scorri e Reticolo. | Los mismos para todos, en tres niveles. Y al lado, sin prisa, Desliza y Retículo. |
+| The level's line | For the day's two games. Each can be changed later, on its own. | Per i due giochi del giorno. Ognuno si potrà cambiare poi, da solo. | Para los dos juegos del día. Cada uno se podrá cambiar luego, por separado. |
+
 ### 7.21 The guided game's lines, and the Riddle's first (Phase 3)
 
 **Where they stand**: in the rule's place (§7.3, §7.4), on the keys' neutral ground in a box of rounded corners (16 dp), a line or two in `bodyMedium`, in the page's full ink where the rule is quiet (step 3's board); a new one arrives on the game's spring as the last leaves (a fade under reduced motion), told to TalkBack in a polite live region after the move's own sentence (the twin's `Coach`). The line (§7.3) keeps its refusals and its help, so `REFUSED` stands above the refusal it explains. The guided game's top bar says "Target · First game"; its end card's one button is "Start playing" (§4.17). At the guided win `DONE` stays in the rule's place, at the page's top above the end card, and is not said again inside it (the board).
@@ -1152,6 +1192,23 @@ The end card's "Share the result" opens a sheet (the twin's): its title, its lin
 | `CLUE` | Each attempt missed brings a clue too. All together they leave one number only. | Ogni tentativo sbagliato porta anche un indizio. Tutti insieme lasciano un numero solo. | Cada intento fallado trae también una pista. Todas juntas dejan un solo número. |
 | `CROSS` | A number crossed out is a note for you, never an attempt. | Un numero escluso a mano è un promemoria per te, mai un tentativo. | Un número tachado es una nota para ti, nunca un intento. |
 | The top bar · the end | Target · First game · Start playing | Bersaglio · Prima partita · Inizia a giocare | Diana · Primera partida · Empezar a jugar |
+
+**Slide's and the Lattice's** (Phase 6; Open 106; which moment asks for each, §4.17), in the same box, in the rule's place under the board, 10 dp above and below its words where the Riddle's has 12. **Each holds two lines** on a 360 dp phone at the usual text size, in the three languages: so the box is as tall as a rule of three lines, and no page grows past the screen (on the board, a lesson of three lines pushed a Problem's actions below it). The place keeps the room of the tallest lesson due, so the keys do not move. The box moves from `:feature:game` to `:core:designsystem`'s `page/`, since three features share it. The voice tells a lesson as it does the Riddle's, after the move's own sentence, and once.
+
+| Lesson | English | Italian | Spanish |
+|---|---|---|---|
+| `SLIDE_PUSH` | Swipe across the board, or touch an arrow: every tile goes that way. | Scorri il dito sulla tavola, o tocca una freccia: tutte le tessere vanno da quella parte. | Desliza el dedo por el tablero, o toca una flecha: todas las fichas van hacia ese lado. |
+| `SLIDE_JOIN` | Two equal ones that meet become their sum. Then a new one enters. | Due uguali che si incontrano diventano la loro somma. Poi ne entra una nuova. | Dos iguales que se encuentran se vuelven su suma. Luego entra una nueva. |
+| `PROBLEM_ENTERS` | The next tile is the ringed one. The amber arrows say where it enters. | La prossima tessera è quella cerchiata. Le frecce in ambra dicono dove entra. | La próxima ficha es la rodeada. Las flechas ámbar dicen dónde entra. |
+| `PROBLEM_MOVES` | You have one move more than the fewest. Undo as often as you like: try, step back, try again. | Hai una mossa in più del minimo. Annulla quanto vuoi: prova, torna indietro, riprova. | Tienes un movimiento más que el mínimo. Deshaz cuanto quieras: prueba y vuelve a probar. |
+| `QUOTIENT_PAIR` | Two equal ones vanish; if one divides the other, the quotient is left: 15 and 3 make 5. | Due uguali spariscono; se una divide l'altra resta il quoziente: 15 e 3 fanno 5. | Dos iguales desaparecen; si una divide a la otra queda el cociente: 15 y 3 dan 5. |
+| `QUOTIENT_APART` | Two that do not divide stay side by side. Undo as often as you like: the board is to be emptied. | Due che non si dividono restano accanto. Annulla quanto vuoi: conta svuotare la tavola. | Dos que no se dividen se quedan al lado. Deshaz cuanto quieras: se trata de vaciar el tablero. |
+| `LATTICE_CELL` | Touch a cell, then a number. Each stands once in every row and column. | Tocca una casella, poi un numero. In ogni riga e in ogni colonna ciascuno sta una volta sola. | Toca una casilla, luego un número. Cada uno está una sola vez en cada fila y columna. |
+| `LATTICE_SIGN` | The tip looks at the one that divides. 1 divides them all, and all divide %d: start with those. | La punta guarda chi divide. L'1 divide tutti, e tutti dividono %d: comincia da loro. | La punta mira al que divide. El 1 divide a todos, y todos dividen a %d: empieza por ellos. |
+| `LATTICE_SILENT` | Where there is no sign, neither divides the other: 2 and 3, for example. | Dove non c'è segno, nessuno dei due divide l'altro: 2 e 3, per esempio. | Donde no hay signo, ninguno divide al otro: 2 y 3, por ejemplo. |
+| `LATTICE_HELP` | If you are stuck, Help says where the next number goes, and why. A mistake costs nothing. | Se ti fermi, Aiuto dice dove va il prossimo numero, e perché. Un errore non costa nulla. | Si te atascas, Ayuda dice dónde va el próximo número, y por qué. Un error no cuesta nada. |
+| `LATTICE_NOTE` | A note is a reminder for you: the numbers still possible in a cell. | Una nota è un promemoria per te: i numeri ancora possibili in una casella. | Una nota es un recordatorio para ti: los números aún posibles en una casilla. |
+| `LATTICE_SIGN`, read | Each cell says which neighbour divides which. 1 divides them all, and all divide %d: start with those. | Ogni casella dice chi divide chi, tra lei e le vicine. L'1 divide tutti, e tutti dividono %d: comincia da loro. | Cada casilla dice quién divide a quién, entre ella y las vecinas. El 1 divide a todos, y todos dividen a %d: empieza por ellos. |
 
 ### 7.22 Settings (Phase 3)
 
@@ -1212,6 +1269,13 @@ Settings' first card, for whoever comes back after a while and wants the rules a
 | Slide (Phase 4) | Push the tiles: two equal ones that meet become their sum. Each day make a 256, solve three Problems and empty three Quotients boards; the classic has no end. · An example: 2 and 2 make 4. | Spingi le tessere: due uguali che si toccano diventano la loro somma. Ogni giorno fai un 256, risolvi tre Problemi e svuota tre tavole di Quozienti; la classica non ha fine. · Un esempio: 2 e 2 fanno 4. | Empuja las fichas: dos iguales que se tocan se vuelven su suma. Cada día haz un 256, resuelve tres Problemas y vacía tres tableros de Cocientes; la clásica no tiene fin. · Un ejemplo: 2 y 2 hacen 4. |
 | The Lattice (Phase 5) | Fill the grid with a number's divisors, each once in every row and column. A sign between two cells looks at the one that divides the other; where there is no sign, neither does. · An example: 3 divides 12; between 4 and 6, neither divides the other. | Riempi la griglia con i divisori di un numero, ognuno una volta in ogni riga e colonna. Un segno tra due caselle guarda quella che divide l'altra; dove non c'è segno, nessuna delle due. · Un esempio: 3 divide 12; tra 4 e 6, nessuno dei due divide l'altro. | Llena la cuadrícula con los divisores de un número, cada uno una vez en cada fila y columna. Un signo entre dos casillas mira a la que divide a la otra; donde no hay signo, ninguna de las dos. · Un ejemplo: 3 divide a 12; entre 4 y 6, ninguno divide al otro. |
 | The pictures, said | An example: 2 times 3 makes 6. · An example: 50, the number is lower; 25, it is higher; 37, found. | Un esempio: 2 per 3 fa 6. · Un esempio: 50, il numero è più basso; 25, è più alto; 37, trovato. | Un ejemplo: 2 por 3 da 6. · Un ejemplo: 50, el número es menor; 25, es mayor; 37, encontrado. |
+
+**Planned for Phase 6** (Open 107): Slide's part names Quotients and never says its rule, which is the one that needs saying. Its words change, and a second picture stands under the first: 12 and 3, the key that pushes them left, and the 4 they leave.
+
+| What | English | Italian | Spanish |
+|---|---|---|---|
+| Slide | Push the tiles: two equal ones that meet become their sum. In Quotients you empty the board: two equal ones vanish, and one that divides the other leaves the quotient. | Spingi le tessere: due uguali che si toccano diventano la loro somma. Nei Quozienti si svuota la tavola: due uguali spariscono, e una che divide l'altra lascia il quoziente. | Empuja las fichas: dos iguales que se tocan se vuelven su suma. En Cocientes se vacía el tablero: dos iguales desaparecen, y una que divide a la otra deja el cociente. |
+| Its pictures, read | An example: 2 and 2 make 4. In Quotients, 12 and 3 leave 4. | Un esempio: 2 e 2 fanno 4. Nei Quozienti, 12 e 3 lasciano 4. | Un ejemplo: 2 y 2 hacen 4. En Cocientes, 12 y 3 dejan 4. |
 
 ### 7.24 Slide's page (Phase 4)
 
@@ -1504,13 +1568,26 @@ Planned to the detail a session builds from (§15, 22 Dec 2026, «Phase 5 planne
 
 ### Phase 6 — Everything, as one app (0.60.0)
 
-The last of the road (§15, 22 Dec 2026, «Rule and Line leave the road»). It opens with its planning session, as every phase does.
+The last of the road (§15, 22 Dec 2026, «Rule and Line leave the road»), planned to the detail a session builds from (§15, 22 Dec 2026, «Phase 6 planned»): §4.11 (how the Lattice is calibrated), §4.12's cases, §4.17 (Slide's and the Lattice's first lines), §6.3 (the contract), §7.11 (the other games under today's card), §7.16 (the Notebook's door), §7.20, §7.21 and §7.23 (the words). No new game, no new way to play, no version of the database, no key in the settings, no new dependency. Its board is drawn already, with the planning: Open 105 to 109 wait for the owner, and **nothing is built before they are answered**. Six steps, each a session and a PR, in this order; step 5 waits for what the owner has played.
 
-- [ ] Planned in its own entry of the log before it is built
-- [ ] The start page with every game on it, looked at again as a whole; the guided first game and the settings reread for the games that came after them
-- [ ] The Lattice's levels judged by the owner's hand on the real page, and calibrated if they ask it (§4.11): Phase 5's acceptance, moved here
-- [ ] The Baseline Profile; the README's pictures, drawn by a test
-- [ ] Every generator, order, grid and problem checked and ready to be fixed for good at 1.0.0 (§6.3); `CHANGELOG.md`'s section
+- [x] Planned in its own entry of the log before it is built (22 Dec 2026; §15, «Phase 6 planned»), with its board drawn
+- [ ] **Step 1, the domain and the data.** `Lesson`'s eleven, `Lessons.slide` and `Lessons.lattice`; `SlideRepository.linesDue(mode)` and `LatticeRepository.linesDue()`, read from the games kept. Tested: every line of §4.12's Phase 6 that is the engine's, and through Room the lines due before, during and after a kind's first game, with a copy brought back.
+- [ ] **Step 2, the start page and the words.** The other games' card (§7.11) in the place of the two at the foot; the Notebook's door (§7.16) and the Lattice's page opened on a number; the welcome's and the level's lines (§7.20); how to play's Slide with its second picture (§7.23). Tested from states, in the three languages, at twice the text size, at 320 and 360 dp, on an open foldable; TalkBack's sentence for each row.
+- [ ] **Step 3, the first lines.** The box moved to the design system; Slide's board and the Lattice's grid saying their lessons (§7.21). `SlideTalkBackTest` and `LatticeTalkBackTest` walk a first game of each kind; a test holds each lesson to two lines at 360 dp in the three languages, and the pages of a Problem and of the 36 to the height they have; `SlideHandTest` and `LatticeHandTest` find the keys still while a lesson changes.
+- [ ] **Step 4, the start-up and the README's pictures.** The Baseline Profile by hand, by package, as the twin's (`app/src/main/baseline-prof.txt`: the start, the first run, the start page, the four games and what they stand on), with a test that refuses a rule naming code no longer there. `ReadmeScreenshots` in each module that has a picture, run on request alone (`./gradlew test -PupdateScreenshots`, whose property the build has already), writing `docs/screenshots` at 786 by 1704; CLAUDE.md's last section says it.
+- [ ] **Step 5, the Lattice's levels** (§4.11; Open 109), once the owner has said what each rung is. `tools/make_lattice.py` with what a rung found easy or hard asks, its files made again, `tools/reference/lattice.py` and `LatticeReference` with them, §4.11's table measured anew; the owner plays the rungs that changed. With none to change the step is this line ticked.
+- [ ] **Step 6, the contract, and version 0.60.0.** §6.3's list, each with its test, and the tests saying what they are from 1.0.0; the whole app read once more in the three languages and by TalkBack from the first run to each game's end; `thatsthenumber.versionName` to 0.60.0; `CHANGELOG.md`'s 0.60.0; the README's features, roadmap and pictures.
+
+**Acceptance:**
+- [ ] On a phone where the app is new: the first run, the guided game, then Slide and the Lattice found from the start page without scrolling far, and a first game of Quotients and of the Lattice begun from their lines alone.
+- [ ] The Lattice's levels judged by the owner's hand on the real page, and calibrated if they ask it (moved from Phase 5).
+- [ ] An update over 0.50.0 keeps every game, milestone and solved grid, and says no first line of a game played already; a copy saved on 0.50.0 is brought back.
+- [ ] At twice the text size and on an open foldable nothing is cut on the start page and under the boards.
+- [ ] TalkBack through the start page and a first grid. The owner's, on CI's APK of 0.60.0.
+
+### 1.0.0 — The first release, when the owner chooses
+
+Not a phase: nothing is built in it. When the owner asks: §6.3's contract begins, and the plan, the code's comments and `tools/` say so in the present; `CHANGELOG.md`'s 1.0.0 says what the app is; `thatsthenumber.versionName` to 1.0.0; the log is archived (How it is made); `release.yml` rehearsed by hand; the tag pushed.
 
 ### Google Play and F-Droid (optional, later)
 
@@ -1586,6 +1663,12 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - [x] **102. The grids still to play on the Lattice's page** (§7.27; on step 3's board). Planned as the Notebook's numbers not met, a faint numeral, though each is a button that opens a grid. **Proposal**: an open cell as the board's, its numeral in the page's ink; the Notebook stays as it is. The alternative: as planned. **Closed by the owner** (§15, 22 Dec 2026, «Phase 5, step 3: the board seen»): the proposal taken.
 - [x] **103. The cells a help names** (§7.28; on step 3's board). When two or three cells that share their numbers lead the help, the sentence says that they are there and not which. **Proposal**: those cells with a dotted ring until the next move; the engine hands them already (`LatticeReason.Group`). The alternative: the sentence alone, as planned. **Closed by the owner** (§15, 22 Dec 2026, «Phase 5, step 3: the board seen»): the proposal taken.
 - [x] **104. A grid full with a clash** (§7.28; on step 3's board). The plan does not say what the line over the grid reads. **Proposal**: "Full, but something clashes", "Piena, ma qualcosa si scontra", "Llena, pero algo choca". The alternative: "0 to fill". **Closed by the owner** (§15, 22 Dec 2026, «Phase 5, step 3: the board seen»): the proposal taken.
+
+- [ ] **105. Where the other games stand on the start page** (§7.11; on Phase 6's board). They are the last two cards of six: at 360 by 800 dp Slide begins 2.3 screens down, the Lattice 2.6. In both ways below they stand right under today's card, which stays the first thing seen. **Proposal**: one card with two rows as today's, a small picture at each one's start: it speaks as the rest of the page, holds at every text size, and is the twin's shape (a way to play is a row, never one more card). The alternative: two tiles side by side with a larger picture, seen sooner on a small phone, one under the other at large text sizes.
+- [ ] **106. The first game of Slide and of the Lattice** (§4.17, §7.21; on the board). The rule stands under the board, and nothing says what to do first. **Proposal**: first lines, as the Riddle's (Open 61), said at their moment in a first game that counts: five for the Lattice, whose first grid, of 8, is a lesson already; two for each of Slide's rules, Quotients the one that needs them most. The alternative: a guided grid as Target's guided game, counted nowhere, one more thing to build and to play before playing.
+- [ ] **107. The words the first run and how to play were left with** (§7.20, §7.23; on the board). **Proposal**: the welcome's first promise names Slide and the Lattice; "For both games" becomes "For the day's two games"; how to play says Quotients' rule, with a second picture; the guided game stays. The alternative: as they are.
+- [ ] **108. The Lattice and the Notebook** (Open 93 read again; §7.16; on the board). **Proposal**: Open 93 stands. The Notebook gathers numbers found, and a Lattice's number is written on its door; they would be the same seven of 999; the milestone of ninety numbers would say something else; Slide's stay out by the same rule. What the app lacks is a bridge, so the card of one of the seven, opened in the Notebook, has a row that leads to its grids. The alternatives: no door; or the seven entering as "found", as Open 93's own alternative said.
+- [ ] **109. How the Lattice's levels are judged** (§4.11). **Proposal**: the owner plays the first and the last grid of each of the 18 rungs (1 and 10 on 8 and 6, 1 and 50 on the others), and says easy, right or hard; only the rungs found wrong are made again; one not judged stays. It can begin now, on 0.50.0, and nothing but steps 5 and 6 waits for it. The alternative: the levels fixed as they are.
 
 ### Log since 22 Dec 2026, the Lattice's prototype played
 
@@ -1769,3 +1852,23 @@ The log until «Open 24 to 31 closed, and the later games kept» (18 and 19 Dec 
   - **The Lattice's levels** are judged in Phase 6 (the entry above).
 - **Written**: the vision's §5, §7, §8, §10, §13, §15 and answer 16; this plan's §2, §4.6, §4.9, §4.11, §5, §6.3, §6.5, §7.9, §11, §14 and the State; CLAUDE.md; the README's status and roadmap, where Rule and Line are named no more; the live mentions of "Phase 8" in the code's comments and in `tools/make_lattice.py`, and two left from older roads ("Phase 10" in CLAUDE.md, "1.70.0" in the State). That a phase always ends with something new to play is said no more (§11, the README): the last one brings no game.
 - **Next**: Phase 6 planned. The next entry.
+
+### 22 Dec 2026 — Phase 6 planned (owner: "Poi parti con la fase di rifinitura finale", asked with Phase 5's acceptance)
+
+- **The planning session** (How it is made): it builds nothing, and leaves in the repository the documents alone.
+- **Read**: the vision, this plan, the code of the start page, the first run, Settings, Slide and the Lattice, and their pages as the tests draw them; the twin's Baseline Profile and README pictures.
+- **The owner's four points, looked at**:
+  - **The start page**: right, and measured (§7.11). On a 360 by 800 dp phone Slide's card begins at 1 872 dp and the Lattice's at 2 096.
+  - **The first game of each**: right in part. The rule stands under every board, how to play says the Lattice's, its first grid is a chain of four numbers with a sign at every border, and its help says why. What lacks is what to do first. Quotients lacks more than the Lattice does: it is the only game where tiles vanish, and how to play never says its rule.
+  - **The Lattice's levels**: agreed, before anything is fixed; how, in §4.11.
+  - **The Lattice and the Notebook**: Open 93 confirmed, with a door between the two (Open 108).
+- **Drawn**, with the real components, on a 360 dp phone, in Italian, as a private page of pictures (https://claude.ai/artifact/Cr3QAwzELMms2awNfekzmn): the start page as it is and in two ways, whole and as it opens; every first line; the welcome and how to play, as they are and as proposed; the Notebook's door. Nothing of the drawing is kept in the code.
+- **Found while drawing**: a lesson of three lines pushes a Problem's actions below the screen, so each holds two; a fourth promise does not fit the welcome at 360 dp, so the first one names the two games.
+- **Decided where the plan asked no question**, each for the owner to see:
+  - **When a first line is due is read from the games**, not kept in the settings: nothing to carry, and a copy brought back is past them.
+  - **The home-screen card stays the daily's** (§8), and the calendar, free play and the Notebook keep their order and their cards.
+  - **The Baseline Profile by hand and the pictures on request**, as the twin's: a generated profile would ask for a phone and one more library.
+  - **1.0.0 has its list** (§11): what is done the day the owner asks for it, so that no phase is needed for it.
+- **Written**: §4.11, §4.12, §4.17, §6.3, §7.11, §7.16, §7.20, §7.21, §7.23, §11, the State; CLAUDE.md.
+- **Asked of the owner**: Open 105 to 109, each with its proposal. Nothing of Phase 6 is built before they are answered.
+- **Next**: the owner's answers; then step 1, the domain and the data.
