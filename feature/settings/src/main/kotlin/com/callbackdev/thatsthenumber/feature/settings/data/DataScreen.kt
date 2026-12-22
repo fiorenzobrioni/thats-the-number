@@ -6,6 +6,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +56,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.data.DataContents
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
+import com.callbackdev.thatsthenumber.core.designsystem.page.Announcer
+import com.callbackdev.thatsthenumber.core.designsystem.page.Voice
+import com.callbackdev.thatsthenumber.core.designsystem.page.rememberVoice
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
@@ -91,6 +96,8 @@ fun DataScreen(state: DataUiState, onBack: () -> Unit, actions: DataActions, mod
         if (uri != null) actions.read(uri)
     }
     val idle = state.task == null
+    val voice = rememberVoice()
+    TellOutcome(voice, state.outcome)
     Surface(modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -98,53 +105,58 @@ fun DataScreen(state: DataUiState, onBack: () -> Unit, actions: DataActions, mod
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
         ) {
             TopBar(onBack)
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .testTag(DataTags.PAGE)
-                    .verticalScroll(rememberScrollState())
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                    .padding(pageGutter())
-                    .padding(horizontal = ScreenMargin)
-                    .padding(top = 4.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.data_intro),
-                    style = MaterialTheme.typography.bodyLarge.balanced(),
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                )
-                PhoneCard(state.contents)
-                ActionCard(
-                    title = stringResource(R.string.data_keep),
-                    line = stringResource(R.string.data_keep_line),
-                    button = stringResource(R.string.data_keep_button),
-                    busy = if (state.task == DataTask.SAVING) stringResource(R.string.data_saving) else null,
-                    enabled = idle,
-                    filled = true,
-                    // No file app to take the request is no crash: the button does nothing.
-                    onClick = { runCatching { create.launch(actions.fileName()) } },
-                    outcome = state.outcome?.takeIf { it.saving },
-                    onDismiss = actions.dismissOutcome,
-                    tag = DataTags.KEEP,
-                )
-                ActionCard(
-                    title = stringResource(R.string.data_bring),
-                    line = stringResource(R.string.data_bring_line),
-                    button = stringResource(R.string.data_bring_button),
-                    busy = when (state.task) {
-                        DataTask.READING -> stringResource(R.string.data_reading)
-                        DataTask.RESTORING -> stringResource(R.string.data_restoring)
-                        else -> null
-                    },
-                    enabled = idle,
-                    filled = false,
-                    // Some file apps call a .json file text, or nothing at all: all three are offered.
-                    onClick = { runCatching { open.launch(arrayOf(JSON, "text/plain", "application/octet-stream")) } },
-                    outcome = state.outcome?.takeUnless { it.saving },
-                    onDismiss = actions.dismissOutcome,
-                    tag = DataTags.BRING,
-                )
+            Box(Modifier.fillMaxSize()) {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .testTag(DataTags.PAGE)
+                        .verticalScroll(rememberScrollState())
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                        .padding(pageGutter())
+                        .padding(horizontal = ScreenMargin)
+                        .padding(top = 4.dp, bottom = 32.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.data_intro),
+                        style = MaterialTheme.typography.bodyLarge.balanced(),
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                    )
+                    PhoneCard(state.contents)
+                    ActionCard(
+                        title = stringResource(R.string.data_keep),
+                        line = stringResource(R.string.data_keep_line),
+                        button = stringResource(R.string.data_keep_button),
+                        busy = if (state.task == DataTask.SAVING) stringResource(R.string.data_saving) else null,
+                        enabled = idle,
+                        filled = true,
+                        // No file app to take the request is no crash: the button does nothing.
+                        onClick = { runCatching { create.launch(actions.fileName()) } },
+                        outcome = state.outcome?.takeIf { it.saving },
+                        onDismiss = actions.dismissOutcome,
+                        tag = DataTags.KEEP,
+                    )
+                    ActionCard(
+                        title = stringResource(R.string.data_bring),
+                        line = stringResource(R.string.data_bring_line),
+                        button = stringResource(R.string.data_bring_button),
+                        busy = when (state.task) {
+                            DataTask.READING -> stringResource(R.string.data_reading)
+                            DataTask.RESTORING -> stringResource(R.string.data_restoring)
+                            else -> null
+                        },
+                        enabled = idle,
+                        filled = false,
+                        // Some file apps call a .json file text, or nothing at all: all three are offered.
+                        onClick = {
+                            runCatching { open.launch(arrayOf(JSON, "text/plain", "application/octet-stream")) }
+                        },
+                        outcome = state.outcome?.takeUnless { it.saving },
+                        onDismiss = actions.dismissOutcome,
+                        tag = DataTags.BRING,
+                    )
+                }
+                Announcer(voice)
             }
         }
     }
@@ -155,6 +167,20 @@ fun DataScreen(state: DataUiState, onBack: () -> Unit, actions: DataActions, mod
             onRestore = actions.confirmRestore,
             onDismiss = actions.cancelRestore,
         )
+    }
+}
+
+/**
+ * What a copy came to, told as it comes (PLANNING.md §7.8, §7.18): its line appears with its words, which
+ * the phone does not speak. One there when the page is drawn is read with the page.
+ */
+@Composable
+private fun TellOutcome(voice: Voice, outcome: DataOutcome?) {
+    val words = outcome?.let { outcomeText(it) }
+    val drawn = remember { booleanArrayOf(false) }
+    LaunchedEffect(outcome) {
+        if (drawn[0]) voice.tell(words)
+        drawn[0] = true
     }
 }
 
@@ -275,7 +301,7 @@ private fun ActionCard(
 
 /**
  * What a copy came to, or why not: a refusal in the dress's error ink, a copy done in the page's.
- * A polite live region, so TalkBack says it once; "Close" puts it away.
+ * "Close" puts it away.
  */
 @Composable
 private fun Outcome(outcome: DataOutcome, onDismiss: () -> Unit) {
@@ -287,8 +313,7 @@ private fun Outcome(outcome: DataOutcome, onDismiss: () -> Unit) {
             color = if (outcome is DataOutcome.Failed) colors.error else colors.onSurface,
             modifier = Modifier
                 .weight(1f)
-                .testTag(DataTags.OUTCOME)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+                .testTag(DataTags.OUTCOME),
         )
         TextButton(
             onClick = onDismiss,
