@@ -112,6 +112,29 @@ class FirstSlideScreenTest {
         assertThat(compose.spoken()).isNull()
     }
 
+    /** What the first Problem's lesson is read as, never the ring and the arrows it is drawn with. */
+    private fun readsTheNextTile(words: String) {
+        draw(first(SlideGame.problem()))
+        assertThat(lesson()).isEqualTo(words)
+    }
+
+    @Test
+    fun `a Problem's first lesson is read by what TalkBack reads of the page`() = readsTheNextTile(
+        "The next tile is the first of those coming. A cell says when it would enter there.",
+    )
+
+    @Test
+    @Config(qualifiers = "it-rIT-w360dp-h800dp-xxhdpi")
+    fun `a Problem's first lesson read in Italian`() = readsTheNextTile(
+        "La prossima tessera è la prima di quelle in arrivo. Una casella dice quando entrerebbe lì.",
+    )
+
+    @Test
+    @Config(qualifiers = "es-rES-w360dp-h800dp-xxhdpi")
+    fun `a Problem's first lesson read in Spanish`() = readsTheNextTile(
+        "La próxima ficha es la primera de las que llegan. Una casilla dice cuándo entraría allí.",
+    )
+
     @Test
     fun `with no first game to say there is the rule, and its room alone`() {
         draw(SlideUiState.of(SlideGame.quotients()))

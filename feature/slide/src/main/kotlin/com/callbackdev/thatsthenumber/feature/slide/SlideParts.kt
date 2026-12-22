@@ -310,9 +310,12 @@ internal fun Saying(state: SlideUiState, momentAtStart: Int?, reduced: Boolean) 
 
                             line != null -> Sentence(line, quiet = false, Modifier.testTag(SlideTags.LINE))
 
-                            lesson != null -> stringResource(lessonOf(lesson)).let {
-                                LessonBox(listOf(it), read = it, above = LESSON_UNDER_BOARD, arriving = fresh)
-                            }
+                            lesson != null -> LessonBox(
+                                lines = listOf(stringResource(lessonOf(lesson))),
+                                read = stringResource(lessonRead(lesson)),
+                                above = LESSON_UNDER_BOARD,
+                                arriving = fresh,
+                            )
 
                             else -> Sentence(rule, quiet = true, Modifier.testTag(SlideTags.RULE))
                         }

@@ -259,7 +259,7 @@ private fun TellMoment(state: SlideUiState, momentAtStart: Int?, voice: Voice) {
             state.line?.let { voice.tell(lineText(resources, it)) }
         }
     }
-    TellLesson(voice, state.lesson?.let { stringResource(lessonOf(it)) })
+    TellLesson(voice, state.lesson?.let { stringResource(lessonRead(it)) })
     val noteAtStart = remember { state.note }
     val note = state.note?.let { milestoneSaid(it) }
     LaunchedEffect(state.note) { if (state.note != noteAtStart) voice.tell(note) }

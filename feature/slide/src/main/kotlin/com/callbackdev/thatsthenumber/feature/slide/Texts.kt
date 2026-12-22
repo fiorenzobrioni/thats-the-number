@@ -63,6 +63,11 @@ internal fun lessonOf(lesson: SlideLesson): Int = when (lesson) {
     SlideLesson.APART -> R.string.slide_lesson_apart
 }
 
+/** The same as TalkBack hears it: a Problem's first speaks of what is read, not of the ring and the arrows. */
+@StringRes
+internal fun lessonRead(lesson: SlideLesson): Int =
+    if (lesson == SlideLesson.ENTERS) R.string.slide_lesson_enters_read else lessonOf(lesson)
+
 internal fun lineText(resources: Resources, line: SlideLine): String = when (line) {
     is SlideLine.Spent -> resources.getString(R.string.slide_spent, line.goal.toString())
     SlideLine.Stuck -> resources.getString(R.string.slide_stuck)

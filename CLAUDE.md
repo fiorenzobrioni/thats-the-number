@@ -91,7 +91,7 @@ and the problems may change until 1.0.0, the first release, and are fixed for go
 repository says. A phase opens with a session that builds nothing and brings its part of PLANNING §4
 to §7 to the detail Phase 1 has; the building sessions follow, one step each. Phases 1 to 6 are
 planned; Phase 6 is the last. What a session needs and does not find here is asked, not
-guessed. Open 110 is asked (what TalkBack hears of a first Problem's first line), and nothing waits for it (PLANNING §15; a daily
+guessed. Nothing is open now (PLANNING §15; a daily
 reminder was answered: none, Open 12). Phase 3 brings one home-screen
 card, «Today's numbers», for the two games, on its own (PLANNING §8; the owner, 20 Dec 2026), on
 Glance, approved by the owner (Open 58). The launcher mark and the app's colour were chosen by

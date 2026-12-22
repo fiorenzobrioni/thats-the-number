@@ -438,7 +438,7 @@ class SlideTalkBackTest {
     @Test
     fun `a first Problem says its two lines, each once, and a line that answers a push before them`() {
         val talk = page(problem(Level.BASE), first = true)
-        val enters = "The next tile is the ringed one. The amber arrows say where it enters."
+        val enters = "The next tile is the first of those coming. A cell says when it would enter there."
         val moves = "You have one move more than the fewest. Undo as often as you like, and try again."
         // At rest as the page opens: read in its place, said by nothing.
         assertThat(talk.listen()).isEmpty()
