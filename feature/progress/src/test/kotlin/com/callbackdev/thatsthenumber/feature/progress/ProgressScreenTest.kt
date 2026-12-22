@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -161,6 +162,8 @@ class ProgressScreenTest {
         compose.onNodeWithText("2 of 11 reached. They stay for good.").performScrollTo()
         compose.onNodeWithTag(ProgressTags.milestone(Milestone.SEVEN_IN_A_ROW.name)).performScrollTo()
         compose.onNodeWithText("Reached on 24 December 2026", useUnmergedTree = true).assertExists()
+        // No tile made yet: no figure to say.
+        compose.onNodeWithTag(ProgressTags.milestone(Milestone.TILE_256.name)).assert(hasText("Not yet"))
         compose.onNodeWithText("2 of 6", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("13 of 90", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag(ProgressTags.milestone(Milestone.SHORTEST_WAY.name)).performScrollTo()
@@ -188,7 +191,9 @@ class ProgressScreenTest {
         draw(Scenes.slidePage())
         compose.onNodeWithText("Classic: 8 games.").assertExists()
         assertThat(said(ProgressTags.SHARE)).isEqualTo("7,156, points, the best score")
-        compose.onNodeWithText("Highest tile 512").assertExists()
+        // In the statistics: the tiles still to reach say it too, among the milestones.
+        compose.onNode(hasText("Highest tile 512") and hasAnyAncestor(hasTestTag(ProgressTags.STATISTICS)))
+            .assertExists()
         compose.onNodeWithContentDescription("Reached").assertExists()
         assertThat(said(slideRow(SlideRow.Reached(128)))).isEqualTo("128 or less: 2 games.")
         assertThat(said(slideRow(SlideRow.Reached(256)))).isEqualTo("256: 4 games. Your latest game.")
@@ -265,7 +270,7 @@ class ProgressScreenTest {
         draw(Scenes.slidePage())
         compose.onNodeWithText("4 of 11 reached. They stay for good.").performScrollTo()
         compose.onNodeWithTag(ProgressTags.milestone(Milestone.TILE_1024.name)).performScrollTo()
-            .assert(hasText("9 of 10"))
+            .assert(hasText("Highest tile 512"))
         compose.onNodeWithTag(ProgressTags.milestone(Milestone.CLEAN_SWEEP.name)).performScrollTo()
             .assert(hasText("Not yet"))
         compose.assertAccessible()
@@ -346,6 +351,8 @@ class ProgressScreenTest {
         shown.value = Scenes.slidePage(SlideMode.PROBLEM)
         compose.waitForIdle()
         compose.onNodeWithText("Problemi, Intermedio: risolti 10 su 12.").assertExists()
+        compose.onNodeWithTag(ProgressTags.milestone(Milestone.TILE_2048.name))
+            .assert(hasText("Tessera più alta 512"))
         assertThat(said(slideRow(SlideRow.Puzzle(PuzzleRow.WAY_SEEN)))).isEqualTo("Soluzione vista: una partita.")
         shown.value = Scenes.slidePage(SlideMode.QUOTIENTS)
         compose.waitForIdle()

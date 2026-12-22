@@ -151,11 +151,11 @@ class DataScreenTest {
         state.value = DataUiState(DataContents(0, 0, 0, underWay = 3), preview = copy)
         compose.waitForIdle()
         compose.onNodeWithText("It will take the place of the 3 games under way on this phone.").assertExists()
-        // A classic still under way has its 256's milestone already: both are said.
+        // A classic still under way has its 256's milestone already: both are said, in one list.
         state.value = DataUiState(DataContents(0, 0, milestones = 1, underWay = 1), preview = copy)
         compose.waitForIdle()
-        compose.onNodeWithText("It will take the place of what this phone holds: ", substring = true).assertExists()
-        compose.onNodeWithText("It will take the place of the game under way on this phone.").assertExists()
+        compose.onNodeWithText("It will take the place of what this phone holds: one game under way, one milestone.")
+            .assertExists()
         // With games over, what the phone holds is said as it was.
         state.value = DataUiState(held.copy(underWay = 2), preview = copy)
         compose.waitForIdle()
@@ -163,10 +163,33 @@ class DataScreenTest {
     }
 
     @Test
+    fun `games under way alone are said on the phone, in a copy and once it is back`() {
+        val alone = DataContents(0, 0, 0, underWay = 2)
+        val state = mutableStateOf(DataUiState(alone))
+        compose.setContent {
+            ThatsTheNumberTheme { DataScreen(state = state.value, onBack = {}, actions = DataActions()) }
+        }
+        compose.onNodeWithText("2 games under way").assertExists()
+        compose.onNodeWithText("No game played yet.").assertDoesNotExist()
+        compose.writeScreenshot("data-under-way")
+        state.value = DataUiState(DataContents(0, 0, 0), preview = copy.copy(contents = alone.copy(underWay = 1)))
+        compose.waitForIdle()
+        compose.onNodeWithText("Saved on 2 January 2027, it holds one game under way.").assertExists()
+        state.value = DataUiState(alone, outcome = DataOutcome.Restored(alone))
+        compose.waitForIdle()
+        compose.onNodeWithText("The copy is back: 2 games under way.").assertExists()
+        // A copy of the choices alone still says so.
+        state.value = DataUiState(alone, preview = copy.copy(contents = DataContents(0, 0, 0)))
+        compose.waitForIdle()
+        compose.onNodeWithText("Saved on 2 January 2027, it holds your choices, and no game.").assertExists()
+    }
+
+    @Test
     @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
     fun `the games under way in Italian`() {
         draw(DataUiState(DataContents(0, 0, 0, underWay = 2), preview = copy))
         compose.onNodeWithText("Prenderà il posto delle 2 partite in corso su questo telefono.").assertExists()
+        compose.onNodeWithText("2 partite in corso").assertExists()
     }
 
     @Test
@@ -174,6 +197,7 @@ class DataScreenTest {
     fun `the game under way in Spanish`() {
         draw(DataUiState(DataContents(0, 0, 0, underWay = 1), preview = copy))
         compose.onNodeWithText("Ocupará el lugar de la partida en curso en este teléfono.").assertExists()
+        compose.onNodeWithText("una partida en curso").assertExists()
     }
 
     @Test

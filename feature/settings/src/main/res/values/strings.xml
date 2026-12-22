@@ -12,6 +12,10 @@
         <item quantity="one">one game played</item>
         <item quantity="other">%d games played</item>
     </plurals>
+    <plurals name="data_under_way">
+        <item quantity="one">one game under way</item>
+        <item quantity="other">%d games under way</item>
+    </plurals>
     <plurals name="data_numbers">
         <item quantity="one">one number in the notebook</item>
         <item quantity="other">%d numbers in the notebook</item>

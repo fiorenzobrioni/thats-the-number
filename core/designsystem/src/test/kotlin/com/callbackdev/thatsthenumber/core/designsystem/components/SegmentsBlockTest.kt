@@ -23,10 +23,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
 
 /**
  * A choice among more than a row holds (PLANNING.md §7.17): rows of two, every cell a tab as wide as
- * the others and 48dp high at the least, one chosen at a time.
+ * the others and 48dp high at the least, one chosen at a time. And a row of them ([ChoiceSegments])
+ * keeps a short name in its middle beside one on two lines.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -54,5 +56,25 @@ class SegmentsBlockTest {
             compose.onNodeWithTag(it).performClick().assertIsSelected()
             (words - it).forEach { other -> compose.onNodeWithTag(other).assertIsNotSelected() }
         }
+    }
+
+    @Test
+    fun `a name on one line stands in the middle of a track made higher by one on two`() {
+        compose.setContent {
+            ThatsTheNumberTheme {
+                ChoiceSegments(listOf(LONG, "Less", "Full"), LONG, { it }, {}, { it }, Modifier.width(280.dp))
+            }
+        }
+        val long = compose.onNodeWithTag(LONG).getUnclippedBoundsInRoot()
+        for (short in listOf("Less", "Full")) {
+            val bounds = compose.onNodeWithTag(short).getUnclippedBoundsInRoot()
+            assertThat(bounds.bottom - bounds.top).isLessThan(long.bottom - long.top)
+            val apart = (bounds.top + bounds.bottom) / 2 - (long.top + long.bottom) / 2
+            assertThat(abs(apart.value)).isLessThan(1f)
+        }
+    }
+
+    private companion object {
+        const val LONG = "As the phone"
     }
 }

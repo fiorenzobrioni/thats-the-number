@@ -34,7 +34,8 @@ whichever phase the owner chooses, its section saying what the app is by then.
 ### Fixed
 
 - Before a copy is brought back, a phone with only games under way is told that they will be
-  replaced, no more that nothing is lost.
+  replaced, no more that nothing is lost; Your data says them on this phone and in a copy too.
+- In Settings, a choice on one line stands in the middle beside one on two.
 
 ## [0.30.0] - 2026-12-20
 

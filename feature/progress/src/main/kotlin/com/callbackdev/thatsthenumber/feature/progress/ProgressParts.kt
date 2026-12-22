@@ -239,16 +239,23 @@ private fun Badge(reached: Boolean) {
     }
 }
 
-/** How near a milestone is: its tiles filled so far, or its line, and the words "3 of 7"; "Not yet" for one of one. */
+/**
+ * How near a milestone is: its tiles filled so far, or its line, and the words "3 of 7"; "Not yet" for
+ * one of one. A tile of Slide's has its line, in doublings, and says the highest tile made (Open 85).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Nearness(milestone: MilestoneUi) {
     val colors = MaterialTheme.colorScheme
     val near = milestone.nearness
-    val words = if (near.target <= 1) {
-        stringResource(R.string.progress_not_yet)
-    } else {
-        stringResource(R.string.progress_near, near.count, near.target)
+    val highest = milestone.highestTile
+    val words = when {
+        // A tile's numeral has no thousands separator (§7.2).
+        highest != null -> stringResource(R.string.progress_slide_highest, highest.toString())
+
+        near.target <= 1 || milestone.tile -> stringResource(R.string.progress_not_yet)
+
+        else -> stringResource(R.string.progress_near, near.count, near.target)
     }
     val label = @Composable {
         Text(words, style = MaterialTheme.typography.labelLarge.tabular(), color = colors.onSurfaceVariant)

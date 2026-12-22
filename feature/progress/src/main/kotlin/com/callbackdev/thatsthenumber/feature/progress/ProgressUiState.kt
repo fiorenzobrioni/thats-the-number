@@ -155,6 +155,15 @@ data class SlideStatisticsUi(val mode: SlideMode, override val level: Level?, va
  */
 data class MilestoneUi(val milestone: Milestone, val reachedOn: LocalDate?, val nearness: Nearness) {
     val reached: Boolean get() = reachedOn != null
+
+    /**
+     * The highest tile made, while a tile's milestone is still to reach: its nearness, counted in
+     * doublings, said as the tile it stands for (Open 85). None before any tile, and for the others.
+     */
+    val highestTile: Int? get() = if (tile && !reached && nearness.count > 0) 1 shl nearness.count else null
+
+    /** Whether it asks for a tile of Slide's. */
+    val tile: Boolean get() = milestone in Milestones.TILES
 }
 
 /** What the player chose on the page: each null until it is. */

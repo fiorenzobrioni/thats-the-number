@@ -213,7 +213,7 @@ private fun PhoneCard(contents: DataContents) {
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            text = if (contents.empty) stringResource(R.string.data_phone_nothing) else contentsWords(contents),
+            text = if (contents.nothingToLose) stringResource(R.string.data_phone_nothing) else contentsWords(contents),
             style = MaterialTheme.typography.bodyLarge.balanced(),
         )
     }
@@ -307,7 +307,7 @@ private fun outcomeText(outcome: DataOutcome): String = when (outcome) {
     is DataOutcome.Saved -> outcome.file?.let { stringResource(R.string.data_saved_as, it) }
         ?: stringResource(R.string.data_saved)
 
-    is DataOutcome.Restored -> if (outcome.contents.empty) {
+    is DataOutcome.Restored -> if (outcome.contents.nothingToLose) {
         stringResource(R.string.data_restored_choices)
     } else {
         stringResource(R.string.data_restored, contentsWords(outcome.contents))
@@ -332,19 +332,17 @@ private fun outcomeText(outcome: DataOutcome): String = when (outcome) {
 @Composable
 private fun RestoreDialog(preview: RestorePreview, here: DataContents, onRestore: () -> Unit, onDismiss: () -> Unit) {
     val saved = longDate(preview.savedOn)
-    val holds = if (preview.contents.empty) {
+    val holds = if (preview.contents.nothingToLose) {
         stringResource(R.string.data_question_holds_choices, saved)
     } else {
         stringResource(R.string.data_question_holds, saved, contentsWords(preview.contents))
     }
     // Nothing is lost only on a phone with no game at all; with no game over, the ones under way are
     // said too, a classic's hundreds of pushes among them (Open 77).
-    val replaces = buildList {
-        if (here.nothingToLose) add(stringResource(R.string.data_question_nothing_lost))
-        if (!here.empty) add(stringResource(R.string.data_question_replaces, contentsWords(here)))
-        if (here.games == 0 && here.underWay > 0) {
-            add(pluralStringResource(R.plurals.data_question_under_way, here.underWay, here.underWay))
-        }
+    val replaces = when {
+        here.nothingToLose -> stringResource(R.string.data_question_nothing_lost)
+        here.empty -> pluralStringResource(R.plurals.data_question_under_way, here.underWay, here.underWay)
+        else -> stringResource(R.string.data_question_replaces, contentsWords(here))
     }
     val ink = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
     AlertDialog(
@@ -353,7 +351,7 @@ private fun RestoreDialog(preview: RestorePreview, here: DataContents, onRestore
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(holds, style = MaterialTheme.typography.bodyMedium)
-                replaces.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                Text(replaces, style = MaterialTheme.typography.bodyMedium)
             }
         },
         // In the dress's ink, as the app's buttons: its primary would stand beside the pieces' colours.
@@ -373,14 +371,19 @@ private fun RestoreDialog(preview: RestorePreview, here: DataContents, onRestore
 
 /**
  * "31 games played, 24 numbers in the notebook, 2 milestones": the language's own list of
- * measures, a count of none left out.
+ * measures, a count of none left out. The games under way are said only while no game is over, so what
+ * holds nothing else is not said to hold nothing (Open 84).
  */
 @Composable
 private fun contentsWords(contents: DataContents): String {
     val resources = LocalResources.current
     val locale = LocalConfiguration.current.locales[0]
     val parts = buildList {
-        if (contents.games > 0) add(resources.getQuantityString(R.plurals.data_games, contents.games, contents.games))
+        if (contents.games > 0) {
+            add(resources.getQuantityString(R.plurals.data_games, contents.games, contents.games))
+        } else if (contents.underWay > 0) {
+            add(resources.getQuantityString(R.plurals.data_under_way, contents.underWay, contents.underWay))
+        }
         if (contents.numbers > 0) {
             add(resources.getQuantityString(R.plurals.data_numbers, contents.numbers, contents.numbers))
         }

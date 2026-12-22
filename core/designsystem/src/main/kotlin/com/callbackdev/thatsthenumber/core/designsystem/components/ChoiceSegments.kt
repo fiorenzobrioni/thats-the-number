@@ -113,10 +113,13 @@ fun <T> ChoiceSegments(
                     .background(colors.inverseSurface),
             )
         }
+        // A name on one line stands in the middle of a track that another's two lines made higher.
         Row(
             Modifier
                 .fillMaxWidth()
+                .align(Alignment.Center)
                 .selectableGroup(),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             options.forEach { option ->
                 Segment(

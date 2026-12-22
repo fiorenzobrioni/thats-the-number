@@ -12,6 +12,11 @@
         <item quantity="many">%d partidas jugadas</item>
         <item quantity="other">%d partidas jugadas</item>
     </plurals>
+    <plurals name="data_under_way">
+        <item quantity="one">una partida en curso</item>
+        <item quantity="many">%d partidas en curso</item>
+        <item quantity="other">%d partidas en curso</item>
+    </plurals>
     <plurals name="data_numbers">
         <item quantity="one">un número en el cuaderno</item>
         <item quantity="many">%d números en el cuaderno</item>

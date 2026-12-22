@@ -204,6 +204,12 @@ class ProgressUiStateTest {
         // 512 is nine doublings of the 1024's ten, and of the 2048's eleven.
         assertThat(byName.getValue(Milestone.TILE_1024).nearness).isEqualTo(Nearness(9, 10))
         assertThat(byName.getValue(Milestone.TILE_2048).nearness).isEqualTo(Nearness(9, 11))
+        // Said as the tile they stand for; a milestone reached, and one that asks for no tile, say none.
+        assertThat(byName.getValue(Milestone.TILE_1024).highestTile).isEqualTo(512)
+        assertThat(byName.getValue(Milestone.TILE_2048).highestTile).isEqualTo(512)
+        assertThat(byName.getValue(Milestone.TILE_512).highestTile).isNull()
+        assertThat(byName.getValue(Milestone.NINETY_NUMBERS).highestTile).isNull()
+        assertThat(Scenes.page().milestones.mapNotNull { it.highestTile }).isEmpty()
         assertThat(byName.getValue(Milestone.PERFECT_SHOT).nearness).isEqualTo(Nearness(0, 1))
         assertThat(byName.getValue(Milestone.CLEAN_SWEEP).nearness).isEqualTo(Nearness(0, 1))
     }
