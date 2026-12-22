@@ -140,4 +140,11 @@
     <string name="slide_classic_best">Record %1$s · Tessera più alta %2$s</string>
     <string name="slide_classic_none">Ancora nessuna partita.</string>
     <string name="slide_classic_under_way">In corso · Punti %1$s</string>
+
+    <string name="slide_lesson_push">Scorri il dito sulla tavola, o tocca una freccia: tutte le tessere vanno da quella parte.</string>
+    <string name="slide_lesson_join">Due uguali che si incontrano diventano la loro somma. Poi ne entra una nuova.</string>
+    <string name="slide_lesson_enters">La prossima tessera è quella cerchiata. Le frecce in ambra dicono dove entra.</string>
+    <string name="slide_lesson_moves">Hai una mossa in più del minimo. Annulla quanto vuoi: prova, torna indietro, riprova.</string>
+    <string name="slide_lesson_pair">Due uguali spariscono; se una divide l’altra resta il quoziente: 15 e 3 fanno 5.</string>
+    <string name="slide_lesson_apart">Due che non si dividono restano accanto. Annulla quanto vuoi: conta svuotare la tavola.</string>
 </resources>

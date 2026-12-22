@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.callbackdev.thatsthenumber.core.data.LatticeRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
+import com.callbackdev.thatsthenumber.core.domain.game.LatticeLinesDue
 import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeLadder
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticePlay
@@ -104,6 +105,7 @@ class LatticeViewModel @AssistedInject constructor(
             asking = table.asking,
             milestones = reached,
             next = if (table.game.status.finished) LatticeLadder.next(table.game.spot, solved) else null,
+            due = table.due,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MILLIS), null)
 
@@ -127,7 +129,10 @@ class LatticeViewModel @AssistedInject constructor(
             // Told again from the same moves, which tell the same; the helps are the game's own count.
             val spoken = savedState.get<Int>(HINTED) == game.moves.size && !game.status.finished
             val hint = if (spoken) Lattice.help(game).hint else null
-            table.value = table.value.copy(game = game.copy(hint = hint), practice = saved.practice > 0)
+            // Read once, as the page opens: a first grid says its lines to its end (PLANNING.md §4.17).
+            val practice = saved.practice > 0
+            val due = if (practice) LatticeLinesDue.NONE else lattices.linesDue()
+            table.value = table.value.copy(game = game.copy(hint = hint), practice = practice, due = due)
         }
     }
 
@@ -342,8 +347,8 @@ class LatticeViewModel @AssistedInject constructor(
     }
 
     /**
-     * The game, null until it is read, and what the hand holds; what the last touch was answered with,
-     * and what it did.
+     * The game, null until it is read, with the first lines it has to say, and what the hand holds; what
+     * the last touch was answered with, and what it did.
      */
     private data class Table(
         val chosen: Int?,
@@ -351,6 +356,7 @@ class LatticeViewModel @AssistedInject constructor(
         val asking: Boolean,
         val game: LatticeState? = null,
         val practice: Boolean = false,
+        val due: LatticeLinesDue = LatticeLinesDue.NONE,
         val answer: LatticeSaying.Answer? = null,
         val moment: LatticeMoment? = null,
     )

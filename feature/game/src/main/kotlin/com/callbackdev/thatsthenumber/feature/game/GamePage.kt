@@ -122,7 +122,7 @@ object GameTags {
     const val NEXT_ANOTHER = PageTags.NEXT_ANOTHER
     const val NEXT_START = PageTags.NEXT_START
     const val LESSON = "game_lesson"
-    const val LESSON_BOX = "game_lesson_box"
+    const val LESSON_BOX = PageTags.LESSON_BOX
     const val LEAVE = PageTags.LEAVE
     const val LEAVE_YES = PageTags.LEAVE_YES
     const val LEAVE_NO = PageTags.LEAVE_NO

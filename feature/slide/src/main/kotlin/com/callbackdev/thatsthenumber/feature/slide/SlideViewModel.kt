@@ -136,6 +136,7 @@ class SlideViewModel @AssistedInject constructor(
                 levels = levels.open,
                 asking = asking,
                 dayToPlay = levels.toPlay,
+                teaching = it.teaching,
             )
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MILLIS), null)
@@ -153,7 +154,10 @@ class SlideViewModel @AssistedInject constructor(
                 gone.value = true
                 return@launch
             }
-            game.value = Kept(saved.state, piecesOf(saved.state), saved.practice > 0)
+            // Read once, as the page opens: a first game says its lines to its end (PLANNING.md §4.17).
+            val practice = saved.practice > 0
+            val teaching = !practice && slides.linesDue(saved.state.setup.mode)
+            game.value = Kept(saved.state, piecesOf(saved.state), practice, teaching)
             // Only a free one with a push, or the classic, is asked about; anything else, never again.
             if (asking.value && !canLeave(saved.state)) setAsking(false)
         }
@@ -352,11 +356,12 @@ class SlideViewModel @AssistedInject constructor(
     /** The levels the day of [setup] can open, and the nearest of them still to play. */
     private data class DayLevelsOf(val setup: SlideSetup?, val open: List<Level>, val toPlay: Level? = null)
 
-    /** The game as it is, its tiles, what was last done to it, and whether it is a practice replay. */
+    /** The game as it is, its tiles, what was last done to it, and whether it is a practice replay or a first game. */
     private data class Kept(
         val state: SlideState,
         val pieces: Pieces,
         val practice: Boolean,
+        val teaching: Boolean,
         val moment: SlideMoment? = null,
     )
 

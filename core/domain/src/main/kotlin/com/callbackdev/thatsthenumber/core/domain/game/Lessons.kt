@@ -103,6 +103,9 @@ enum class LatticeLesson {
  */
 data class LatticeLinesDue(val first: Boolean, val silent: Boolean) {
     companion object {
+        /** Nothing left to say: a practice, or a phone past them. */
+        val NONE = LatticeLinesDue(first = false, silent = false)
+
         fun of(solved: Set<Int>): LatticeLinesDue = LatticeLinesDue(
             first = solved.isEmpty(),
             silent = solved.all { number ->

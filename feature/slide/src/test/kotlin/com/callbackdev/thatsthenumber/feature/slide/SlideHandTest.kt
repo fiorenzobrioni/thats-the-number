@@ -27,6 +27,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.sound.LocalSoundPlayer
 import com.callbackdev.thatsthenumber.core.designsystem.sound.SlideNote
 import com.callbackdev.thatsthenumber.core.designsystem.sound.SoundPlayer
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
+import com.callbackdev.thatsthenumber.core.domain.game.SlideLesson
 import com.callbackdev.thatsthenumber.core.domain.slide.Slide
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
@@ -408,5 +409,57 @@ class SlideHandTest {
         pass(2_000)
         assertThat(exists(PageTags.milestone(Milestone.TILE_256.name))).isTrue()
         assertThat(heard.map { it.sound }).doesNotContain(GameSound.MILESTONE)
+    }
+
+    // -- A first game's lesson (PLANNING.md §7.21) -----------------------------------------------
+
+    /** The first game before a push, and after it: "the next tile", then "one move more". */
+    private fun firstPages(): Pair<SlideUiState, SlideUiState> {
+        val opened = SlideUiState.of(game, teaching = true)
+        val pushed = after.page
+        return opened to SlideUiState.of(pushed.game, after.pieces, moment = pushed.moment, teaching = true)
+    }
+
+    @Test
+    fun `a lesson that changes rises into its place, told after its push, and the keys stay still`() {
+        val (opened, pushed) = firstPages()
+        assertThat(listOf(opened.lesson, pushed.lesson))
+            .containsExactly(SlideLesson.ENTERS, SlideLesson.MOVES).inOrder()
+        draw(opened)
+        pass(1_000)
+        assertThat(said()).isEmpty()
+        val keys = node(SlideTags.KEYS).boundsInRoot
+        val at = node(PageTags.LESSON_BOX).boundsInRoot
+        give(pushed)
+        frame()
+        assertWithMessage("the lesson rises from under its place")
+            .that(node(PageTags.LESSON_BOX).boundsInRoot.top).isGreaterThan(at.top + 5f)
+        val told = mutableListOf<String>()
+        repeat(60) {
+            assertThat(node(SlideTags.KEYS).boundsInRoot).isEqualTo(keys)
+            said().takeIf { it.isNotEmpty() && it != told.lastOrNull() }?.let(told::add)
+            if (it == 6) compose.writeScreenshot("slide-hand-lesson")
+            frame()
+        }
+        assertThat(told).hasSize(2)
+        assertThat(told[0]).startsWith("Left.")
+        assertThat(told[1]).startsWith("You have one move more than the fewest.")
+        pass(1_000)
+        assertThat(near(node(PageTags.LESSON_BOX).boundsInRoot, at)).isTrue()
+        // The page opened anew has its lesson at rest, and says nothing of it.
+        openAgain()
+        assertThat(near(node(PageTags.LESSON_BOX).boundsInRoot, at)).isTrue()
+        pass(1_000)
+        assertThat(said()).isEmpty()
+    }
+
+    @Test
+    fun `under reduced motion a lesson that changes stands in its place at once`() {
+        val (opened, pushed) = firstPages()
+        draw(opened, reduced = true)
+        val at = node(PageTags.LESSON_BOX).boundsInRoot
+        give(pushed)
+        frame()
+        assertThat(near(node(PageTags.LESSON_BOX).boundsInRoot, at)).isTrue()
     }
 }

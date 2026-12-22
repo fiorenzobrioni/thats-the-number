@@ -27,6 +27,7 @@ import com.callbackdev.thatsthenumber.core.domain.slide.Slide
 import com.callbackdev.thatsthenumber.core.domain.slide.SlidePlay
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Push
+import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.model.SlideState
 import com.callbackdev.thatsthenumber.core.testing.TalkBack
 import com.callbackdev.thatsthenumber.feature.slide.SlideGame.DAY
@@ -62,7 +63,9 @@ import java.time.ZoneId
  * sentences the phone would speak ([TalkBack]): what met and what entered, a push that moves nothing,
  * the moves spent, an undo, a start again, a board that can no longer be emptied, the way, a milestone
  * in the middle of the classic, its question; the cells where a Problem's next tile enters; then the
- * end card read through as a swipe reads it, and Slide's page.
+ * end card read through as a swipe reads it, and Slide's page. A first game of each rule is walked by its
+ * lines (§4.17), said as they happen, after the push they come with, and once (Phase 6, step 3); the
+ * others are walked on a phone past them.
  *
  * The games are 14 January 2027's, #28, a free Problem and the classic of seed 37.
  */
@@ -124,8 +127,26 @@ class SlideTalkBackTest {
             .also { slides().save(it, SlideGame.corner(SlideGame.classic(), pushes)) }
     }
 
-    /** Game [id]'s page, from its view model, the clock the test's; and what TalkBack hears of it. */
-    private fun page(id: Long, askToLeave: Boolean = false): TalkBack {
+    /** The phone past Slide's first lines: yesterday's game of each kind is over, its way seen or blocked. */
+    private fun pastFirstLines() = runBlocking {
+        val yesterday = DAY.minusDays(1)
+        val then = DailyCalendar(Clock.fixed(yesterday.atTime(12, 0).atZone(rome).toInstant(), rome))
+        val slides = SlideRepository(database) { then }
+        for (id in listOf(slides.problem(Level.BASE, yesterday), slides.quotients(Level.BASE, yesterday))) {
+            val game = checkNotNull(slides.load(checkNotNull(id))).state
+            slides.save(id, Slide.seeTheWay(game))
+        }
+        val day = checkNotNull(slides.dayGame(yesterday))
+        database.slides().finish(day, "lost", then.now().toEpochMilli(), left = false)
+        for (mode in SlideMode.entries) check(!slides().linesDue(mode)) { "$mode still has its first lines to say" }
+    }
+
+    /**
+     * Game [id]'s page, from its view model, the clock the test's; and what TalkBack hears of it. On a
+     * phone past the first lines, unless the game is a [first] one.
+     */
+    private fun page(id: Long, askToLeave: Boolean = false, first: Boolean = false): TalkBack {
+        if (!first) pastFirstLines()
         model = SlideViewModel(id, askToLeave, SavedStateHandle(), slides(), settings, DayTicker { calendar })
         compose.mainClock.autoAdvance = false
         compose.setContent {
@@ -409,6 +430,69 @@ class SlideTalkBackTest {
             "A la izquierda. 16 y 16 hacen 32. Entra un 2 en la fila 1, columna 4.",
             "Tiro perfecto.",
         ).inOrder()
+        talk.assertWhole()
+    }
+
+    // -- A first game, by its lines -------------------------------------------------------------
+
+    @Test
+    fun `a first Problem says its two lines, each once, and a line that answers a push before them`() {
+        val talk = page(problem(Level.BASE), first = true)
+        val enters = "The next tile is the ringed one. The amber arrows say where it enters."
+        val moves = "You have one move more than the fewest. Undo as often as you like, and try again."
+        // At rest as the page opens: read in its place, said by nothing.
+        assertThat(talk.listen()).isEmpty()
+        assertThat(talk.read(SlideTags.SAYING)).containsExactly(enters)
+        val push = "Left. A 2 enters row 1, column 4."
+        assertThat(talk.touch("Push left")).containsExactly(push, moves).inOrder()
+        assertThat(talk.read(SlideTags.SAYING)).containsExactly(moves)
+        // Taken back, the first stands there again, and neither is said twice.
+        assertThat(talk.touchTag(SlideTags.UNDO)).containsExactly("Undone: left.")
+        assertThat(talk.read(SlideTags.SAYING)).containsExactly(enters)
+        assertThat(talk.touch("Push left")).containsExactly(push)
+        repeat(4) { assertThat(talk.touch("Push left")).hasSize(1) }
+        val spent = "The moves are spent, and no 32. Undo, start again, or see the way."
+        assertThat(talk.touch("Push left").last()).isEqualTo(spent)
+        assertThat(talk.read(SlideTags.SAYING)).containsExactly(spent)
+        assertThat(talk.touchTag(SlideTags.UNDO)).containsExactly("Undone: left.")
+        assertThat(talk.read(SlideTags.SAYING)).containsExactly(moves)
+        talk.assertWhole()
+    }
+
+    @Test
+    fun `a first board says its two lines to its end, and the next board none`() {
+        val talk = page(quotients(Level.INTERMEDIATE), first = true)
+        val pair = "Two equal ones vanish; if one divides the other, the quotient is left: 15 and 3 make 5."
+        val apart = "Two that do not divide stay side by side. Undo freely: the board is to be emptied."
+        assertThat(talk.read(SlideTags.SAYING)).containsExactly(pair)
+        assertThat(talk.touch("Push left")).containsExactly("Left. 2 and 2 vanish.", apart).inOrder()
+        assertThat(talk.touch("Push up")).containsExactly("Up. 21 and 3 make 7.")
+        assertThat(talk.touch("Push up")).containsExactly("Nothing moves up.")
+        assertThat(talk.touch("Push left")).containsExactly("Left. 7 and 7 vanish.")
+        assertThat(talk.read(SlideTags.SAYING)).containsExactly(apart)
+        assertThat(talk.touch("Push up")).hasSize(1)
+        assertThat(talk.touch("Push up"))
+            .containsExactly("Up. 5 and 5 vanish.", "Emptied in 5 moves; the fewest was 4.").inOrder()
+        assertThat(runBlocking { slides().linesDue(SlideMode.QUOTIENTS) }).isFalse()
+        talk.assertWhole()
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `in Italian, a first day's game says the push, then the join until two have met, then its rule`() {
+        val talk = page(runBlocking { checkNotNull(slides().dayGame(DAY)) }, first = true)
+        val join = "Due uguali che si incontrano diventano la loro somma. Poi ne entra una nuova."
+        assertThat(talk.read(SlideTags.SAYING)).containsExactly(
+            "Scorri il dito sulla tavola, o tocca una freccia: tutte le tessere vanno da quella parte.",
+        )
+        assertThat(talk.pushToCorner().last()).isEqualTo(join)
+        while (game().score == 0) {
+            assertThat(talk.read(SlideTags.SAYING)).containsExactly(join)
+            assertThat(talk.pushToCorner()).hasSize(1)
+        }
+        assertThat(talk.read(SlideTags.SAYING).single()).startsWith("Fai un 256 nel minor numero di mosse.")
+        // Its lines are said: the next push is heard alone.
+        assertThat(talk.pushToCorner()).hasSize(1)
         talk.assertWhole()
     }
 

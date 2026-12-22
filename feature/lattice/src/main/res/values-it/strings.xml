@@ -128,4 +128,11 @@
     <string name="lattice_share_grid">Griglia %d</string>
     <string name="lattice_share_line">La griglia com’è all’inizio, senza la soluzione.</string>
     <string name="lattice_share_picture_description">L’immagine da condividere: la griglia com’è all’inizio, senza la soluzione.</string>
+
+    <string name="lattice_lesson_cell">Tocca una casella, poi un numero. In ogni riga e in ogni colonna ciascuno sta una volta sola.</string>
+    <string name="lattice_lesson_sign">La punta guarda chi divide. L’1 divide tutti, e tutti dividono %1$d: comincia da loro.</string>
+    <string name="lattice_lesson_silent">Dove non c’è segno, nessuno dei due divide l’altro: 2 e 3, per esempio.</string>
+    <string name="lattice_lesson_help">Se ti fermi, Aiuto dice dove va il prossimo numero, e perché. Un errore non costa nulla.</string>
+    <string name="lattice_lesson_note">Una nota è un promemoria per te: i numeri ancora possibili in una casella.</string>
+    <string name="lattice_lesson_sign_read">Ogni casella dice chi divide chi, tra lei e le vicine. L’1 divide tutti, e tutti dividono %1$d: comincia da loro.</string>
 </resources>

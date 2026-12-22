@@ -6,6 +6,8 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
+import com.callbackdev.thatsthenumber.core.domain.game.LatticeLesson
+import com.callbackdev.thatsthenumber.core.domain.game.LatticeLinesDue
 import com.callbackdev.thatsthenumber.core.domain.lattice.DivisorNet
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeFrame
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeSpot
@@ -50,9 +52,36 @@ internal fun ruleText(resources: Resources, number: Int, read: Boolean = false):
         number,
     )
     val rule = resources.getString(R.string.lattice_rule, number, sign)
-    val chain = divisors.zipWithNext().all { (first, second) -> second % first == 0 }
-    return if (chain) rule else "$rule ${resources.getString(R.string.lattice_rule_no_sign)}"
+    return if (isChain(number)) rule else "$rule ${resources.getString(R.string.lattice_rule_no_sign)}"
 }
+
+/**
+ * A first grid's lesson, in the rule's place (PLANNING.md §7.21); [read], the sign's says what each cell
+ * is read with, since its tip is for the eye.
+ */
+internal fun lessonText(resources: Resources, lesson: LatticeLesson, number: Int, read: Boolean = false): String =
+    when (lesson) {
+        LatticeLesson.CELL -> resources.getString(R.string.lattice_lesson_cell)
+
+        LatticeLesson.SIGN ->
+            resources.getString(if (read) R.string.lattice_lesson_sign_read else R.string.lattice_lesson_sign, number)
+
+        LatticeLesson.SILENT -> resources.getString(R.string.lattice_lesson_silent)
+
+        LatticeLesson.HELP -> resources.getString(R.string.lattice_lesson_help)
+
+        LatticeLesson.NOTE -> resources.getString(R.string.lattice_lesson_note)
+    }
+
+/** The lessons a grid of [number] may say with those still [due], each at its moment (PLANNING.md §4.17). */
+internal fun lessonsOf(number: Int, due: LatticeLinesDue): List<LatticeLesson> {
+    val silent = due.silent && !isChain(number)
+    return LatticeLesson.entries.filter { if (it == LatticeLesson.SILENT) silent else due.first }
+}
+
+/** Whether every two divisors of [number] divide one another, as 8's: no border is without its sign. */
+private fun isChain(number: Int): Boolean =
+    Lattices.of(number).divisors.zipWithNext().all { (first, second) -> second % first == 0 }
 
 internal fun sayingText(resources: Resources, saying: LatticeSaying): String = when (saying) {
     LatticeSaying.ChooseFirst -> resources.getString(R.string.lattice_choose_first)

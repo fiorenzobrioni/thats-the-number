@@ -170,8 +170,8 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   closed in the middle is found where it was left. It is kept on the phone and nowhere else.
 - 👋 **A first run**: at the first launch, three pages (what the app is, the level to start the
   day's two games at, a first game), then a guided Target on 2, 3, 7 and 8 whose rules are said one at a
-  time as you meet them, where the rule stands. It counts nowhere. Your first Riddle says its
-  rules too, each when it comes, once. A phone that already holds games goes straight to its start
+  time as you meet them, where the rule stands. It counts nowhere. Your first Riddle, your first
+  games of Slide and your first grid of the Lattice say their rules too, each when it comes, once. A phone that already holds games goes straight to its start
   page.
 - ⚙️ **Settings**, from the start page's upper corner: how to play the four games, with a small
   example of each and the guided game again; each game's levels; who writes the Lattice's notes; the app's language; sounds, vibration and

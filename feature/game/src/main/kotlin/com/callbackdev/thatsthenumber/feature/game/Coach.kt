@@ -7,18 +7,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -27,7 +20,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.callbackdev.thatsthenumber.core.designsystem.page.LessonBox
+import com.callbackdev.thatsthenumber.core.designsystem.page.TellLesson
 import com.callbackdev.thatsthenumber.core.designsystem.page.Voice
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
@@ -60,11 +54,9 @@ internal fun RuleOrLesson(
         QuietRule(rule, Modifier)
         return
     }
-    val said = if (lessons.isEmpty()) rule else lessons.joinToString(" ")
-    val told = remember { mutableSetOf(said) }
-    LaunchedEffect(lessons, waiting) {
-        if (!waiting && lessons.isNotEmpty() && told.add(said)) voice.tell(said)
-    }
+    val lesson = lessons.joinToString(" ").ifEmpty { null }
+    val said = lesson ?: rule
+    TellLesson(voice, lesson, waiting)
     Box(
         Modifier
             .fillMaxWidth()
@@ -93,7 +85,7 @@ internal fun RuleOrLesson(
             if (lines.isEmpty()) {
                 QuietRule(rule, Modifier.clearAndSetSemantics {})
             } else {
-                Lines(lines)
+                LessonBox(lines)
             }
         }
     }
@@ -108,31 +100,6 @@ private fun QuietRule(rule: String, modifier: Modifier) {
         textAlign = TextAlign.Center,
         modifier = modifier.fillMaxWidth(),
     )
-}
-
-/** The lesson's box: its sentences one under the other, the last said last. */
-@Composable
-private fun Lines(lines: List<String>) {
-    Column(
-        Modifier
-            .fillMaxWidth()
-            // The tag outside what is cleared, inside what moves: its bounds are where it is drawn.
-            .testTag(GameTags.LESSON_BOX)
-            .clearAndSetSemantics {}
-            .background(MaterialTheme.colorScheme.surfaceContainerHighest, LessonShape)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        for (line in lines) {
-            Text(
-                text = line,
-                style = MaterialTheme.typography.bodyMedium.balanced(),
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
 }
 
 /**
@@ -172,6 +139,3 @@ internal fun lessonText(lesson: Lesson, target: Int = 0, range: IntRange = IntRa
         Lesson.CROSS -> stringResource(R.string.lesson_cross)
     }
 }
-
-/** The lesson's box: its corner (PLANNING.md §7.21). */
-private val LessonShape = RoundedCornerShape(16.dp)

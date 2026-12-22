@@ -1,6 +1,9 @@
 package com.callbackdev.thatsthenumber.feature.lattice
 
 import androidx.compose.runtime.Immutable
+import com.callbackdev.thatsthenumber.core.domain.game.LatticeLesson
+import com.callbackdev.thatsthenumber.core.domain.game.LatticeLinesDue
+import com.callbackdev.thatsthenumber.core.domain.game.Lessons
 import com.callbackdev.thatsthenumber.core.domain.lattice.Clashes
 import com.callbackdev.thatsthenumber.core.domain.lattice.KeyShape
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeFrame
@@ -151,6 +154,9 @@ data class LatticeMoment(val id: Int, val what: What) {
  * borders, the keys in the number's shape, the line over the grid and the one under it, what the last
  * touch did, and whether starting again is asked about; once solved, the milestones it reached and the
  * grid that comes [next], null with every one solved.
+ *
+ * @property due the first lines a grid opened now has still to say (§4.17), and [lesson] the one its
+ *   moment asks for, in the rule's place: none while the line has something to say.
  */
 @Immutable
 data class LatticeUiState(
@@ -167,6 +173,8 @@ data class LatticeUiState(
     val asking: Boolean,
     val milestones: List<Milestone> = emptyList(),
     val next: LatticeSpot? = null,
+    val due: LatticeLinesDue = LatticeLinesDue.NONE,
+    val lesson: LatticeLesson? = null,
 ) {
     val number: Int get() = game.grid.number
     val level: Level get() = game.grid.level
@@ -199,11 +207,17 @@ data class LatticeUiState(
             asking: Boolean = false,
             milestones: List<Milestone> = emptyList(),
             next: LatticeSpot? = null,
+            due: LatticeLinesDue = LatticeLinesDue.NONE,
         ): LatticeUiState {
             val frame = Lattices.of(game.grid)
             val clashes = Clashes.of(game)
             // A grid solved is seen whole: nothing on it is chosen any more.
             val at = chosen.takeIf { !game.status.finished }
+            val line = if (game.status.finished) {
+                null
+            } else {
+                answer ?: hintSaid(game.hint, at) ?: clashSaid(game, clashes)
+            }
             return LatticeUiState(
                 game = game,
                 practice = practice,
@@ -217,18 +231,13 @@ data class LatticeUiState(
                     game.toFill == 0 -> LatticeFill.Full
                     else -> LatticeFill.Open(game.toFill)
                 },
-                line = if (game.status.finished) {
-                    null
-                } else {
-                    answer ?: hintSaid(
-                        game.hint,
-                        at,
-                    ) ?: clashSaid(game, clashes)
-                },
+                line = line,
                 moment = moment,
                 asking = asking,
                 milestones = milestones,
                 next = next.takeIf { game.status.finished },
+                due = due,
+                lesson = if (line == null && !asking) Lessons.lattice(game, at, notesOn, due) else null,
             )
         }
 

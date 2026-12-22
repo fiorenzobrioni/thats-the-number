@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
+import com.callbackdev.thatsthenumber.core.domain.game.SlideLesson
 import com.callbackdev.thatsthenumber.core.domain.slide.SlideStanding
 import com.callbackdev.thatsthenumber.core.model.Push
 import com.callbackdev.thatsthenumber.core.model.SlideBoard
@@ -49,6 +50,17 @@ internal fun ruleOf(mode: SlideMode): Int = when (mode) {
     SlideMode.DAY -> R.string.slide_rule_day
     SlideMode.PROBLEM -> R.string.slide_rule_problem
     SlideMode.QUOTIENTS -> R.string.slide_rule_quotients
+}
+
+/** A first game's lesson, in the rule's place (PLANNING.md §7.21). */
+@StringRes
+internal fun lessonOf(lesson: SlideLesson): Int = when (lesson) {
+    SlideLesson.PUSH -> R.string.slide_lesson_push
+    SlideLesson.JOIN -> R.string.slide_lesson_join
+    SlideLesson.ENTERS -> R.string.slide_lesson_enters
+    SlideLesson.MOVES -> R.string.slide_lesson_moves
+    SlideLesson.PAIR -> R.string.slide_lesson_pair
+    SlideLesson.APART -> R.string.slide_lesson_apart
 }
 
 internal fun lineText(resources: Resources, line: SlideLine): String = when (line) {
