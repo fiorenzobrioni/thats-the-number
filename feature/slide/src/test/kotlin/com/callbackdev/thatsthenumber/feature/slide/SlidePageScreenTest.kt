@@ -196,12 +196,4 @@ class SlidePageScreenTest {
         assertThat(card.width).isLessThan(root.width * 0.8f)
         walk("page-foldable")
     }
-
-    @Test
-    @Config(qualifiers = "en-rGB-w411dp-h891dp-xxhdpi")
-    fun `Slide's page, as the README shows it`() {
-        draw(page(day = half(), counted = records()))
-        compose.onNodeWithContentDescription("Make the 256 · #28").assertIsDisplayed()
-        compose.writeScreenshot("page-readme")
-    }
 }

@@ -1,0 +1,53 @@
+# That's The Number's Baseline Profile (PLANNING.md §11, Phase 6, step 4).
+#
+# The code a player meets in the first seconds and in every game: the start, the first run, the
+# start page and the four games, with what they stand on (the engines, the data, the design system,
+# Hilt's graph). AGP compiles it into the APK (assets/dexopt/baseline.prof) and R8 rewrites it to
+# the minified names. Who compiles from it depends on how the app was installed: a store that hands
+# the profile over has ART compile at the install, before the first launch; from an APK opened on
+# the phone, androidx.profileinstaller (merged through Compose) hands it to ART at the first
+# launch, and ART compiles at its next pass in the background, without waiting for the phone's own
+# profile to learn the app.
+#
+# Written by hand, in the format's own wildcards (`**` any packages, `*` one segment), because the
+# generator needs a phone or an emulator: a rule names a package, never a class of a page or an
+# engine, so a class added or renamed stays covered. The libraries' own profiles (Compose, Room,
+# DataStore) arrive with them. The pages opened now and then (the Notebook, the progress page,
+# Settings, Your data) are left to ART, as is the home-screen card, which Glance draws in the
+# background.
+#
+# `ProfileRulesTest` checks that every rule still names code that is there.
+
+# The start: the application, the activity and Hilt's graph (generated beside them), the shell.
+HSPLcom/callbackdev/thatsthenumber/*;->**(**)**
+HSPLcom/callbackdev/thatsthenumber/shell/**;->**(**)**
+
+# Started by the application: the home-screen card's listener, idle until a move is saved.
+HSPLcom/callbackdev/thatsthenumber/widget/WidgetUpdater*;->**(**)**
+
+# What every page stands on.
+HSPLcom/callbackdev/thatsthenumber/core/model/**;->**(**)**
+HSPLcom/callbackdev/thatsthenumber/core/domain/**;->**(**)**
+HSPLcom/callbackdev/thatsthenumber/core/data/**;->**(**)**
+HSPLcom/callbackdev/thatsthenumber/core/designsystem/**;->**(**)**
+
+# The first run, the start page and the four games: Target and the Riddle, Slide, the Lattice.
+HSPLcom/callbackdev/thatsthenumber/feature/onboarding/**;->**(**)**
+HSPLcom/callbackdev/thatsthenumber/feature/home/**;->**(**)**
+HSPLcom/callbackdev/thatsthenumber/feature/game/**;->**(**)**
+HSPLcom/callbackdev/thatsthenumber/feature/slide/**;->**(**)**
+HSPLcom/callbackdev/thatsthenumber/feature/lattice/**;->**(**)**
+
+# The classes themselves, loaded and verified ahead of the first touch.
+Lcom/callbackdev/thatsthenumber/*;
+Lcom/callbackdev/thatsthenumber/shell/**;
+Lcom/callbackdev/thatsthenumber/widget/WidgetUpdater*;
+Lcom/callbackdev/thatsthenumber/core/model/**;
+Lcom/callbackdev/thatsthenumber/core/domain/**;
+Lcom/callbackdev/thatsthenumber/core/data/**;
+Lcom/callbackdev/thatsthenumber/core/designsystem/**;
+Lcom/callbackdev/thatsthenumber/feature/onboarding/**;
+Lcom/callbackdev/thatsthenumber/feature/home/**;
+Lcom/callbackdev/thatsthenumber/feature/game/**;
+Lcom/callbackdev/thatsthenumber/feature/slide/**;
+Lcom/callbackdev/thatsthenumber/feature/lattice/**;

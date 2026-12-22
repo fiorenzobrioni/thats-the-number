@@ -567,20 +567,4 @@ class SlideScreenTest {
         /** xxhdpi's pixels a dp. */
         const val DENSITY = 3f
     }
-
-    @Test
-    @Config(qualifiers = "en-rGB-w411dp-h891dp-xxhdpi")
-    fun `a Problem two pushes in, as the README shows it`() {
-        draw(problemUnderWay())
-        compose.onNodeWithTag(SlideTags.SEE_WAY).assertIsDisplayed()
-        compose.writeScreenshot("slide-problem-readme")
-    }
-
-    @Test
-    @Config(qualifiers = "en-rGB-w411dp-h891dp-xxhdpi")
-    fun `a Quotients board, as the README shows it`() {
-        draw(SlideUiState.of(SlideGame.quotients()))
-        compose.onNodeWithTag(SlideTags.SEE_WAY).assertIsDisplayed()
-        compose.writeScreenshot("slide-quotients-readme")
-    }
 }

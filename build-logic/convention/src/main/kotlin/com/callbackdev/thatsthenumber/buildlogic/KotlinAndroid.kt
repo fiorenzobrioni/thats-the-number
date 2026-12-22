@@ -48,6 +48,8 @@ internal fun Project.configureKotlinAndroid(android: CommonExtension) {
         tasks.withType<Test>().configureEach {
             systemProperty("thatsthenumber.readmeScreenshots", screenshots)
             outputs.upToDateWhen { false }
+            // `--tests '*ReadmeScreenshots'` asks every module, and most have no picture.
+            filter.isFailOnNoMatchingTests = false
         }
     }
 

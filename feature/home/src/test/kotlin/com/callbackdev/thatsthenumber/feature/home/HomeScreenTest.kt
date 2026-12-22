@@ -30,6 +30,7 @@ import com.callbackdev.thatsthenumber.core.testing.walkPage
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
 import com.callbackdev.thatsthenumber.feature.home.Scenes.TODAY
 import com.callbackdev.thatsthenumber.feature.home.Scenes.at
+import com.callbackdev.thatsthenumber.feature.home.Scenes.firstWeek
 import com.callbackdev.thatsthenumber.feature.home.Scenes.game
 import com.callbackdev.thatsthenumber.feature.home.Scenes.january
 import com.callbackdev.thatsthenumber.feature.home.Scenes.state
@@ -92,30 +93,6 @@ class HomeScreenTest {
         .config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
 
     private val notToday = january.filter { it.state.setup.date != TODAY }
-
-    /** The README's start page: the first week of the dailies played, today half done. */
-    private val readme: HomeUiState by lazy {
-        val d = { day: Int -> LocalDate.of(2026, 12, day) }
-        state(
-            date = d(23),
-            games = listOf(
-                game(GameKind.TARGET, d(18), Outcome.WON),
-                game(GameKind.RIDDLE, d(18), Outcome.WON, misses = 2),
-                game(GameKind.TARGET, d(19), Outcome.WON),
-                game(GameKind.RIDDLE, d(19), Outcome.LOST),
-                game(GameKind.TARGET, d(20), Outcome.WON, help = true),
-                game(GameKind.RIDDLE, d(20), Outcome.WON, misses = 3),
-                game(GameKind.TARGET, d(21), Outcome.WON),
-                game(GameKind.RIDDLE, d(21), Outcome.WON, misses = 1, on = d(22)),
-                game(GameKind.TARGET, d(22), Outcome.WON),
-                game(GameKind.RIDDLE, d(22), Outcome.WON, misses = 2),
-                game(GameKind.TARGET, d(23), Outcome.WON),
-                game(GameKind.RIDDLE, d(23), Outcome.UNDER_WAY, misses = 2),
-            ),
-            slides = Scenes.slides(d(23)),
-            ladder = Scenes.ladder(31),
-        )
-    }
 
     @Test
     fun `today's card says each game at the player's level, and how it stands, as one sentence a row`() {
@@ -431,16 +408,15 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `the start page, as the README shows it`() {
-        draw(readme)
+    fun `the start page after its first week, today half done`() {
+        draw(firstWeek)
         assertThat(said(HomeTags.STREAKS)).contains("Target: 6 days, Riddle: 1 day.")
-        compose.writeScreenshot("home-readme")
         compose.walkPage(page, "home")
     }
 
     @Test
     fun `the start page in the dark`() {
-        draw(readme, dark = true)
+        draw(firstWeek, dark = true)
         compose.walkPage(page, "home-dark")
     }
 
@@ -501,7 +477,7 @@ class HomeScreenTest {
     @Test
     @Config(qualifiers = "en-rGB-w841dp-h701dp-xxhdpi")
     fun `on an open foldable the page is a centred column`() {
-        draw(readme)
+        draw(firstWeek)
         val today = compose.onNodeWithTag(HomeTags.TODAY).fetchSemanticsNode().boundsInRoot
         val root = compose.onNodeWithTag(HomeTags.PAGE).fetchSemanticsNode().boundsInRoot
         assertThat(today.left - root.left).isWithin(1f).of(root.right - today.right)
