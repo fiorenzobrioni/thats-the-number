@@ -9,8 +9,9 @@ space between, or `-` with none:
     2 0312... 7 22
 
 It takes half a minute of one core, so CI makes them again: `--check` fails if a file in the build is
-not what this writes. Never edit a file by hand: change this script and run it. Until the app is whole
-(Phase 8) the levels may be calibrated and the files made again, the version saying so in CHANGELOG.md.
+not what this writes. Never edit a file by hand: change this script and run it. Until 1.0.0,
+the first release, the levels may be calibrated and the files made again, the version saying so in
+CHANGELOG.md; from it on they never change (§6.3).
 
 A grid is drawn from its own fixed seed (`lattice-12-2-17`, the number, the level and the draw), so the
 same lines come at every run and whatever `--jobs`: a whole grid at random, its borders, numbers given

@@ -21,7 +21,7 @@
 - **Done**: Phase 0, the foundations (17 Dec 2026, ADR 0001 and 0002): the build, the design system, CI, the debug key and the release key (pinned).
 - **Left**: the first daily, the three scripts (Factors, Digits, Numerals), planned on 18 Dec 2026 and built as 1.0.0 and 1.10.0 on 18 and 19 Dec 2026, never released. Trying them, the owner found them too hard and not engaging, and chose on a prototype two games in their place (§15, 19 Dec 2026, «The daily changes», in the archive). Their plan and log are archived (`docs/planning/01-2026-12-18-to-19.md`); their code was taken away by Phase 1's steps (§11), the last of it, the start page, by step 6, which set the version to 1.0.0.
 - **Chosen and drawn, ahead of its phase**: the launcher mark (19 Dec 2026, §7.10): the product, 2 and 3 with the 6 they make, now Target's gesture; and the app's colour, the pavone, a peacock blue, on the icon and inside the app (20 Dec 2026, §7.10, §7.13): the viola first chosen, seen on the owner's phone beside the twin's berry, stood too near it (§15, 20 Dec 2026, «The app's colour: the pavone»).
-- **Planned**: the new daily, **Target** and **Riddle**, each at three levels, six puzzles a day, as Phase 1, version 1.0.0, now 0.10.0 (§15, 19 Dec 2026, «The new daily planned»): the engines (§4.1 to §4.6), the streak and a day's result (§4.8, §4.13), the measures (§4.9), the data (§5), the seeds and the pool (§6), the pages (§7), six steps (§11). The vision is rewritten for it and approved by the owner. The later games are on the road to 1.70.0, each played on a prototype before it is planned (Open 32).
+- **Planned**: the new daily, **Target** and **Riddle**, each at three levels, six puzzles a day, as Phase 1, version 1.0.0, now 0.10.0 (§15, 19 Dec 2026, «The new daily planned»): the engines (§4.1 to §4.6), the streak and a day's result (§4.8, §4.13), the measures (§4.9), the data (§5), the seeds and the pool (§6), the pages (§7), six steps (§11). The vision is rewritten for it and approved by the owner. The later games came after it, each played on a prototype before it was planned (Open 32).
 - **Approved**: the vision, rewritten for the new daily, and Open 35 to 40, every proposal taken (§15, 19 Dec 2026, «The vision approved, Open 35 to 40 closed»).
 - **Built**: Phase 1's step 1, the domain (§15, 19 Dec 2026, «Phase 1, step 1: the domain»): Target and Riddle, their levels, generators and pool, the daily's six puzzles, free play, the streak and the calendar's month, every value of the reference and every figure of §4.9 pinned in a test. Step 2, the data (§15, 19 Dec 2026, «Phase 1, step 2: the data»): version 1 of the database written anew for the two games, `GameRepository`, `Stored`, the settings with the two levels. The scripts' domain and data are taken away; their two pages are out of the build, their sources waiting for steps 4 and 6, and the app opens on a page that says the new daily is being built (Open 41).
 - **Built and seen**: step 3, the board, its four questions answered (§15, 19 Dec 2026, «Phase 1, step 3: the board»).
@@ -75,7 +75,9 @@
 - **Built**: Phase 5's step 5, the Lattice's page and its end (§15, 22 Dec 2026, «Phase 5, step 5: the Lattice's page and its end»): the ladder's page with its grids and its one button, who writes the notes, the end card with the figure of the divisors, the next grid, "Share the result" with the grid as it begins; the start page's card and the shell's two places. The Lattice is played from the app.
 - **Built**: Phase 5's step 6, progress and settings (§15, 22 Dec 2026, «Phase 5, step 6: progress and settings»): the Lattice the fourth game of the statistics, a row a number of the ladder, and its three milestones; who writes its notes in Settings, and its part of how to play; its games, solved and under way, in what Your data says.
 - **Built**: Phase 5's step 7, TalkBack, and version 0.50.0 (§15, 22 Dec 2026, «Phase 5, step 7: TalkBack, and version 0.50.0»): grids of the Lattice walked by what TalkBack hears; the help saying which cells it rings, an undo saying what it brings back, "not selected" no longer read before every cell of a board, day of the calendar and number of the Notebook; a small triangular number's sum written right on its card; `CHANGELOG.md`'s 0.50.0, the README's features, roadmap and pictures. **Phase 5 is built.**
-- **Next**: the owner's acceptance of Phase 5, on a phone (§11); then Phase 6, Rule, after its prototype (Open 32), planned in a session of its own.
+- **Accepted**: Phase 5, on the owner's word, its levels to be judged by playing and calibrated in Phase 6 (§11; §15, 22 Dec 2026, «Phase 5 accepted»).
+- **Decided**: Rule and Line leave the road (§15, 22 Dec 2026, «Rule and Line leave the road»): ideas of the vision's (§8), in no phase. The last phase, everything as one app, is Phase 6, version 0.60.0; what is generated is fixed for good at 1.0.0.
+- **Next**: Phase 6, planned in a session of its own (§11).
 
 ---
 
@@ -114,7 +116,7 @@ thats-the-number/
 │   ├── model/              # Pure Kotlin data classes
 │   ├── domain/             # Pure Kotlin: Target and Riddle, their generators, the daily, the levels and
 │   │                       #   free play, the number's facts, streaks, statistics, milestones, the share
-│   │                       #   text, the backup format; later the engines of Slide, the Lattice and Rule
+│   │                       #   text, the backup format; the engines of Slide and the Lattice
 │   ├── data/               # Room, DataStore, repositories exposing Flow; the readers of the shipped files
 │   ├── designsystem/       # The theme, the game's own tiles, keys and boards, and what every game's page shares
 │   └── testing/            # Shared test helpers
@@ -126,7 +128,7 @@ thats-the-number/
 │   ├── settings/           # Your data (Phase 2); settings, how to play and the licences (Phase 3)
 │   ├── onboarding/         # The first run's pages (the guided first game is :feature:game's)
 │   ├── slide/              # Phase 4: Slide's page, the board, its end
-│   └── lattice/            # Phase 5: the Lattice's page, the grid, its end; then rule and line, each with its phase
+│   └── lattice/            # Phase 5: the Lattice's page, the grid, its end
 ├── widget/                 # Phase 3: the home-screen card «Today's numbers» (§8)
 ├── tools/
 │   ├── draw_launcher_icon.py   # The launcher mark's three layers (§7.10)
@@ -146,7 +148,7 @@ A module joins the build with its first code (ADR 0001). Features depend on `cor
 
 - **One engine per game, one shape for all.** A game in `:core:domain` is an immutable state and a function from a state and a move to the next state or a refusal. The view model holds the state, the page draws it, Room stores the puzzle and the moves and never the state: a game taken up again is its moves played anew.
 - **Two games of the day, one frame.** Target and Riddle (§4.2, §4.3) are two engines with their own moves and pages, under one frame: the kind of game, its level, its mode (a day's or free), its status, the daily's date and the archive, free play's count, the streak, the start page's rows and the calendar's marks. A game added to the day later would be one more kind in that frame, not a new frame.
-- **A puzzle is made, then kept.** The generators (§4.2, §4.3, §6) make a puzzle from a seed: a day's from its date, a free game's from its count. The puzzle is stored with its game (§5), so a game already begun is never changed by a generator that changes before the app is whole (Phase 8; Open 13).
+- **A puzzle is made, then kept.** The generators (§4.2, §4.3, §6) make a puzzle from a seed: a day's from its date, a free game's from its count. The puzzle is stored with its game (§5), so a game already begun is never changed by a generator that changes before 1.0.0 (§6.3).
 - **The number's facts are a pure function** of the number (§4.7), shared by the end card, the Notebook and every later game.
 - **The clock is injected.** Nothing reads the system's date but one class; the daily, the streak and the archive are tested at midnight, across a change of time zone and with the clock set back.
 
@@ -276,7 +278,7 @@ So **all the clues together leave n alone**, and every clue before the last leav
 
 ### 4.6 Free play
 
-- **The n-th free game of a kind at a level** (`FreePlay.setup(kind, level, n)`), `n` counted from 0: how many free games of the kind at the level the database holds, begun or ended, left ones included. Target's base level takes its free order (§6.2) at `n` modulo its size; the rest take the generator's puzzle with the seed `(base << 32) + n`, the free base being the level's own (§6.1). The same puzzles on every phone and in every version until the app is whole (Phase 8), checked against the reference's first three of every level.
+- **The n-th free game of a kind at a level** (`FreePlay.setup(kind, level, n)`), `n` counted from 0: how many free games of the kind at the level the database holds, begun or ended, left ones included. Target's base level takes its free order (§6.2) at `n` modulo its size; the rest take the generator's puzzle with the seed `(base << 32) + n`, the free base being the level's own (§6.1). The same puzzles on every phone and in every version from 1.0.0 (§6.3), checked against the reference's first three of every level.
 - **One free game under way for each kind**, whatever its level: the start page takes it up. **A new one** at the level chosen: a game with no move gives way at once and leaves no trace (deleted, so its `n` and its puzzle come again); a game with a move opens on its own page with the question "Leave this one?" (§7.5), and on the player's yes is left (§4.4), counted as missed.
 - **The end card of a free game** offers "Another one", at the kind's level as it is set now; the new game takes the finished one's place on the back stack, so Back lands on the start page.
 - A free game is never a day's: it is in no calendar and no streak. Phase 2 counts it in the statistics, by level.
@@ -371,7 +373,7 @@ Generated as the other two, the base level would repeat a puzzle on 1095 days of
 | Riddle, intermediate | 3.63, 5, none | 16% | 1.2, 6 | a multiple, the tens, the last digit, above, the sum |
 | Riddle, advanced | 3.94, 5, none | 4% | 1.0, 3 | a multiple, the hundreds, the divisors, the tens, the last digit |
 
-The reasoner keeps every clue shown and every direction given and plays the middle number still standing; a person needs more attempts. "The directions alone" never reads a clue: at 29% the base level's clues are needed seven games in ten, at 4% the advanced level's always. Five attempts at the base level and its two clue kinds more are the owner's choice on the prototype (Open 54): its six attempts, the numbers spread over 1 to 100, let the directions alone win 63%, too simple in the owner's hand, and its 47% before had come from 18 numbers alone (Open 53). The first version of the prototype's base level, 1 to 50 in six attempts, was won by the directions alone every time (six directions find any of 63 numbers): why the owner found it easy (§15, 19 Dec 2026). Target's figures are a search's, not a person's: a person finds a way of more steps more often, and the end card shows the shortest. **These are the owner's to feel on a phone**; a level's numbers may still change until the app is whole (Phase 8; Open 13).
+The reasoner keeps every clue shown and every direction given and plays the middle number still standing; a person needs more attempts. "The directions alone" never reads a clue: at 29% the base level's clues are needed seven games in ten, at 4% the advanced level's always. Five attempts at the base level and its two clue kinds more are the owner's choice on the prototype (Open 54): its six attempts, the numbers spread over 1 to 100, let the directions alone win 63%, too simple in the owner's hand, and its 47% before had come from 18 numbers alone (Open 53). The first version of the prototype's base level, 1 to 50 in six attempts, was won by the directions alone every time (six directions find any of 63 numbers): why the owner found it easy (§15, 19 Dec 2026). Target's figures are a search's, not a person's: a person finds a way of more steps more often, and the end card shows the shortest. **These are the owner's to feel on a phone**; a level's numbers may still change until 1.0.0 (§6.3).
 
 **The numbers the games end on** (20 Dec 2026, `tools/measure/notebook.py`, the same ten years, Phase 2's planning): what the Notebook will hold and what the cards will say. "Nothing past its divisors" is a number of no class of §4.7 (its card says its factors, its divisors and their sum, its numeral and binary form).
 
@@ -476,7 +478,7 @@ Under `SUM` the rule is the classic's: 2 2 2 2 pushed left becomes 4 4, 4 2 2 be
 
 **The order it reads them in** (Phase 5's step 1), written so that two implementations agree. Step 1: the cells with one divisor left, in reading order; then line by line, the rows from the top and then the columns from the left, the divisors with one cell left, the smallest first. Step 2: the borders by their first cell in reading order, the one on its right before the one below, each read from its first cell to its second and then back; the first that narrows the other side. Step 3: line by line in the same order, two cells, then three, then two divisors; the first group that takes something away. After each narrowing it looks for step 1 again.
 
-**The levels** (the app's `Level`; the prototype's Facile, Medio, Difficile) are the hardest step a grid asks: Base step 1 alone, Intermediate step 2, Advanced step 3. A grid of a level is finished by its level's steps and by no fewer. **The owner accepted them as drawn, to be calibrated by playing more** (§15, 22 Dec 2026, «The Lattice's prototype played»): until the app is whole (Phase 8) a level may ask for more of its hardest step, or for fewer numbers given, and its file be made again (§6.5).
+**The levels** (the app's `Level`; the prototype's Facile, Medio, Difficile) are the hardest step a grid asks: Base step 1 alone, Intermediate step 2, Advanced step 3. A grid of a level is finished by its level's steps and by no fewer. **The owner accepted them as drawn, to be calibrated by playing more** (§15, 22 Dec 2026, «The Lattice's prototype played»): until 1.0.0 (§6.3) a level may ask for more of its hardest step, or for fewer numbers given, and its file be made again (§6.5).
 
 **The generator** (`tools/make_lattice.py`, §6.5): a whole grid drawn at random, cell by cell, the cell with the fewest choices first; its borders; numbers given one at a time, each at random among the cells the level's steps leave open, until they finish it; then each given number taken away, in random order, while they still do. A grid of Intermediate or Advanced that never asked its level's step is drawn again. No two grids of a number and level are the same one turned, mirrored or with its primes exchanged. **Within a level the grids stand from the one with the most cells to tell at a time to the one with the fewest** (step 1's, the mean over the grid): the only figure there is of how much a grid leaves to look for, so the ladder climbs within a level too.
 
@@ -633,7 +635,7 @@ No version was released, so no phone holds a game to keep (Open 28): version 1 i
 
 | Table | Columns | Notes |
 |---|---|---|
-| `games` | `id`, `kind`, `mode`, `level`, `daily_date` (epoch day, for a daily), `numbers` (Target: the puzzle's numbers in the order shown, with a space between; NULL for Riddle), `number` (Target's target, Riddle's hidden number), `clues` (Riddle: the clue ids in the order given, with a space between; NULL for Target), `helps` (Target: how many; 0 for Riddle), `status`, `started_at`, `started_on` (the local date it was started on, an epoch day), `finished_at`, `left` (1 for a free game left, §4.4), `practice` (0 for the counted game; 1, 2… for a finished day's replays) | The puzzle is stored with its game, so a game already begun keeps its puzzle if a generator changes before the app is whole (Phase 8; Open 13). A day's counted game is one per kind, level and date: a unique index on `(kind, level, daily_date, practice)` |
+| `games` | `id`, `kind`, `mode`, `level`, `daily_date` (epoch day, for a daily), `numbers` (Target: the puzzle's numbers in the order shown, with a space between; NULL for Riddle), `number` (Target's target, Riddle's hidden number), `clues` (Riddle: the clue ids in the order given, with a space between; NULL for Target), `helps` (Target: how many; 0 for Riddle), `status`, `started_at`, `started_on` (the local date it was started on, an epoch day), `finished_at`, `left` (1 for a free game left, §4.4), `practice` (0 for the counted game; 1, 2… for a finished day's replays) | The puzzle is stored with its game, so a game already begun keeps its puzzle if a generator changes before 1.0.0 (§6.3). A day's counted game is one per kind, level and date: a unique index on `(kind, level, daily_date, practice)` |
 | `steps` | `game_id`, `position`, `first`, `operation`, `second` (Target: the places on the table as it stood, and the operation) | Cascade on the game's delete. The line as it stands: undo deletes the last, start again all of them |
 | `attempts` | `game_id`, `position`, `value` (Riddle) | Cascade on the game's delete |
 
@@ -659,7 +661,7 @@ No version was released, so no phone holds a game to keep (Open 28): version 1 i
 
 | Table | Columns | Notes |
 |---|---|---|
-| `slide_games` | `id`, `mode` (`classic`, `day`, `problem`, `quotients`), `level` (`1`, `2`, `3` for a Problem and a Quotients board; `0` for the classic and Make the 256, so that the unique index holds), `daily_date` (epoch day: Make the 256 and a day's Problem or board; NULL for the classic and a free one), `puzzle` (a Problem's or a board's place in its file, a day's or a free one's, as it was given; NULL else), `board` (a Problem's or a board's sixteen cells at the start, with a space between, 0 for empty; NULL else), `queue` (a Problem's tiles to come; NULL else), `goal` (a Problem's; NULL else), `fewest` (a Problem's N, a board's fewest; NULL else), `way` (the file's way, a letter a push, `l` `u` `r` `d`; NULL else), `seed` (the classic's, drawn when it begins; Make the 256's, from its date; NULL else), `pushes` (the pushes as the line stands, a letter each: an undo shortens it), `status` (`playing`, `won`, `lost`, `ended`), `left` (1 for a free Problem or board left for a new one, lost; 0 else, a way seen among them: Open 75, as `games`' `left`), `score` and `top` (the sum of the tiles made and the highest tile, written with every push), `started_at`, `started_on`, `finished_at`, `practice` (0 for the counted game; 1, 2… for a day's replays) | The puzzle is stored with its game, as `games`' are: a game begun keeps it if a file changes before the app is whole (Phase 8). A day's counted game is one a mode, level and date: a unique index on `(mode, level, daily_date, practice)`. A free Problem's or board's `n` is the count of the free games of its mode at its level, counted in the transaction that begins it (§4.6). `score` and `top` are written so that the records need not play a classic of a thousand pushes again; the backup's check does, and refuses a game whose figures are not its pushes' |
+| `slide_games` | `id`, `mode` (`classic`, `day`, `problem`, `quotients`), `level` (`1`, `2`, `3` for a Problem and a Quotients board; `0` for the classic and Make the 256, so that the unique index holds), `daily_date` (epoch day: Make the 256 and a day's Problem or board; NULL for the classic and a free one), `puzzle` (a Problem's or a board's place in its file, a day's or a free one's, as it was given; NULL else), `board` (a Problem's or a board's sixteen cells at the start, with a space between, 0 for empty; NULL else), `queue` (a Problem's tiles to come; NULL else), `goal` (a Problem's; NULL else), `fewest` (a Problem's N, a board's fewest; NULL else), `way` (the file's way, a letter a push, `l` `u` `r` `d`; NULL else), `seed` (the classic's, drawn when it begins; Make the 256's, from its date; NULL else), `pushes` (the pushes as the line stands, a letter each: an undo shortens it), `status` (`playing`, `won`, `lost`, `ended`), `left` (1 for a free Problem or board left for a new one, lost; 0 else, a way seen among them: Open 75, as `games`' `left`), `score` and `top` (the sum of the tiles made and the highest tile, written with every push), `started_at`, `started_on`, `finished_at`, `practice` (0 for the counted game; 1, 2… for a day's replays) | The puzzle is stored with its game, as `games`' are: a game begun keeps it if a file changes before 1.0.0 (§6.3). A day's counted game is one a mode, level and date: a unique index on `(mode, level, daily_date, practice)`. A free Problem's or board's `n` is the count of the free games of its mode at its level, counted in the transaction that begins it (§4.6). `score` and `top` are written so that the records need not play a classic of a thousand pushes again; the backup's check does, and refuses a game whose figures are not its pushes' |
 
 `Migration2To3` creates it and changes nothing else; `SchemaTest`'s `COMMITTED` adds version 3's hash, and a version 2 file with a game of each kind and a milestone in it is taken through it and played on. The milestones' table takes Slide's six names (§4.8) as it takes any. **`SlideRepository`** (`:core:data`): `classic()` (the one under way, or a new one with its seed), `newClassic()` (ends the one under way, §4.10; one with no push gives way and leaves no trace, as §4.6's free games), `dayGame(date)` (today's Make the 256, begun once), `problem(level, date)` and `quotients(level, date)` (a day's, begun once), each null for a date that is not today and has none begun (Open 68: today's only; a page still on yesterday past midnight asks and is told, never stopped), `freeProblem(level)` and `freeQuotients(level)` (the one under way whatever its level, or the level's next; `newFree…` answering `Drawn` or `Tried` as §5's free games), `leave(id)`, `practice(mode, level, date)`, `load(id)` (a game played again from its pushes), `save(id, state)` (a push, an undo or a start again in one write of `pushes`, `score` and `top`, with the status when it ends the game and the milestones it reaches, answered as `GameRepository.save` answers them; a classic's tiles at the push that makes them; the kept pushes compared, never played again, so the thousandth push costs what the first does), `observeCounted()` (every counted Slide game, for the records and the milestones). A push is saved as it is made. For the pages, as they change (step 5): `dayGames(date)`, the counted games of a day that were begun, and `underWay()`, the games of no day under way by their mode.
 
@@ -721,7 +723,7 @@ The pool of §4.2, 6334 puzzles in ascending order of the numbers and then the t
 
 ### 6.3 The generators as a contract
 
-A generator is not a file: it is its rule (§4.2, §4.3), its seed and `SeededRandom`, pinned by the tests against `tools/reference/games.py`. Until the app is whole (Phase 8's version) a rule or a seed may still change, a version that changes one saying so in its `CHANGELOG.md` section; from then on they never change (Open 13). A game already begun keeps its puzzle, which is stored with it.
+A generator is not a file: it is its rule (§4.2, §4.3), its seed and `SeededRandom`, pinned by the tests against `tools/reference/games.py`. **Until 1.0.0, the first release published, a rule or a seed may still change**, a version that changes one saying so in its `CHANGELOG.md` section; from 1.0.0 they never change, and with them the orders and the frozen files (§6.5). Before it no phone but the owner's holds a day to keep, and there a game begun keeps its puzzle (the owner, §15, 22 Dec 2026, «Rule and Line leave the road»; Open 13, in the archive, had it at the last phase). A game already begun keeps its puzzle, which is stored with it.
 
 ### 6.4 The notes
 
@@ -737,7 +739,7 @@ Generated by scripts in `tools/`, frozen as files, each solved again by a test.
 
 **Slide's six files** (Phase 4): `tools/make_slide.py` (Python's standard library, §4.10's rules on `tools/measure/slide_pool.py`'s board of sixteen 4-bit exponents) writes them into `:core:domain`'s resources, `slide/problems-1.txt` to `-3.txt` and `slide/quotients-1.txt` to `-3.txt`, **a thousand lines each** (two years and nine months of days before a day's comes back; free ones meet them in their own order). A line a problem: the start's sixteen cells, the tiles to come, the goal, N and its way (`2 0 0 4 … 0 | 2 2 4 2 2 2 | 64 | 5 | lurdl`); a line a board: its sixteen cells, its fewest and its way. From fixed seeds, the same lines at every run. A thousand advanced Problems take about three hours on one core (`slide_pool.py`), so `--jobs` spreads them over the machine's cores; it is run by hand, once, never by the build, and CI runs no `--check` of it: a test checks what it wrote. **`SlideFilesTest`** reads every line, plays every way to its goal (a board to empty), searches each for a way shorter (none), and pins each file's count, first line and checksum against `tools/reference/slide.py`. `Problems` and `Quotients` (`:core:domain`, `slide/`) read a file once, at the first ask, off the main thread, as the base pool is computed.
 
-**The Lattice's seven files** (Phase 5): `tools/make_lattice.py` (Python's standard library, §4.11's rules as `tools/measure/lattice_pool.py` wrote them) writes `lattice/8.txt`, `6.txt`, `12.txt`, `18.txt`, `24.txt`, `30.txt` and `36.txt` into `:core:domain`'s resources, **780 lines in all**, some 50 KB. A line a grid, in the ladder's order: the level, the solution (a digit a cell, the divisor's place), the given cells or `-` (`2 0312… 7 22`). Every grid is drawn from its own fixed seed (`lattice-12-2-17`), so the same lines come at every run and whatever the processes. It takes half a minute of one core, so unlike Slide's it is checked by CI, `--check`, beside the sounds'. **`LatticeFilesTest`** solves every line twice, by the app's `Reasoner` at its level and by a second solver that only counts, and pins each file's count, first line and checksum against `tools/reference/lattice.py`, and with them the help followed through every grid, number for number and reason for reason. `LatticeGrids` (`:core:domain`, `lattice/`) reads a file once, at the first ask, off the main thread. **Until the app is whole a file may be made again**, for the levels to be calibrated (§4.11), its version saying so in `CHANGELOG.md`: a game begun keeps its own grid, and a place solved stays solved.
+**The Lattice's seven files** (Phase 5): `tools/make_lattice.py` (Python's standard library, §4.11's rules as `tools/measure/lattice_pool.py` wrote them) writes `lattice/8.txt`, `6.txt`, `12.txt`, `18.txt`, `24.txt`, `30.txt` and `36.txt` into `:core:domain`'s resources, **780 lines in all**, some 50 KB. A line a grid, in the ladder's order: the level, the solution (a digit a cell, the divisor's place), the given cells or `-` (`2 0312… 7 22`). Every grid is drawn from its own fixed seed (`lattice-12-2-17`), so the same lines come at every run and whatever the processes. It takes half a minute of one core, so unlike Slide's it is checked by CI, `--check`, beside the sounds'. **`LatticeFilesTest`** solves every line twice, by the app's `Reasoner` at its level and by a second solver that only counts, and pins each file's count, first line and checksum against `tools/reference/lattice.py`, and with them the help followed through every grid, number for number and reason for reason. `LatticeGrids` (`:core:domain`, `lattice/`) reads a file once, at the first ask, off the main thread. **Until 1.0.0 a file may be made again**, for the levels to be calibrated (§4.11), its version saying so in `CHANGELOG.md`: a game begun keeps its own grid, and a place solved stays solved.
 
 ### 6.6 The sounds (Phase 3)
 
@@ -868,8 +870,6 @@ The view's haptic constants on a touch, a refusal and a win, no `VIBRATE`: the k
 | Riddle | Riddle | Indovinello | Adivinanza |
 | Slide | Slide | Scorri | Desliza |
 | The Lattice | Lattice | Reticolo | Retículo |
-| Rule | Rule | Regola | Regla |
-| Line | Line | Retta | Recta |
 
 **Phase 1's sentences**, as drafts: the step that writes them reads them again in each language, takes the twin's own words wherever the two games say the same thing, and uses plurals wherever a count appears. Numbers enter a sentence already written with the language's separators. **Where they live**: what two features say (the games' and levels' names, the levels' lines, a daily's state, the clues) in `:core:designsystem`'s `words/`; the rest in each feature's resources. A clue is a string a kind, never a sentence put together from pieces.
 
@@ -1450,11 +1450,11 @@ No notification permission: there is no reminder (§8, Open 12). The per-app lan
 
 ## 11. Delivery phases
 
-**Everything in VISION §8 is planned, in eight phases after the foundations, and each phase closes a version** (the owner, §15, 18 Dec 2026, «The versions from 1.0»; the road redrawn on 19 Dec 2026, Open 27 and 35; **the numbers moved under 1.0 on 20 Dec 2026**, «The versions: 0.x until the first release»): Phase 1 is 0.10.0, then 0.20.0, 0.30.0, and so on to 0.80.0, the app whole. The steps of ten leave room: a phase added between two takes a number between them (0.45.0), and a mend after a phase is a patch (0.10.1). **1.0.0 is the first release published on GitHub**, after whichever phase the owner chooses, and the phases after it go on from there (1.1.0, 1.2.0…, settled then); its `CHANGELOG.md` section says what the app is, the 0.x sections staying as the road that led to it. The version is `thatsthenumber.versionName`, bumped in the phase's last PR with its `CHANGELOG.md` section; the version code follows from it (0.20.0 is 2000, 1.0.0 is 10000), so every version installs over the one before. Every version is an ordinary one for `release.yml`, which stays as it is; a tag is pushed only when the owner asks.
+**VISION §8's road is six phases after the foundations, and each phase closes a version** (the owner, §15, 18 Dec 2026, «The versions from 1.0»; the road redrawn on 19 Dec 2026, Open 27 and 35, and on 22 Dec 2026, «Rule and Line leave the road»; **the numbers moved under 1.0 on 20 Dec 2026**, «The versions: 0.x until the first release»): Phase 1 is 0.10.0, then 0.20.0, 0.30.0, and so on to 0.60.0, the app whole. The steps of ten leave room: a phase added between two takes a number between them (0.45.0), and a mend after a phase is a patch (0.10.1). **1.0.0 is the first release published on GitHub**, after whichever phase the owner chooses, and the phases after it go on from there (1.1.0, 1.2.0…, settled then); its `CHANGELOG.md` section says what the app is, the 0.x sections staying as the road that led to it. The version is `thatsthenumber.versionName`, bumped in the phase's last PR with its `CHANGELOG.md` section; the version code follows from it (0.20.0 is 2000, 1.0.0 is 10000), so every version installs over the one before. Every version is an ordinary one for `release.yml`, which stays as it is; a tag is pushed only when the owner asks.
 
-Each phase ends with a merged PR, green CI, its acceptance met and something new to play: no version is a phase of plumbing alone. The phases need **a look on a physical device**.
+Each phase ends with a merged PR, green CI, its acceptance met and something the player can see: a new game or a new way to play up to Phase 5; the last phase, which brings neither, in how the games are found and first met. The phases need **a look on a physical device**.
 
-**A phase opens with its planning session** (How it is made), and **a game is played on a prototype before its phase is planned** (Open 32): the owner plays it, the levels come from what the owner felt, the measures beside it. The steps written below for Phases 6 to 8 are what each must hold, not yet what a session builds from.
+**A phase opens with its planning session** (How it is made), and **a game is played on a prototype before its phase is planned** (Open 32): the owner plays it, the levels come from what the owner felt, the measures beside it.
 
 **How to run a step** (the family's): one step is one session. Read CLAUDE.md, the step and the files it names; build it with its tests (the domain's first); run `spotlessApply`, `test`, `:app:lintDebug` and `:app:checkForbiddenPermissions`; look at the screenshots the step changes; tick the step, record its decisions in §15, and add its line to `CHANGELOG.md`'s Unreleased section in the player's words. A step that changes a decision already recorded says so, and the owner confirms it before anything is built.
 
@@ -1466,9 +1466,9 @@ Each phase ends with a merged PR, green CI, its acceptance met and something new
 | 3 | 0.30.0 | The daily whole: first run, settings, sound, the home-screen card |
 | 4 | 0.40.0 | Slide |
 | 5 | 0.50.0 | The Lattice |
-| 6 | 0.60.0 | Rule, if its prototype plays as a game of its own (Open 34) |
-| 7 | 0.70.0 | Line |
-| 8 | 0.80.0 | Everything, looked at again as one app |
+| 6 | 0.60.0 | Nothing new to play: everything, looked at again as one app. The last of the road |
+
+Rule and Line, Phases 6 and 7 until 22 Dec 2026, are ideas of the vision's (§8), in no phase; this last phase was Phase 8, 0.80.0, and the archive calls it so.
 
 The first plan's Phases 1 and 2 (the three scripts, 1.0.0 and 1.10.0, built 18 and 19 Dec 2026 and never released) are archived with their log in `docs/planning/01-2026-12-18-to-19.md`; their code is taken away by the new Phase 1's steps 1 and 2.
 
@@ -1495,27 +1495,22 @@ Planned to the detail a session builds from (§15, 22 Dec 2026, «Phase 5 planne
 - [x] **Step 6, progress and settings** (22 Dec 2026; §15, «Phase 5, step 6: progress and settings»). The progress page's Lattice and its three milestones (§7.17); Settings' notes and how to play's Lattice (§7.22, §7.23); Your data's counts with the Lattice's games, over and under way (§7.18).
 - [x] **Step 7, TalkBack, and version 0.50.0** (22 Dec 2026; §15, «Phase 5, step 7: TalkBack, and version 0.50.0»). A whole grid walked by what TalkBack hears (`LatticeTalkBackTest`: a cell with its borders, a number set, a clash, the help and its second touch, Check, the end read through), what it finds mended; `thatsthenumber.versionName` to 0.50.0; `CHANGELOG.md`'s 0.50.0; the README's features, roadmap and pictures.
 
-**Acceptance:**
-- [ ] On a phone: a grid of each of the seven numbers solved, one at least with the app's notes and one Advanced; a clash of each kind seen; the help followed to the end of a grid; two grids under way at once, each taken up as it was left.
-- [ ] The levels judged by the hand on the real page, and calibrated if they ask it (§4.11).
-- [ ] An update over 0.40.0 keeps every game and milestone; a copy saved and brought back keeps the Lattice's grids, which play on.
-- [ ] At twice the text size and on an open foldable nothing is cut on the Lattice's page, the grid and its end; the nine by nine grid read and touched on the owner's phone.
-- [ ] TalkBack through a whole grid. The owner's, on CI's APK of 0.50.0.
+**Acceptance** (on the owner's word, 22 Dec 2026; §15, «Phase 5 accepted»):
+- [x] On a phone: a grid of each of the seven numbers solved, one at least with the app's notes and one Advanced; a clash of each kind seen; the help followed to the end of a grid; two grids under way at once, each taken up as it was left.
+- The levels judged by the hand on the real page, and calibrated if they ask it (§4.11): moved to Phase 6 by the owner (§15, 22 Dec 2026, «Phase 5 accepted»).
+- [x] An update over 0.40.0 keeps every game and milestone; a copy saved and brought back keeps the Lattice's grids, which play on.
+- [x] At twice the text size and on an open foldable nothing is cut on the Lattice's page, the grid and its end; the nine by nine grid read and touched on the owner's phone.
+- [x] TalkBack through a whole grid. The owner's, on CI's APK of 0.50.0.
 
-### Phase 6 — Rule (0.60.0)
+### Phase 6 — Everything, as one app (0.60.0)
 
-- [ ] A prototype played by the owner (Open 32, 34): if it plays as the Riddle again, Rule leaves and the road ends a phase sooner
-- [ ] Planned in its own entry of the log before it is built: the rules' list by level, how many tests a game allows, the exam, the board of the hundred numbers
+The last of the road (§15, 22 Dec 2026, «Rule and Line leave the road»). It opens with its planning session, as every phase does.
 
-### Phase 7 — Line (0.70.0)
-
-- [ ] A prototype played by the owner (Open 32); planned in its own entry of the log. The smallest game and the last to come: if the road has grown long when it is reached, it is the first the owner can leave out
-
-### Phase 8 — Everything, as one app (0.80.0)
-
+- [ ] Planned in its own entry of the log before it is built
 - [ ] The start page with every game on it, looked at again as a whole; the guided first game and the settings reread for the games that came after them
+- [ ] The Lattice's levels judged by the owner's hand on the real page, and calibrated if they ask it (§4.11): Phase 5's acceptance, moved here
 - [ ] The Baseline Profile; the README's pictures, drawn by a test
-- [ ] Every generator, order, grid and problem pinned for good (Open 13); `CHANGELOG.md`'s section
+- [ ] Every generator, order, grid and problem checked and ready to be fixed for good at 1.0.0 (§6.3); `CHANGELOG.md`'s section
 
 ### Google Play and F-Droid (optional, later)
 
@@ -1551,15 +1546,15 @@ Not scheduled.
 |---|---|
 | Too many games, each half done | One phase, one game, one version: a game is whole before the next begins, and the daily is whole (0.30.0) before any other (§11) |
 | A game right on paper and dry in the hand | The first daily was: so every game is played on a prototype before it is planned (Open 32), and its levels are the owner's to feel on a phone |
-| Target too easy or too hard for a person | The levels' steps are a search's (§4.9); the owner found the prototype's right; the help shows a step without playing it; the levels may change until the app is whole |
+| Target too easy or too hard for a person | The levels' steps are a search's (§4.9); the owner found the prototype's right; the help shows a step without playing it; the levels may change until 1.0.0 |
 | A Riddle that cannot be won | It cannot happen: every clue set leaves its number alone, and a year of every level is checked in a test (§4.3, §12) |
-| The whole app far away, and nothing in the owner's hands meanwhile | Every phase ends on something to play and on a version that can be installed |
+| The whole app far away, and nothing in the owner's hands meanwhile | Every phase ends on a version that can be installed |
 | A wrong fact on a card or in a clue | Facts and clues computed and tested over whole ranges; notes with a checked source, read by the owner |
-| A generator that must change after the app is whole | It cannot: from Phase 8 the rules and seeds are pinned (Open 13), and a game begun keeps its puzzle |
+| A generator that must change after the first release | It cannot: from 1.0.0 the rules, the seeds and the files are fixed (§6.3), and a game begun keeps its puzzle |
 | Problems that are not puzzles | The entry rule was settled on a prototype (Open 9); every problem shipped is searched again by a test, its fewest checked and its way played |
 | A frozen file too long to make again | The advanced Problems take hours: made once by hand, from fixed seeds, the same lines every run, and checked by a test, never by the build (§6.5) |
 | A grid with two solutions | It cannot ship: a grid is kept only if reasoning without a guess finishes it, and a second solver counts its solutions in a test (§6.5) |
-| The Lattice's levels wrong for the hand | Accepted on the prototype, to be calibrated by playing (§4.11): the files can be made again until Phase 8, and a game begun keeps its grid |
+| The Lattice's levels wrong for the hand | Accepted on the prototype, to be calibrated by playing (§4.11): the files can be made again until 1.0.0, and a game begun keeps its grid |
 | A name or a look too near another's | Own names and own look throughout; the registers checked by hand before the release (Open 4, done 19 Dec 2026) |
 | A new session builds on what it guesses | A phase is planned before it is built, in the repository; `tools/reference/` gives the engine's tests values that do not come from the engine |
 
@@ -1746,3 +1741,31 @@ The log until «Open 24 to 31 closed, and the later games kept» (18 and 19 Dec 
 - **What a test cannot hear**: the voice of the phone itself. The calendar and the Notebook are worth hearing again on 0.50.0 with the Lattice.
 - **Phase 5 is built.** Its acceptance (§11) is the owner's, on a phone with CI's APK of 0.50.0, the levels judged by the hand among it. Nothing is tagged: 0.50.0 is not published.
 - **Next**: the owner's acceptance of Phase 5; then Phase 6, Rule, after its prototype (Open 32), planned in a session of its own.
+
+### 22 Dec 2026 — Phase 5 accepted (owner: "Approvo tutta la fase 5 fatta.")
+
+- **Ticked**, on the owner's word, as Phase 4's was: Phase 5's acceptance (§11), but for one line. CI is green on 0.50.0, on its PR and on `main`.
+- **Moved to Phase 6**: the Lattice's levels judged by the hand on the real page, and calibrated if they ask it. The owner does it by playing, and it comes before anything is fixed for good.
+- **Not yet**: a tag of 0.50.0, pushed only when the owner asks (§11).
+
+### 22 Dec 2026 — Rule and Line leave the road (owner: "direi di tenerle come idee ancora da valutare ma non voglio che entrino in sviluppo o che siano pianificate"; then, on three points raised before anything was written, "Procedi con le proposte")
+
+- **Decided**: Rule and Line are ideas to weigh, written in the vision apart from the road (VISION §8), with no phase, version, prototype to make or date. Neither is planned or built until the owner asks. If one is ever taken up, the first is Rule, after 1.0 and from a prototype.
+- **Why** (the owner's reasons):
+  - **The four games are enough**, and each asks for a gesture of its own: Target builds, the Riddle deduces, Slide plans ahead, the Lattice reasons with certainty. There is no gap to fill.
+  - **There is enough to play**: thirteen new games a day (six of the daily, seven of Slide), free play, and the Lattice's 780 grids.
+  - **Rule is sound, and too near the Riddle**: a board of numbers, multiples, squares, the sum of the digits, guesses to rule out. It may read as a variant of it, less immediate.
+  - **Line has little depth**: a tiny pastime beside rich games, or scores and streaks that bring it near the school exercise the vision leaves out (VISION §15).
+  - **Each would cost almost what a large game costs**: its page, its games kept, statistics, the backup file, sharing, three languages, TalkBack.
+  - **Principle 1**, "Few things, done very well": the risk now is to scatter, not to lack games.
+- **What it changes in the archive** (`docs/planning/02-2026-12-19-to-20.md`, not touched):
+  - **Open 34** (Rule stays on the road, its prototype deciding): Rule leaves now, before a prototype.
+  - **Open 35** and what followed it (the road's phases and versions; under 1.0 since «The versions: 0.x until the first release»): the road ends at Phase 6, 0.60.0, not at Phase 8, 0.80.0. What the archive, the changelog and this log's older entries call Phase 8 is Phase 6 now.
+  - **Open 27**, in the part that kept Rule and Line.
+  - **Open 32** stands: a game is played on a prototype before it is planned, as the owner says again of Rule. Only its naming of Rule and Line falls.
+- **Three points raised by Claude on reading the decision, the proposals taken**:
+  - **What is generated is fixed for good at 1.0.0, not at the last phase** (this changes Open 13, in the same archive file). The reason to fix it is that other people's phones hold the same days; until the first release only the owner's does, and there a game begun keeps its puzzle. A level found wrong after 0.60.0 can still be mended. Phase 6 leaves everything checked and ready (§6.3).
+  - **The app is its four games.** The vision said six at the most, a new one in the place of one that is there, so Rule taken up again would have had to push a game out. Now a fifth enters only if the owner decides it, after a prototype (VISION §15).
+  - **The Lattice's levels** are judged in Phase 6 (the entry above).
+- **Written**: the vision's §5, §7, §8, §10, §13, §15 and answer 16; this plan's §2, §4.6, §4.9, §4.11, §5, §6.3, §6.5, §7.9, §11, §14 and the State; CLAUDE.md; the README's status and roadmap, where Rule and Line are named no more; the live mentions of "Phase 8" in the code's comments and in `tools/make_lattice.py`, and two left from older roads ("Phase 10" in CLAUDE.md, "1.70.0" in the State). That a phase always ends with something new to play is said no more (§11, the README): the last one brings no game.
+- **Next**: Phase 6 planned. The next entry.
