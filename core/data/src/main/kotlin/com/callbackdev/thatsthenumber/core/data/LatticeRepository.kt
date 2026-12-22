@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.callbackdev.thatsthenumber.core.data.db.MilestoneEntity
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.game.LatticeLinesDue
 import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeGrids
 import com.callbackdev.thatsthenumber.core.domain.progress.Milestones
@@ -100,6 +101,12 @@ class LatticeRepository @Inject constructor(
         dao.finish(id, Stored.of(state.status), now)
         if (kept.practice > 0) emptySet() else unlock(now)
     }
+
+    /**
+     * Which of the Lattice's first lines a grid opened now says (PLANNING.md §4.17), read from the grids
+     * solved: a phone that has solved one, or has brought back a copy that has, is past them.
+     */
+    suspend fun linesDue(): LatticeLinesDue = LatticeLinesDue.of(dao.solvedNumbers(PLAYING).toSet())
 
     /** How each grid opened stands, solved or not, as it changes: the ladder, with never a practice. */
     fun observeLadder(): Flow<List<LatticeStanding>> =

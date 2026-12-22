@@ -50,6 +50,12 @@ interface SlideDao {
     )
     suspend fun practiceUnderWayId(mode: String, level: Int, date: Long, playing: String): Long?
 
+    /** Whether a counted game of one of [modes] is over, won, lost or left (PLANNING.md §4.17). */
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM slide_games WHERE mode IN (:modes) AND practice = 0 AND status != :playing)",
+    )
+    suspend fun hasEnded(modes: List<String>, playing: String): Boolean
+
     /** Every counted game (PLANNING.md §4.8, §4.10): over, and not a practice. */
     @Query("$SLIDE_RECORDS ORDER BY id")
     suspend fun records(): List<SlideRecordRow>

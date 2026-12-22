@@ -1,10 +1,15 @@
 package com.callbackdev.thatsthenumber.core.domain.game
 
+import com.callbackdev.thatsthenumber.core.domain.lattice.Lattices
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddleLevel
 import com.callbackdev.thatsthenumber.core.domain.target.Solver
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeState
+import com.callbackdev.thatsthenumber.core.model.Relation
 import com.callbackdev.thatsthenumber.core.model.RiddleState
+import com.callbackdev.thatsthenumber.core.model.SlideMode
+import com.callbackdev.thatsthenumber.core.model.SlideState
 import com.callbackdev.thatsthenumber.core.model.TargetState
 
 /**
@@ -49,10 +54,71 @@ enum class Lesson {
     CROSS,
 }
 
+/** A rule of Slide's said in a first game of its kind (PLANNING.md §4.17, §7.21), two for each rule. */
+enum class SlideLesson {
+    /** The classic and Make the 256, before the first push: how the tiles are pushed. */
+    PUSH,
+
+    /** Then, until two tiles have met: equal ones make their sum, and a new one enters. */
+    JOIN,
+
+    /** A Problem, before the first push: the next tile, and where it would enter. */
+    ENTERS,
+
+    /** Then: one push more than the fewest, and undo as often as one likes. */
+    MOVES,
+
+    /** Quotients, before the first push: what vanishes, and what a divisor leaves. */
+    PAIR,
+
+    /** Then: what stays side by side, and that only an empty board counts. */
+    APART,
+}
+
+/** A rule of the Lattice's said in a first grid (PLANNING.md §4.17, §7.21). */
+enum class LatticeLesson {
+    /** Nothing set and no cell chosen: a cell, then a number, each once a row and a column. */
+    CELL,
+
+    /** Nothing set, a cell chosen: what a sign looks at, and where to start. */
+    SIGN,
+
+    /** A first grid with a border that has no sign: neither of the two divides the other. */
+    SILENT,
+
+    /** Numbers set: what the help does, and that a mistake costs nothing. */
+    HELP,
+
+    /** While Notes is on: what a note is. */
+    NOTE,
+}
+
+/**
+ * Which of the Lattice's lessons a phone has still to say (PLANNING.md §4.17), from the numbers it has
+ * a grid solved of.
+ *
+ * @property first no grid is solved yet.
+ * @property silent none is of a number with two divisors that neither divides the other: on 8, a
+ *   chain, every border has its sign, so the silent one is still to be met.
+ */
+data class LatticeLinesDue(val first: Boolean, val silent: Boolean) {
+    companion object {
+        fun of(solved: Set<Int>): LatticeLinesDue = LatticeLinesDue(
+            first = solved.isEmpty(),
+            silent = solved.all { number ->
+                Lattices.of(number).divisors.zipWithNext().all { (smaller, larger) -> larger % smaller == 0 }
+            },
+        )
+    }
+}
+
 /**
  * Which lessons a moment asks for (PLANNING.md §4.17): one, or at the guided game's win two, the
  * last said last. A pure function of the game and of what the page holds, so a game taken up shows
- * its moment's line at rest, and nothing is stored. A game lost says none: its end card says how.
+ * its moment's line at rest, and nothing is stored. A game over says none: its end card says how.
+ *
+ * Slide's and the Lattice's are said only in a first game of their kind, which the data tells; and a
+ * line that answers a move goes before them, which is the page's.
  */
 object Lessons {
     /**
@@ -81,6 +147,47 @@ object Lessons {
 
         else -> listOf(Lesson.CLUE)
     }
+
+    /** The lesson of a first game of [game]'s kind; none once the classic's or the day's tiles have met. */
+    fun slide(game: SlideState): SlideLesson? {
+        if (game.status.finished) return null
+        val begun = game.moves > 0
+        return when (game.setup.mode) {
+            SlideMode.CLASSIC, SlideMode.DAY -> when {
+                !begun -> SlideLesson.PUSH
+
+                // Every join adds the tile it makes to the score: none yet, no two have met.
+                game.score == 0 -> SlideLesson.JOIN
+
+                else -> null
+            }
+
+            SlideMode.PROBLEM -> if (begun) SlideLesson.MOVES else SlideLesson.ENTERS
+
+            SlideMode.QUOTIENTS -> if (begun) SlideLesson.APART else SlideLesson.PAIR
+        }
+    }
+
+    /**
+     * The Lattice's lesson at [game], with [chosen] (a cell chosen, or none) and Notes on or not
+     * ([notesOn]), of those still [due]. The silent border's comes first on its grid for a player who
+     * has solved a grid of 8, and after the first number for one who has solved none.
+     */
+    fun lattice(game: LatticeState, chosen: Int?, notesOn: Boolean, due: LatticeLinesDue): LatticeLesson? {
+        if (game.status.finished) return null
+        val set = game.numbers.indices.count { game.numbers[it] != 0 && it !in game.grid.given }
+        val silent = due.silent && Relation.NEITHER in Lattices.of(game.grid).relations(game.grid)
+        return when {
+            !due.first -> LatticeLesson.SILENT.takeIf { silent && set == 0 }
+            notesOn -> LatticeLesson.NOTE
+            set == 0 -> if (chosen == null) LatticeLesson.CELL else LatticeLesson.SIGN
+            silent && set <= SILENT_UP_TO -> LatticeLesson.SILENT
+            else -> LatticeLesson.HELP
+        }
+    }
+
+    /** Up to how many numbers set a first grid says what a border with no sign means. */
+    private const val SILENT_UP_TO = 3
 
     /** Whether one step from the table as it stands makes the target. */
     private fun oneStepAway(game: TargetState): Boolean = game.table.size >= 2 &&

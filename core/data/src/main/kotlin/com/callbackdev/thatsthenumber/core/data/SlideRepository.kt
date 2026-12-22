@@ -156,6 +156,19 @@ class SlideRepository @Inject constructor(
         if (kept.practice > 0) emptySet() else unlock(state, before = kept.top)
     }
 
+    /**
+     * Whether a game of [mode] opened now says its first lines (PLANNING.md §4.17): until one of its
+     * kind is over, however it ended. The classic and Make the 256 are one kind, their rule one. Read
+     * from the games kept, so a phone that has played, or has brought back a copy, is past them.
+     */
+    suspend fun linesDue(mode: SlideMode): Boolean {
+        val kind = when (mode) {
+            SlideMode.CLASSIC, SlideMode.DAY -> listOf(SlideMode.CLASSIC, SlideMode.DAY)
+            SlideMode.PROBLEM, SlideMode.QUOTIENTS -> listOf(mode)
+        }
+        return !dao.hasEnded(kind.map(Stored::of), PLAYING)
+    }
+
     /** Every counted Slide game (over, and not a practice), oldest first, as it changes: what its records read. */
     fun observeCounted(): Flow<List<SlideRecord>> =
         dao.observeRecords().distinctUntilChanged().map { rows -> rows.map(::slideRecordOf) }

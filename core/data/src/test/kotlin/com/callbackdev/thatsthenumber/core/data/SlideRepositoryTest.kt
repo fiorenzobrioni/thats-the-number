@@ -336,4 +336,38 @@ class SlideRepositoryTest {
         repository().save(board, state(board).alongTheWay())
         assertThat(repository().underWay().first().keys).containsExactly(SlideMode.CLASSIC, SlideMode.PROBLEM)
     }
+
+    /** The kinds whose first lines are due now: the classic's with Make the 256's, the Problems', Quotients'. */
+    private suspend fun due() = SlideMode.entries.filter { repository().linesDue(it) }
+
+    @Test
+    fun `a kind's first lines are due until one of its games is over, and never for another's`() = runTest {
+        assertThat(due()).containsExactlyElementsIn(SlideMode.entries)
+        // Opened and played, still the first; its way seen, it is over.
+        val board = checkNotNull(repository().quotients(Level.BASE, today))
+        repository().save(board, state(board).corner())
+        assertThat(due()).containsExactlyElementsIn(SlideMode.entries)
+        repository().save(board, Slide.seeTheWay(state(board)))
+        assertThat(due()).containsExactly(SlideMode.CLASSIC, SlideMode.DAY, SlideMode.PROBLEM)
+        // Its practice, and the next board, are past them too.
+        repository().practice(SlideMode.QUOTIENTS, Level.BASE, today)
+        assertThat(repository().linesDue(SlideMode.QUOTIENTS)).isFalse()
+
+        // A free one that gives way untried was no game; one left is.
+        repository().freeProblem(Level.BASE)
+        val free = (repository().newFreeProblem(Level.BASE) as NewFree.Drawn).id
+        assertThat(repository().linesDue(SlideMode.PROBLEM)).isTrue()
+        repository().save(free, state(free).corner())
+        repository().leave(free)
+        assertThat(due()).containsExactly(SlideMode.CLASSIC, SlideMode.DAY)
+    }
+
+    @Test
+    fun `the classic and Make the 256 are one kind, whichever is over first`() = runTest {
+        val classic = repository().classic()
+        repository().save(classic, state(classic).corner().corner())
+        assertThat(repository().linesDue(SlideMode.DAY)).isTrue()
+        repository().newClassic()
+        assertThat(due()).containsExactly(SlideMode.PROBLEM, SlideMode.QUOTIENTS)
+    }
 }
