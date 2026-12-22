@@ -70,7 +70,8 @@
 - **Answered**: Open 91 to 99, every proposal taken (§15, 22 Dec 2026, «Open 91 to 99 closed»).
 - **Built**: Phase 5's step 1, the engine and its files (§15, 22 Dec 2026, «Phase 5, step 1: the engine and its files»): the Lattice's types and its three milestones, the reasoning with its reasons, the moves, the notes, the clashes, the help and the check, the keys' shape, the records; the seven files of 780 grids, made by `tools/make_lattice.py`, which CI runs again, and pinned against `tools/reference/lattice.py`.
 - **Built**: Phase 5's step 2, the data (§15, 22 Dec 2026, «Phase 5, step 2: the data»): version 4 of the database (`lattice_games`, the third migration), `LatticeRepository`, who writes the Lattice's notes in the settings, the Lattice's games in the backup file with their check, and in Your data's counts.
-- **Next**: Phase 5's step 3, the board, for the owner to look at.
+- **Drawn**: Phase 5's step 3, the board (§15, 22 Dec 2026, «Phase 5, step 3: the board drawn»), a private page of pictures, with Open 100 to 104.
+- **Next**: the owner's look at the board and the answers to Open 100 to 104; then Phase 5's step 4.
 
 ---
 
@@ -1549,6 +1550,11 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - [x] **97. The Lattice's colours** (§7.2, §7.29). **Proposal**: the given numbers the ink blue tiles, the player's in the page's ink on a quiet cell, the chosen cell amber, the signs in ink; the pavone on none of them, and on the end's line as for Slide's wins. The alternative: the player's numbers as blue tiles too, the given ones told by a mark. **Closed by the owner** (§15, 22 Dec 2026, «Open 91 to 99 closed»): the proposal taken.
 - [x] **98. The Lattice's sounds** (§6.6). **Proposal**: none new, the ones the app has: a key's tick for a number set, the refusal for a clash, the clue's bell for the help, the win. The alternative: a sound of its own for a row or a column completed. **Closed by the owner** (§15, 22 Dec 2026, «Open 91 to 99 closed»): the proposal taken.
 - [x] **99. Sharing a grid** (§7.29). **Proposal**: as text and as a picture of the grid as it begins, blank with its signs, never a number of its solution. The alternative: not shared. **Closed by the owner** (§15, 22 Dec 2026, «Open 91 to 99 closed»): the proposal taken.
+- [ ] **100. The actions, and the 36's height** (§7.28; on step 3's board). Five actions in one row are too narrow for their words: on a 360 dp phone "Controlla" breaks in the middle at the normal text size, and the Spanish words are longer; and an advanced 36 takes 794 dp where an 800 dp phone leaves 752 between its bars, "Start again" below the screen. **Proposal**: the six actions in two rows of three (Undo, Clear, Notes; Help, Check, Start again), two to a row at large text sizes; on a number with three rows of keys, the keys 48 dp high instead of 56 and the gaps 8 dp, so that the 36 takes 752 dp (12, 24 and 30: 728; 8: 646); and the rule reworded to hold its three lines with the sign whole: "Each divisor of 36 stands once in every row and column. The sign looks at the one that divides: 2 < 36. No sign: neither divides the other."; "Ogni divisore di 36 sta una volta in ogni riga e colonna. Il segno guarda chi divide: 2 < 36. Nessun segno: nessuno dei due divide l'altro."; the Spanish written with step 4. The alternative: as planned.
+- [ ] **101. The dots of the notes on 8 and 9** (§7.28; on step 3's board). A dot says its divisor by its place alone, and with some missing the places are hard to tell. **Proposal**: the places with no note drawn as faint dots. The alternative: only the notes' dots, as planned.
+- [ ] **102. The grids still to play on the Lattice's page** (§7.27; on step 3's board). Planned as the Notebook's numbers not met, a faint numeral, though each is a button that opens a grid. **Proposal**: an open cell as the board's, its numeral in the page's ink; the Notebook stays as it is. The alternative: as planned.
+- [ ] **103. The cells a help names** (§7.28; on step 3's board). When two or three cells that share their numbers lead the help, the sentence says that they are there and not which. **Proposal**: those cells with a dotted ring until the next move; the engine hands them already (`LatticeReason.Group`). The alternative: the sentence alone, as planned.
+- [ ] **104. A grid full with a clash** (§7.28; on step 3's board). The plan does not say what the line over the grid reads. **Proposal**: "Full, but something clashes", "Piena, ma qualcosa si scontra", "Llena, pero algo choca". The alternative: "0 to fill".
 
 ### Log since 22 Dec 2026, the Lattice's prototype played
 
@@ -1615,3 +1621,21 @@ The log until «Open 24 to 31 closed, and the later games kept» (18 and 19 Dec 
 - **Measured** (on the build machine, no phone): the check of a copy with the whole ladder in it: its 780 grids finished by their level's steps in 0.8 s at the first run and 0.5 after, their moves played again in 0.2 and 0.1; the longest of lines, the 560 notes the app gives an advanced grid of 36 all struck, taken up in 0.06 s. The check runs off the main thread, as it did.
 - **Not yet**: every page (steps 3 to 7). Nothing changes for the player yet, so `CHANGELOG.md` has no line. **An APK built from here takes the phone's database to version 4**, and an older APK does not open it again: from now on version 4 is a contract too.
 - **Next**: Phase 5's step 3, the board, which stops for the owner's look.
+
+### 22 Dec 2026 — Phase 5, step 3: the board drawn (owner: "Parti con il passo 3 della fase 5")
+
+- **Drawn** with the real components and the ladder's own grids, on a 360 dp phone, light and dark, in English and Italian, as a private page of pictures (https://claude.ai/artifact/EJwyquxmva1Ykq87mq6GQi): the Lattice's page with nothing played, half climbed and with a number whole; the grid of 8, 12, 24, 30 and 36 at its moments (a cell chosen, a given number touched, notes by hand and by the app, a clash of each kind, the help, a Check, full with a clash, Start again asked); the end with the figures of 8, 12, 24, 30 and 36, and the picture shared; the start page's card in its three lines; the progress page's Lattice and its three milestones; Settings' row and how to play's picture; the text at twice its size.
+- **Found**, asked as Open 100 to 104, each drawn both ways; the rest of the page wears the proposals.
+- **Drawn where the plan said nothing**, each for the owner to see:
+  - **A clash's ink follows its ground**: the dress's error on an open cell, `#FFB4AB` on the ink blue (6.3:1), `#8C1D18` on the amber (5.1:1). When there are several, all are marked and the line says one, a line's before a border's. A Check marks a wrong number the same way, and its line tells the two apart.
+  - **The ring of the numbers equal to the chosen one** is white on a given tile, the page's ink elsewhere.
+  - **The chosen cell's row and column** go 55% of the way to the board's ground, in both dresses.
+  - **The notes' numerals** are 21.5% of the cell, about 12 dp on a grid of six (17% made 9).
+  - **A key** has the count still to place under its number; with none left, a check, and it fades to 62% but still answers. With Notes on the keys turn neutral and "Notes" is held in the page's ink.
+  - **Undo and Start again** are quiet while there is no move.
+  - **At the end** the grid stays whole, its signs at the 35% of a sign respected.
+  - **The words**: "One solved of 50" needs a singular (§7.27), in Italian "Una completata su 50"; a grid is feminine in Italian, "Rigiocala, per esercizio", not Slide's shared masculine; the line of the divisors never breaks after its colon alone.
+  - **The shared picture's** "Solved without help" is 56 px where a score is 96: it is a sentence.
+- **Seen in the files**: 294 of the 780 grids begin with no given number, the signs alone enough: 8 Intermediate (8), 12 Intermediate and Advanced (46, 50), 18 (48, 50), 24 (45, 47); none of 6, 30 and 36. It follows from §4.11's generator, which takes away every given number the level's steps can do without. On the board such a grid begins with no blue tile, only its signs.
+- **Not kept in the code**: the drawing's tests, its pieces and the lines it changed in the pages are taken away. Motion cannot be judged on stills: it waits for a phone, in step 4.
+- **Asked**: the owner's look, and Open 100 to 104. Step 3 is ticked and §7 written when they answer.
