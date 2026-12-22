@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.core.domain
 
+import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import java.time.LocalDate
 
@@ -7,7 +8,7 @@ import java.time.LocalDate
  * What `tools/reference/games.py` prints (python tools/reference/games.py), the plan's rules
  * written a second time in Python (PLANNING.md §4.2, §4.3, §4.5, §4.6, §6). The engine's tests are
  * pinned to these values: when the two disagree the plan is read again, and neither is corrected to
- * agree with the other.
+ * agree with the other. From 1.0.0 no value here changes (§6.3): see `ContractTest`.
  *
  * A way is written as the reference writes it: "7 x 8 = 56; 56 + 1 = 57", the larger number first,
  * x for a multiplication and / for a division.
@@ -27,6 +28,28 @@ object Reference {
     const val DAILY_ORDER_CHECKSUM: Long = 63_014_756_923
     val FREE_ORDER_FIRST: List<Int> = listOf(1567, 5056, 3026, 2805, 5148)
     const val FREE_ORDER_CHECKSUM: Long = 63_445_427_566
+
+    /** The Riddle's catalog at each level, a line a number of its range: the CRC-32 of the lines. */
+    val CATALOGS: Map<Level, Long> = mapOf(
+        Level.BASE to 3_822_138_485,
+        Level.INTERMEDIATE to 1_079_620_757,
+        Level.ADVANCED to 3_539_817_358,
+    )
+
+    /** How many days, and how many free games, [GENERATED] takes of each generator. */
+    const val GENERATED_DAYS: Int = 3650
+    const val GENERATED_FREE: Int = 1000
+
+    /** A generator's puzzles, a line each: the CRC-32 of its [days]' and of its [free] games'. */
+    data class Generated(val days: Long, val free: Long)
+
+    val GENERATED: Map<Pair<GameKind, Level>, Generated> = mapOf(
+        (GameKind.TARGET to Level.INTERMEDIATE) to Generated(544_942_581, 2_997_353_287),
+        (GameKind.TARGET to Level.ADVANCED) to Generated(949_485_960, 410_297_535),
+        (GameKind.RIDDLE to Level.BASE) to Generated(341_715_337, 2_051_622_187),
+        (GameKind.RIDDLE to Level.INTERMEDIATE) to Generated(1_280_489_007, 2_247_157_490),
+        (GameKind.RIDDLE to Level.ADVANCED) to Generated(2_336_904_273, 2_238_523_016),
+    )
 
     /** A Target: the numbers in the order shown, the target, a shortest way as the reference writes it. */
     data class TargetCase(val numbers: List<Int>, val target: Int, val way: String)

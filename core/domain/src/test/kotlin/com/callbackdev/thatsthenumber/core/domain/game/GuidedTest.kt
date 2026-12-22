@@ -23,7 +23,8 @@ import java.time.LocalDate
 
 /**
  * The guided first game (PLANNING.md §4.17; Open 60): its puzzle is one of the base pool's, and the
- * nine first steps `tools/measure/guided.py` counts are the ones that leave 13 one step away.
+ * nine first steps `tools/measure/guided.py` counts are the ones that leave 13 one step away. From 1.0.0 it is
+ * fixed for good (§6.3): see `ContractTest`.
  */
 class GuidedTest {
     private val ops = TargetLevel.BASE.operations

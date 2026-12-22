@@ -5,6 +5,10 @@ import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
+/**
+ * Target's base pool and its two orders (PLANNING.md §4.2, §6.2).
+ * From 1.0.0 what is pinned here is fixed for good (PLANNING.md §6.3): see `ContractTest`.
+ */
 class TargetPoolTest {
     private val pool = TargetPool.puzzles
 

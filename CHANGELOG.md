@@ -13,6 +13,11 @@ whichever phase the owner chooses, its section saying what the app is by then.
 
 ## [Unreleased]
 
+## [0.60.0] - 2026-12-22
+
+Everything, looked at again as one app: how each game is found, and how it is first met. No new game,
+and the last version of the road before the first release.
+
 ### Added
 
 - **From a number to its grids.** In the Notebook, the card of 6, 8, 12, 18, 24, 30 or 36 has a row
@@ -31,6 +36,13 @@ whichever phase the owner chooses, its section saying what the app is by then.
   two games.
 - **The start and the four games are the first thing the phone compiles**: the APK carries the list
   of what to compile, so the phone does not have to learn it from use.
+
+### Fixed
+
+- **Your data** no longer says "No game played yet." for a moment as it opens on a phone that holds
+  games.
+- **In Italian, a date on the 8th or the 11th** takes its article as it is said: "l'8 gennaio",
+  "dall'11 gennaio".
 
 ## [0.50.0] - 2026-12-22
 

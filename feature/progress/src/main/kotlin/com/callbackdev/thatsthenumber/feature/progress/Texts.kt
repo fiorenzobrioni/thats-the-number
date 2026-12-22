@@ -1,6 +1,5 @@
 package com.callbackdev.thatsthenumber.feature.progress
 
-import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -9,6 +8,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
+import com.callbackdev.thatsthenumber.core.designsystem.words.onDate
 import com.callbackdev.thatsthenumber.core.designsystem.words.slideGamesName
 import com.callbackdev.thatsthenumber.core.model.ClassicRecords
 import com.callbackdev.thatsthenumber.core.model.GameKind
@@ -16,7 +16,6 @@ import com.callbackdev.thatsthenumber.core.model.PuzzleRow
 import com.callbackdev.thatsthenumber.core.model.SlideMode
 import java.text.NumberFormat
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import com.callbackdev.thatsthenumber.core.designsystem.R as DSR
 
@@ -126,14 +125,8 @@ internal fun slideSentence(shown: SlideStatisticsUi): String {
 }
 
 /**
- * The day a milestone was reached: "9 January", "9 gennaio", "9 de enero"; with its year when it
- * is not this year's.
+ * The day a milestone was reached, with its article: "on 9 January", "il 9 gennaio", "el 9 de enero";
+ * with its year when it is not this year's.
  */
 @Composable
-internal fun reachedDate(date: LocalDate, today: LocalDate): String {
-    val locale = locale()
-    return remember(date, today, locale) {
-        val skeleton = if (date.year == today.year) "dMMMM" else "dMMMMy"
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(date)
-    }
-}
+internal fun reachedDate(date: LocalDate, today: LocalDate): String = onDate(date, withYear = date.year != today.year)

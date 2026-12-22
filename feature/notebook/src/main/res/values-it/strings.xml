@@ -39,9 +39,9 @@
     <string name="notebook_lens_none">%1$s da %2$s a %3$s: in questo centinaio non ce ne sono.</string>
 
     <plurals name="notebook_history_met">
-        <item quantity="one">Incontrato una volta, il %2$s.</item>
-        <item quantity="many">Incontrato %1$d volte dal %2$s.</item>
-        <item quantity="other">Incontrato %1$d volte dal %2$s.</item>
+        <item quantity="one">Incontrato una volta, %2$s.</item>
+        <item quantity="many">Incontrato %1$d volte %2$s.</item>
+        <item quantity="other">Incontrato %1$d volte %2$s.</item>
     </plurals>
     <string name="notebook_history_found">Trovato: %d</string>
     <string name="notebook_history_with_help">Con aiuto: %d</string>

@@ -38,8 +38,8 @@
 
     <!-- The question before a copy takes the phone's place. -->
     <string name="data_question_title">Bring back this copy?</string>
-    <string name="data_question_holds">Saved on %1$s, it holds %2$s.</string>
-    <string name="data_question_holds_choices">Saved on %1$s, it holds your choices, and no game.</string>
+    <string name="data_question_holds">Saved %1$s, it holds %2$s.</string>
+    <string name="data_question_holds_choices">Saved %1$s, it holds your choices, and no game.</string>
     <string name="data_question_replaces">It will take the place of what this phone holds: %1$s.</string>
     <string name="data_question_nothing_lost">This phone holds nothing yet: nothing is lost.</string>
     <plurals name="data_question_under_way">

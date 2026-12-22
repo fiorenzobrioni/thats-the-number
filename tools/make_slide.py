@@ -5,7 +5,8 @@ Writes `core/domain/src/main/resources/slide/problems-1.txt` to `-3.txt` and `qu
 once, never by the build: a thousand advanced Problems take about three hours on one core, so
 `--jobs` spreads the lines over the machine's cores. Every line is drawn from its own fixed seed
 (`slide-problems-3-417`), so the same lines come at every run and whatever the jobs; `SlideFilesTest`
-checks what it wrote, and `tools/reference/slide.py` prints what the test pins.
+checks what it wrote, and `tools/reference/slide.py` prints what the test pins. From 1.0.0, the first
+release, the files never change (§6.3).
 
 A Problem's line: the start's sixteen cells (row by row from the top left, 0 for empty), the tiles
 to come (N + 1), the goal, N and one way of N pushes, a letter a push (`l` `u` `r` `d`):

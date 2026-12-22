@@ -5,6 +5,10 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
+/**
+ * The game's own generator (PLANNING.md §4.5), its first outputs, its draw and its shuffle.
+ * From 1.0.0 what is pinned here is fixed for good (PLANNING.md §6.3): see `ContractTest`.
+ */
 class SeededRandomTest {
     @Test
     fun `from seed 0 the first outputs are SplitMix64's, as the reference prints them`() {

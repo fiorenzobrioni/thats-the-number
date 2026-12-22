@@ -21,15 +21,15 @@ the internet at all.
 
 </div>
 
-> **Status: version 0.50.0 is built and not yet released.** It holds the two games of the day,
+> **Status: version 0.60.0 is built and not yet released.** It holds the two games of the day,
 > Target and Riddle, each at three levels, with the start page, its streaks, the calendar of every
 > day with its archive and practice, and free play; what a game leaves: the number's card, the
 > Notebook, your progress with its milestones, a result to share, and a copy of your data to keep;
 > the daily made whole: a first run with a guided first game, settings with how to play, sounds,
 > and a card on the home screen; Slide, a game of the day, puzzles and an endless classic; and the
-> Lattice, a ladder of 780 grids. Every move is saved on the phone. One version is left on
-> the roadmap, the app looked at again as a whole, and the first release, 1.0.0, comes when the
-> owner chooses.
+> Lattice, a ladder of 780 grids. Every move is saved on the phone. The roadmap's six phases
+> are built, the last of them the app looked at again as a whole, and the first release, 1.0.0,
+> comes when the owner chooses.
 > There is nothing to install yet: see [Roadmap](#roadmap).
 
 ## What That's The Number is
@@ -71,7 +71,7 @@ number with its prime factors and its card, what is true of it and why, and a Ta
 shorter way when there was one. Every number met is kept in a notebook. It is a pastime, not a
 mathematics course: the game is the teacher, and it never looks like school.
 
-More number games are planned around the daily, each in its own version: see [Roadmap](#roadmap).
+The app is these four games, each built in a version of its own: see [Roadmap](#roadmap).
 
 ## Screenshots
 
@@ -167,7 +167,8 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   place of anything, and only after you say yes. No permission is asked: the system's own file
   picker hands the file over.
 - 💾 **A game is kept as it is played**: every move is saved the moment it is made, so a game
-  closed in the middle is found where it was left. It is kept on the phone and nowhere else.
+  closed in the middle is found where it was left. It is kept on the phone, and the app sends it
+  nowhere.
 - 👋 **A first run**: at the first launch, three pages (what the app is, the level to start the
   day's two games at, a first game), then a guided Target on 2, 3, 7 and 8 whose rules are said one at a
   time as you meet them, where the rule stands. It counts nowhere. Your first Riddle, your first
@@ -201,7 +202,8 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   number found lifted before its card rises; discreet haptics and sounds.
 - 🤝 **For every player**: shapes as well as colours; TalkBack told every move as it is made, how
   the game ended and the milestone it reached, with every sign read as a word, a whole game of
-  each kind, Slide's four and the Lattice's grids with them, walked by what TalkBack hears in the tests; text at twice its size; a fade in the place
+  each kind, Slide's four and the Lattice's grids with them, walked by what TalkBack hears in the
+  tests, and the whole app from its first run to every game's end; text at twice its size; a fade in the place
   of every movement when the phone's animations are off or Settings asks for less motion; a
   centred column on an open foldable; a hardware keyboard.
 - 🌍 **English, Italian and Spanish**, each written in its own voice, with numbers in the
@@ -246,8 +248,8 @@ one and keep your games.
 
 ## Roadmap
 
-The road is six phases after the foundations, and each phase closes a version, from 0.10.0 to
-0.60.0; the first release published will be 1.0.0, after whichever phase it comes. Every game was
+The road is six phases after the foundations, and each phase closed a version, from 0.10.0 to
+0.60.0; the first release published will be 1.0.0. Every game was
 played on a prototype before its phase was planned. The plan, with every decision and its reason, is
 in [PLANNING.md](./PLANNING.md):
 
@@ -263,9 +265,10 @@ in [PLANNING.md](./PLANNING.md):
 - **Phase 5** (0.50.0), the Lattice: a grid whose symbols are a number's divisors, with a
   sign wherever one divides the other. *Done.*
 - **Phase 6** (0.60.0), everything, looked at again as one app: how each game is found and first
-  met, and the Lattice's levels set by playing. *To come.*
+  met, the Lattice's levels judged by playing, and every puzzle pinned by a test, so that a day's
+  games never change once 1.0.0 is out. *Done.*
 
-A phase is planned in a session of its own before it is built.
+Each phase was planned in a session of its own before it was built.
 
 ## Build
 
@@ -287,7 +290,7 @@ python tools/draw_launcher_icon.py     # the launcher mark: the script is the dr
 python tools/make_sounds.py            # the game's sounds: the script is the sound
 python tools/make_slide.py --jobs 8    # Slide's six files, written once (53 minutes on eight cores)
 python tools/make_lattice.py           # the Lattice's seven files (ten seconds, made again by CI)
-python tools/reference/games.py        # the values the daily's tests are pinned against
+python tools/reference/games.py        # the values the daily's tests are pinned against (a minute)
 python tools/measure/daily_games.py    # the measures behind the plan's figures
 ```
 

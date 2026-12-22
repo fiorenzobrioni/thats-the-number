@@ -39,8 +39,8 @@
     <string name="data_restoring">La riprendo…</string>
 
     <string name="data_question_title">Riprendere questa copia?</string>
-    <string name="data_question_holds">Salvata il %1$s, contiene %2$s.</string>
-    <string name="data_question_holds_choices">Salvata il %1$s, contiene le tue scelte, e nessuna partita.</string>
+    <string name="data_question_holds">Salvata %1$s, contiene %2$s.</string>
+    <string name="data_question_holds_choices">Salvata %1$s, contiene le tue scelte, e nessuna partita.</string>
     <string name="data_question_replaces">Prenderà il posto di ciò che c’è su questo telefono: %1$s.</string>
     <string name="data_question_nothing_lost">Su questo telefono non c’è ancora nulla: non si perde niente.</string>
     <plurals name="data_question_under_way">
@@ -109,7 +109,7 @@
     <string name="settings_font_system_line">Quello che usa il tuo telefono.</string>
     <string name="settings_copies">Copie</string>
     <string name="settings_data">I tuoi dati</string>
-    <string name="settings_data_line">Salva una copia delle tue partite, o riportane una.</string>
+    <string name="settings_data_line">Salva una copia delle tue partite, o riprendine una.</string>
     <string name="settings_about">Informazioni</string>
     <string name="settings_privacy">That’s The Number non invia nulla: le tue partite restano su questo telefono.</string>
     <string name="settings_version">Versione</string>

@@ -39,6 +39,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -125,7 +126,7 @@ class DataViewModelTest {
 
         /**
          * Waits for the page's task to be done, and returns what it came to. The page answers once the
-         * database has: until then its state is the one it starts with, no task and nothing asked. The state
+         * database has: until then it has no state at all, or one with no task and nothing asked. The state
          * is put together from several, on whichever thread answered last, so what a touch leaves is waited
          * for too, never read at once.
          */
@@ -133,7 +134,7 @@ class DataViewModelTest {
             answered: (DataUiState) -> Boolean = { it.outcome != null || it.preview != null },
         ): DataUiState = withTimeout(10_000) {
             delay(50)
-            page.state.first { it.task == null && answered(it) }
+            page.state.filterNotNull().first { it.task == null && answered(it) }
         }
     }
 
@@ -276,5 +277,16 @@ class DataViewModelTest {
         assertThat(failed?.saving).isTrue()
         phone.page.dismissOutcome()
         assertThat(phone.settled { it.outcome == null }.outcome).isNull()
+    }
+
+    @Test
+    fun `the page says nothing of a phone before it has counted it, never that it holds nothing`() = runBlocking {
+        val phone = Phone("counted")
+        phone.play()
+        val opened = DataViewModel(context, phone.backups) { DailyCalendar(clock) }
+        assertThat(opened.state.value).isNull()
+        val first = withTimeout(10_000) { opened.state.filterNotNull().first() }
+        assertThat(first.contents).isEqualTo(phone.backups.contents.first())
+        assertThat(first.contents.games).isEqualTo(2)
     }
 }

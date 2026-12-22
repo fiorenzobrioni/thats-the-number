@@ -17,7 +17,8 @@ import java.util.zip.CRC32
 /**
  * Slide's six frozen files (PLANNING.md §6.5, §4.12's «Slide's files»): every line read, every way
  * played by the engine to its goal (a board to empty), and no way shorter found by a search of its
- * own; each file's count, first line and checksum, and the orders, against the reference.
+ * own; each file's count, first line and checksum, and the orders, against the reference. From 1.0.0 they
+ * are fixed for good (§6.3): see `ContractTest`.
  */
 class SlideFilesTest {
     @Test

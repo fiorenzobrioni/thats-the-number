@@ -17,7 +17,7 @@ import java.util.zip.CRC32
  * The Lattice's seven frozen files (PLANNING.md §6.5, §4.12's «The Lattice's grids»): every one of the
  * 780 grids read, finished by the reasoning of its level and by no less, solved again by a solver that
  * shares nothing with it and only counts, and followed by the help from its start to its end; each file
- * against the reference.
+ * against the reference. From 1.0.0 they are fixed for good (§6.3): see `ContractTest`.
  */
 class LatticeFilesTest {
     private fun each(): List<LatticeGrid> = LatticeLadder.NUMBERS.flatMap { number ->
