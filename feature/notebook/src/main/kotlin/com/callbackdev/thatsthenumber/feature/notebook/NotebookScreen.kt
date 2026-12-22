@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -46,7 +47,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -56,16 +56,13 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -73,6 +70,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.designsystem.components.NumberCardView
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
+import com.callbackdev.thatsthenumber.core.designsystem.page.Announcer
+import com.callbackdev.thatsthenumber.core.designsystem.page.Voice
+import com.callbackdev.thatsthenumber.core.designsystem.page.rememberVoice
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
@@ -110,6 +110,8 @@ fun NotebookScreen(
     modifier: Modifier = Modifier,
 ) {
     val reduced = reducedMotion()
+    val voice = rememberVoice()
+    TellLens(voice, state)
     Surface(modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -117,49 +119,65 @@ fun NotebookScreen(
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
         ) {
             TopBar(state.size, onBack)
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .testTag(NotebookTags.PAGE)
-                    .verticalScroll(rememberScrollState())
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                    .padding(pageGutter())
-                    .padding(horizontal = ScreenMargin)
-                    .padding(top = 4.dp, bottom = 32.dp),
-            ) {
-                Text(
-                    text = stringResource(if (state.empty) R.string.notebook_empty else R.string.notebook_line),
-                    style = MaterialTheme.typography.bodyLarge.balanced(),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.height(16.dp))
-                Find(state, onType, onFind)
-                Spacer(Modifier.height(12.dp))
-                Lenses(state.lens?.fact, onLens)
-                Spacer(Modifier.height(12.dp))
-                HundredHeader(state, onHundred)
-                Spacer(Modifier.height(8.dp))
-                Hundred(state.page, reduced, onNumber)
-                state.lens?.let { lens ->
-                    Spacer(Modifier.height(12.dp))
+            Box(Modifier.fillMaxSize()) {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .testTag(NotebookTags.PAGE)
+                        .verticalScroll(rememberScrollState())
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                        .padding(pageGutter())
+                        .padding(horizontal = ScreenMargin)
+                        .padding(top = 4.dp, bottom = 32.dp),
+                ) {
                     Text(
-                        text = lensSentence(lens, state.page.range),
-                        style = MaterialTheme.typography.bodyMedium.balanced(),
+                        text = stringResource(if (state.empty) R.string.notebook_empty else R.string.notebook_line),
+                        style = MaterialTheme.typography.bodyLarge.balanced(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag(NotebookTags.LENS_SENTENCE)
-                            .semantics { liveRegion = LiveRegionMode.Polite },
+                        modifier = Modifier.fillMaxWidth(),
                     )
+                    Spacer(Modifier.height(16.dp))
+                    Find(state, voice, onType, onFind)
+                    Spacer(Modifier.height(12.dp))
+                    Lenses(state.lens?.fact, onLens)
+                    Spacer(Modifier.height(12.dp))
+                    HundredHeader(state, onHundred)
+                    Spacer(Modifier.height(8.dp))
+                    Hundred(state.page, reduced, onNumber)
+                    state.lens?.let { lens ->
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            text = lensSentence(lens, state.page.range),
+                            style = MaterialTheme.typography.bodyMedium.balanced(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag(NotebookTags.LENS_SENTENCE),
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    NotebookKey()
+                    Opened(state.opened, reduced, onGrids)
                 }
-                Spacer(Modifier.height(14.dp))
-                NotebookKey()
-                Opened(state.opened, reduced, onGrids)
+                Announcer(voice)
             }
         }
+    }
+}
+
+/**
+ * What a lens says of the hundred, told as it is chosen, as another takes its place and as the hundred
+ * turns under it (PLANNING.md §7.8, §7.16); one there when the page is drawn is read with the page.
+ */
+@Composable
+private fun TellLens(voice: Voice, state: NotebookUiState) {
+    val sentence = state.lens?.let { lensSentence(it, state.page.range) }
+    val drawn = remember { booleanArrayOf(false) }
+    LaunchedEffect(sentence) {
+        if (drawn[0]) voice.tell(sentence)
+        drawn[0] = true
     }
 }
 
@@ -202,13 +220,22 @@ private fun TopBar(size: Int, onBack: () -> Unit) {
 /**
  * Find a number (PLANNING.md §7.16): one to three digits on the phone's number keyboard; its search
  * key, or Enter on a hardware keyboard, turns to the number's hundred and opens it, or the line
- * under the field says it is not met yet.
+ * under the field says it is not met yet, and the page's voice with it: as often as it is looked for.
  */
 @Composable
-private fun Find(state: NotebookUiState, onType: (String) -> Unit, onFind: () -> Boolean) {
+private fun Find(state: NotebookUiState, voice: Voice, onType: (String) -> Unit, onFind: () -> Boolean) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
-    val find = { found(onFind(), keyboard, focus) }
+    val notMet = state.query.toIntOrNull()?.let { notMet(it) }
+    val find = {
+        if (onFind()) {
+            // The keyboard goes, so the hundred and the card it opened are seen.
+            keyboard?.hide()
+            focus.clearFocus()
+        } else {
+            voice.tell(notMet)
+        }
+    }
     OutlinedTextField(
         value = state.query,
         onValueChange = onType,
@@ -227,24 +254,19 @@ private fun Find(state: NotebookUiState, onType: (String) -> Unit, onFind: () ->
     )
     state.missing?.let { number ->
         Text(
-            text = stringResource(R.string.notebook_not_met, numberFormat().format(number)),
+            text = notMet(number),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, top = 6.dp)
-                .testTag(NotebookTags.MISSING)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+                .testTag(NotebookTags.MISSING),
         )
     }
 }
 
-/** A number found: the keyboard goes, so the hundred and the card it opened are seen. */
-private fun found(found: Boolean, keyboard: SoftwareKeyboardController?, focus: FocusManager) {
-    if (!found) return
-    keyboard?.hide()
-    focus.clearFocus()
-}
+@Composable
+private fun notMet(number: Int): String = stringResource(R.string.notebook_not_met, numberFormat().format(number))
 
 /**
  * The lenses (PLANNING.md §4.14, §7.16; Open 56): the card's facts as filter chips, one at a time,

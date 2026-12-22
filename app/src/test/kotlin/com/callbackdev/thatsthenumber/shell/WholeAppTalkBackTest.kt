@@ -9,7 +9,9 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.MainActivity
 import com.callbackdev.thatsthenumber.core.designsystem.page.PageTags
@@ -23,6 +25,7 @@ import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.Equation
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.NumberFact
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.Push
 import com.callbackdev.thatsthenumber.core.model.RiddlePuzzle
@@ -226,6 +229,11 @@ class WholeAppTalkBackTest {
     private fun otherPages() {
         touch(HomeTags.NOTEBOOK_OPEN)
         arrive(NotebookTags.PAGE, "The Notebook")
+        assertWithMessage("a lens chosen").that(hear(NotebookTags.lens(NumberFact.PRIME))).hasSize(1)
+        // No game of this walk ends on 999: Target's numbers and the Riddle's stop at 100.
+        compose.onNodeWithTag(NotebookTags.FIND).performTextInput("999")
+        val missing = listen("[999 looked for]") { compose.onNodeWithTag(NotebookTags.FIND).performImeAction() }
+        assertWithMessage("a number not met").that(missing.single()).contains("999")
         back(HomeTags.PAGE, NotebookTags.BACK)
         touch(HomeTags.STREAKS)
         arrive(ProgressTags.PAGE, "The progress page")

@@ -1,5 +1,8 @@
 package com.callbackdev.thatsthenumber.feature.notebook
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -23,6 +26,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.components.CardTags
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.model.NumberFact
+import com.callbackdev.thatsthenumber.core.testing.TalkBack
 import com.callbackdev.thatsthenumber.core.testing.assertAccessible
 import com.callbackdev.thatsthenumber.core.testing.walkPage
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
@@ -206,6 +210,61 @@ class NotebookScreenTest {
         compose.onNodeWithTag(NotebookTags.MISSING).assertExists()
         compose.onNodeWithText("213 is not in your notebook yet.").assertExists()
         compose.writeScreenshot("notebook-missing")
+    }
+
+    /** The page as it is played, drawn from what [state] gives, with the ear on it. */
+    private fun listening(state: () -> NotebookUiState): TalkBack {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            ThatsTheNumberTheme {
+                NotebookScreen(
+                    state = state(),
+                    onBack = {},
+                    onType = {},
+                    onFind = { false },
+                    onLens = {},
+                    onHundred = {},
+                    onNumber = {},
+                    onGrids = {},
+                )
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        return TalkBack(compose)
+    }
+
+    @Test
+    fun `a lens is told as it is chosen, as another takes its place and as the hundred turns`() {
+        var state by mutableStateOf(NotebookUiState.of(month))
+        val talk = listening { state }
+        state = NotebookUiState.of(month, lens = NumberFact.PRIME)
+        assertThat(talk.listen()).containsExactly("Primes from 1 to 100: 25, 4 of them met.")
+        state = NotebookUiState.of(month, lens = NumberFact.SQUARE)
+        assertThat(talk.listen().single()).startsWith("Squares from 1 to 100: 9")
+        state = NotebookUiState.of(month, hundred = 1, lens = NumberFact.SQUARE)
+        assertThat(talk.listen().single()).startsWith("Squares from 101 to 200: 4")
+        state = NotebookUiState.of(month, hundred = 1)
+        assertThat(talk.listen()).isEmpty()
+        assertThat(talk.appeared).isEmpty()
+    }
+
+    @Test
+    fun `a lens there when the page is drawn is read with it, not told`() {
+        val talk = listening { NotebookUiState.of(month, lens = NumberFact.PRIME) }
+        assertThat(talk.listen()).isEmpty()
+        assertThat(talk.appeared).isEmpty()
+    }
+
+    @Test
+    fun `a number not met is told, as often as it is looked for`() {
+        var state by mutableStateOf(NotebookUiState.of(month, query = "213"))
+        val talk = listening { state }
+        repeat(2) {
+            compose.onNodeWithTag(NotebookTags.FIND).performImeAction()
+            state = NotebookUiState.of(month, query = "213", missing = 213)
+            assertThat(talk.listen()).containsExactly("213 is not in your notebook yet.")
+        }
+        assertThat(talk.appeared).isEmpty()
     }
 
     @Test

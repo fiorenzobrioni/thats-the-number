@@ -1,6 +1,8 @@
 package com.callbackdev.thatsthenumber.feature.settings.data
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -12,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.data.DataContents
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.domain.backup.Backup
+import com.callbackdev.thatsthenumber.core.testing.TalkBack
 import com.callbackdev.thatsthenumber.core.testing.assertAccessible
 import com.callbackdev.thatsthenumber.core.testing.walkPage
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
@@ -113,6 +116,29 @@ class DataScreenTest {
         compose.onNodeWithText("That copy is damaged, and cannot be brought back. Nothing was changed.")
             .performScrollTo()
         compose.writeScreenshot("data-refused")
+    }
+
+    @Test
+    fun `what a copy came to is told as it comes, and the same refusal again`() {
+        var state by mutableStateOf(DataUiState(held))
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            ThatsTheNumberTheme { DataScreen(state = state, onBack = {}, actions = DataActions()) }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        val talk = TalkBack(compose)
+        state = DataUiState(held, outcome = DataOutcome.Saved("copy.json"))
+        assertThat(talk.listen()).containsExactly("Copy saved as copy.json.")
+        repeat(2) {
+            state = DataUiState(held, task = DataTask.READING)
+            talk.listen()
+            state = DataUiState(held, outcome = DataOutcome.Failed(DataFailure.DAMAGED))
+            assertThat(talk.listen())
+                .contains("That copy is damaged, and cannot be brought back. Nothing was changed.")
+        }
+        state = DataUiState(held)
+        assertThat(talk.listen().filter { "damaged" in it }).isEmpty()
+        assertThat(talk.appeared).isEmpty()
     }
 
     @Test

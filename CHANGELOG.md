@@ -45,6 +45,8 @@ and the last version of the road before the first release.
   games.
 - **In Italian, a date on the 8th or the 11th** takes its article as it is said: "l'8 gennaio",
   "dall'11 gennaio".
+- **TalkBack** says what became of a copy saved or opened, what a lens finds in the Notebook's hundred
+  as it is chosen, and that a number looked for is not met yet.
 
 ## [0.50.0] - 2026-12-22
 
