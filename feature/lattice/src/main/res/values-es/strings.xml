@@ -36,6 +36,8 @@
     <string name="lattice_after_row_three">Tres casillas de una fila se reparten tres números.</string>
     <string name="lattice_after_column_two">Dos casillas de una columna se reparten dos números.</string>
     <string name="lattice_after_column_three">Tres casillas de una columna se reparten tres números.</string>
+    <string name="lattice_help_cells">Esas casillas: %1$s.</string>
+    <string name="lattice_help_place">fila %1$d, columna %2$d</string>
 
     <string name="lattice_right_so_far">Hasta aquí todo está bien.</string>
     <plurals name="lattice_wrong">
@@ -58,6 +60,7 @@
     <string name="lattice_cell">Fila %1$d, columna %2$d: %3$s</string>
     <string name="lattice_cell_given">%1$s, dado</string>
     <string name="lattice_cell_again">%1$s, que revisar</string>
+    <string name="lattice_cell_named">%1$s, señalada por la ayuda</string>
     <string name="lattice_cell_empty">vacía</string>
     <plurals name="lattice_cell_notes">
         <item quantity="one">%1$s, nota %2$s</item>
@@ -83,7 +86,8 @@
 
     <string name="lattice_put">%1$d en la fila %2$d, columna %3$d</string>
     <string name="lattice_noted">nota %1$d en la fila %2$d, columna %3$d</string>
-    <string name="lattice_cleared">vaciada la fila %1$d, columna %2$d</string>
+    <string name="lattice_unnoted">nota %1$d quitada de la fila %2$d, columna %3$d</string>
+    <string name="lattice_cleared">casilla vaciada en la fila %1$d, columna %2$d</string>
 
     <string name="lattice_page_line">Cada cuadrícula pertenece a un número, y se llena con sus divisores.</string>
     <string name="lattice_page_size">%1$d por %1$d</string>

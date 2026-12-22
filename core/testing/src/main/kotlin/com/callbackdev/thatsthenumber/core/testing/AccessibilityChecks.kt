@@ -1,6 +1,7 @@
 package com.callbackdev.thatsthenumber.core.testing
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -29,6 +30,10 @@ import kotlin.math.roundToInt
  *   first lines, opened by a touch) says so by its `maxLines` and `TextOverflow.Ellipsis`, and
  *   TalkBack still reads it whole.
  *
+ * - **Nothing said of what is not**: a button says "selected" when it is, and nothing when it is
+ *   not. One of a choice (a tab, a radio button, a switch) says both; a cell of a board or a day of a
+ *   month would have "not selected" read before its own words, at every one of them.
+ *
  * - **Nothing covered**: no words on screen lie whole under what is drawn after them, where the
  *   phone does not give them to TalkBack at all.
  *
@@ -47,6 +52,7 @@ fun SemanticsNodeInteractionsProvider.assertAccessible() {
         fun visit(node: SemanticsNode, dense: Boolean, ancestors: List<Int>, viewport: Rect?) {
             val inDense = dense || node.config.getOrNull(SemanticsProperties.TestTag) == DENSE_TARGETS_TAG
             controlOf(node, inDense, ancestors, order = controls.size, viewport)?.let { controls += it }
+            notSelected(node)?.let { problems += it }
             val scrolls = SemanticsProperties.VerticalScrollAxisRange in node.config ||
                 SemanticsProperties.HorizontalScrollAxisRange in node.config
             val inside = if (scrolls) node.boundsInRoot.let { viewport?.intersect(it) ?: it } else viewport
@@ -171,6 +177,14 @@ private fun problemsOf(controls: List<Control>): List<String> {
         }
     }
     return problems
+}
+
+/** A button that tells the phone it is not selected, which reads it out. */
+private fun notSelected(node: SemanticsNode): String? {
+    val role = node.config.getOrNull(SemanticsProperties.Role)
+    val button = role == Role.Button || role == null
+    if (!button || node.config.getOrNull(SemanticsProperties.Selected) != false) return null
+    return "«${labelOf(node).take(TEXT_IN_MESSAGE)}» is read as not selected"
 }
 
 /** A text laid out in less room than it needs, unless it ends in an ellipsis on purpose. */

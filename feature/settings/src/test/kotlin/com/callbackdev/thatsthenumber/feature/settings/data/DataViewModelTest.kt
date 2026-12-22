@@ -125,7 +125,9 @@ class DataViewModelTest {
 
         /**
          * Waits for the page's task to be done, and returns what it came to. The page answers once the
-         * database has: until then its state is the one it starts with, no task and nothing asked.
+         * database has: until then its state is the one it starts with, no task and nothing asked. The state
+         * is put together from several, on whichever thread answered last, so what a touch leaves is waited
+         * for too, never read at once.
          */
         suspend fun settled(
             answered: (DataUiState) -> Boolean = { it.outcome != null || it.preview != null },
@@ -229,8 +231,7 @@ class DataViewModelTest {
         other.page.read(Uri.fromFile(file))
         assertThat(other.settled().preview).isNotNull()
         other.page.cancelRestore()
-        assertThat(other.page.state.value.preview).isNull()
-        assertThat(other.page.state.value.outcome).isNull()
+        assertThat(other.settled { it.preview == null }.outcome).isNull()
         assertThat(other.backups.contents.first().empty).isTrue()
     }
 
@@ -274,6 +275,6 @@ class DataViewModelTest {
         assertThat(failed).isEqualTo(DataOutcome.Failed(DataFailure.WRITE))
         assertThat(failed?.saving).isTrue()
         phone.page.dismissOutcome()
-        assertThat(phone.page.state.value.outcome).isNull()
+        assertThat(phone.settled { it.outcome == null }.outcome).isNull()
     }
 }

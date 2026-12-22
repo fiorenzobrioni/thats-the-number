@@ -5,9 +5,10 @@
 **A number to build, a number to find. Played on your phone, sent nowhere.**
 
 Every day a Target to reach with the four operations and a Riddle to find with a clue at every
-attempt, each at three levels, and beside them Slide, tiles that slide and add up: a calm daily
-pastime that leaves you a little more at home among numbers. Free and open source, no account, no ads, no tracking, and no permission to use the
-internet at all.
+attempt, each at three levels, and beside them Slide, tiles that slide and add up, and the Lattice,
+a grid to fill with the divisors of a number: a calm daily pastime that leaves you a little more at
+home among numbers. Free and open source, no account, no ads, no tracking, and no permission to use
+the internet at all.
 
 ![Platform](https://img.shields.io/badge/platform-Android-004558?labelColor=FCFAF6)
 ![Release](https://img.shields.io/github/v/release/fiorenzobrioni/thats-the-number?label=release&labelColor=FCFAF6&color=004558)
@@ -20,15 +21,15 @@ internet at all.
 
 </div>
 
-> **Status: version 0.40.0 is built and not yet released.** It holds the two games of the day,
+> **Status: version 0.50.0 is built and not yet released.** It holds the two games of the day,
 > Target and Riddle, each at three levels, with the start page, its streaks, the calendar of every
 > day with its archive and practice, and free play; what a game leaves: the number's card, the
 > Notebook, your progress with its milestones, a result to share, and a copy of your data to keep;
 > the daily made whole: a first run with a guided first game, settings with how to play, sounds,
-> and a card on the home screen; and Slide, a game of the day, puzzles and an endless classic.
-> Every move is saved on the phone. The four versions after it are on the roadmap, one game at a
-> time, and the first release, 1.0.0, comes when the owner chooses. There is nothing to install
-> yet: see [Roadmap](#roadmap).
+> and a card on the home screen; Slide, a game of the day, puzzles and an endless classic; and the
+> Lattice, a ladder of 780 grids. Every move is saved on the phone. The three versions after it are
+> on the roadmap, one game at a time, and the first release, 1.0.0, comes when the owner chooses.
+> There is nothing to install yet: see [Roadmap](#roadmap).
 
 ## What That's The Number is
 
@@ -58,6 +59,12 @@ It is played in four ways:
 | **Quotients** | a board to empty: two equal tiles vanish, and a tile that divides the one it meets leaves the quotient |
 | **Classic** | the endless one, as high as you can go |
 
+And there is the **Lattice**, the slow one: a grid that belongs to a number and is filled with its
+divisors, each once in every row and column. The sign between two cells looks at the one that
+divides the other (2 < 12), and no sign is a clue too: neither divides the other. Its 780 grids climb
+from 8, four by four, to 36, nine by nine, at up to three levels, and each is solved by reasoning
+alone, with no clock.
+
 What sets the game apart is that a game leaves something: the end of every game writes the
 number with its prime factors and its card, what is true of it and why, and a Target shows a
 shorter way when there was one. Every number met is kept in a notebook. It is a pastime, not a
@@ -84,13 +91,18 @@ More number games are planned around the daily, each in its own version: see [Ro
     <td align="center"><img src="docs/screenshots/slide-quotients.png" width="250" alt="The day's advanced Quotients: 10 tiles, 0 moves, fewest 6; a board of four by four with the tiles 80, 7, 5, 4, 4, 28, 25, 2, 4 and 2; the line Empty the board. Two equal tiles vanish; a tile that divides the one it meets leaves their quotient.; the four arrow keys, Undo, Start again and See the way"><br><sub><b>Quotients</b>: a board to empty by dividing</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/screenshots/lattices.png" width="250" alt="The Lattice's page: Every grid belongs to a number, and is filled with its divisors.; the seven numbers 8, 6, 12, 18, 24, 30 and 36 with their grids' sizes from 4 by 4 to 9 by 9, 8 with a check, 12 chosen; the divisors of 12, the levels with Intermediate chosen and The signs between empty cells are needed too.; its fifty grids in rows of ten, twelve solved in ink blue, two of them marked for help, 7 and 15 ringed in amber; 12 of 50 solved and the button Take up grid 7"><br><sub><b>The Lattice</b>: seven numbers, 780 grids</sub></td>
+    <td align="center"><img src="docs/screenshots/lattice.png" width="250" alt="Grid 7 of 12 at the intermediate level, 19 to fill: a board of six by six with a sign between two cells where one divides the other, the first seventeen numbers filled, small notes in the cells after them and the cell chosen in amber; the rule Each divisor of 12 stands once in every row and column. The sign looks at the one that divides: 2 < 12. No sign: neither divides the other.; the keys 1, 2, 4 over 3, 6, 12, each with how many are left; Undo, Clear, Notes, Help, Check and Start again"><br><sub><b>A grid</b>: every border says something</sub></td>
+    <td align="center"><img src="docs/screenshots/lattice-end.png" width="250" alt="A grid of 12 solved: the line The lattice is whole. in the app's colour, 12 written large with its factors 2 × 2 × 3, Solved without help., and the figure of its divisors: 1 joined to 2 and 3, 2 to 4 and 6, 3 to 6, 4 and 6 to 12, with the line Each line joins a number to its next multiples. 2 and 3 are not joined: neither divides the other.; the button Next: grid 8"><br><sub><b>The figure of the divisors</b>, whole at the end</sub></td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/screenshots/card.png" width="250" alt="Target 176 reached: the line That's the number., the milestone Both in a day, Target and Riddle won on the same day., the end card with 176 and its factors 2 × 2 × 2 × 2 × 11, Built in 3 steps., Play Advanced, Play it again, as practice and Share the result; under it the card of 176: 10 divisors from 1 to 176, below 176 they add up to 196, so it is abundant; CLXXVI in Roman numerals and 10110000 in binary"><br><sub><b>The number's card</b>: what is true of it, and why</sub></td>
     <td align="center"><img src="docs/screenshots/notebook.png" width="250" alt="The Notebook, 14 numbers: a field to find a number, the lenses Primes, Squares, Cubes and Triangular, and the hundred from 1 to 100 with 10 met: 5, 36, 81, 89 and 97 found in ink blue, 28 and 45 found with help, 17 and 64 missed, 12 ringed in amber and opened under the key with its factors and its history"><br><sub><b>The Notebook</b>: every number met, a hundred at a time</sub></td>
-    <td align="center"><img src="docs/screenshots/progress.png" width="250" alt="Your progress: the days in a row, Target 9 (longest 13) and Riddle 5 (longest 6); the statistics of Target, Riddle or Slide, Target chosen, at the intermediate level: 28 numbers found out of 30, 93%, of them 27 of the day and 3 free; built in 3 steps 24 games, the latest lit in ink blue, in 4 steps 4, not found 2; with help 2, on a shortest way 24"><br><sub><b>Your progress</b>: the streaks, each level's statistics, the milestones</sub></td>
+    <td align="center"><img src="docs/screenshots/progress.png" width="250" alt="Your progress: the days in a row, Target 9 (longest 13) and Riddle 5 (longest 6); the statistics of Target, Riddle, Slide or the Lattice, Target chosen, at the intermediate level: 28 numbers found out of 30, 93%, of them 27 of the day and 3 free; built in 3 steps 24 games, the latest lit in ink blue, in 4 steps 4, not found 2; with help 2, on a shortest way 24"><br><sub><b>Your progress</b>: the streaks, each level's statistics, the milestones</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/first-run.png" width="250" alt="The first run's welcome: three small tiles at the top, the first in amber; the mark, an amber 6 set down over the tiles 2 and 3; the name in wide capitals and A number to build, a number to find.; three promises (Two numbers a day, Something true about each, Nothing else: no account, no ads, That's The Number sends nothing) and the button Begin"><br><sub><b>The first run</b>: what it is, a level, a guided first game</sub></td>
-    <td align="center"><img src="docs/screenshots/settings.png" width="250" alt="Settings: how to play, Target with its example 2 × 3 = 6 in the game's tiles and Riddle with 50 lower, 25 higher and 37 found, Slide with 2 and 2 pushed left to make 4, and the button Play the first game again; under it the games and their levels, Target's at Intermediate"><br><sub><b>Settings</b>: how to play, the levels, sound, the look</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.png" width="250" alt="Settings: how to play, Target with its example 2 × 3 = 6 in the game's tiles and Riddle with 50 lower, 25 higher and 37 found, Slide with 2 and 2 pushed left to make 4, and the Lattice with 3 and 12 joined by a sign and 4 and 6 with none"><br><sub><b>Settings</b>: how to play, the levels, sound, the look</sub></td>
     <td align="center"><img src="docs/screenshots/home-card.png" width="250" alt="The card's settings page in the dark theme: the card Today's numbers, #13, Wednesday 30 December, on azure: Target at the intermediate level, found with help, a square mark; Riddle, under way, 2 of 5, an amber disc; In a row: Target 6, Riddle 2; under it its sizes from 2×1 to 4×3, and what it stands on: light, dark, as the phone or a colour, azure chosen among seven"><br><sub><b>A card on the home screen</b>: today's two games, at a glance</sub></td>
   </tr>
 </table>
@@ -126,6 +138,11 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   boards a day, one a level, and as many free ones as you like; and the endless **Classic**, with
   your best score and your highest tile. In the puzzles a push can be undone and the way seen, and
   every one can be solved: its fewest moves are known, and shown when yours were more.
+- 🔷 **The Lattice**: grids to fill with the divisors of a number, on a ladder of seven numbers and
+  780 grids, every one open from the start and with one solution. Notes by hand or by the app; a
+  help that says which cell comes next and why, and sets it at a second touch; a check when you ask
+  for it. No grid is lost, and as many as you like wait half filled. At its end a grid draws the
+  number's divisors, each joined to its next multiples.
 - 🃏 **The end of a game**: the number written large with its prime factors, how the game went,
   and for a Target a shorter way when there was one.
 - 🪪 **The number's card**, under the end card: what the number is and what shows it, its
@@ -138,7 +155,7 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   card's facts (primes, squares, cubes and the rest) light up where they fall on each hundred.
 - 📈 **Your progress**: the daily games' streaks and the longest there have been; their statistics
   at each level, the share of numbers found and how many steps or attempts they took; Slide's, mode
-  by mode; and eleven milestones, each said once, in the game that reached it, and kept with its
+  by mode; the Lattice's, number by number; and fourteen milestones, each said once, in the game that reached it, and kept with its
   day.
   Recognition, never a key: nothing is locked.
 - 📤 **Share a result**, as a picture of the game's own pieces or as a line of text, showing how
@@ -154,8 +171,8 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   time as you meet them, where the rule stands. It counts nowhere. Your first Riddle says its
   rules too, each when it comes, once. A phone that already holds games goes straight to its start
   page.
-- ⚙️ **Settings**, from the start page's upper corner: how to play the three games, with a small
-  example of each and the guided game again; each game's levels; the app's language; sounds, vibration and
+- ⚙️ **Settings**, from the start page's upper corner: how to play the four games, with a small
+  example of each and the guided game again; each game's levels; who writes the Lattice's notes; the app's language; sounds, vibration and
   motion; the theme, the colours and the typeface; your data; and the credits of every library and
   typeface with its licence.
 - 🔊 **Sounds** made for the game, short and soft: a tick under each touch, two notes as numbers
@@ -181,7 +198,7 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   number found lifted before its card rises; discreet haptics and sounds.
 - 🤝 **For every player**: shapes as well as colours; TalkBack told every move as it is made, how
   the game ended and the milestone it reached, with every sign read as a word, a whole game of
-  each kind, Slide's four with them, walked by what TalkBack hears in the tests; text at twice its size; a fade in the place
+  each kind, Slide's four and the Lattice's grids with them, walked by what TalkBack hears in the tests; text at twice its size; a fade in the place
   of every movement when the phone's animations are off or Settings asks for less motion; a
   centred column on an open foldable; a hardware keyboard.
 - 🌍 **English, Italian and Spanish**, each written in its own voice, with numbers in the
@@ -195,7 +212,7 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
 | 🎯 **Few things, done very well** | the daily comes first and alone; every other game has its own version, and is built only when the one before it is finished |
 | 🧮 **Every game leaves something** | a game about numbers teaches something true about numbers, without ever looking like school |
 | 🔢 **Numbers, not symbols** | a game belongs here only if its numbers are numbers: a puzzle that would play the same with letters or colours in their place is another app's |
-| 📖 **Open** | the code under the GPL, every hidden number computed from its rule on the phone, every puzzle made by the project's own script, the APK built by CI |
+| 📖 **Open** | the code under the GPL, every hidden number computed from its rule on the phone, every puzzle made by the project's own scripts, the APK built by CI |
 | 🎨 **Its own identity** | its name, look and colours are its own, not taken from any existing game |
 | 🔋 **Battery is a feature** | no service, no polling, nothing running while the game is not on screen |
 
@@ -240,7 +257,8 @@ every decision and its reason, is in [PLANNING.md](./PLANNING.md):
   card with today's games. *Done.*
 - **Phase 4** (0.40.0), Slide: a sliding game of merging tiles, with a game of the day, its
   Problems, Quotients and the classic. *Done.*
-- **Phase 5** (0.50.0), the Lattice: a grid whose symbols are a number's divisors. *To come.*
+- **Phase 5** (0.50.0), the Lattice: a grid whose symbols are a number's divisors, with a
+  sign wherever one divides the other. *Done.*
 - **Phase 6** (0.60.0), Rule: a hidden rule on the numbers from 1 to 100, found by asking, if its
   prototype plays as a game of its own. *To come.*
 - **Phase 7** (0.70.0), Line: where a number stands between two ends. *To come.*
@@ -267,6 +285,7 @@ A few Python scripts stand beside the build, run by hand, with nothing to instal
 python tools/draw_launcher_icon.py     # the launcher mark: the script is the drawing
 python tools/make_sounds.py            # the game's sounds: the script is the sound
 python tools/make_slide.py --jobs 8    # Slide's six files, written once (53 minutes on eight cores)
+python tools/make_lattice.py           # the Lattice's seven files (ten seconds, made again by CI)
 python tools/reference/games.py        # the values the daily's tests are pinned against
 python tools/measure/daily_games.py    # the measures behind the plan's figures
 ```
@@ -293,12 +312,13 @@ then publishes the signed APK, its checksum and the R8 mapping, with the matchin
   and its tests walk whole pools and whole ranges, not samples
 - The daily's numbers come from their rule, a seed and a shuffle, pinned by tests against a second
   writing of the rules in Python; Slide's puzzles are six files of a thousand made by a script,
-  each played along its way and searched for a shorter one by the tests
+  each played along its way and searched for a shorter one by the tests; the Lattice's 780 grids
+  are seven files made the same, each solved twice by the tests, by two solvers that share no code
 - Compose UI tests with Robolectric, accessibility checks included
 
 ```text
 Compose UI → ViewModel → :core:data (Room, DataStore)
-                      ↘ :core:domain (pure Kotlin: Target, Riddle, Slide, their levels, the daily)
+                      ↘ :core:domain (pure Kotlin: Target, Riddle, Slide, the Lattice, the daily)
 ```
 
 ## Project structure
@@ -308,13 +328,14 @@ thats-the-number/
 ├── app/                    # Application, MainActivity, the shell, DI
 ├── core/
 │   ├── model/              # pure Kotlin data classes
-│   ├── domain/             # pure Kotlin: Target, Riddle and Slide, the daily, the number's card, the progress
+│   ├── domain/             # pure Kotlin: Target, Riddle, Slide and the Lattice, the daily, the number's card, the progress
 │   ├── data/               # Room and DataStore: the games and milestones kept, the copy, the settings
 │   ├── designsystem/       # theme, type, shapes, motion; the games' tiles and keys, the end card, sharing
 │   └── testing/            # shared UI test helpers (accessibility, page walks)
 ├── feature/
 │   ├── game/               # Target's page and the Riddle's at their levels
 │   ├── home/               # the start page: today's games, the streaks, the calendar, free play
+│   ├── lattice/            # the Lattice's page, its grid, its end
 │   ├── notebook/           # the Notebook: every number met, a hundred at a time, with its card
 │   ├── onboarding/         # the first run: what the app is, the level, a first game
 │   ├── progress/           # your progress: the streaks, the statistics, the milestones
@@ -359,5 +380,5 @@ not covered by the licence.
 [Google Sans](https://fonts.google.com/specimen/Google+Sans) and
 [Inter](https://github.com/rsms/inter) under the SIL Open Font License 1.1. No list of numbers
 comes from elsewhere: every number the game hides is computed from its rule, and every puzzle
-of Slide's is made by the project's own script. Full attributions in
+of Slide's and every grid of the Lattice's is made by the project's own scripts. Full attributions in
 [licenses/](./licenses/).

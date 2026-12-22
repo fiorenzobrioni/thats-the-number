@@ -44,6 +44,9 @@
     <string name="lattice_after_row_three">Three cells of a row share three numbers.</string>
     <string name="lattice_after_column_two">Two cells of a column share two numbers.</string>
     <string name="lattice_after_column_three">Three cells of a column share three numbers.</string>
+    <!-- After it, to TalkBack alone, the cells it speaks of, which the page rings: "Those cells: row 2, column 3; row 2, column 5." -->
+    <string name="lattice_help_cells">Those cells: %1$s.</string>
+    <string name="lattice_help_place">row %1$d, column %2$d</string>
 
     <!-- The check, and the help over a wrong number. -->
     <string name="lattice_right_so_far">All right so far.</string>
@@ -66,10 +69,11 @@
     <!-- The grid solved, as its end card says it and TalkBack is told it. -->
     <string name="lattice_solved">The lattice is whole.</string>
 
-    <!-- What TalkBack reads. A cell: where it is, what it holds (a number, "4, to look at again", "empty, notes 2 and 4"), then its borders, one sentence: "It divides the one on the right; the one below divides it." A border's part is written without its capital, which the first one takes. -->
+    <!-- What TalkBack reads. A cell: where it is, what it holds (a number, "4, to look at again", "empty, notes 2 and 4", "empty, named by the help"), then its borders, one sentence: "It divides the one on the right; the one below divides it." A border's part is written without its capital, which the first one takes. -->
     <string name="lattice_cell">Row %1$d, column %2$d: %3$s</string>
     <string name="lattice_cell_given">%1$s, given</string>
     <string name="lattice_cell_again">%1$s, to look at again</string>
+    <string name="lattice_cell_named">%1$s, named by the help</string>
     <string name="lattice_cell_empty">empty</string>
     <plurals name="lattice_cell_notes">
         <item quantity="one">%1$s, note %2$s</item>
@@ -96,7 +100,8 @@
     <!-- A move as it is told, a full stop after it, or after "Undone: ". -->
     <string name="lattice_put">%1$d in row %2$d, column %3$d</string>
     <string name="lattice_noted">note %1$d in row %2$d, column %3$d</string>
-    <string name="lattice_cleared">row %1$d, column %2$d cleared</string>
+    <string name="lattice_unnoted">note %1$d taken from row %2$d, column %3$d</string>
+    <string name="lattice_cleared">cell cleared in row %1$d, column %2$d</string>
 
     <!-- The Lattice's page (PLANNING.md §7.27): its line, a number of the ladder over its grids' size, and as TalkBack reads it. -->
     <string name="lattice_page_line">Every grid belongs to a number, and is filled with its divisors.</string>

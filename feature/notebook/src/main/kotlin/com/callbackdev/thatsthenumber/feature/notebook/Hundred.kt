@@ -116,7 +116,8 @@ private fun Slot(cell: NotebookCellUi, slot: Dp, onNumber: (Int) -> Unit) {
             .clearAndSetSemantics {
                 contentDescription = said
                 role = Role.Button
-                selected = cell.opened
+                // Said of the number opened alone: of every other the phone would say "not selected" first.
+                if (cell.opened) selected = true
                 onClick {
                     onNumber(cell.number)
                     true

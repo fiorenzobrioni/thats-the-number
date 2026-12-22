@@ -122,7 +122,8 @@ sealed interface LatticeSaying {
 /** What the last touch did, for the page to move, to sound and to tell once: [id] tells two alike apart. */
 data class LatticeMoment(val id: Int, val what: What) {
     sealed interface What {
-        data class Chosen(val cell: Int) : What
+        /** A cell chosen; [stepped] to by a keyboard's arrow, with no finger on it to be told by its label. */
+        data class Chosen(val cell: Int, val stepped: Boolean = false) : What
 
         /** A number set; [clash] the first it brought, if any. */
         data class Set(val cell: Int, val divisor: Int, val clash: LatticeSaying?) : What

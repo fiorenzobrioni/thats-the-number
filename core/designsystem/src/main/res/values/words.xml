@@ -64,7 +64,8 @@
     <string name="card_deficient">Below %1$s they add up to %2$s: less than %1$s, so it is deficient.</string>
     <string name="card_square">A square: %1$s × %1$s.</string>
     <string name="card_cube">A cube: %1$s × %1$s × %1$s.</string>
-    <string name="card_triangular">Triangular: 1 + 2 + … + %s.</string>
+    <!-- The sum comes written: "1 + 2 + … + 8", or whole, "1 + 2 + 3". -->
+    <string name="card_triangular">Triangular: %s.</string>
     <string name="card_fibonacci">A Fibonacci number: %1$s + %2$s, the two before it.</string>
     <plurals name="card_power_of_two">
         <item quantity="one">A power of two: 2 itself.</item>

@@ -132,17 +132,19 @@ class LatticeViewModel @AssistedInject constructor(
     }
 
     /** A touch on a cell, a given one too: it is the one chosen. */
-    fun choose(cell: Int) {
+    fun choose(cell: Int) = choose(cell, stepped = false)
+
+    private fun choose(cell: Int, stepped: Boolean) {
         val game = playable() ?: return
         if (cell !in game.numbers.indices) return
-        turn(LatticeMoment.What.Chosen(cell)) { it.copy(chosen = cell) }
+        turn(LatticeMoment.What.Chosen(cell, stepped)) { it.copy(chosen = cell) }
     }
 
     /** A keyboard's arrow: the cell beside the one chosen, which stays where the grid ends; the first with none. */
     fun step(step: Step) {
         val game = playable() ?: return
         val frame = Lattices.of(game.grid)
-        val at = table.value.chosen ?: return choose(0)
+        val at = table.value.chosen ?: return choose(0, stepped = true)
         val last = frame.side - 1
         val row = frame.row(at) + if (step == Step.DOWN) {
             1
@@ -158,7 +160,7 @@ class LatticeViewModel @AssistedInject constructor(
         } else {
             0
         }
-        if (row in 0..last && column in 0..last) choose(row * frame.side + column)
+        if (row in 0..last && column in 0..last) choose(row * frame.side + column, stepped = true)
     }
 
     /** A key: the number set in the cell chosen; with the notes on, a note, or one of the app's struck. */

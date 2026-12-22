@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.core.testing
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -10,8 +11,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -52,6 +57,37 @@ class AccessibilityChecksTest {
     @Test
     fun `a text given its room is not`() {
         compose.setContent { Box(Modifier.width(120.dp)) { Text(sentence) } }
+        compose.assertAccessible()
+    }
+
+    @Test
+    fun `a button says that it is selected, and never that it is not`() {
+        var chosen by mutableStateOf<Boolean?>(false)
+        var one by mutableStateOf(Role.Button)
+        compose.setContent {
+            Box(
+                Modifier.size(48.dp).testTag("cell").clickable {}.semantics {
+                    contentDescription = "row 1"
+                    role = one
+                    chosen?.let { selected = it }
+                },
+            )
+        }
+        val failure = runCatching { compose.assertAccessible() }.exceptionOrNull()
+        assertThat(failure).hasMessageThat().contains("«row 1» is read as not selected")
+        assertThat(TalkBack(compose).state("cell")).isEqualTo("Not selected")
+        chosen = true
+        compose.waitForIdle()
+        compose.assertAccessible()
+        assertThat(TalkBack(compose).state("cell")).isEqualTo("Selected")
+        chosen = null
+        compose.waitForIdle()
+        compose.assertAccessible()
+        assertThat(TalkBack(compose).state("cell")).isNull()
+        // One of a choice says which it is, either way.
+        chosen = false
+        one = Role.RadioButton
+        compose.waitForIdle()
         compose.assertAccessible()
     }
 

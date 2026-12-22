@@ -132,7 +132,7 @@ fun NumberCardView(
         }
         card.square?.let { Fact(stringResource(R.string.card_square, numbers.format(it))) }
         card.cube?.let { Fact(stringResource(R.string.card_cube, numbers.format(it))) }
-        card.triangular?.let { Fact(stringResource(R.string.card_triangular, numbers.format(it))) }
+        card.triangular?.let { Fact(stringResource(R.string.card_triangular, sumTo(it, numbers::format))) }
         card.fibonacci?.let {
             Fact(stringResource(R.string.card_fibonacci, numbers.format(it.first), numbers.format(it.second)))
         }
@@ -156,6 +156,10 @@ fun NumberCardView(
         }
     }
 }
+
+/** The numbers from 1 to [last] added: "1 + 2 + … + 8", whole while it is short ("1 + 2 + 3"). */
+private fun sumTo(last: Int, written: (Int) -> String): String =
+    if (last <= WHOLE_SUM) (1..last).joinToString(" + ", transform = written) else "1 + 2 + … + ${written(last)}"
 
 @Composable
 private fun Fact(text: String) {
@@ -208,4 +212,7 @@ private const val FACTORS_BETWEEN = " \u00D7 "
 
 /** Between two divisors: the dot kept with the number before it, so a line never starts on one. */
 private const val DIVISORS_BETWEEN = "\u00A0· "
+
+/** Up to here a sum from 1 is written whole: an ellipsis would stand for one number, or for none. */
+private const val WHOLE_SUM = 4
 private val NoteShape = RoundedCornerShape(14.dp)
