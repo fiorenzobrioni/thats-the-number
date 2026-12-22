@@ -21,7 +21,10 @@ import org.junit.Test
 import java.time.LocalDate
 import java.util.zip.CRC32
 
-/** Slide's four modes (PLANNING.md §4.10, §4.12's «Slide's entering tiles» and «Slide's modes»). */
+/**
+ * Slide's four modes (PLANNING.md §4.10, §4.12's «Slide's entering tiles» and «Slide's modes»). From
+ * 1.0.0 the tiles Make the 256 draws are fixed for good (§6.3): see `ContractTest`.
+ */
 class SlideTest {
     private fun moved(state: SlideState, push: Push): SlidePlay.Moved = Slide.push(state, push) as SlidePlay.Moved
 

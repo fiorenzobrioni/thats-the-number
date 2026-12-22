@@ -151,4 +151,10 @@
     <string name="lattice_notes_by_hand">A mano</string>
     <string name="lattice_notes_by_app">Dall’app</string>
     <string name="lattice_notes_line">L’app scrive in ogni casella ciò che i numeri messi e i segni le lasciano.</string>
+
+    <!-- A date inside a sentence, with its article (PLANNING.md §7.9). -->
+    <string name="date_on">il %s</string>
+    <string name="date_on_elided">l’%s</string>
+    <string name="date_since">dal %s</string>
+    <string name="date_since_elided">dall’%s</string>
 </resources>

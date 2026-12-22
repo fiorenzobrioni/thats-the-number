@@ -78,7 +78,7 @@ data class RestorePreview(val backup: Backup, val contents: DataContents, val sa
  * @property preview a copy read and checked, asked about before anything is written.
  */
 data class DataUiState(
-    val contents: DataContents = DataContents(0, 0, 0),
+    val contents: DataContents,
     val task: DataTask? = null,
     val outcome: DataOutcome? = null,
     val preview: RestorePreview? = null,
@@ -100,8 +100,9 @@ class DataViewModel @Inject constructor(
     private val outcome = MutableStateFlow<DataOutcome?>(null)
     private val preview = MutableStateFlow<RestorePreview?>(null)
 
-    val state: StateFlow<DataUiState> = combine(backups.contents, task, outcome, preview, ::DataUiState)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), DataUiState())
+    /** Null until what the phone holds is counted: a page drawn before would say it holds nothing. */
+    val state: StateFlow<DataUiState?> = combine(backups.contents, task, outcome, preview, ::DataUiState)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
     /** The name the system's file picker offers, today's: `thatsthenumber-backup-2027-01-14.json`. */
     fun fileName(): String = BackupCodec.fileName(calendar.get().today())

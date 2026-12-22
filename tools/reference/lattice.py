@@ -6,7 +6,8 @@ number's shape; the app's notes on the first grids; and the help followed from a
 one, where it is, why and what led there, whole for a few grids and as one checksum for each file.
 Written apart from the engine and from `tools/make_lattice.py`, on sets of divisors where they have bits,
 with a second solver that tries numbers and counts the solutions where they reason: if the two disagree,
-the plan is read again, and neither is corrected to agree with the other. Python's standard library alone.
+the plan is read again, and neither is corrected to agree with the other. From 1.0.0 the files are fixed
+for good (§6.3). Python's standard library alone.
 
 Run: python tools/reference/lattice.py (a minute on four cores)
 """

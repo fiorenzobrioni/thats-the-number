@@ -39,8 +39,8 @@
     <string name="data_restoring">Recuperándola…</string>
 
     <string name="data_question_title">¿Recuperar esta copia?</string>
-    <string name="data_question_holds">Guardada el %1$s, contiene %2$s.</string>
-    <string name="data_question_holds_choices">Guardada el %1$s, contiene tus preferencias, y ninguna partida.</string>
+    <string name="data_question_holds">Guardada %1$s, contiene %2$s.</string>
+    <string name="data_question_holds_choices">Guardada %1$s, contiene tus preferencias, y ninguna partida.</string>
     <string name="data_question_replaces">Ocupará el lugar de lo que hay en este teléfono: %1$s.</string>
     <string name="data_question_nothing_lost">En este teléfono aún no hay nada: no se pierde nada.</string>
     <plurals name="data_question_under_way">
@@ -111,7 +111,7 @@
     <string name="settings_data">Tus datos</string>
     <string name="settings_data_line">Guarda una copia de tus partidas, o recupera una.</string>
     <string name="settings_about">Información</string>
-    <string name="settings_privacy">That’s The Number no envía nada: tus partidas se quedan en este teléfono.</string>
+    <string name="settings_privacy">That’s The Number no envía nada. Una copia de tus partidas sale del teléfono solo si la guardas tú, o si la toma la copia de seguridad de Android.</string>
     <string name="settings_version">Versión</string>
     <string name="settings_developer">Desarrollo</string>
     <string name="settings_copyright">Copyright</string>

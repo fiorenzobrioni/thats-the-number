@@ -6,13 +6,19 @@ games of every level, the clues each riddle is given, the shortest way to each t
 disagree, one of them does not follow the plan: the plan is read again, and neither is corrected
 to agree with the other. It reads nothing and needs nothing but Python 3.
 
+What §6.3 fixes for good from 1.0.0 it prints whole, as checksums: the Riddle's catalog for every
+number of every range, ten years of days and the first thousand free games of every level that is
+generated. From 1.0.0 neither this script nor the engine may print another value.
+
 `tools/measure/daily_games.py` imports it to measure what each level asks.
 
-Run: python tools/reference/games.py
+Run: python tools/reference/games.py (a minute on four cores)
 """
 
 import datetime
 import math
+import zlib
+from multiprocessing import Pool
 
 MASK = (1 << 64) - 1
 FIRST_DAILY = datetime.date(2026, 12, 18)  # PLANNING §4.5: #1, never moved
@@ -413,6 +419,40 @@ def clue_test(clue_id):
 
 # ---------------------------------------------------------------------------------------------
 
+# What §6.3 fixes, whole (Phase 6, step 6)
+
+DAYS = 3650
+FREE = 1000
+
+
+def checksum(lines):
+    """CRC-32 of the lines joined by a newline, as the frozen files' (tools/reference/slide.py)."""
+    return zlib.crc32("\n".join(lines).encode("ascii"))
+
+
+def catalog_lines(level):
+    """A line a number of the level's range: the number, then its catalog's ids in their order."""
+    c = RIDDLE_LEVELS[level]
+    return [f"{n}: {' '.join(clue_id for clue_id, _, _ in catalog(n, level))}" for n in range(c["low"], c["high"] + 1)]
+
+
+def puzzle_line(asked):
+    """A puzzle on a line: "5 5 5 7 15 = 93", or "50: even above:40 …"."""
+    game, mode, level, index = asked
+    if game == "target":
+        numbers, target, _, _ = _target(level, mode, index)
+        return f"{' '.join(map(str, numbers))} = {target}"
+    n, clues, _ = riddle_puzzle(level, seed("riddle", mode, level, index))
+    return f"{n}: {' '.join(clues)}"
+
+
+def generated():
+    """The levels with a generator: Target's base level is a pool, pinned by its own checksums."""
+    return [(game, level) for game in ("target", "riddle") for level in LEVELS if (game, level) != ("target", "base")]
+
+
+# ---------------------------------------------------------------------------------------------
+
 DATES = [FIRST_DAILY + datetime.timedelta(days=d) for d in (0, 1, 2, 13, 14, 365, 1000)]
 
 
@@ -448,6 +488,16 @@ def main():
                                  ((25, 2, 7), 1, OPERATIONS), ((5, 5), 7, OPERATIONS)]:
         way = shortest(numbers, target, len(numbers) - 1, ops)
         print(f"  {numbers} -> {target}: {way_text(way) if way is not None else 'none'}")
+    print("\nThe Riddle's catalog, a line a number, checksums")
+    for level in LEVELS:
+        lines = catalog_lines(level)
+        print(f"  {level:12} {len(lines)} numbers: {checksum(lines)}")
+    print(f"\nThe generators, a line a puzzle, checksums: {DAYS} days, and {FREE} free games")
+    with Pool() as pool:
+        for game, level in generated():
+            for mode, count in (("daily", DAYS), ("free", FREE)):
+                lines = pool.map(puzzle_line, [(game, mode, level, i) for i in range(count)], chunksize=25)
+                print(f"  {game} {level:12} {mode:5} {checksum(lines)}, the last: {lines[-1]}")
 
 
 if __name__ == "__main__":

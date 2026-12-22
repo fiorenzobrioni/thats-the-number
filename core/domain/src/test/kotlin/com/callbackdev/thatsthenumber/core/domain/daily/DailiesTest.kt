@@ -15,6 +15,10 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.time.LocalDate
 
+/**
+ * The daily (PLANNING.md §4.5, §6.1): the first day, the seeds, and six puzzles a date.
+ * From 1.0.0 what is pinned here is fixed for good (PLANNING.md §6.3): see `ContractTest`.
+ */
 class DailiesTest {
     @Test
     fun `the six puzzles of seven dates are the reference's, each Target with its shortest way`() {

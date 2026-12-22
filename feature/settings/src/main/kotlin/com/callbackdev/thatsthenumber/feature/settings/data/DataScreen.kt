@@ -2,7 +2,6 @@ package com.callbackdev.thatsthenumber.feature.settings.data
 
 import android.icu.text.ListFormatter
 import android.net.Uri
-import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -62,9 +61,8 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
 import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
 import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
+import com.callbackdev.thatsthenumber.core.designsystem.words.onDate
 import com.callbackdev.thatsthenumber.feature.settings.R
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 /** What the page's buttons ask for: the file pickers are the page's, their answers the view model's. */
 @Immutable
@@ -331,7 +329,7 @@ private fun outcomeText(outcome: DataOutcome): String = when (outcome) {
  */
 @Composable
 private fun RestoreDialog(preview: RestorePreview, here: DataContents, onRestore: () -> Unit, onDismiss: () -> Unit) {
-    val saved = longDate(preview.savedOn)
+    val saved = onDate(preview.savedOn, withYear = true)
     val holds = if (preview.contents.nothingToLose) {
         stringResource(R.string.data_question_holds_choices, saved)
     } else {
@@ -393,15 +391,6 @@ private fun contentsWords(contents: DataContents): String {
     }
     return remember(parts, locale) {
         ListFormatter.getInstance(locale, ListFormatter.Type.UNITS, ListFormatter.Width.WIDE).format(parts)
-    }
-}
-
-/** "2 January 2027", in the language's own order. */
-@Composable
-private fun longDate(date: LocalDate): String {
-    val locale = LocalConfiguration.current.locales[0]
-    return remember(date, locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMMy"), locale).format(date)
     }
 }
 

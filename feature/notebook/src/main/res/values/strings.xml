@@ -42,8 +42,8 @@
 
     <!-- A number opened: its history, over its card. -->
     <plurals name="notebook_history_met">
-        <item quantity="one">Met once, on %2$s.</item>
-        <item quantity="other">Met %1$d times since %2$s.</item>
+        <item quantity="one">Met once, %2$s.</item>
+        <item quantity="other">Met %1$d times %2$s.</item>
     </plurals>
     <string name="notebook_history_found">Found: %d</string>
     <string name="notebook_history_with_help">With help: %d</string>

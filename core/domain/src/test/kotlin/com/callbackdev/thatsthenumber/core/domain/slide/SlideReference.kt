@@ -6,7 +6,8 @@ import java.time.LocalDate
  * What `tools/reference/slide.py` prints (python tools/reference/slide.py), Slide's rules written a
  * second time in Python (PLANNING.md §4.10, §6.1, §6.5). The engine's tests are pinned to these
  * values: when the two disagree the plan is read again, and neither is corrected to agree with the
- * other. A board is written row by row, "2 0 0 4 / …".
+ * other. From 1.0.0 no value of a day here changes (§6.3): see `ContractTest`. A board is written row by
+ * row, "2 0 0 4 / …".
  */
 object SlideReference {
     /**

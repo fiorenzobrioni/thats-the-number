@@ -151,4 +151,10 @@
     <string name="lattice_notes_by_hand">A mano</string>
     <string name="lattice_notes_by_app">Por la app</string>
     <string name="lattice_notes_line">La app escribe en cada casilla lo que le dejan los números puestos y los signos.</string>
+
+    <!-- A date inside a sentence, with its article (PLANNING.md §7.9). -->
+    <string name="date_on">el %s</string>
+    <string name="date_on_elided">el %s</string>
+    <string name="date_since">desde el %s</string>
+    <string name="date_since_elided">desde el %s</string>
 </resources>

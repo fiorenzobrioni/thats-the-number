@@ -3,7 +3,7 @@ package com.callbackdev.thatsthenumber.core.domain.lattice
 /**
  * What `tools/reference/lattice.py` prints of the seven frozen files (PLANNING.md §6.5), read from the
  * files `tools/make_lattice.py` wrote on 22 Dec 2026: a second reading of §4.11's rules, apart from the
- * engine's and from the script's.
+ * engine's and from the script's. From 1.0.0 the files are fixed for good (§6.3): see `ContractTest`.
  *
  * A walk is the help followed from the grid as it begins to its last number, a word a number: the cell,
  * the divisor, how it is told (`h` only here fits, `r` and `c` the only place of its row or its column)

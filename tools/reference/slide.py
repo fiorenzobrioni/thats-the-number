@@ -5,7 +5,8 @@ and whole games of it and of the classic played by a fixed player (every push, e
 every end), the twelve orders of the Problems' and Quotients' files, and each file's count, first
 line and checksum. Written apart from the engine and from `tools/make_slide.py`, on a board of
 sixteen numbers: if the two disagree, the plan is read again, and neither is corrected to agree
-with the other. Python's standard library alone.
+with the other. From 1.0.0 the day's tiles, the files and their orders are fixed for good (§6.3).
+Python's standard library alone.
 
 Run: python tools/reference/slide.py
 """

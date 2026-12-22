@@ -7,7 +7,8 @@ import com.callbackdev.thatsthenumber.core.model.SlideMode
 
 /**
  * What `tools/reference/slide.py` prints of the six frozen files (PLANNING.md §6.5) and their twelve
- * orders (§6.1), read from the files `tools/make_slide.py` wrote on 21 Dec 2026.
+ * orders (§6.1), read from the files `tools/make_slide.py` wrote on 21 Dec 2026. From 1.0.0 the files and
+ * their orders are fixed for good (§6.3): see `ContractTest`.
  */
 object SlideFilesReference {
     val FILES: Map<String, File> = mapOf(

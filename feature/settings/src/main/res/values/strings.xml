@@ -38,8 +38,8 @@
 
     <!-- The question before a copy takes the phone's place. -->
     <string name="data_question_title">Bring back this copy?</string>
-    <string name="data_question_holds">Saved on %1$s, it holds %2$s.</string>
-    <string name="data_question_holds_choices">Saved on %1$s, it holds your choices, and no game.</string>
+    <string name="data_question_holds">Saved %1$s, it holds %2$s.</string>
+    <string name="data_question_holds_choices">Saved %1$s, it holds your choices, and no game.</string>
     <string name="data_question_replaces">It will take the place of what this phone holds: %1$s.</string>
     <string name="data_question_nothing_lost">This phone holds nothing yet: nothing is lost.</string>
     <plurals name="data_question_under_way">
@@ -112,7 +112,7 @@
     <string name="settings_data">Your data</string>
     <string name="settings_data_line">Save a copy of your games, or bring one back.</string>
     <string name="settings_about">About</string>
-    <string name="settings_privacy">That’s The Number sends nothing: your games stay on this phone.</string>
+    <string name="settings_privacy">That’s The Number sends nothing. A copy of your games leaves this phone only when you save one, or when Android’s own backup takes it.</string>
     <string name="settings_version">Version</string>
     <string name="settings_developer">Developer</string>
     <string name="settings_copyright">Copyright</string>

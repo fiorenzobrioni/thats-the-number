@@ -1,17 +1,15 @@
 package com.callbackdev.thatsthenumber.feature.notebook
 
-import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
+import com.callbackdev.thatsthenumber.core.designsystem.words.onDate
+import com.callbackdev.thatsthenumber.core.designsystem.words.sinceDate
 import com.callbackdev.thatsthenumber.core.model.NotebookEntry
 import com.callbackdev.thatsthenumber.core.model.NumberFact
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /*
@@ -67,7 +65,8 @@ internal fun lensSentence(lens: LensUi, range: IntRange): String {
  */
 @Composable
 internal fun history(entry: NotebookEntry): String {
-    val since = metDate(entry.firstMet, withYear = entry.firstMet.year != entry.lastMet.year)
+    val withYear = entry.firstMet.year != entry.lastMet.year
+    val since = if (entry.timesMet == 1) onDate(entry.firstMet, withYear) else sinceDate(entry.firstMet, withYear)
     val met = pluralStringResource(R.plurals.notebook_history_met, entry.timesMet, entry.timesMet, since)
     val counts = listOfNotNull(
         entry.found.takeIf { it > 0 }?.let { stringResource(R.string.notebook_history_found, it) },
@@ -75,16 +74,6 @@ internal fun history(entry: NotebookEntry): String {
         entry.missed.takeIf { it > 0 }?.let { stringResource(R.string.notebook_history_missed, it) },
     )
     return "$met ${counts.joinToString(" · ")}"
-}
-
-/** A day a number was met, as the language says it: "4 January", "4 gennaio", "4 de enero". */
-@Composable
-private fun metDate(date: LocalDate, withYear: Boolean): String {
-    val locale = locale()
-    return remember(date, locale, withYear) {
-        val skeleton = if (withYear) "dMMMMy" else "dMMMM"
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(date)
-    }
 }
 
 /** The door to [number]'s grids: "The grids of 12, in Lattice". Italian elides before 8, "dell’8". */
