@@ -7,16 +7,21 @@ import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.backup.Backup
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupCodec
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupGame
+import com.callbackdev.thatsthenumber.core.domain.backup.BackupLattice
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupMilestone
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupRead
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupSlide
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupStep
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
 import com.callbackdev.thatsthenumber.core.domain.slide.Slide
 import com.callbackdev.thatsthenumber.core.domain.slide.SlideGames
 import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.LatticeMove
+import com.callbackdev.thatsthenumber.core.model.LatticeNotes
+import com.callbackdev.thatsthenumber.core.model.LatticeState
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.RiddleState
@@ -76,6 +81,8 @@ class BackupRepositoryTest {
 
     private fun slideGames(on: ThatsTheNumberDatabase = database) = SlideRepository(on) { DailyCalendar(clock) }
 
+    private fun latticeGames(on: ThatsTheNumberDatabase = database) = LatticeRepository(on) { DailyCalendar(clock) }
+
     private fun backups(on: ThatsTheNumberDatabase = database, with: SettingsRepository = settings) =
         BackupRepository(on, with) { DailyCalendar(clock) }
 
@@ -109,10 +116,32 @@ class BackupRepositoryTest {
         val free = (repository.freeGame(GameKind.TARGET, Level.ADVANCED) as Free.Begun).id
         repository.save(free, state(free).oneMove())
         slides()
+        lattices()
         settings.setThemeMode(ThemeMode.DARK)
         settings.setPalette(AppPalette.PAPER)
         settings.setLevel(GameKind.RIDDLE, Level.ADVANCED)
         settings.setLevel(SlideMode.PROBLEM, Level.BASE)
+        settings.setLatticeNotes(LatticeNotes.APP)
+    }
+
+    /** The Lattice's of every kind: solved, solved with help, a practice, under way with notes, only opened. */
+    private suspend fun lattices() {
+        val repository = latticeGames()
+        suspend fun played(id: Long, play: (LatticeState) -> LatticeState) =
+            repository.save(id, play(checkNotNull(repository.load(id)).state))
+        played(repository.grid(8, Level.BASE, 0)) { it.filled() }
+        played(repository.practice(8, Level.BASE, 0)) { it.filled() }
+        played(repository.practice(8, Level.BASE, 0)) { it.oneRight() }
+        played(repository.grid(36, Level.ADVANCED, 0)) { Lattice.help(it).filled() }
+        played(repository.grid(12, Level.BASE, 0)) {
+            Lattice.help(it).played(
+                LatticeMove.Note(0, 4),
+                LatticeMove.Strike(20, 6),
+                LatticeMove.Put(35, 1),
+                LatticeMove.Clear(0),
+            )
+        }
+        repository.grid(18, Level.ADVANCED, 9)
     }
 
     /** Slide's of every kind, on the 20th: won, a way seen, a free one left, a classic ended, under way, a practice. */
@@ -146,11 +175,13 @@ class BackupRepositoryTest {
             val copy = backups().backup("0.20.0")
             assertThat(copy.games).hasSize(7)
             assertThat(copy.slide).hasSize(9)
+            assertThat(copy.lattice).hasSize(6)
             assertThat(copy.milestones.map { it.id }).containsExactly("both_in_a_day", "tile_256", "perfect_shot")
             assertThat(copy.zone).isEqualTo("Europe/Rome")
-            // Under way: a practice and a free Target; Slide's practice, a board, a free Problem, the classic.
+            // Under way: a practice and a free Target; Slide's practice, a board, a free Problem, the classic;
+            // the Lattice's practice and its grid of 12.
             assertThat(backups().contentsOf(copy))
-                .isEqualTo(DataContents(games = 10, numbers = 5, milestones = 3, underWay = 6))
+                .isEqualTo(DataContents(games = 12, numbers = 5, milestones = 3, underWay = 8))
             assertThat(backups().contents.first()).isEqualTo(backups().contentsOf(copy))
 
             val text = BackupCodec.encode(copy)
@@ -171,6 +202,7 @@ class BackupRepositoryTest {
                 // The same games, moves and milestones, but for the ids a clean phone gives them.
                 assertThat(back.games).isEqualTo(copy.games)
                 assertThat(back.slide).isEqualTo(copy.slide)
+                assertThat(back.lattice).isEqualTo(copy.lattice)
                 assertThat(back.milestones).isEqualTo(copy.milestones)
                 assertThat(back.settings).isEqualTo(copy.settings)
                 assertThat(cleanSettings.current()).isEqualTo(settings.current())
@@ -186,6 +218,15 @@ class BackupRepositoryTest {
                 assertThat(there.moves).isEqualTo(1)
                 assertThat(there.corner()).isEqualTo(here.corner())
                 assertThat(slideGames(clean).observeCounted().first()).hasSize(5)
+                // The Lattice's grid too, its notes and its help with it, and it plays on.
+                val grids = latticeGames(clean)
+                val twelve = grids.grid(12, Level.BASE, 0)
+                val kept = checkNotNull(latticeGames().load(latticeGames().grid(12, Level.BASE, 0))).state
+                assertThat(checkNotNull(grids.load(twelve)).state).isEqualTo(kept)
+                assertThat(kept.moves).hasSize(4)
+                assertThat(kept.helps).isEqualTo(1)
+                grids.save(twelve, Lattice.startAgain(kept).filled())
+                assertThat(grids.observeCounted().first()).hasSize(3)
             } finally {
                 clean.close()
                 cleanJob.cancelAndJoin()
@@ -201,12 +242,15 @@ class BackupRepositoryTest {
         val extra = repository.dailyGame(GameKind.TARGET, Level.ADVANCED, first.plusDays(3))
         repository.save(extra, state(extra).oneMove())
         slideGames().newClassic()
+        latticeGames().grid(6, Level.BASE, 0)
         backups().restore(copy)
         assertThat(backups().backup("0.20.0").games).isEqualTo(copy.games)
         assertThat(backups().backup("0.20.0").slide).isEqualTo(copy.slide)
-        // A copy saved before Slide leaves none of what the phone held.
-        backups().restore(copy.copy(slide = emptyList()))
+        assertThat(backups().backup("0.20.0").lattice).isEqualTo(copy.lattice)
+        // A copy saved before Slide and the Lattice leaves none of what the phone held.
+        backups().restore(copy.copy(slide = emptyList(), lattice = emptyList()))
         assertThat(backups().backup("0.20.0").slide).isEmpty()
+        assertThat(backups().backup("0.20.0").lattice).isEmpty()
     }
 
     @Test
@@ -219,6 +263,77 @@ class BackupRepositoryTest {
         assertThat(backups().contents.first()).isEqualTo(held)
         assertThat(held.empty).isFalse()
         assertThat(backups().contentsOf(backups().backup("0.40.0"))).isEqualTo(held)
+    }
+
+    @Test
+    fun `a phone that holds only the Lattice's grids holds something`() = runTest {
+        val repository = latticeGames()
+        val id = repository.grid(8, Level.BASE, 0)
+        // Opened, it still waits; with a note alone it is under way; solved, it is a game over.
+        assertThat(backups().contents.first().nothingToLose).isTrue()
+        repository.save(id, checkNotNull(repository.load(id)).state.played(LatticeMove.Note(0, 2)))
+        assertThat(backups().contents.first()).isEqualTo(DataContents(0, 0, 0, underWay = 1))
+        assertThat(backups().contentsOf(backups().backup("0.50.0"))).isEqualTo(backups().contents.first())
+        repository.save(id, checkNotNull(repository.load(id)).state.filled())
+        assertThat(backups().contents.first()).isEqualTo(DataContents(games = 1, numbers = 0, milestones = 0))
+        assertThat(backups().contentsOf(backups().backup("0.50.0"))).isEqualTo(backups().contents.first())
+    }
+
+    @Test
+    fun `every game of the Lattice that cannot be a phone's is refused`() = runTest {
+        aPhone()
+        val copy = backups().backup("0.50.0")
+        val solved = copy.lattice.first { it.number == 8 && it.practice == 0 }
+        val practice = copy.lattice.first { it.practice == 2 }
+        val under = copy.lattice.first { it.number == 12 }
+        val opened = copy.lattice.first { it.number == 18 }
+
+        fun with(game: BackupLattice, change: BackupLattice.() -> BackupLattice): Backup =
+            copy.copy(lattice = copy.lattice.map { if (it == game) it.change() else it })
+
+        // Two of its cells exchanged: each divisor no longer once a row and a column.
+        val broken = under.grid.toCharArray().also { cells -> cells[0] = cells[1].also { cells[1] = cells[0] } }
+        val damaged = mapOf(
+            "a number not on the ladder" to with(opened) { copy(number = 16) },
+            "a number no phone could divide" to with(opened) { copy(number = Int.MAX_VALUE) },
+            "a level its number has not" to with(solved) { copy(level = 3) },
+            "a level there is not" to with(opened) { copy(level = 4) },
+            "a place past its level's grids" to with(opened) { copy(place = 50) },
+            "a place before the first" to with(opened) { copy(place = -1) },
+            "a grid that does not hold each divisor once" to with(opened) { copy(grid = String(broken)) },
+            "a grid of another size" to with(opened) { copy(grid = grid.dropLast(1)) },
+            "a divisor there is not" to with(opened) { copy(grid = grid.replaceFirst('5', '6')) },
+            "a grid its level's steps do not finish" to with(opened) { copy(level = 1) },
+            "a given cell off the grid" to with(opened) { copy(given = listOf(36)) },
+            "a grid given whole" to with(opened) { copy(given = grid.indices.toList()) },
+            "a move that is none" to with(under) { copy(moves = moves + "x000") },
+            "a move cut short" to with(under) { copy(moves = moves.dropLast(1)) },
+            "a move on a given cell" to with(under) { copy(moves = moves + "p220") },
+            "a clear on nothing" to with(under) { copy(moves = moves + "c000") },
+            "a move after the end" to with(solved) { copy(moves = moves + moves.takeLast(4)) },
+            "a status its moves do not lead to" to with(solved) { copy(moves = moves.dropLast(4)) },
+            "a grid solved kept as under way" to with(solved) { copy(status = "playing", finishedAtMillis = null) },
+            "a status unknown" to with(under) { copy(status = "lost") },
+            "helps below none" to with(under) { copy(helps = -1) },
+            "two counted games of one grid" to copy.copy(lattice = copy.lattice + solved),
+            "two replays with one number" to copy.copy(lattice = copy.lattice + practice),
+            "a practice of a grid not solved" to copy.copy(lattice = copy.lattice + opened.copy(practice = 1)),
+            "a practice of a grid never played" to copy.copy(lattice = copy.lattice - solved),
+            "a practice before the first" to copy.copy(lattice = copy.lattice + solved.copy(practice = -1)),
+            "an end without its instant" to with(solved) { copy(finishedAtMillis = null) },
+            "an instant without an end" to with(under) { copy(finishedAtMillis = 1) },
+            "a move without its instant" to with(under) { copy(playedAtMillis = null) },
+            "an instant without a move" to with(opened) { copy(playedAtMillis = 1) },
+        )
+        for ((what, backup) in damaged) {
+            assertWithMessage("$what changes the copy").that(backup).isNotEqualTo(copy)
+            assertWithMessage(what).that(backups().fits(backup)).isFalse()
+        }
+        assertThat(backups().fits(copy)).isTrue()
+        // A grid is its game's own whatever the files give now: another place's still fits.
+        assertThat(backups().fits(with(opened) { copy(place = 0) })).isTrue()
+        assertThat(runCatching { backups().restore(damaged.getValue("a move after the end")) }.isFailure).isTrue()
+        assertThat(backups().backup("0.50.0").lattice).isEqualTo(copy.lattice)
     }
 
     @Test

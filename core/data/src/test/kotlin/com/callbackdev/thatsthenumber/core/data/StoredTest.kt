@@ -6,6 +6,9 @@ import com.callbackdev.thatsthenumber.core.model.Clue
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeMove
+import com.callbackdev.thatsthenumber.core.model.LatticeNotes
+import com.callbackdev.thatsthenumber.core.model.LatticeStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Motion
@@ -140,6 +143,53 @@ class StoredTest {
         assertThat(Stored.choice(SlideMode.QUOTIENTS)).isEqualTo("slide_quotients")
         assertThrows(IllegalArgumentException::class.java) { Stored.levelKey(SlideMode.CLASSIC) }
         assertThrows(IllegalArgumentException::class.java) { Stored.levelKey(SlideMode.DAY) }
+    }
+
+    @Test
+    fun `the Lattice's statuses and its notes by the names they are stored under`() {
+        assertThat(LatticeStatus.entries.associateWith { Stored.of(it) })
+            .containsExactly(LatticeStatus.PLAYING, "playing", LatticeStatus.SOLVED, "solved")
+        assertThat(LatticeNotes.entries.associateWith { Stored.of(it) })
+            .containsExactly(LatticeNotes.HAND, "hand", LatticeNotes.APP, "app")
+        for (status in LatticeStatus.entries) assertThat(Stored.latticeStatus(Stored.of(status))).isEqualTo(status)
+        for (notes in LatticeNotes.entries) assertThat(Stored.latticeNotes(Stored.of(notes))).isEqualTo(notes)
+        assertThrows(IllegalStateException::class.java) { Stored.latticeStatus("won") }
+        assertThat(Stored.latticeNotes("HAND")).isNull()
+    }
+
+    @Test
+    fun `a grid is kept a digit a cell, its given cells with a space between`() {
+        // 36 has nine divisors, the most a digit has to say: 1, 2, 3, 4, 6, 9, 12, 18, 36.
+        assertThat(Stored.solution(36, listOf(1, 2, 3, 4, 6, 9, 12, 18, 36))).isEqualTo("012345678")
+        assertThat(Stored.solution(36, "80")).containsExactly(36, 1).inOrder()
+        for (broken in listOf("9", "/", "a", "1 2")) {
+            assertThrows(IllegalStateException::class.java) { Stored.solution(36, broken) }
+        }
+        assertThat(Stored.given(setOf(31, 4, 14))).isEqualTo("4 14 31")
+        assertThat(Stored.given(emptySet())).isEmpty()
+        assertThat(Stored.given("4 14 31")).containsExactly(4, 14, 31)
+        assertThat(Stored.given("")).isEmpty()
+        assertThrows(IllegalStateException::class.java) { Stored.given("4  14") }
+    }
+
+    @Test
+    fun `the Lattice's moves are kept four characters each - what, the row, the column, the divisor's place`() {
+        // On 12, six by six: 1, 2, 3, 4, 6, 12.
+        val moves = listOf(
+            LatticeMove.Put(0, 12),
+            LatticeMove.Clear(7),
+            LatticeMove.Note(17, 1),
+            LatticeMove.Strike(30, 6),
+        )
+        assertThat(Stored.latticeMoves(12, moves)).isEqualTo("p005c110n250s504")
+        assertThat(Stored.latticeMoves(12, "p005c110n250s504")).isEqualTo(moves)
+        // The last cell and the last divisor of the largest grid.
+        assertThat(Stored.latticeMoves(36, listOf(LatticeMove.Put(80, 36)))).isEqualTo("p888")
+        assertThat(Stored.latticeMoves(36, "p888")).containsExactly(LatticeMove.Put(80, 36))
+        assertThat(Stored.latticeMoves(12, "")).isEmpty()
+        for (broken in listOf("p00", "p0050", "x005", "P005", "p605", "p065", "p006", "c111", "p 05", "p0-5")) {
+            assertThrows(broken, IllegalStateException::class.java) { Stored.latticeMoves(12, broken) }
+        }
     }
 
     @Test

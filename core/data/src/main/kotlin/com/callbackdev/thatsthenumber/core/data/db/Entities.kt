@@ -161,3 +161,42 @@ data class SlideEntity(
     @ColumnInfo(name = "finished_at") val finishedAt: Long?,
     val practice: Int,
 )
+
+/**
+ * A game of the Lattice (PLANNING.md §5; version 4): its number, its level and its place on the ladder,
+ * the grid itself, and its moves as the line stands, notes among them. The grid is stored with its
+ * game, as the other games' puzzles are: a game begun keeps it if its file is made again. Its signs
+ * are never stored: they follow from the solution.
+ *
+ * It has no day, and is never lost: one counted game a grid, whatever becomes of it, so the unique
+ * index is on the grid's place. [practice] is 0 for it, and 1, 2… for the replays of a grid solved.
+ */
+@Entity(
+    tableName = "lattice_games",
+    indices = [Index(value = ["number", "level", "place", "practice"], unique = true)],
+)
+data class LatticeEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    /** The number whose divisors fill it. */
+    val number: Int,
+    /** 1, 2 or 3. */
+    val level: Int,
+    /** The grid's among its number's and level's, from 0. */
+    val place: Int,
+    /** The solution, a digit a cell: the divisor's place among the number's, from 0. */
+    val grid: String,
+    /** The given cells, a space between; empty with none. */
+    val given: String,
+    /** The moves as the line stands, four characters each: an undo shortens it. */
+    val moves: String,
+    /** How many helps it asked for: an undo and a start again keep them. */
+    val helps: Int,
+    /** `playing` or `solved`. */
+    val status: String,
+    @ColumnInfo(name = "started_at") val startedAt: Long,
+    @ColumnInfo(name = "started_on") val startedOn: Long,
+    /** The last move's instant; NULL while no move stands on it. */
+    @ColumnInfo(name = "played_at") val playedAt: Long?,
+    @ColumnInfo(name = "finished_at") val finishedAt: Long?,
+    val practice: Int,
+)

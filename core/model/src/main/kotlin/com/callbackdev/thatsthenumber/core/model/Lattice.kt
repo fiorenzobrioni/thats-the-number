@@ -205,6 +205,33 @@ data class LatticeState(
 }
 
 /**
+ * How a grid of the ladder stands once it is opened (PLANNING.md §5, §7.27), its counted game, never a
+ * practice: what the Lattice's page and the start page's card read. A grid never opened has none.
+ *
+ * @property playedAt the last move's instant, in milliseconds from the epoch; null while no move
+ *   stands on it: opened and not played, or taken back whole, it still waits.
+ */
+data class LatticeStanding(
+    val id: Long,
+    val number: Int,
+    val level: Level,
+    val place: Int,
+    val helps: Int,
+    val status: LatticeStatus,
+    val playedAt: Long?,
+) {
+    init {
+        require(place >= 0 && helps >= 0) { "counted from none" }
+        require(!status.finished || playedAt != null) { "a grid is solved by a move" }
+    }
+
+    val solved: Boolean get() = status == LatticeStatus.SOLVED
+
+    /** Played and not solved yet: to take up. */
+    val underWay: Boolean get() = !solved && playedAt != null
+}
+
+/**
  * A counted grid (PLANNING.md §4.11): solved, and not a practice. What the Lattice's records and its
  * milestones read, every time, from the games kept.
  *

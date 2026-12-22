@@ -87,6 +87,7 @@ object BackupCodec {
             LocalDate.parse(game.startedOn)
             game.dailyDate?.let(LocalDate::parse)
         }
+        backup.lattice.forEach { game -> LocalDate.parse(game.startedOn) }
         true
     } catch (_: DateTimeException) {
         false

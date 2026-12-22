@@ -14,6 +14,7 @@ import kotlinx.serialization.Serializable
  *
  * @property exportedAtMillis when the copy was saved, in milliseconds from the epoch, in [zone].
  * @property slide Slide's games (Phase 4): a field added, so a copy saved before has none.
+ * @property lattice the Lattice's (Phase 5), a field added too.
  * @property app the version name of the app that saved it.
  */
 @Serializable
@@ -27,6 +28,7 @@ data class Backup(
     val games: List<BackupGame> = emptyList(),
     val milestones: List<BackupMilestone> = emptyList(),
     val slide: List<BackupSlide> = emptyList(),
+    val lattice: List<BackupLattice> = emptyList(),
 )
 
 /**
@@ -38,6 +40,7 @@ data class Backup(
  * @property levels a game's level by its kind, `target` to `intermediate`, say; and Slide's two,
  *   `slide_problems` and `slide_quotients`.
  * @property motion `system`, `less` or `full`.
+ * @property latticeNotes `hand` or `app`: who writes the Lattice's notes (Phase 5).
  */
 @Serializable
 data class BackupSettings(
@@ -48,6 +51,7 @@ data class BackupSettings(
     val sound: Boolean? = null,
     val haptics: Boolean? = null,
     val motion: String? = null,
+    val latticeNotes: String? = null,
 )
 
 /**
@@ -110,6 +114,34 @@ data class BackupSlide(
     val top: Int,
     val startedAtMillis: Long,
     val startedOn: String,
+    val finishedAtMillis: Long? = null,
+    val practice: Int = 0,
+)
+
+/**
+ * A game of the Lattice, as the `lattice_games` table keeps it (PLANNING.md §5). Dates are ISO, local.
+ *
+ * @property number the number whose divisors fill it, with its [level] and its [place] among that
+ *   level's grids, from 0.
+ * @property grid its solution, a digit a cell: the divisor's place among the number's, from 0.
+ * @property given the cells whose number is given.
+ * @property moves four characters a move: `p`, `c`, `n` or `s`, then the row, the column and the
+ *   divisor's place, `0` where a clear has none.
+ * @property playedAtMillis the last move's instant; null while no move stands on it.
+ */
+@Serializable
+data class BackupLattice(
+    val number: Int,
+    val level: Int,
+    val place: Int,
+    val grid: String,
+    val given: List<Int> = emptyList(),
+    val moves: String = "",
+    val helps: Int = 0,
+    val status: String,
+    val startedAtMillis: Long,
+    val startedOn: String,
+    val playedAtMillis: Long? = null,
     val finishedAtMillis: Long? = null,
     val practice: Int = 0,
 )
