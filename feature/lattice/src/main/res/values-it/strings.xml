@@ -105,9 +105,6 @@
     <string name="lattice_page_grid_solved">Griglia %d, completata</string>
     <string name="lattice_page_grid_helped">Griglia %d, completata con aiuto</string>
     <string name="lattice_page_notes">Le note</string>
-    <string name="lattice_page_by_hand">A mano</string>
-    <string name="lattice_page_by_app">Dall’app</string>
-    <string name="lattice_page_notes_line">L’app scrive in ogni casella ciò che i numeri messi e i segni le lasciano.</string>
 
     <string name="lattice_solved_alone">Completato senza aiuto</string>
     <plurals name="lattice_solved_helped">

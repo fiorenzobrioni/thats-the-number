@@ -77,6 +77,21 @@
     <string name="progress_slide_two_or_more">Dos o más</string>
     <string name="progress_slide_way_seen">Solución vista</string>
 
+    <string name="progress_lattice_nothing">Aún ninguna cuadrícula completada.</string>
+    <plurals name="progress_lattice_sentence">
+        <item quantity="one">Una cuadrícula completada, de las %2$d de la escalera.</item>
+        <item quantity="other">%1$d cuadrículas completadas, de las %2$d de la escalera.</item>
+    </plurals>
+    <plurals name="progress_lattice_solved">
+        <item quantity="one">cuadrícula completada</item>
+        <item quantity="other">cuadrículas completadas</item>
+    </plurals>
+    <string name="progress_lattice_alone">Sin ayuda: %1$d</string>
+    <plurals name="progress_lattice_row">
+        <item quantity="one">Número %1$d: una cuadrícula completada de %3$d.</item>
+        <item quantity="other">Número %1$d: %2$d cuadrículas completadas de %3$d.</item>
+    </plurals>
+
     <string name="progress_milestones">Hitos</string>
     <string name="progress_milestones_none">Aún ninguno. Cada uno se queda, una vez alcanzado.</string>
     <plurals name="progress_milestones_sentence">

@@ -8,11 +8,15 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.data.DayTicker
 import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.LatticeRepository
 import com.callbackdev.thatsthenumber.core.data.ProgressRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.SlideRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeLadder
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticePlay
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
 import com.callbackdev.thatsthenumber.core.domain.slide.Slide
@@ -23,8 +27,10 @@ import com.callbackdev.thatsthenumber.core.domain.target.TargetPlay
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeMove
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
+import com.callbackdev.thatsthenumber.core.model.Nearness
 import com.callbackdev.thatsthenumber.core.model.PuzzleRow
 import com.callbackdev.thatsthenumber.core.model.RiddleState
 import com.callbackdev.thatsthenumber.core.model.SlideMode
@@ -100,10 +106,13 @@ class ProgressViewModelTest {
 
     private val slides by lazy { SlideRepository(database) { DailyCalendar(clock) } }
 
+    private val lattices by lazy { LatticeRepository(database) { DailyCalendar(clock) } }
+
     private fun page(saved: SavedStateHandle = SavedStateHandle()) = ProgressViewModel(
         DayTicker { DailyCalendar(clock) },
         ProgressRepository(database),
         slides,
+        lattices,
         settings,
         { DailyCalendar(clock) },
         saved,
@@ -231,5 +240,47 @@ class ProgressViewModelTest {
             .isEqualTo(SlideRowUi(SlideRow.Puzzle(PuzzleRow.IN_FEWEST), 1, latest = true))
         val again = page(saved).await()
         assertThat(again.shown).isEqualTo(problems)
+    }
+
+    /** The grid [id] filled with its solution, cell by cell. */
+    private fun solve(id: Long) {
+        val start = checkNotNull(runBlocking { lattices.load(id) }).state
+        val whole = start.grid.solution.indices.filter { it !in start.grid.given }.fold(start) { game, cell ->
+            (Lattice.play(game, LatticeMove.Put(cell, start.grid.solution[cell])) as LatticePlay.Moved).state
+        }
+        runBlocking { lattices.save(id, whole) }
+    }
+
+    @Test
+    fun `a grid is counted once solved, never under way nor as a practice, and the Lattice kept with the page`() {
+        val saved = SavedStateHandle()
+        val progress = page(saved)
+        assertThat(progress.await().nothingPlayed).isTrue()
+        val under = checkNotNull(runBlocking { lattices.grid(6, Level.BASE, 3) })
+        val begun = checkNotNull(runBlocking { lattices.load(under) }).state
+        val open = begun.grid.solution.indices.first { it !in begun.grid.given }
+        val put = Lattice.play(begun, LatticeMove.Put(open, begun.grid.solution[open])) as LatticePlay.Moved
+        runBlocking { lattices.save(under, put.state) }
+        assertThat(progress.await().nothingPlayed).isTrue()
+
+        solve(checkNotNull(runBlocking { lattices.grid(8, Level.BASE, 0) }))
+        assertThat(progress.await { !it.nothingPlayed }.game).isEqualTo(ProgressGame.TARGET)
+        progress.showGame(ProgressGame.LATTICE)
+        val shown = progress.await { it.game == ProgressGame.LATTICE }
+        assertThat(shown.lattice.records.solved).isEqualTo(1)
+        assertThat(shown.lattice.records.withoutHelp).isEqualTo(1)
+        assertThat(shown.lattice.rows.single { it.latest }).isEqualTo(LatticeRowUi(8, 1, 20, latest = true))
+        assertThat(shown.milestones.single { it.milestone == Milestone.EVERY_SHAPE }.nearness).isEqualTo(Nearness(1, 7))
+
+        solve(checkNotNull(runBlocking { lattices.practice(8, Level.BASE, 0) }))
+        assertThat(page(saved).await().shown).isEqualTo(shown.shown)
+    }
+
+    @Test
+    fun `a grid of each number brings Every shape, reached on its day`() {
+        LatticeLadder.NUMBERS.forEach { solve(checkNotNull(runBlocking { lattices.grid(it, Level.BASE, 0) })) }
+        val reached = page().await { it.reached == 1 }.milestones.single { it.reached }
+        assertThat(reached.milestone).isEqualTo(Milestone.EVERY_SHAPE)
+        assertThat(reached.reachedOn).isEqualTo(first.plusDays(1))
     }
 }

@@ -19,6 +19,7 @@ import androidx.core.graphics.createBitmap
 import com.callbackdev.thatsthenumber.core.designsystem.R
 import com.callbackdev.thatsthenumber.core.designsystem.components.SLIDE_CORNER
 import com.callbackdev.thatsthenumber.core.designsystem.theme.AccentColors
+import com.callbackdev.thatsthenumber.core.designsystem.theme.LatticeShares
 import com.callbackdev.thatsthenumber.core.designsystem.theme.PieceColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.SlideTones
 import com.callbackdev.thatsthenumber.core.designsystem.theme.dressScheme
@@ -129,12 +130,7 @@ object ResultPicture {
 
     /** The Lattice's grid, as Slide's board; its shares are the game page's (PLANNING.md §7.2). */
     private const val LATTICE = 740f
-    private const val LATTICE_MARGIN = 0.08f
-    private const val LATTICE_MARGIN_NARROW = 0.10f
     private const val LATTICE_NARROW_FROM = 8
-    private const val SIGN_HEIGHT = 0.11f
-    private const val SIGN_DEPTH = 0.06f
-    private const val SIGN_WIDTH = 0.055f
 
     /** A result that is a sentence is written smaller than a score. */
     private const val SCORE = 96f
@@ -308,7 +304,8 @@ object ResultPicture {
     private fun lattice(canvas: Canvas, shape: PictureShape.Lattice, x: Float, y: Float, side: Float) {
         val colors = paper.lattice()
         val pitch = side / shape.side
-        val margin = pitch * if (shape.side >= LATTICE_NARROW_FROM) LATTICE_MARGIN_NARROW else LATTICE_MARGIN
+        val margin =
+            pitch * if (shape.side >= LATTICE_NARROW_FROM) LatticeShares.MARGIN_NARROW else LatticeShares.MARGIN
         val cell = pitch - margin * 2
         val corner = cell * CORNER_SHARE
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -326,7 +323,7 @@ object ResultPicture {
         }
         val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = pitch * SIGN_WIDTH
+            strokeWidth = pitch * LatticeShares.SIGN_WIDTH
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND
             color = colors.ink.toArgb()
@@ -334,8 +331,8 @@ object ResultPicture {
         for (sign in shape.signs) {
             val column = sign.first % shape.side + if (sign.across) 1f else 0.5f
             val row = sign.first / shape.side + if (sign.across) 0.5f else 1f
-            val tip = pitch * SIGN_DEPTH * if (sign.divides) -1f else 1f
-            val half = pitch * SIGN_HEIGHT
+            val tip = pitch * LatticeShares.SIGN_DEPTH * if (sign.divides) -1f else 1f
+            val half = pitch * LatticeShares.SIGN_HEIGHT
             val path = Path()
             listOf(-tip to -half, tip to 0f, -tip to half).forEachIndexed { index, (along, aside) ->
                 val px = x + column * pitch + if (sign.across) along else aside

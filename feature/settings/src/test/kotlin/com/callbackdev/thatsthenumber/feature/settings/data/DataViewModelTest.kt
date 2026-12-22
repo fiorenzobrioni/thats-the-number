@@ -10,11 +10,14 @@ import com.callbackdev.thatsthenumber.core.data.BackupRepository
 import com.callbackdev.thatsthenumber.core.data.DataContents
 import com.callbackdev.thatsthenumber.core.data.Free
 import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.LatticeRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupCodec
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupRead
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticePlay
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
 import com.callbackdev.thatsthenumber.core.domain.target.Solver
@@ -23,6 +26,7 @@ import com.callbackdev.thatsthenumber.core.domain.target.TargetPlay
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeMove
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.RiddleState
 import com.callbackdev.thatsthenumber.core.model.TargetState
@@ -83,6 +87,7 @@ class DataViewModelTest {
             PreferenceDataStoreFactory.create(scope = scope) { folder.root.resolve("$name.preferences_pb") },
         )
         val games = GameRepository(database) { DailyCalendar(clock) }
+        val lattices = LatticeRepository(database) { DailyCalendar(clock) }
         val backups = BackupRepository(database, settings) { DailyCalendar(clock) }
         val page = DataViewModel(context, backups) { DailyCalendar(clock) }
 
@@ -105,6 +110,17 @@ class DataViewModelTest {
             val wrong = Riddle.bounds(game).first { it != game.puzzle.number }
             games.save(free, (Riddle.play(game, wrong) as RiddlePlay.Accepted).state)
             settings.setThemeMode(ThemeMode.DARK)
+        }
+
+        /** The Lattice's grid at [place] of 8, its cells filled one after another, all of them or only [cells]. */
+        suspend fun fill(place: Int, cells: Int = Int.MAX_VALUE) {
+            val id = checkNotNull(lattices.grid(8, Level.BASE, place))
+            val start = checkNotNull(lattices.load(id)).state
+            val open = start.grid.solution.indices.filter { it !in start.grid.given }.take(cells)
+            val filled = open.fold(start) { game, cell ->
+                (Lattice.play(game, LatticeMove.Put(cell, start.grid.solution[cell])) as LatticePlay.Moved).state
+            }
+            lattices.save(id, filled)
         }
 
         /**
@@ -173,6 +189,34 @@ class DataViewModelTest {
         // The free Riddle is taken up where it was: one attempt made.
         val free = (new.games.freeGame(GameKind.RIDDLE, Level.BASE) as Free.UnderWay).id
         assertThat(new.state(free).moves).isEqualTo(1)
+    }
+
+    @Test
+    fun `the Lattice's grids are what a phone holds too, under way and then solved`() = runBlocking {
+        val phone = Phone("phone")
+        phone.lattices.grid(8, Level.BASE, 9)
+        // A grid only opened still waits: nothing to lose.
+        assertThat(phone.backups.contents.first()).isEqualTo(DataContents(0, 0, 0))
+        phone.fill(place = 0, cells = 1)
+        phone.fill(place = 1, cells = 2)
+        val under = phone.settled { it.contents.underWay == 2 }.contents
+        assertThat(under).isEqualTo(DataContents(games = 0, numbers = 0, milestones = 0, underWay = 2))
+        assertThat(under.nothingToLose).isFalse()
+        phone.fill(place = 2)
+        val held = DataContents(games = 1, numbers = 0, milestones = 0, underWay = 2)
+        assertThat(phone.settled { it.contents.games == 1 }.contents).isEqualTo(held)
+
+        // The same counts are the copy's, asked about on a phone whose only games are the Lattice's.
+        val file = folder.newFile("lattice.json")
+        phone.page.save(Uri.fromFile(file))
+        phone.settled()
+        val other = Phone("other").apply { fill(place = 5, cells = 1) }
+        other.page.read(Uri.fromFile(file))
+        val asked = other.settled { it.preview != null && it.contents.underWay == 1 }
+        assertThat(asked.preview?.contents).isEqualTo(held)
+        other.page.confirmRestore()
+        assertThat(other.settled { it.outcome != null }.outcome).isEqualTo(DataOutcome.Restored(held))
+        assertThat(other.settled { it.contents.games == 1 }.contents).isEqualTo(held)
     }
 
     @Test

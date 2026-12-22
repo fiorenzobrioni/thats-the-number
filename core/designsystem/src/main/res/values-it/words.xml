@@ -148,4 +148,7 @@
     <string name="slide_problems">Problemi</string>
 
     <string name="lattice_name">Reticolo</string>
+    <string name="lattice_notes_by_hand">A mano</string>
+    <string name="lattice_notes_by_app">Dall’app</string>
+    <string name="lattice_notes_line">L’app scrive in ogni casella ciò che i numeri messi e i segni le lasciano.</string>
 </resources>

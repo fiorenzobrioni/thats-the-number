@@ -1,10 +1,12 @@
 package com.callbackdev.thatsthenumber.feature.progress
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -34,7 +36,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The progress page drawn from its states (PLANNING.md §7.17): the streaks, Target's and the
- * Riddle's statistics, a level with nothing played, nothing played at all, the milestones reached and
+ * Riddle's statistics, Slide's and the Lattice's, a level with nothing played, nothing played at all, the milestones reached and
  * not; what each touch asks for; in the three languages, both themes and the sizes every page is
  * held to.
  */
@@ -148,7 +150,7 @@ class ProgressScreenTest {
 
     @Test
     fun `with nothing played the statistics say how they gather, and no milestone is reached`() {
-        draw(ProgressUiState.of(emptyList(), emptyList(), emptyMap(), UserSettings(), Scenes.TODAY))
+        draw(ProgressUiState.of(emptyList(), emptyList(), emptyList(), emptyMap(), UserSettings(), Scenes.TODAY))
         compose.onNodeWithText("Nothing played yet. Your statistics gather here, one game after another.")
             .assertExists()
         compose.onNodeWithTag(ProgressTags.game(ProgressGame.TARGET)).assertDoesNotExist()
@@ -159,7 +161,7 @@ class ProgressScreenTest {
     @Test
     fun `the milestones say the day each was reached, or how near it is`() {
         draw()
-        compose.onNodeWithText("2 of 11 reached. They stay for good.").performScrollTo()
+        compose.onNodeWithText("2 of 14 reached. They stay for good.").performScrollTo()
         compose.onNodeWithTag(ProgressTags.milestone(Milestone.SEVEN_IN_A_ROW.name)).performScrollTo()
         compose.onNodeWithText("Reached on 24 December 2026", useUnmergedTree = true).assertExists()
         // No tile made yet: no figure to say.
@@ -268,7 +270,7 @@ class ProgressScreenTest {
     @Test
     fun `Slide's milestones say how near a tile is`() {
         draw(Scenes.slidePage())
-        compose.onNodeWithText("4 of 11 reached. They stay for good.").performScrollTo()
+        compose.onNodeWithText("4 of 14 reached. They stay for good.").performScrollTo()
         compose.onNodeWithTag(ProgressTags.milestone(Milestone.TILE_1024.name)).performScrollTo()
             .assert(hasText("Highest tile 512"))
         compose.onNodeWithTag(ProgressTags.milestone(Milestone.CLEAN_SWEEP.name)).performScrollTo()
@@ -293,7 +295,7 @@ class ProgressScreenTest {
         compose.onNodeWithText("Bersaglio, Intermedio: 28 numeri trovati su 30.").assertExists()
         compose.onNodeWithText("Di cui 27 del giorno e 3 dal gioco libero.").assertExists()
         assertThat(said(ProgressTags.row(3))).isEqualTo("In 3 passi: 24 partite. La tua ultima partita.")
-        compose.onNodeWithText("2 su 11 raggiunti. Restano per sempre.").performScrollTo()
+        compose.onNodeWithText("2 su 14 raggiunti. Restano per sempre.").performScrollTo()
         compose.onNodeWithText("Raggiunto il 24 dicembre 2026", useUnmergedTree = true).performScrollTo()
         compose.walkPage(page, "progress-it")
     }
@@ -305,7 +307,7 @@ class ProgressScreenTest {
         compose.onNodeWithText("Tu progreso").assertExists()
         compose.onNodeWithText("Adivinanza, Intermedio: 11 números encontrados de 12.").assertExists()
         assertThat(said(ProgressTags.row(1))).isEqualTo("En un intento: una partida.")
-        compose.onNodeWithText("2 de 11 alcanzados. Se quedan para siempre.").performScrollTo()
+        compose.onNodeWithText("2 de 14 alcanzados. Se quedan para siempre.").performScrollTo()
         compose.onNodeWithText("Alcanzado el 20 de diciembre de 2026", useUnmergedTree = true).performScrollTo()
         compose.walkPage(page, "progress-es")
     }
@@ -429,6 +431,161 @@ class ProgressScreenTest {
         compose.waitForIdle()
         compose.onNodeWithText("Target, Intermediate: 28 numbers found out of 30.").assertExists()
         compose.onNodeWithTag(ProgressTags.mode(SlideMode.PROBLEM)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the four games stand in a block, and the Lattice has no level to choose`() {
+        draw(Scenes.latticePage())
+        compose.onNodeWithTag(ProgressTags.game(ProgressGame.LATTICE)).assertIsSelected()
+        Level.entries.forEach { compose.onNodeWithTag(ProgressTags.level(it)).assertDoesNotExist() }
+        SlideMode.entries.forEach { compose.onNodeWithTag(ProgressTags.mode(it)).assertDoesNotExist() }
+        ProgressGame.entries.forEach { compose.onNodeWithTag(ProgressTags.game(it)).performClick() }
+        assertThat(games).containsExactlyElementsIn(ProgressGame.entries).inOrder()
+    }
+
+    @Test
+    fun `the Lattice says its grids solved, a row a number, and the ones without help apart`() {
+        draw(Scenes.latticePage())
+        compose.onNodeWithText("31 grids solved, of the ladder’s 780.").assertExists()
+        assertThat(said(ProgressTags.SHARE)).isEqualTo("31, grids solved")
+        assertThat(said(ProgressTags.lattice(8))).isEqualTo("Number 8: 9 grids solved of 20.")
+        assertThat(said(ProgressTags.lattice(12)))
+            .isEqualTo("Number 12: 12 grids solved of 150. Your latest game.")
+        assertThat(said(ProgressTags.lattice(24))).isEqualTo("Number 24: one grid solved of 150.")
+        assertThat(said(ProgressTags.lattice(30))).isEqualTo("Number 30: 0 grids solved of 150.")
+        compose.onNodeWithText("Without help: 24").performScrollTo()
+        compose.walkPage(page, "progress-lattice")
+    }
+
+    @Test
+    fun `the Lattice's milestones say how near each is`() {
+        draw(Scenes.latticePage())
+        compose.onNodeWithTag(ProgressTags.milestone(Milestone.EVERY_SHAPE.name)).performScrollTo()
+            .assert(hasText("Every shape") and hasText("6 of 7"))
+        compose.onNodeWithTag(ProgressTags.milestone(Milestone.GREAT_LATTICE.name)).performScrollTo()
+            .assert(hasText("Not yet"))
+        compose.onNodeWithTag(ProgressTags.milestone(Milestone.HUNDRED_GRIDS.name)).performScrollTo()
+            .assert(hasText("31 of 100"))
+        compose.assertAccessible()
+        compose.writeScreenshot("progress-lattice-milestones")
+    }
+
+    @Test
+    fun `one grid is said in the singular, and none keeps the rows`() {
+        val shown = mutableStateOf(Scenes.latticePage(lattices = Scenes.lattices.take(1)))
+        compose.setContent {
+            ThatsTheNumberTheme { ProgressScreen(shown.value, {}, {}, {}, {}, {}) }
+        }
+        compose.onNodeWithText("One grid solved, of the ladder’s 780.").assertExists()
+        assertThat(said(ProgressTags.SHARE)).isEqualTo("1, grid solved")
+        compose.onNodeWithText("Without help: 0").assertExists()
+        shown.value = Scenes.latticePage(lattices = emptyList())
+        compose.waitForIdle()
+        compose.onNodeWithText("No grid solved yet.").assertExists()
+        compose.onNodeWithTag(ProgressTags.SHARE).assertDoesNotExist()
+        compose.onNodeWithTag(ProgressTags.APART).assertDoesNotExist()
+        assertThat(said(ProgressTags.lattice(8))).isEqualTo("Number 8: 0 grids solved of 20.")
+        compose.assertAccessible()
+        compose.writeScreenshot("progress-lattice-empty")
+    }
+
+    /** The ink blue's bar ends where its share of the room does, and every bar has the same room. */
+    @Test
+    fun `a number's bar is the share of its own grids`() {
+        // Eight whole, then as many grids of 12: the longest count no longer makes the longest bar.
+        val whole = Scenes.lattices.first().let { one ->
+            List(20) { one.copy(id = it + 1L, number = 8, place = it % 10, finishedAt = it.toLong()) } +
+                List(75) { one.copy(id = it + 21L, number = 12, place = it % 50, finishedAt = 100L + it) }
+        }
+        draw(Scenes.latticePage(lattices = whole))
+        val eight = filled(ProgressTags.lattice(8))
+        val twelve = filled(ProgressTags.lattice(12))
+        assertThat(eight.first).isEqualTo(twelve.first)
+        val room = (eight.last - eight.first).toFloat()
+        assertThat((twelve.last - twelve.first) / room).isWithin(0.02f).of(0.5f)
+    }
+
+    /** Where a row's bar begins and ends, read off the drawing along its middle, after its label tile. */
+    private fun filled(row: String): IntRange {
+        val image = compose.onNodeWithTag(row).performScrollTo().captureToImage()
+        val pixels = image.toPixelMap()
+        val y = image.height / 2
+        val density = compose.density.density
+        val start = (48 * density).toInt() + 2
+        val bar = pixels[start + 4, y]
+        var end = start
+        while (pixels[end + 1, y] == bar) end++
+        return start..end
+    }
+
+    @Test
+    fun `the Lattice in the dark`() {
+        draw(Scenes.latticePage(), dark = true)
+        compose.walkPage(page, "progress-lattice-dark")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w360dp-h752dp-xxhdpi")
+    fun `the Lattice in Italian`() {
+        draw(Scenes.latticePage())
+        compose.onNodeWithText("31 griglie completate, delle 780 della scala.").assertExists()
+        assertThat(said(ProgressTags.SHARE)).isEqualTo("31, griglie completate")
+        assertThat(said(ProgressTags.lattice(12)))
+            .isEqualTo("Numero 12: 12 griglie completate su 150. La tua ultima partita.")
+        assertThat(said(ProgressTags.lattice(36))).isEqualTo("Numero 36: una griglia completata su 150.")
+        compose.onNodeWithText("Senza aiuto: 24").performScrollTo()
+        compose.onNodeWithTag(ProgressTags.milestone(Milestone.HUNDRED_GRIDS.name)).assert(hasText("31 su 100"))
+        compose.walkPage(page, "progress-lattice-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
+    fun `the Lattice in Spanish`() {
+        draw(Scenes.latticePage())
+        compose.onNodeWithText("31 cuadrículas completadas, de las 780 de la escalera.").assertExists()
+        assertThat(said(ProgressTags.lattice(8))).isEqualTo("Número 8: 9 cuadrículas completadas de 20.")
+        compose.onNodeWithText("Sin ayuda: 24").performScrollTo()
+        compose.walkPage(page, "progress-lattice-es")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w320dp-h568dp-xhdpi", fontScale = 2f)
+    fun `the Lattice at twice the text size on a small phone, its counts under their bars`() {
+        draw(Scenes.latticePage())
+        compose.walkPage(page, "progress-lattice-large-text", maxScreens = 50)
+        // "Adivinanza" is whole over its streak, on one line as "Diana" is.
+        val streaks = GameKind.entries.map { compose.onNodeWithTag(ProgressTags.streak(it)).fetchSemanticsNode().size }
+        assertThat(streaks.map { it.height }.distinct()).hasSize(1)
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w320dp-h568dp-xhdpi")
+    fun `the Lattice on a narrow phone`() {
+        draw(Scenes.latticePage())
+        compose.walkPage(page, "progress-lattice-320", maxScreens = 25)
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w841dp-h701dp-xxhdpi")
+    fun `the Lattice on an open foldable`() {
+        draw(Scenes.latticePage())
+        compose.walkPage(page, "progress-lattice-foldable")
+    }
+
+    @Test
+    fun `under reduced motion the Lattice fades in and out`() {
+        val shown = mutableStateOf(Scenes.slidePage())
+        compose.setContent {
+            ThatsTheNumberTheme(reducedMotion = true) { ProgressScreen(shown.value, {}, {}, {}, {}, {}) }
+        }
+        shown.value = Scenes.latticePage()
+        compose.waitForIdle()
+        compose.onNodeWithText("Classic: 8 games.").assertDoesNotExist()
+        compose.onNodeWithText("31 grids solved, of the ladder’s 780.").assertExists()
+        shown.value = Scenes.page()
+        compose.waitForIdle()
+        compose.onNodeWithText("31 grids solved, of the ladder’s 780.").assertDoesNotExist()
+        compose.onNodeWithText("Target, Intermediate: 28 numbers found out of 30.").assertExists()
     }
 
     private fun slideRow(row: SlideRow) = ProgressTags.row(row)

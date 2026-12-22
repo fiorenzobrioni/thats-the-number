@@ -47,6 +47,7 @@ fun SettingsRoute(
         SettingsActions(
             level = viewModel::setLevel,
             slideLevel = viewModel::setLevel,
+            latticeNotes = viewModel::setLatticeNotes,
             appLanguage = { context.openOutside(SettingsIntents.appLanguage(context)) },
             sound = viewModel::setSound,
             haptics = viewModel::setHaptics,

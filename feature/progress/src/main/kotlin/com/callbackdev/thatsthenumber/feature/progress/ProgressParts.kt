@@ -38,6 +38,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -121,6 +122,45 @@ internal fun SlideRows(shown: SlideStatisticsUi, reduced: Boolean, modifier: Mod
     }
 }
 
+/**
+ * The Lattice's rows (PLANNING.md §7.17; Open 96): a number each, in the ladder's order, its label tile the
+ * number, its bar the share of its own grids that are solved, then "12 of 150". Every bar has the same room,
+ * the widest count's words left to it, so that the shares are read one against the other. At a large text
+ * size the words stand under their bar, as Slide's stand over theirs.
+ */
+@Composable
+internal fun LatticeRows(shown: LatticeStatisticsUi, reduced: Boolean, modifier: Modifier = Modifier) {
+    val density = LocalDensity.current
+    val counts = shown.rows.map { stringResource(R.string.progress_near, it.solved, it.grids) }
+    val style = MaterialTheme.typography.labelLarge.tabular()
+    val measurer = rememberTextMeasurer()
+    val widest = counts.maxOf { measurer.measure(it, style, softWrap = false).size.width }
+    val room = with(density) { widest.toDp() }
+    val under = density.fontScale > LABEL_BESIDE
+    // Words under a bar stand nearer to it than to the next one.
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (under) 20.dp else 8.dp)) {
+        shown.rows.forEachIndexed { index, row ->
+            Row(
+                Modifier.countedRow(ProgressTags.lattice(row.number), latticeRowSaid(row)),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RowLabel(numberFormat().format(row.number))
+                Spacer(Modifier.width(12.dp))
+                if (under) {
+                    Column(Modifier.weight(1f)) {
+                        Bar(row.share, row.latest, reduced, Modifier.fillMaxWidth())
+                        Count(counts[index], quiet = row.solved == 0)
+                    }
+                } else {
+                    Bar(row.share, row.latest, reduced, Modifier.weight(1f))
+                    Spacer(Modifier.width(12.dp))
+                    Count(counts[index], quiet = row.solved == 0, Modifier.width(room))
+                }
+            }
+        }
+    }
+}
+
 /** A row that counts games: one sentence for TalkBack, a label tile's height at the least. */
 private fun Modifier.countedRow(tag: String, said: String): Modifier = fillMaxWidth()
     .heightIn(min = LABEL_TILE)
@@ -130,14 +170,22 @@ private fun Modifier.countedRow(tag: String, said: String): Modifier = fillMaxWi
 /** A row's bar, drawn against the [longest] row's, lit when the latest game is in it, and its [count]. */
 @Composable
 private fun RowScope.BarAndCount(count: Int, longest: Int, lit: Boolean, reduced: Boolean) {
+    Bar(count.toFloat() / longest, lit, reduced, Modifier.weight(1f))
+    Spacer(Modifier.width(12.dp))
+    Count(numberFormat().format(count), quiet = count == 0, Modifier.widthIn(min = COUNT_ROOM))
+}
+
+/** A bar [share] of its room long, a sliver at the least. */
+@Composable
+private fun Bar(share: Float, lit: Boolean, reduced: Boolean, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     // A row stays in its place as a game or a level is chosen, and grows from its old length.
     val length by animateFloatAsState(
-        targetValue = count.toFloat() / longest,
+        targetValue = share,
         animationSpec = if (reduced) snap() else ThatsTheNumberMotion.spatial(),
         label = "bar",
     )
-    BoxWithConstraints(Modifier.weight(1f)) {
+    BoxWithConstraints(modifier) {
         val shape = RoundedCornerShape(BAR_CORNER)
         val rim = if (lit) numberRim() else null
         Box(
@@ -148,13 +196,18 @@ private fun RowScope.BarAndCount(count: Int, longest: Int, lit: Boolean, reduced
                 .then(if (rim != null) Modifier.border(RIM_WIDTH, rim, shape) else Modifier),
         )
     }
-    Spacer(Modifier.width(12.dp))
+}
+
+/** What a row counts, in words; [quiet] when it counts nothing. */
+@Composable
+private fun Count(words: String, quiet: Boolean, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
     Text(
-        text = numberFormat().format(count),
+        text = words,
         style = MaterialTheme.typography.labelLarge.tabular(),
-        color = if (count > 0) colors.onSurface else colors.onSurfaceVariant,
+        color = if (quiet) colors.onSurfaceVariant else colors.onSurface,
         textAlign = TextAlign.End,
-        modifier = Modifier.widthIn(min = COUNT_ROOM),
+        modifier = modifier,
     )
 }
 

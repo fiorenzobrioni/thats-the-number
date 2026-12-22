@@ -4,12 +4,16 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.callbackdev.thatsthenumber.core.data.DayTicker
+import com.callbackdev.thatsthenumber.core.data.LatticeRepository
 import com.callbackdev.thatsthenumber.core.data.ProgressRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.SlideRepository
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.model.GameRecord
+import com.callbackdev.thatsthenumber.core.model.LatticeRecord
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.SlideMode
+import com.callbackdev.thatsthenumber.core.model.SlideRecord
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,7 +29,7 @@ import javax.inject.Provider
 
 /**
  * The progress page (PLANNING.md §4.8, §7.17): every figure computed from the counted games as they
- * are now, Slide's among them, never kept, off the main thread (the shortest ways are the solver's to
+ * are now, Slide's and the Lattice's among them, never kept, off the main thread (the shortest ways are the solver's to
  * find).
  *
  * The game, Slide's mode and the level looked at are the page's saved state, never stored, so a page the system
@@ -39,6 +43,7 @@ class ProgressViewModel @Inject constructor(
     ticker: DayTicker,
     progress: ProgressRepository,
     slides: SlideRepository,
+    lattices: LatticeRepository,
     settings: SettingsRepository,
     private val calendar: Provider<DailyCalendar>,
     private val savedState: SavedStateHandle,
@@ -56,20 +61,26 @@ class ProgressViewModel @Inject constructor(
         )
     }
 
+    /** Every counted game there is, read together. */
+    private class Counted(val games: List<GameRecord>, val slides: List<SlideRecord>, val lattices: List<LatticeRecord>)
+
+    private val counted: Flow<Counted> =
+        combine(progress.games, slides.observeCounted(), lattices.observeCounted(), ::Counted)
+
     /** The page; null until what is kept is read. */
     val state: StateFlow<ProgressUiState?> = ticker.dates
         .flatMapLatest { today ->
             combine(
-                progress.games,
-                slides.observeCounted(),
+                counted,
                 progress.milestones,
                 settings.settings,
                 held,
-            ) { games, slides, unlocked, settings, held ->
+            ) { counted, unlocked, settings, held ->
                 val calendar = calendar.get()
                 ProgressUiState.of(
-                    games = games,
-                    slides = slides,
+                    games = counted.games,
+                    slides = counted.slides,
+                    lattices = counted.lattices,
                     milestones = unlocked.mapValues { (_, at) -> calendar.dateOf(at) },
                     settings = settings,
                     today = today,

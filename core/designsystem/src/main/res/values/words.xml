@@ -167,4 +167,8 @@
 
     <!-- The Lattice (PLANNING.md §7.27): its name, on its pages, on the start page and in what is shared. -->
     <string name="lattice_name">Lattice</string>
+    <!-- Who writes the Lattice’s notes (PLANNING.md §4.11), on its page and in Settings. -->
+    <string name="lattice_notes_by_hand">By hand</string>
+    <string name="lattice_notes_by_app">By the app</string>
+    <string name="lattice_notes_line">The app writes in each cell what the numbers placed and the signs leave it.</string>
 </resources>

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -27,6 +28,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberThem
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.LatticeNotes
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Motion
 import com.callbackdev.thatsthenumber.core.model.SlideMode
@@ -44,7 +46,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * Settings drawn from the player's choices (PLANNING.md §7.22, §7.23): how to play first, with its
- * three pictures said as examples and the guided game again; every choice said with its line, and a
+ * four pictures said as examples and the guided game again; every choice said with its line, and a
  * touch on it asking for it; the motion's line under the phone's two answers; the rows that open the
  * system's language page, the licence, the source code, Your data and the licences; the page in
  * other states, in the three languages, dark, at twice the text size, on a narrow phone and an open
@@ -63,6 +65,7 @@ class SettingsScreenTest {
     private var licences = 0
     private val levels = mutableListOf<Pair<GameKind, Level>>()
     private val slideLevels = mutableListOf<Pair<SlideMode, Level>>()
+    private val latticeNotes = mutableListOf<LatticeNotes>()
     private val sounds = mutableListOf<Boolean>()
     private val haptics = mutableListOf<Boolean>()
     private val motions = mutableListOf<Motion>()
@@ -88,6 +91,7 @@ class SettingsScreenTest {
                         actions = SettingsActions(
                             level = { kind, level -> levels += kind to level },
                             slideLevel = { mode, level -> slideLevels += mode to level },
+                            latticeNotes = { latticeNotes += it },
                             appLanguage = { languages++ },
                             sound = { sounds += it },
                             haptics = { haptics += it },
@@ -131,8 +135,14 @@ class SettingsScreenTest {
                 "and empty three Quotients boards; the classic has no end.",
         ).assertExists()
         assertThat(said(SettingsTags.SLIDE_PICTURE)).isEqualTo("An example: 2 and 2 make 4.")
+        compose.onNodeWithText(
+            "Fill the grid with a number’s divisors, each once in every row and column. A sign between two cells " +
+                "looks at the one that divides the other; where there is no sign, neither does.",
+        ).assertExists()
+        assertThat(said(SettingsTags.LATTICE_PICTURE))
+            .isEqualTo("An example: 3 divides 12; between 4 and 6, neither divides the other.")
         // Pictures, not buttons: nothing in them takes a touch.
-        for (picture in listOf(SettingsTags.TARGET_PICTURE, SettingsTags.SLIDE_PICTURE)) {
+        for (picture in listOf(SettingsTags.TARGET_PICTURE, SettingsTags.SLIDE_PICTURE, SettingsTags.LATTICE_PICTURE)) {
             compose.onNodeWithTag(picture).fetchSemanticsNode().let { node ->
                 assertThat(node.config.getOrNull(SemanticsProperties.Role)).isNull()
                 assertThat(node.children).isEmpty()
@@ -168,6 +178,29 @@ class SettingsScreenTest {
             .containsExactly(SlideMode.PROBLEM to Level.ADVANCED, SlideMode.QUOTIENTS to Level.BASE).inOrder()
         assertThat(levels).isEmpty()
         compose.writeScreenshot("settings-games")
+    }
+
+    @Test
+    fun `who writes the Lattice's notes stands last among the games, after the levels' line`() {
+        draw(UserSettings(latticeNotes = LatticeNotes.APP))
+        compose.onNodeWithText("The Lattice’s notes").performScrollTo()
+        compose.onNodeWithText("The app writes in each cell what the numbers placed and the signs leave it.")
+            .assertExists()
+        compose.onNodeWithTag(SettingsTags.latticeNotes(LatticeNotes.APP)).performScrollTo().assertIsSelected()
+        val levels = compose.onNodeWithText("The level today’s game opens at, and free play’s.").getBoundsInRoot()
+        val notes = compose.onNodeWithText("The Lattice’s notes").getBoundsInRoot()
+        assertThat(levels.bottom).isLessThan(notes.top)
+        compose.onNodeWithTag(SettingsTags.latticeNotes(LatticeNotes.HAND)).performClick()
+        assertThat(latticeNotes).containsExactly(LatticeNotes.HAND)
+        compose.assertAccessible()
+        compose.writeScreenshot("settings-lattice-notes")
+    }
+
+    @Test
+    fun `the Lattice's picture in the dark`() {
+        draw(dark = true)
+        compose.onNodeWithTag(SettingsTags.PLAY_GUIDED).performScrollTo()
+        compose.writeScreenshot("settings-how-to-play-dark")
     }
 
     @Test
@@ -325,7 +358,10 @@ class SettingsScreenTest {
         assertThat(said(SettingsTags.RIDDLE_PICTURE))
             .isEqualTo("Un esempio: 50, il numero è più basso; 25, è più alto; 37, trovato.")
         assertThat(said(SettingsTags.SLIDE_PICTURE)).isEqualTo("Un esempio: 2 e 2 fanno 4.")
+        assertThat(said(SettingsTags.LATTICE_PICTURE))
+            .isEqualTo("Un esempio: 3 divide 12; tra 4 e 6, nessuno dei due divide l’altro.")
         compose.onNodeWithText("Problemi di Scorri").assertExists()
+        compose.onNodeWithText("Le note di Reticolo").assertExists()
         compose.onNodeWithText("Rigioca la prima partita").performScrollTo()
         compose.onNodeWithText("Italiano").performScrollTo()
         compose.onNodeWithText(
@@ -343,7 +379,10 @@ class SettingsScreenTest {
         assertThat(said(SettingsTags.RIDDLE_PICTURE))
             .isEqualTo("Un ejemplo: 50, el número es menor; 25, es mayor; 37, encontrado.")
         assertThat(said(SettingsTags.SLIDE_PICTURE)).isEqualTo("Un ejemplo: 2 y 2 hacen 4.")
+        assertThat(said(SettingsTags.LATTICE_PICTURE))
+            .isEqualTo("Un ejemplo: 3 divide a 12; entre 4 y 6, ninguno divide al otro.")
         compose.onNodeWithText("Problemas de Desliza").assertExists()
+        compose.onNodeWithText("Las notas de Retículo").assertExists()
         compose.onNodeWithText("Español").performScrollTo()
         compose.walkPage(page, "settings-es", maxScreens = 20)
     }

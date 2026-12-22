@@ -1,6 +1,7 @@
 package com.callbackdev.thatsthenumber.feature.progress
 
 import com.callbackdev.thatsthenumber.core.domain.daily.Streaks
+import com.callbackdev.thatsthenumber.core.domain.lattice.of
 import com.callbackdev.thatsthenumber.core.domain.progress.Milestones
 import com.callbackdev.thatsthenumber.core.domain.progress.counted
 import com.callbackdev.thatsthenumber.core.domain.progress.of
@@ -8,6 +9,8 @@ import com.callbackdev.thatsthenumber.core.domain.slide.of
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameRecord
+import com.callbackdev.thatsthenumber.core.model.LatticeRecord
+import com.callbackdev.thatsthenumber.core.model.LatticeRecords
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Nearness
@@ -24,23 +27,21 @@ import java.time.LocalDate
 /** A game's streaks (PLANNING.md §4.8): the one running, and the longest there has been. */
 data class StreakUi(val kind: GameKind, val current: Int, val longest: Int)
 
-/** The games whose statistics the page shows (PLANNING.md §7.17; Open 71): the day's two, and Slide. */
+/** The games whose statistics the page shows (PLANNING.md §7.17; Open 71, 96): the day's two, Slide and the Lattice. */
 enum class ProgressGame(val kind: GameKind?) {
     TARGET(GameKind.TARGET),
     RIDDLE(GameKind.RIDDLE),
     SLIDE(null),
+    LATTICE(null),
 }
 
-/** The statistics shown: one of the daily's games at a level, or a mode of Slide's. */
+/** The statistics shown: one of the daily's games at a level, a mode of Slide's, or the Lattice. */
 sealed interface StatisticsUi {
-    /** The level they are shown at; none for Slide's classic and Make the 256. */
+    /** The level they are shown at; none for Slide's classic and Make the 256, and for the Lattice. */
     val level: Level?
 
     /** Nothing played there: the rows stand empty, and a sentence says so. */
     val empty: Boolean
-
-    /** The longest row's count, which every bar is drawn against; 0 with nothing played there. */
-    val longest: Int
 }
 
 /**
@@ -62,7 +63,8 @@ data class DailyStatisticsUi(val statistics: Statistics) : StatisticsUi {
     val rows: List<DistributionRowUi>
         get() = statistics.distribution.map { (row, count) -> DistributionRowUi(row, count, row == statistics.latest) }
 
-    override val longest: Int get() = statistics.distribution.maxOf { it.second }
+    /** The longest row's count, which every bar is drawn against; 0 with nothing played there. */
+    val longest: Int get() = statistics.distribution.maxOf { it.second }
 
     override val empty: Boolean get() = statistics.played == 0
 
@@ -123,7 +125,8 @@ data class SlideStatisticsUi(val mode: SlideMode, override val level: Level?, va
             }
         }
 
-    override val longest: Int get() = rows.maxOf { it.count }
+    /** The longest row's count, which every bar is drawn against; 0 with nothing played there. */
+    val longest: Int get() = rows.maxOf { it.count }
 
     /** The counted games of the mode, at the level shown when it has one. */
     val played: Int
@@ -146,6 +149,23 @@ data class SlideStatisticsUi(val mode: SlideMode, override val level: Level?, va
             SlideMode.DAY -> records.day.made
             SlideMode.PROBLEM, SlideMode.QUOTIENTS -> checkNotNull(puzzles).inFewest
         }?.takeIf { played > 0 }?.let { it.toDouble() / played }
+}
+
+/** A number's row: its grids [solved] of all its [grids]; [latest] when the grid solved last is one of them, lit. */
+data class LatticeRowUi(val number: Int, val solved: Int, val grids: Int, val latest: Boolean) {
+    /** How much of the number is solved, from 0 to 1: its bar is drawn against its own grids. */
+    val share: Float get() = solved.toFloat() / grids
+}
+
+/** The Lattice's statistics (PLANNING.md §4.11, §7.17; Open 96): its grids solved, a row a number, at no level. */
+data class LatticeStatisticsUi(val records: LatticeRecords) : StatisticsUi {
+    override val level: Level? get() = null
+
+    override val empty: Boolean get() = records.solved == 0
+
+    /** The ladder's numbers, in its order. */
+    val rows: List<LatticeRowUi>
+        get() = records.numbers.map { LatticeRowUi(it.number, it.solved, it.grids, it.number == records.latest) }
 }
 
 /**
@@ -175,11 +195,11 @@ data class ProgressChoice(val game: ProgressGame? = null, val mode: SlideMode? =
  * database. Every figure is computed every time from the games, never kept.
  *
  * @property today the phone's date: a milestone reached this year is said without its year.
- * @property streaks each daily game's streaks, Target then the Riddle; Slide has none (Open 69).
+ * @property streaks each daily game's streaks, Target then the Riddle; Slide and the Lattice have none (Open 69, 93).
  * @property game the game whose statistics are shown.
  * @property shown its statistics.
  * @property nothingPlayed no counted game at all: the statistics say how they gather instead.
- * @property milestones every milestone, in their order: the daily's five, then Slide's six.
+ * @property milestones every milestone, in their order: the daily's five, Slide's six, then the Lattice's three.
  */
 data class ProgressUiState(
     val today: LocalDate,
@@ -198,6 +218,7 @@ data class ProgressUiState(
          *
          * @param games every counted game of the daily's (over, and not a practice), dailies and free games.
          * @param slides every counted game of Slide's.
+         * @param lattices every counted grid of the Lattice's (solved, and not a practice).
          * @param milestones the milestones unlocked, each with the day it was.
          * @param choice the game, the mode of Slide's and the level chosen on the page: Target and the
          *   classic until one is; until a level is, the player's of the game or the mode shown (Open
@@ -207,6 +228,7 @@ data class ProgressUiState(
         fun of(
             games: Collection<GameRecord>,
             slides: Collection<SlideRecord>,
+            lattices: Collection<LatticeRecord>,
             milestones: Map<Milestone, LocalDate>,
             settings: UserSettings,
             today: LocalDate,
@@ -214,24 +236,27 @@ data class ProgressUiState(
         ): ProgressUiState {
             val game = choice.game ?: ProgressGame.TARGET
             val days = games.filter { it.mode == GameMode.DAILY }.map { it.counted() }
-            val near = Milestones.nearness(games, slides, emptyList(), milestones.keys)
+            val near = Milestones.nearness(games, slides, lattices, milestones.keys)
             return ProgressUiState(
                 today = today,
                 streaks = GameKind.entries.map {
                     StreakUi(it, Streaks.current(it, days, today), Streaks.longest(it, days))
                 },
                 game = game,
-                shown = if (game.kind != null) {
-                    DailyStatisticsUi(Statistics.of(games, game.kind, choice.level ?: settings.level(game.kind)))
-                } else {
-                    val mode = choice.mode ?: SlideMode.CLASSIC
-                    val level = if (mode.leveled) choice.level ?: settings.level(mode) else null
-                    SlideStatisticsUi(mode, level, SlideRecords.of(slides))
+                shown = when {
+                    game.kind != null ->
+                        DailyStatisticsUi(Statistics.of(games, game.kind, choice.level ?: settings.level(game.kind)))
+
+                    game == ProgressGame.LATTICE -> LatticeStatisticsUi(LatticeRecords.of(lattices))
+
+                    else -> {
+                        val mode = choice.mode ?: SlideMode.CLASSIC
+                        val level = if (mode.leveled) choice.level ?: settings.level(mode) else null
+                        SlideStatisticsUi(mode, level, SlideRecords.of(slides))
+                    }
                 },
-                nothingPlayed = games.isEmpty() && slides.isEmpty(),
-                // The Lattice's three join the page with the Lattice's statistics (PLANNING.md §7.17).
-                milestones = Milestone.entries.filter { it !in Milestones.LATTICE }
-                    .map { MilestoneUi(it, milestones[it], near.getValue(it)) },
+                nothingPlayed = games.isEmpty() && slides.isEmpty() && lattices.isEmpty(),
+                milestones = Milestone.entries.map { MilestoneUi(it, milestones[it], near.getValue(it)) },
             )
         }
     }
