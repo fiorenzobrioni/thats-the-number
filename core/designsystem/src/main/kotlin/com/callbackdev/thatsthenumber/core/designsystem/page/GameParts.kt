@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.core.designsystem.page
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -20,6 +22,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,11 +39,13 @@ import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.designsystem.R
 import com.callbackdev.thatsthenumber.core.designsystem.components.ChoiceSegments
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
+import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
 import com.callbackdev.thatsthenumber.core.designsystem.theme.inkButtonColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
 import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
+import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
 import com.callbackdev.thatsthenumber.core.model.Level
 
@@ -191,23 +196,56 @@ fun TellQuestion(voice: Voice, asking: Boolean) {
  * ink, never ink-filled, so they weigh less than what is played with; 48dp high at the least, the
  * words wrapping as they must. Quiet while it would do nothing: its words step back, and it takes
  * no touch.
+ *
+ * @param quiet its words step back and it still takes a touch, which says why nothing is done.
+ * @param held whether it is on, for one that stays as it is left ("Notes"): on, it is filled with the
+ *   page's ink, and TalkBack hears it as a switch. Null for a plain action.
  */
 @Composable
-fun QuietAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun QuietAction(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    quiet: Boolean = !enabled,
+    held: Boolean? = null,
+) {
     val colors = MaterialTheme.colorScheme
+    val reduced = reducedMotion()
+    val on = held == true
+    val ground by animateColorAsState(
+        if (on) colors.inverseSurface else colors.surfaceContainerHighest,
+        ThatsTheNumberMotion.effects(reduced),
+        label = "action",
+    )
+    val ink by animateColorAsState(
+        when {
+            on -> colors.inverseOnSurface
+            quiet -> colors.onSurface.copy(alpha = QUIET_ALPHA)
+            else -> colors.onSurface
+        },
+        ThatsTheNumberMotion.effects(reduced),
+        label = "actionInk",
+    )
     Box(
         modifier
             .heightIn(min = 48.dp)
             .clip(QuietShape)
-            .background(colors.surfaceContainerHighest)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .background(ground)
+            .then(
+                if (held == null) {
+                    Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                } else {
+                    Modifier.toggleable(value = held, enabled = enabled, role = Role.Switch) { onClick() }
+                },
+            )
             .padding(horizontal = 4.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium.balanced(),
-            color = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = QUIET_ALPHA),
+            color = ink,
             textAlign = TextAlign.Center,
         )
     }

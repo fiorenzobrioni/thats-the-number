@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Lattice's grid (PLANNING.md §7.28). Short, calm; no exclamation marks. Sentence case. -->
+
+    <!-- The page's line (PLANNING.md §7.28): "Lattice · 12 · Advanced · Grid 7". Capitals are drawn by the page. -->
+    <string name="lattice_line">Lattice · %1$s · %2$s · Grid %3$d</string>
+    <string name="lattice_line_practice">Lattice · %1$s · %2$s · Grid %3$d · practice</string>
+
+    <!-- Over the board: the cells still open, or a grid full that cannot be right. -->
+    <plurals name="lattice_to_fill">
+        <item quantity="one">One to fill</item>
+        <item quantity="other">%d to fill</item>
+    </plurals>
+    <string name="lattice_full">Full, but something clashes</string>
+
+    <!-- The rule, quiet under the board; its second part only where two neighbours can have no sign (not on 8). %2$s is the example, drawn "2 < 12" and read "2 divides 12". -->
+    <string name="lattice_rule">Each divisor of %1$d stands once in every row and column. The sign looks at the one that divides: %2$s.</string>
+    <string name="lattice_rule_no_sign">No sign: neither divides the other.</string>
+
+    <!-- Its spaces hold: a line never breaks inside it. -->
+    <string name="lattice_sign" translatable="false">%1$d\u00A0&lt;\u00A0%2$d</string>
+    <string name="lattice_sign_read">%1$d divides %2$d</string>
+
+    <!-- A touch that is no move, and why. -->
+    <string name="lattice_choose_first">Choose a cell first.</string>
+    <string name="lattice_given">This number is given.</string>
+    <string name="lattice_clear_first">Clear the cell to write a note.</string>
+    <string name="lattice_nothing_to_undo">Nothing to undo.</string>
+    <string name="lattice_nothing_to_clear">The cell is already empty.</string>
+    <string name="lattice_no_such_note">The app has no note of %1$d here.</string>
+
+    <!-- Numbers that cannot stand together. -->
+    <string name="lattice_clash_row">%1$d is already in this row.</string>
+    <string name="lattice_clash_column">%1$d is already in this column.</string>
+    <string name="lattice_clash_sign">The sign says that %1$d divides %2$d, and it does not.</string>
+    <string name="lattice_clash_no_sign">There is no sign here, and %1$d divides %2$d.</string>
+
+    <!-- The help: what tells the number, after what had to be seen first. -->
+    <string name="lattice_help_fits">Only %1$d fits here.</string>
+    <string name="lattice_help_row">In this row, %1$d can only go here.</string>
+    <string name="lattice_help_column">In this column, %1$d can only go here.</string>
+    <string name="lattice_after_signs">Follow the signs from cell to cell.</string>
+    <string name="lattice_after_row_two">Two cells of a row share two numbers.</string>
+    <string name="lattice_after_row_three">Three cells of a row share three numbers.</string>
+    <string name="lattice_after_column_two">Two cells of a column share two numbers.</string>
+    <string name="lattice_after_column_three">Three cells of a column share three numbers.</string>
+
+    <!-- The check, and the help over a wrong number. -->
+    <string name="lattice_right_so_far">All right so far.</string>
+    <plurals name="lattice_wrong">
+        <item quantity="one">One number to look at again: it is marked.</item>
+        <item quantity="other">%d numbers to look at again: they are marked.</item>
+    </plurals>
+
+    <!-- The actions; Undo and Start again are every game's. -->
+    <string name="lattice_clear">Clear</string>
+    <string name="lattice_notes">Notes</string>
+    <string name="lattice_help">Help</string>
+    <string name="lattice_set_it">Set it</string>
+    <string name="lattice_check">Check</string>
+
+    <!-- The question before a grid with a move is begun again. -->
+    <string name="lattice_again_title">Start this grid again?</string>
+    <string name="lattice_again_text">Its numbers and its notes go. The helps stay counted.</string>
+
+    <!-- The grid solved, as TalkBack is told it. -->
+    <string name="lattice_solved">The lattice is whole.</string>
+
+    <!-- What TalkBack reads. A cell: where it is, what it holds (a number, "4, to look at again", "empty, notes 2 and 4"), then its borders, one sentence: "It divides the one on the right; the one below divides it." A border's part is written without its capital, which the first one takes. -->
+    <string name="lattice_cell">Row %1$d, column %2$d: %3$s</string>
+    <string name="lattice_cell_given">%1$s, given</string>
+    <string name="lattice_cell_again">%1$s, to look at again</string>
+    <string name="lattice_cell_empty">empty</string>
+    <plurals name="lattice_cell_notes">
+        <item quantity="one">%1$s, note %2$s</item>
+        <item quantity="other">%1$s, notes %2$s</item>
+    </plurals>
+    <string name="lattice_right_divides">it divides the one on the right</string>
+    <string name="lattice_right_divided">the one on the right divides it</string>
+    <string name="lattice_right_neither">with the one on the right, neither divides the other</string>
+    <string name="lattice_below_divides">it divides the one below</string>
+    <string name="lattice_below_divided">the one below divides it</string>
+    <string name="lattice_below_neither">with the one below, neither divides the other</string>
+    <string name="lattice_left_divides">it divides the one on the left</string>
+    <string name="lattice_left_divided">the one on the left divides it</string>
+    <string name="lattice_left_neither">with the one on the left, neither divides the other</string>
+    <string name="lattice_above_divides">it divides the one above</string>
+    <string name="lattice_above_divided">the one above divides it</string>
+    <string name="lattice_above_neither">with the one above, neither divides the other</string>
+
+    <!-- A key: while the notes are on it writes one. -->
+    <string name="lattice_key">%1$d, %2$d to place</string>
+    <string name="lattice_key_placed">%1$d, all placed</string>
+    <string name="lattice_key_note">Note %1$d</string>
+
+    <!-- A move as it is told, a full stop after it, or after "Undone: ". -->
+    <string name="lattice_put">%1$d in row %2$d, column %3$d</string>
+    <string name="lattice_noted">note %1$d in row %2$d, column %3$d</string>
+    <string name="lattice_cleared">row %1$d, column %2$d cleared</string>
+</resources>

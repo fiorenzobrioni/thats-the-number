@@ -4,10 +4,12 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
+import com.callbackdev.thatsthenumber.core.designsystem.components.PLACED_ALPHA
 import com.callbackdev.thatsthenumber.core.designsystem.theme.AccentColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.PieceColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.SlideTones
 import com.callbackdev.thatsthenumber.core.designsystem.theme.accentOn
+import com.callbackdev.thatsthenumber.core.designsystem.theme.lattice
 import com.callbackdev.thatsthenumber.core.designsystem.theme.schemeFor
 import com.callbackdev.thatsthenumber.core.designsystem.theme.slideBoard
 import com.callbackdev.thatsthenumber.core.designsystem.theme.widgetCardContainer
@@ -94,6 +96,31 @@ class ContrastTest {
                 val edge = if (tone.rimmed) PieceColors.NumberRim else tone.ground
                 expect(dress.name, "a tile against its cell", edge, board.cell, SHAPE_CONTRAST)
             }
+        }
+    }
+
+    /**
+     * The Lattice's grid (PLANNING.md §7.2): a number and a note on every cell they stand on, a clash's
+     * ink on its three grounds, a number key once its number is all placed, and a sign on the board.
+     */
+    @Test
+    fun `the Lattice's numbers, its clashes and its signs read on their grounds`() {
+        for (dress in dresses) {
+            val grid = dress.scheme.lattice()
+            for ((where, ground) in listOf("an open cell" to grid.open, "a cell in line" to grid.inLine)) {
+                expect(dress, "a number on $where", grid.ink, ground)
+                expect(dress, "a clash on $where", grid.clash, ground)
+            }
+            expect(dress, "a clash on a number given", grid.clashOnGiven, PieceColors.Number)
+            expect(dress, "a clash on the cell chosen", grid.clashOnChosen, PieceColors.Chosen)
+            expect(dress.name, "a sign on the board", grid.ink, grid.board, SHAPE_CONTRAST)
+            expect(dress.name, "a clash's sign on the board", grid.clash, grid.board, SHAPE_CONTRAST)
+            expect(
+                dress,
+                "a key's number, all placed",
+                PieceColors.OnNumber.copy(alpha = PLACED_ALPHA),
+                PieceColors.Number,
+            )
         }
     }
 

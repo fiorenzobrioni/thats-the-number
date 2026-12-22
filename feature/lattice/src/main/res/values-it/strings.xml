@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="lattice_line">Reticolo · %1$s · %2$s · Griglia %3$d</string>
+    <string name="lattice_line_practice">Reticolo · %1$s · %2$s · Griglia %3$d · esercizio</string>
+
+    <plurals name="lattice_to_fill">
+        <item quantity="one">Una da riempire</item>
+        <item quantity="many">%d da riempire</item>
+        <item quantity="other">%d da riempire</item>
+    </plurals>
+    <string name="lattice_full">Piena, ma qualcosa si scontra</string>
+
+    <string name="lattice_rule">Ogni divisore di %1$d sta una volta in ogni riga e colonna. Il segno guarda chi divide: %2$s.</string>
+    <string name="lattice_rule_no_sign">Nessun segno: nessuno dei due divide l’altro.</string>
+
+    <string name="lattice_sign_read">%1$d divide %2$d</string>
+
+    <string name="lattice_choose_first">Scegli prima una casella.</string>
+    <string name="lattice_given">Questo numero è dato.</string>
+    <string name="lattice_clear_first">Svuota la casella per scrivere una nota.</string>
+    <string name="lattice_nothing_to_undo">Niente da annullare.</string>
+    <string name="lattice_nothing_to_clear">La casella è già vuota.</string>
+    <string name="lattice_no_such_note">Qui l’app non ha una nota per %1$d.</string>
+
+    <string name="lattice_clash_row">%1$d è già in questa riga.</string>
+    <string name="lattice_clash_column">%1$d è già in questa colonna.</string>
+    <string name="lattice_clash_sign">Il segno dice che %1$d divide %2$d, e non è così.</string>
+    <string name="lattice_clash_no_sign">Qui non c’è segno, e %1$d divide %2$d.</string>
+
+    <string name="lattice_help_fits">Qui può stare solo %1$d.</string>
+    <string name="lattice_help_row">In questa riga, %1$d può stare solo qui.</string>
+    <string name="lattice_help_column">In questa colonna, %1$d può stare solo qui.</string>
+    <string name="lattice_after_signs">Segui i segni da una casella all’altra.</string>
+    <string name="lattice_after_row_two">Due caselle di una riga si dividono due numeri.</string>
+    <string name="lattice_after_row_three">Tre caselle di una riga si dividono tre numeri.</string>
+    <string name="lattice_after_column_two">Due caselle di una colonna si dividono due numeri.</string>
+    <string name="lattice_after_column_three">Tre caselle di una colonna si dividono tre numeri.</string>
+
+    <string name="lattice_right_so_far">Fin qui è tutto giusto.</string>
+    <plurals name="lattice_wrong">
+        <item quantity="one">Un numero da rivedere: è segnato.</item>
+        <item quantity="many">%d numeri da rivedere: sono segnati.</item>
+        <item quantity="other">%d numeri da rivedere: sono segnati.</item>
+    </plurals>
+
+    <string name="lattice_clear">Svuota</string>
+    <string name="lattice_notes">Note</string>
+    <string name="lattice_help">Aiuto</string>
+    <string name="lattice_set_it">Mettilo</string>
+    <string name="lattice_check">Controlla</string>
+
+    <string name="lattice_again_title">Ricominciare questa griglia?</string>
+    <string name="lattice_again_text">Numeri e note se ne vanno. Gli aiuti restano contati.</string>
+
+    <string name="lattice_solved">Il reticolo è completo.</string>
+
+    <string name="lattice_cell">Riga %1$d, colonna %2$d: %3$s</string>
+    <string name="lattice_cell_given">%1$s, dato</string>
+    <string name="lattice_cell_again">%1$s, da rivedere</string>
+    <string name="lattice_cell_empty">vuota</string>
+    <plurals name="lattice_cell_notes">
+        <item quantity="one">%1$s, nota %2$s</item>
+        <item quantity="many">%1$s, note %2$s</item>
+        <item quantity="other">%1$s, note %2$s</item>
+    </plurals>
+    <string name="lattice_right_divides">divide quella a destra</string>
+    <string name="lattice_right_divided">quella a destra la divide</string>
+    <string name="lattice_right_neither">con quella a destra, nessuna divide l’altra</string>
+    <string name="lattice_below_divides">divide quella sotto</string>
+    <string name="lattice_below_divided">quella sotto la divide</string>
+    <string name="lattice_below_neither">con quella sotto, nessuna divide l’altra</string>
+    <string name="lattice_left_divides">divide quella a sinistra</string>
+    <string name="lattice_left_divided">quella a sinistra la divide</string>
+    <string name="lattice_left_neither">con quella a sinistra, nessuna divide l’altra</string>
+    <string name="lattice_above_divides">divide quella sopra</string>
+    <string name="lattice_above_divided">quella sopra la divide</string>
+    <string name="lattice_above_neither">con quella sopra, nessuna divide l’altra</string>
+
+    <string name="lattice_key">%1$d, da mettere %2$d</string>
+    <string name="lattice_key_placed">%1$d, messi tutti</string>
+    <string name="lattice_key_note">Nota %1$d</string>
+
+    <string name="lattice_put">%1$d in riga %2$d, colonna %3$d</string>
+    <string name="lattice_noted">nota %1$d in riga %2$d, colonna %3$d</string>
+    <string name="lattice_cleared">svuotata riga %1$d, colonna %2$d</string>
+</resources>
