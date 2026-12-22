@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo del Reticolo</title>
+<meta name="claude:search" content="Un prototipo giocabile, in italiano, di un gioco di logica su una griglia: ogni griglia appartiene a un numero e si riempie con i suoi divisori, ognuno una volta per riga e per colonna, guidati da segni tra le caselle che dicono chi divide chi. Otto numeri dall'8 al 36, tre livelli, tre regole dei segni da confrontare, note, aiuto spiegato. Sfondo chiaro, fascia blu petrolio, tessere blu e ambra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8fbfc,#0f1619);--ink:light-dark(#13232a,#e9f2f4);--soft:light-dark(#4e646d,#a9bcc3);--line:light-dark(#d7e2e6,#2a393f);--panel:light-dark(#eaf1f3,#18242a);--band:light-dark(#0a6880,#06404f);--accent:light-dark(#0a6880,#6cc7de);--amber:#fdb528;--amberInk:#2b1b00;--amberLip:#c98500;--tile:#233a7a;--tileLip:#16264f;--rim:light-dark(transparent,#9db0ea);--cell:light-dark(#ffffff,#22323a);--cell2:light-dark(#f1ead9,#332f26);--cross:light-dark(#dcebf0,#2d444e);--bad:light-dark(#b3261e,#ffb4ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--amberLip);outline-offset:2px}
+.wrap{max-width:680px;margin:0 auto;padding-inline:16px}
+header{background:var(--band);color:#fff;padding-block:22px 18px}
+header p{margin:0;opacity:.9;font-size:14px}
+h1{font:700 clamp(30px,7vw,44px)/1.05 Outfit,system-ui,sans-serif;margin:6px 0 4px}
+header .sub{font-size:16px;max-width:56ch}
+main{padding-block:16px 24px}
+h2{font:700 24px/1.15 Outfit,sans-serif;margin:0 0 10px}
+.ladder{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.ladder button{border:0;border-radius:14px;background:var(--panel);padding:6px 0 7px;min-height:56px;font:600 20px/1.1 Outfit,sans-serif}
+.ladder small{display:block;font:500 13px/1.2 Inter,sans-serif;color:var(--soft)}
+.ladder button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ladder button[aria-pressed=true] small{color:inherit}
+@media(max-width:430px){.ladder{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:10px}
+.lab{font-size:14px;color:var(--soft)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border-radius:22px;padding:4px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:8px 13px;min-height:44px;font-weight:500;font-size:15px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.rule{margin:0 0 12px;color:var(--soft);font-size:15px}
+.rule b{color:var(--ink)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:6px 0 8px}
+.head strong{font:700 20px Outfit,sans-serif}
+.board{position:relative;aspect-ratio:1;max-width:min(480px,100%);margin:0 auto 6px;border-radius:18px;background:var(--panel);container-type:inline-size}
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}
+.c{border:0;background:none;padding:calc(var(--g)*1cqw/var(--n));display:block;border-radius:0}
+.c>span{display:grid;place-items:center;width:100%;height:100%;border-radius:22%;background:var(--cell);font:600 calc(44cqw/var(--n))/1 Outfit,sans-serif;letter-spacing:-.02em}
+.c.box>span{background:var(--cell2)}
+.c.near>span{background:var(--cross)}
+.c.same>span{box-shadow:0 0 0 2px var(--accent)}
+.c.giv>span{background:var(--tile);color:#fff;box-shadow:0 calc(4cqw/var(--n)) 0 var(--tileLip),inset 0 0 0 1px var(--rim)}
+.c.sel>span{background:var(--amber);color:var(--amberInk);box-shadow:0 calc(4cqw/var(--n)) 0 var(--amberLip)}
+.c.bad>span{color:var(--bad);text-decoration:underline wavy 2px;text-underline-offset:.12em;box-shadow:inset 0 0 0 2px var(--bad)}
+.c.bad.giv>span{color:#fff}.c.bad.sel>span{color:#8c1d18;box-shadow:inset 0 0 0 2px #8c1d18}
+.c.mine.done>span{color:var(--accent)}
+.c:focus-visible{outline:none}.c:focus-visible>span{outline:3px solid var(--amberLip)}
+.nt{display:grid;width:88%;height:80%;grid-template-columns:repeat(var(--k),1fr);place-items:center;font:600 calc(17cqw/var(--n))/1 Outfit,sans-serif;letter-spacing:-.03em}
+.nt i{font-style:normal}
+.nt.dots i{width:calc(12cqw/var(--n));height:calc(12cqw/var(--n));border-radius:50%;background:currentColor}
+.nt i.o{visibility:hidden}
+.signs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.signs path{stroke:var(--ink);stroke-width:5.5}
+.signs path.x{stroke:var(--accent);stroke-width:6}
+.signs path.ok{opacity:.35}
+.signs path.no{stroke:var(--bad);stroke-width:9;opacity:1}
+.msg{min-height:48px;display:grid;place-items:center;text-align:center;color:var(--soft);margin:4px auto 6px;font-size:15px;line-height:1.4;max-width:46ch}
+.msg.hi{color:var(--accent);font:700 20px/1.2 Outfit,sans-serif}
+.keys{display:grid;gap:8px 8px;max-width:420px;margin:0 auto 12px;grid-template-columns:repeat(var(--k),minmax(0,1fr))}
+.keys button{border:0;height:50px;border-radius:14px;background:var(--tile);color:#fff;font:600 22px/1 Outfit,sans-serif;box-shadow:0 4px 0 var(--tileLip),inset 0 0 0 1px var(--rim)}
+.keys button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tileLip)}
+.keys.note button{background:var(--panel);color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.keys small{display:block;font:500 13px/1.1 Inter,sans-serif;opacity:.85}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.b{border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:500}
+.b[aria-pressed=true]{background:var(--amber);color:var(--amberInk);border-color:var(--amberLip)}
+.b.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details{border-top:1px solid var(--line);padding-block:4px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+summary::before{content:'+';width:1.3em;color:var(--accent);font-weight:700}
+details[open] summary::before{content:'−'}
+.end{border-radius:24px;background:var(--panel);padding:20px;margin:14px 0}
+.end h2{color:var(--accent);font-size:28px}
+.end p{margin:0 0 10px}
+.end .acts{justify-content:flex-start;margin:14px 0 0}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:12px 0;padding-top:12px;border-top:1px solid var(--line)}
+.card dt{color:var(--soft);font-size:15px}.card dd{margin:0;font-weight:600}
+.shape{display:block;width:100%;max-width:460px;height:auto;margin:4px 0}
+.shape line{stroke:var(--soft);stroke-width:2}
+.shape circle{fill:var(--tile);stroke:var(--rim)}
+.shape text{fill:#fff;font:600 17px Outfit,sans-serif;text-anchor:middle;dominant-baseline:central}
+.ask{padding-block:8px 28px}
+.ask ol{margin:0;padding-left:1.3em;display:grid;gap:8px}
+footer{border-top:1px solid var(--line);padding-block:18px 28px;color:var(--soft);font-size:14px}
+footer p{margin:0 0 8px}
+@media(prefers-reduced-motion:no-preference){.c.pop>span{animation:pop .2s ease-out}@keyframes pop{0%{transform:scale(.7)}70%{transform:scale(1.08)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p>That's The Number · prototipo da provare</p>
+    <h1>Reticolo</h1>
+    <p class="sub">Una griglia per ogni numero, da riempire con i suoi divisori.</p>
+  </div>
+</header>
+<main class="wrap" id="app"><p class="rule">Caricamento…</p></main>
+<section class="wrap ask">
+  <h2>Cosa mi serve sapere, dopo averlo giocato</h2>
+  <ol>
+    <li><b>I segni</b>: quale delle tre regole gioca meglio? Solo «divide», anche la coppia (×), oppure tutti i segni, dove anche un bordo vuoto dice qualcosa.</li>
+    <li><b>I riquadri</b>, solo sul 36: aggiungono o confondono?</li>
+    <li><b>I livelli</b>: a quali numeri Facile, Medio e Difficile sono giusti, troppo semplici o troppo duri? Alla fine c'è il tempo: mi basta quello.</li>
+    <li><b>La scala</b>: l'8 e il 16, dove «divide» è solo «più piccolo», servono per cominciare o annoiano? Il 24, il 30 e il 36 si leggono bene sul telefono?</li>
+    <li><b>Le note</b>: a mano o da sole? Nelle griglie grandi, punti o numeri?</li>
+    <li><b>I tasti</b> a forma di numero o in fila?</li>
+    <li><b>Gli errori</b>: meglio vedere subito gli scontri o solo con «Controlla»? L'aiuto spiega abbastanza?</li>
+  </ol>
+</section>
+<footer>
+  <div class="wrap">
+    <p>Un prototipo per scegliere le regole: niente di questo è ancora nell'app. Il tempo serve solo a tarare i livelli.</p>
+    <p>Ogni reticolo ha una sola soluzione e si finisce ragionando, senza tirare a indovinare. Con la tastiera: le frecce spostano, i tasti da 1 a 9 mettono il primo, il secondo… divisore, N accende le note, Canc svuota. Le partite restano solo in questo browser.</p>
+  </div>
+</footer>
+<script>
+{
+/* engine:start */
+function hash(s) { let h = 1779033703 ^ s.length; for (let i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19 } h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return (h ^ h >>> 16) >>> 0 }
+function rng(seed) { let a = hash(String(seed)); return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+function shuffle(a, R) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a }
+const divisors = N => { const a = []; for (let d = 1; d <= N; d++) if (N % d === 0) a.push(d); return a };
+const bits = m => { let k = 0; while (m) { m &= m - 1; k++ } return k };
+const low = m => 31 - Math.clz32(m & -m);
+
+/* A grid of N: its divisors, its cells row by row, its lines (rows, columns, and boxes where the
+   grid has them), its borders [a, b], a before b, and what each sign lets stand on its two sides.
+   '<' the first divides the second, '>' the second divides the first, 'x' their product is N,
+   'n' neither divides the other, '.' nothing is said. */
+const FLIP = {'<': '>', '>': '<', x: 'x', n: 'n'};
+const RELATES = {'<': (a, b) => a !== b && b % a === 0, '>': (a, b) => a !== b && a % b === 0,
+  n: (a, b) => a % b !== 0 && b % a !== 0};
+const FRAMES = new Map();
+function frame(N, boxes) {
+  const key = N + (boxes ? 'b' : '');
+  if (FRAMES.has(key)) return FRAMES.get(key);
+  const D = divisors(N), n = D.length, cells = [...Array(n * n).keys()], idx = [...Array(n).keys()];
+  const lines = [...idx.map(r => ({kind: 'riga', at: r, cells: idx.map(c => r * n + c)})), ...idx.map(c => ({kind: 'colonna', at: c, cells: idx.map(r => r * n + c)}))];
+  if (boxes) for (let k = 0; k < 9; k++) lines.push({kind: 'riquadro', at: k, cells: cells.filter(p => Math.floor(p / 27) * 3 + Math.floor(p % 9 / 3) === k)});
+  const peers = cells.map(p => [...new Set(lines.filter(l => l.cells.includes(p)).flatMap(l => l.cells))].filter(q => q !== p));
+  const borders = [];
+  for (const p of cells) { if (p % n < n - 1) borders.push([p, p + 1]); if (p + n < n * n) borders.push([p, p + n]) }
+  const may = {};
+  for (const s of '<>xn') may[s] = D.map(a => D.reduce((m, b, j) => (s === 'x' ? a * b === N && a !== b : RELATES[s](a, b)) ? m | 1 << j : m, 0));
+  const f = {N, D, n, cells, lines, peers, borders, may, full: (1 << n) - 1};
+  FRAMES.set(key, f);
+  return f;
+}
+/* What the neighbour may be, given what this cell may be. */
+function across(f, mask, sign) { let o = 0; for (let m = mask; m; m &= m - 1) o |= f.may[sign][low(m)]; return o }
+function arcsOf(f, signs) {
+  const arcs = [];
+  f.borders.forEach(([a, b], k) => { const s = signs[k]; if (s !== '.') arcs.push([a, b, s], [b, a, FLIP[s]]) });
+  return arcs;
+}
+
+/* A whole grid at random: the cell with the fewest choices first, its choices in any order. */
+function square(f, R) {
+  const v = new Array(f.n * f.n).fill(-1), dom = v.map(() => f.full); let nodes = 0;
+  const go = left => {
+    if (!left) return true;
+    if (++nodes > 20000) return false;
+    let best = 99, at = [];
+    for (const p of f.cells) if (v[p] < 0) { const k = bits(dom[p]); if (k < best) { best = k; at = [p] } else if (k === best) at.push(p) }
+    if (!best) return false;
+    const p = at[Math.floor(R() * at.length)];
+    for (const i of shuffle([...Array(f.n).keys()].filter(j => dom[p] >> j & 1), R)) {
+      const hit = f.peers[p].filter(q => v[q] < 0 && dom[q] >> i & 1);
+      v[p] = i; hit.forEach(q => { dom[q] &= ~(1 << i) });
+      if (go(left - 1)) return true;
+      v[p] = -1; hit.forEach(q => { dom[q] |= 1 << i });
+    }
+    return false;
+  };
+  while (!go(v.length)) { v.fill(-1); dom.fill(f.full); nodes = 0 }
+  return v;
+}
+/* The sign each border can carry, by the rule: 'd' divides, 'p' divides and the pair that makes N,
+   't' every border speaks, one without a drawn sign saying that neither divides the other. */
+function allSigns(f, sol, rule) {
+  return f.borders.map(([p, q]) => {
+    const a = f.D[sol[p]], b = f.D[sol[q]];
+    if (rule === 'p' && a * b === f.N) return 'x';
+    return b % a === 0 ? '<' : a % b === 0 ? '>' : rule === 't' ? 'n' : '.';
+  });
+}
+
+/* The solver by reasoning. A state is what each cell may be; a step is the easiest there is:
+   1 a cell with one divisor left, or a divisor with one cell left in a line, looking at the numbers
+     on the grid and at the signs beside them;
+   2 a sign between two cells still open: what one may be narrows the other;
+   3 two or three cells of a line that share as many divisors, two divisors that share two cells, or
+     a divisor that a box holds in one line.
+   No step guesses: a grid it finishes has one solution. */
+function begin(f, signs, values) {
+  const arcs = arcsOf(f, signs), dom = f.cells.map(() => f.full), val = values.slice();
+  for (const [a, , s] of arcs) dom[a] &= across(f, f.full, FLIP[s]);
+  const from = f.cells.map(() => []);
+  for (const arc of arcs) from[arc[0]].push(arc);
+  const st = {f, arcs, from, dom, val: val.map(() => -1)};
+  val.forEach((i, p) => { if (i >= 0) put(st, p, i) });
+  return st;
+}
+function put(st, p, i) {
+  st.val[p] = i; st.dom[p] = 1 << i;
+  for (const q of st.f.peers[p]) if (st.val[q] < 0) st.dom[q] &= ~(1 << i);
+  for (const [, q, s] of st.from[p]) if (st.val[q] < 0) st.dom[q] &= st.f.may[s][i];
+}
+function singles(st, all) {
+  const {f, dom, val} = st, out = [];
+  for (const p of f.cells) if (val[p] < 0 && bits(dom[p]) === 1) { out.push({tier: 1, cell: p, i: low(dom[p])}); if (!all) return out }
+  for (const l of f.lines) for (let i = 0; i < f.n; i++) {
+    let at = -1, k = 0;
+    for (const p of l.cells) { if (val[p] === i) { k = 9; break } if (val[p] < 0 && dom[p] >> i & 1) { at = p; k++ } }
+    if (k === 1) { out.push({tier: 1, cell: at, i, line: l}); if (!all) return out }
+  }
+  return out;
+}
+function narrow(st, p, mask) { const d = st.dom[p] & mask; if (d === st.dom[p]) return false; st.dom[p] = d; return true }
+function bySigns(st) {
+  for (const [p, q, s] of st.arcs) if (st.val[q] < 0 && st.val[p] < 0 && narrow(st, q, across(st.f, st.dom[p], s))) return {tier: 2, why: 'segni', cell: q};
+  return null;
+}
+function byGroups(st) {
+  const {f, dom, val} = st;
+  for (const l of f.lines) {
+    const open = l.cells.filter(p => val[p] < 0);
+    for (const size of [2, 3]) {
+      if (open.length <= size) continue;
+      const few = open.filter(p => bits(dom[p]) <= size);
+      const pick = (from, set, m) => {
+        if (set.length === size) {
+          if (bits(m) !== size) return null;
+          let did = false;
+          for (const q of open) if (!set.includes(q)) did = narrow(st, q, ~m) || did;
+          return did ? {tier: 3, why: size === 2 ? 'coppia' : 'terna', line: l} : null;
+        }
+        for (let k = from; k < few.length; k++) {
+          const nm = m | dom[few[k]];
+          if (bits(nm) <= size) { const r = pick(k + 1, [...set, few[k]], nm); if (r) return r }
+        }
+        return null;
+      };
+      const r = pick(0, [], 0); if (r) return r;
+    }
+    const at = [];
+    for (let i = 0; i < f.n; i++) at.push(open.filter(p => dom[p] >> i & 1));
+    for (let i = 0; i < f.n; i++) for (let j = i + 1; j < f.n; j++)
+      if (at[i].length === 2 && at[j].length === 2 && at[i][0] === at[j][0] && at[i][1] === at[j][1]) {
+        const m = 1 << i | 1 << j; let did = false;
+        for (const p of at[i]) did = narrow(st, p, m) || did;
+        if (did) return {tier: 3, why: 'coppia', line: l};
+      }
+  }
+  const boxes = f.lines.slice(2 * f.n);
+  for (const b of boxes) for (const l of f.lines.slice(0, 2 * f.n)) {
+    const both = l.cells.filter(p => b.cells.includes(p)); if (!both.length) continue;
+    for (const [x, y] of [[b, l], [l, b]]) for (let i = 0; i < f.n; i++) {
+      const has = p => val[p] === i || val[p] < 0 && dom[p] >> i & 1;
+      if (!both.some(has) || x.cells.some(p => !both.includes(p) && has(p))) continue;
+      let did = false;
+      for (const p of y.cells) if (!both.includes(p) && val[p] < 0) did = narrow(st, p, ~(1 << i)) || did;
+      if (did) return {tier: 3, why: 'riquadro', line: b};
+    }
+  }
+  return null;
+}
+function step(st, max) {
+  if (st.dom.some(d => !d)) return null;
+  return singles(st, false)[0] || (max > 1 && bySigns(st)) || (max > 2 && byGroups(st)) || null;
+}
+/* Plays the steps to the end: whether they fill the grid, and how many of each kind it took. */
+function reason(f, signs, values, max) {
+  const st = begin(f, signs, values), used = [0, 0, 0, 0]; let left = st.val.filter(i => i < 0).length;
+  while (left) {
+    const s = step(st, max); if (!s) return {done: false, st, used};
+    used[s.tier]++;
+    if (s.tier === 1) { put(st, s.cell, s.i); left-- }
+  }
+  return {done: true, st, used};
+}
+/* The next number to be found by reasoning from where the grid stands, and what it took. */
+function nextNumber(f, signs, values) {
+  const st = begin(f, signs, values), whys = [];
+  for (;;) {
+    const s = step(st, 3); if (!s) return null;
+    if (s.tier === 1) return {...s, whys};
+    whys.push(s);
+  }
+}
+
+/* A grid at a level: every sign its rule allows, numbers given until reasoning finishes it, then
+   numbers and signs taken away, in that order, while it still does. An easy one takes back a
+   share of its signs, so that more than one cell is open at a time. */
+const LEVELS = {facile: 1, medio: 2, difficile: 3};
+function makeGrid(seed, N, rule, boxes, level, spare = 0) {
+  const R = rng(seed), f = frame(N, boxes), max = LEVELS[level];
+  for (let t = 1; t <= 400; t++) {
+    const sol = square(f, R), signs = allSigns(f, sol, rule), given = new Set();
+    const values = () => f.cells.map(p => given.has(p) ? sol[p] : -1);
+    for (;;) {
+      const r = reason(f, signs, values(), max); if (r.done) break;
+      const open = f.cells.filter(p => r.st.val[p] < 0); given.add(open[Math.floor(R() * open.length)]);
+    }
+    for (const p of shuffle([...given], R)) { given.delete(p); if (!reason(f, signs, values(), max).done) given.add(p) }
+    const gone = [];
+    if (rule !== 't') for (const k of shuffle([...signs.keys()].filter(k => signs[k] !== '.'), R)) {
+      const s = signs[k]; signs[k] = '.';
+      if (reason(f, signs, values(), max).done) gone.push([k, s]); else signs[k] = s;
+    }
+    const back = Math.round(spare * signs.filter(s => s !== '.').length);
+    for (const [k, s] of gone.slice(0, back)) signs[k] = s;
+    const {used} = reason(f, signs, values(), max);
+    if (max > 1 && !used[max]) continue;
+    return {N, rule, boxes, level, sol, signs, given: [...given].sort((a, b) => a - b), used, tries: t};
+  }
+  return null;
+}
+/* engine:end */
+
+/* ---------- the ladder, and what is kept ---------- */
+const STEPS = [8, 6, 16, 12, 18, 24, 30, 36];
+const NAMES = {facile: 'Facile', medio: 'Medio', difficile: 'Difficile'};
+/* The small grids have no harder step to ask: a level that the generator cannot make is not offered. */
+const levelsOf = (N, rule) => N === 6 && rule === 't' ? ['facile'] : N === 6 || N === 8 || N === 16 ? ['facile', 'medio'] : ['facile', 'medio', 'difficile'];
+const SPARE = .35;
+const KEY = 'ttn-reticolo-v1';
+const blank = () => ({v: 1, N: 8, rule: 'd', boxes: false, level: 'facile', at: {}, games: {}, solved: {}, clash: true, auto: false, keys: 'forma', small: 'punti'});
+let S, sel = -1, noting = false, msg = '', hi = false, hint = null, checked = false, armed = false, popped = -1;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) } catch (e) { return null } }
+
+const boxed = () => S.N === 36 && S.boxes;
+const kind = () => `${S.N}${boxed() ? 'r' : ''}|${S.rule}|${S.level}`;
+const gridKey = () => `${kind()}|${S.at[kind()] || 1}`;
+const CACHE = new Map();
+function grid() {
+  const k = gridKey();
+  if (!CACHE.has(k)) CACHE.set(k, makeGrid(`reticolo|${k}`, S.N, S.rule, boxed(), S.level, S.level === 'facile' ? SPARE : 0));
+  return CACHE.get(k);
+}
+function game() {
+  const k = gridKey(), g = grid();
+  if (!S.games[k]) { const val = new Array(g.sol.length).fill(-1); g.given.forEach(p => { val[p] = g.sol[p] }); S.games[k] = {val, note: val.map(() => 0), out: val.map(() => 0), hist: [], sec: 0, helps: 0, over: false} }
+  return S.games[k];
+}
+
+/* ---------- words ---------- */
+const the = n => n === 1 || n === 8 ? `l'${n}` : `il ${n}`;
+const of = n => n === 1 || n === 8 ? `dell'${n}` : `del ${n}`;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+const time = s => s < 60 ? `${s} secondi` : `${Math.floor(s / 60)} min ${s % 60} s`;
+const where = l => ({riga: 'In questa riga', colonna: 'In questa colonna', riquadro: 'In questo riquadro'})[l.kind];
+function factors(N) { const a = []; for (let p = 2, n = N; n > 1; p++) { let k = 0; while (n % p === 0) { n /= p; k++ } if (k) a.push([p, k]) } return a }
+const SUP = ['', '', '²', '³', '⁴'];
+
+/* ---------- a number's shape: the keys, the notes and the drawing at the end ----------
+   With two primes the keys are a rectangle: one step to the right multiplies by one prime, one down
+   by the other, so a number divides every number to its right and below it. */
+function shape(N) {
+  const f = factors(N).sort((a, b) => b[1] - a[1] || a[0] - b[0]), D = divisors(N);
+  if (f.length === 1) return {cols: D.length, order: D.map((_, i) => i), say: 'Ogni tasto divide quelli alla sua destra.'};
+  const last = f.length === 2 ? f[1] : f[2], q = last[0] ** last[1], left = divisors(N / q), rows = divisors(q);
+  return {cols: left.length, order: rows.flatMap(r => left.map(c => D.indexOf(r * c))),
+    say: f.length === 2 ? 'Ogni tasto divide quelli alla sua destra e sotto di lui.' : 'Ogni tasto divide quello sotto di lui.'};
+}
+function drawing(N) {
+  const D = divisors(N), size = d => factors(d).reduce((s, [, k]) => s + k, 0), top = size(N), cols = [];
+  D.forEach(d => { (cols[size(d)] ||= []).push(d) });
+  const H = 56 * Math.max(...cols.map(c => c.length)) + 10, X = k => 28 + k * (404 / top), at = {};
+  cols.forEach((c, k) => c.forEach((d, j) => { at[d] = [X(k), H / 2 + (j - (c.length - 1) / 2) * 56] }));
+  const lines = D.flatMap(a => D.filter(b => b % a === 0 && size(b) === size(a) + 1).map(b => `<line x1="${at[a][0]}" y1="${at[a][1]}" x2="${at[b][0]}" y2="${at[b][1]}"/>`));
+  return `<svg class="shape" viewBox="0 0 460 ${H}" role="img" aria-label="La forma ${of(N)}: ogni linea unisce un divisore a un suo multiplo">${lines.join('')}${D.map(d => `<circle cx="${at[d][0]}" cy="${at[d][1]}" r="21"/><text x="${at[d][0]}" y="${at[d][1]}">${d}</text>`).join('')}</svg>`;
+}
+
+/* ---------- the board ---------- */
+const app = document.getElementById('app');
+const fits = (f, s, a, b) => s === 'x' ? f.D[a] * f.D[b] === f.N : RELATES[s](f.D[a], f.D[b]);
+function clashes(f, signs, val) {
+  const cells = new Set(), borders = new Set();
+  for (const l of f.lines) for (let i = 0; i < f.n; i++) { const at = l.cells.filter(p => val[p] === i); if (at.length > 1) at.forEach(p => cells.add(p)) }
+  f.borders.forEach(([a, b], k) => { if (signs[k] !== '.' && val[a] >= 0 && val[b] >= 0 && !fits(f, signs[k], val[a], val[b])) { borders.add(k); cells.add(a); cells.add(b) } });
+  return {cells, borders};
+}
+function marks(f, g, G) {
+  if (!S.auto) return G.note;
+  const st = begin(f, g.signs, G.val);
+  return st.dom.map((d, p) => G.val[p] >= 0 ? 0 : d & ~G.out[p]);
+}
+function signPath(f, [a, b], s) {
+  const across = b === a + 1, r = Math.floor(a / f.n), c = a % f.n;
+  const x = across ? (c + 1) * 100 : c * 100 + 50, y = across ? r * 100 + 50 : (r + 1) * 100;
+  if (s === 'x') return `M${x - 8} ${y - 8}L${x + 8} ${y + 8}M${x + 8} ${y - 8}L${x - 8} ${y + 8}`;
+  const k = s === '<' ? 1 : -1, d = 6, w = 11;           // the tip looks at the divisor
+  return across ? `M${x + k * d} ${y - w}L${x - k * d} ${y}L${x + k * d} ${y + w}` : `M${x - w} ${y + k * d}L${x} ${y - k * d}L${x + w} ${y + k * d}`;
+}
+function cellSays(f, g, G, p, m) {
+  const v = G.val[p], near = [];
+  f.borders.forEach(([a, b], k) => {
+    const s = g.signs[k]; if ((a !== p && b !== p) || s === '.' || s === 'n') return;
+    const side = a === p ? (b === p + 1 ? 'a destra' : 'sotto') : (a === p - 1 ? 'a sinistra' : 'sopra');
+    near.push(s === 'x' ? `con quella ${side} fa ${f.N}` : (s === '<') === (a === p) ? `divide quella ${side}` : `è divisa da quella ${side}`);
+  });
+  const what = v >= 0 ? f.D[v] + (g.given.includes(p) ? ', dato' : '') : 'vuota' + (m ? ', note ' + list(f.D.filter((_, i) => m >> i & 1)) : '');
+  return `Riga ${Math.floor(p / f.n) + 1}, colonna ${p % f.n + 1}: ${what}${near.length ? '. ' + cap(near.join(', ')) : ''}`;
+}
+function board() {
+  const g = grid(), G = game(), f = frame(g.N, g.boxes), n = f.n, sh = shape(g.N), ms = marks(f, g, G);
+  const bad = S.clash || checked || G.over ? clashes(f, g.signs, G.val) : {cells: new Set(), borders: new Set()};
+  if (checked) f.cells.forEach(p => { if (G.val[p] >= 0 && G.val[p] !== g.sol[p]) bad.cells.add(p) });
+  const dots = n >= 8 && S.small === 'punti', k = dots || n < 8 ? sh.cols : 3, order = dots || n < 8 ? sh.order : f.D.map((_, i) => i);
+  const cells = f.cells.map(p => {
+    const v = G.val[p], given = g.given.includes(p), cl = ['c'];
+    if (given) cl.push('giv'); else if (v >= 0) cl.push('mine');
+    if (g.boxes && (Math.floor(p / 27) + Math.floor(p % 9 / 3)) % 2) cl.push('box');
+    if (sel >= 0 && !G.over) { if (p === sel) cl.push('sel'); else { if (f.peers[sel].includes(p)) cl.push('near'); if (v >= 0 && v === G.val[sel]) cl.push('same') } }
+    if (bad.cells.has(p)) cl.push('bad');
+    if (G.over) cl.push('done');
+    if (p === popped) cl.push('pop');
+    const inside = v >= 0 ? f.D[v] : ms[p] ? `<span class="nt${dots ? ' dots' : ''}" style="--k:${k}">${order.map(i => `<i class="${ms[p] >> i & 1 ? '' : 'o'}">${dots ? '' : f.D[i]}</i>`).join('')}</span>` : '';
+    return `<button class="${cl.join(' ')}" data-act="cell" data-v="${p}" tabindex="${p === Math.max(sel, 0) ? 0 : -1}" aria-label="${cellSays(f, g, G, p, ms[p])}"><span>${inside}</span></button>`;
+  }).join('');
+  const signs = f.borders.map((e, i) => {
+    const s = g.signs[i], no = bad.borders.has(i);
+    if (s === '.' || s === 'n') return '';
+    const ok = G.val[e[0]] >= 0 && G.val[e[1]] >= 0 && !G.over && !no;
+    return `<path class="${s === 'x' ? 'x ' : ''}${no ? 'no' : ok ? 'ok' : ''}" d="${signPath(f, e, s)}"/>`;
+  }).join('');
+  popped = -1;
+  return `<div class="board" style="--n:${n};--g:${n >= 8 ? 10 : 8}"><div class="grid" role="group" aria-label="Il reticolo ${of(g.N)}">${cells}</div><svg class="signs" viewBox="0 0 ${n * 100} ${n * 100}" aria-hidden="true">${signs}</svg></div>`;
+}
+
+/* ---------- the page ---------- */
+const seg = (k, opts, cur) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button id="${k}-${v}" data-act="set" data-k="${k}" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join('')}</div>`;
+const TIP = () => { const d = divisors(S.N)[1]; return `La punta del segno guarda il divisore: <b>${d} &lt; ${S.N}</b> dice che ${d} divide ${S.N}.` };
+const RULES = {
+  d: () => `${TIP()} Un bordo senza segno non dice niente.`,
+  p: () => `${TIP()} Il segno <b>×</b> dice che le due caselle moltiplicate fanno ${S.N}. Un bordo senza segno non dice niente.`,
+  t: () => `${TIP()} Qui i segni ci sono tutti: <b>dove non c’è segno, nessuno dei due divide l’altro.</b>`,
+};
+function render() {
+  const g = grid(), G = game(), D = divisors(S.N), sh = shape(S.N), n = D.length, no = S.at[kind()] || 1;
+  const form = S.keys === 'forma', order = form ? sh.order : D.map((_, i) => i), cols = form ? sh.cols : n <= 5 ? n : Math.ceil(n / 2);
+  const left = i => n - G.val.filter(v => v === i).length;
+  const solved = N => Object.keys(S.solved).some(k => k.split('|')[0].replace('r', '') === String(N));
+  const y = scrollY, focus = document.activeElement?.dataset?.act === 'cell' ? 'cell' : document.activeElement?.id;
+  const used = G.helps ? `, con ${G.helps === 1 ? 'un aiuto' : G.helps + ' aiuti'}` : '';
+  const pairs = D.filter(d => d * d < S.N).map(d => `${d} × ${S.N / d}`).concat(D.filter(d => d * d === S.N).map(d => `${d} × ${d}`));
+  const apart = D.flatMap((a, i) => D.slice(i + 1).filter(b => b % a).map(b => [a, b]))[0];
+  app.innerHTML = `
+  <div class="ladder" role="group" aria-label="Il numero del reticolo">${STEPS.map(N => `<button id="N-${N}" data-act="set" data-k="N" data-v="${N}" aria-pressed="${N === S.N}">${N}${solved(N) ? ' ✓' : ''}<small>${divisors(N).length} × ${divisors(N).length}</small></button>`).join('')}</div>
+  <div class="bar">${seg('level', levelsOf(S.N, S.rule).map(l => [l, NAMES[l]]), S.level)}</div>
+  <div class="bar"><span class="lab">Segni</span>${seg('rule', [['d', 'Divide'], ['p', 'Anche la coppia'], ['t', 'Tutti']], S.rule)}</div>
+  ${S.N === 36 ? `<div class="bar"><span class="lab">Riquadri</span>${seg('boxes', [[false, 'No'], [true, 'Sì']], S.boxes)}</div>` : ''}
+  <p class="rule">I divisori ${of(S.N)} sono ${list(D)}: ognuno una volta in ogni riga e in ogni colonna${boxed() ? ' e in ogni riquadro di nove caselle' : ''}. ${RULES[S.rule]()}</p>
+  <div class="head"><strong>Reticolo ${of(S.N)}, n. ${no}</strong><span class="lab">${G.val.filter(v => v < 0).length ? `Vuote: ${G.val.filter(v => v < 0).length}` : ''}</span></div>
+  ${board()}
+  <p class="msg${hi ? ' hi' : ''}" role="status">${msg || (G.over ? '' : sel < 0 ? 'Tocca una casella vuota, poi un numero.' : '')}</p>
+  ${G.over ? `<div class="end"><h2>Il reticolo ${of(S.N)} è completo.</h2><p>${NAMES[S.level]}, ${time(G.sec)}${used}.</p>
+    <dl class="card"><dt>Fattori</dt><dd>${factors(S.N).map(([p, k]) => p + (SUP[k] || '')).join(' × ')}</dd><dt>Divisori</dt><dd>${n}: ${list(D)}</dd><dt>A coppie</dt><dd>${pairs.map(x => x.replace(/ /g, '&nbsp;')).join(' · ')}</dd></dl>
+    ${drawing(S.N)}<p class="lab">Ogni linea unisce un numero a un suo multiplo. ${apart ? `${apart[0]} e ${apart[1]} non sono in fila: nessuno dei due divide l'altro.` : 'Qui sono tutti in fila: ognuno divide quelli che vengono dopo.'}</p>
+    <div class="acts"><button class="b go" id="up" data-act="up">Il gradino dopo</button><button class="b" id="next" data-act="next">Un altro così</button></div></div>`
+  : `<div class="keys${noting ? ' note' : ''}" style="--k:${cols}" role="group" aria-label="${noting ? 'Note' : 'Numeri'}">${order.map(i => `<button id="key-${i}" data-act="key" data-v="${i}" aria-label="${D[i]}, ${left(i) > 0 ? 'ne mancano ' + left(i) : 'messi tutti'}">${D[i]}<small>${left(i) > 0 ? left(i) : '✓'}</small></button>`).join('')}</div>
+    <div class="acts"><button class="b" id="note" data-act="note" aria-pressed="${noting}">${S.auto ? 'Togli note' : 'Note'}</button><button class="b" id="del" data-act="del">Svuota</button><button class="b" id="undo" data-act="undo">Annulla</button><button class="b" id="help" data-act="help">${hint ? 'Mettilo' : 'Aiuto'}</button><button class="b" id="check" data-act="check">Controlla</button></div>`}
+  <div class="acts">${G.over ? '' : `<button class="b" id="next" data-act="next">Un altro così</button>`}<button class="b" id="again" data-act="again">${armed ? 'Tocca ancora per ricominciare' : 'Ricomincia'}</button></div>
+  <details id="feel"${S.open ? ' open' : ''}><summary>Come si gioca: da provare nei due modi</summary>
+    <div class="bar"><span class="lab">Note</span>${seg('auto', [[false, 'A mano'], [true, 'Da sole']], S.auto)}</div>
+    <div class="bar"><span class="lab">Note nelle griglie da 8 e 9</span>${seg('small', [['punti', 'Punti'], ['numeri', 'Numeri']], S.small)}</div>
+    <div class="bar"><span class="lab">Tasti</span>${seg('keys', [['forma', 'A forma di numero'], ['fila', 'In fila']], S.keys)}</div>
+    <div class="bar"><span class="lab">Scontri</span>${seg('clash', [[true, 'Visti subito'], [false, 'Solo con Controlla']], S.clash)}</div>
+    <p class="rule">Il numero piccolo su un tasto dice quanti ne mancano. ${form ? sh.say : ''} I punti di una nota stanno dove stanno i tasti a forma di numero.</p>
+  </details>`;
+  const d = document.getElementById('feel'); d.addEventListener('toggle', () => { S.open = d.open; save() });
+  scrollTo(0, y);
+  if (focus === 'cell') app.querySelector(`[data-act=cell][data-v="${Math.max(sel, 0)}"]`)?.focus({preventScroll: true});
+  else if (focus) document.getElementById(focus)?.focus({preventScroll: true});
+}
+
+/* ---------- playing ---------- */
+const quiet = () => { msg = ''; hi = false; hint = null; checked = false; armed = false };
+const keep = G => { G.hist.push(JSON.stringify([G.val, G.note, G.out])); if (G.hist.length > 300) G.hist.shift() };
+function set(p, i) {
+  const g = grid(), G = game(), f = frame(g.N, g.boxes);
+  keep(G); G.val[p] = i; popped = p;
+  if (i >= 0) { G.note[p] = 0; for (const q of f.peers[p]) G.note[q] &= ~(1 << i) }
+  if (G.val.every(v => v >= 0)) {
+    const c = clashes(f, g.signs, G.val);
+    if (!c.cells.size) { G.over = true; S.solved[gridKey()] = G.sec; sel = -1; noting = false; msg = 'Ecco il numero.'; hi = true }
+    else msg = 'È pieno, ma qualcosa non torna: prova «Controlla».';
+  }
+}
+function key(i) {
+  const g = grid(), G = game();
+  if (G.over) return;
+  if (sel < 0) { quiet(); msg = 'Prima tocca una casella vuota.'; return }
+  if (g.given.includes(sel)) { quiet(); msg = 'Questo numero è dato: resta dov’è.'; return }
+  quiet();
+  if (noting) {
+    if (G.val[sel] >= 0) { msg = 'La casella ha già un numero: svuotala per scrivere una nota.'; return }
+    keep(G); (S.auto ? G.out : G.note)[sel] ^= 1 << i;
+  } else set(sel, G.val[sel] === i ? -1 : i);
+}
+function help() {
+  const g = grid(), G = game(), f = frame(g.N, g.boxes);
+  if (hint) { const h = hint; quiet(); G.helps++; set(h.cell, h.i); return }
+  quiet();
+  const wrong = f.cells.filter(p => G.val[p] >= 0 && G.val[p] !== g.sol[p]);
+  if (wrong.length) { checked = true; msg = wrong.length === 1 ? 'Prima c’è un numero da rivedere: è segnato.' : `Prima ci sono ${wrong.length} numeri da rivedere: sono segnati.`; return }
+  const s = nextNumber(f, g.signs, G.val); if (!s) return;
+  sel = s.cell; hint = s; noting = false;
+  const v = f.D[s.i], hard = s.whys.reduce((m, w) => w.tier > (m?.tier || 0) ? w : m, null);
+  const lead = !hard ? '' : hard.why === 'segni' ? 'Segui i segni da una casella all’altra: ' : hard.why === 'riquadro' ? 'Guarda dove un riquadro e una riga si incrociano: ' : `${hard.why === 'terna' ? 'Tre caselle si dividono tre numeri' : 'Due caselle si dividono due numeri'} in una ${hard.line.kind}: `;
+  const say = s.line ? `${where(s.line).toLowerCase()} ${the(v)} può stare solo qui.` : `qui può stare solo ${the(v)}.`;
+  msg = lead ? lead + say : cap(say);
+}
+function up() {
+  const L = levelsOf(S.N, S.rule), k = L.indexOf(S.level);
+  if (k < L.length - 1) S.level = L[k + 1];
+  else { S.N = STEPS[(STEPS.indexOf(S.N) + 1) % STEPS.length]; S.level = 'facile' }
+}
+function act(a, d) {
+  const G = game();
+  if (a === 'cell') { const p = +d.v; if (G.over) return; quiet(); sel = p }
+  else if (a === 'key') key(+d.v);
+  else if (a === 'note') { quiet(); noting = !noting; if (noting) msg = S.auto ? 'Tocca un numero per toglierlo dalle note della casella, o per rimetterlo.' : 'Tocca i numeri che potrebbero stare nella casella.' }
+  else if (a === 'del') { quiet(); if (sel >= 0 && !grid().given.includes(sel) && (G.val[sel] >= 0 || G.note[sel] || G.out[sel])) { if (G.val[sel] >= 0) set(sel, -1); else { keep(G); G.note[sel] = 0; G.out[sel] = 0 } } }
+  else if (a === 'undo') { quiet(); const h = G.hist.pop(); if (h) [G.val, G.note, G.out] = JSON.parse(h); else msg = 'Niente da annullare.' }
+  else if (a === 'help') help();
+  else if (a === 'check') { quiet(); checked = true; const w = G.val.filter((v, p) => v >= 0 && v !== grid().sol[p]).length; msg = w === 0 ? 'Fin qui è tutto giusto.' : w === 1 ? 'C’è un numero da rivedere: è segnato.' : `Ci sono ${w} numeri da rivedere: sono segnati.` }
+  else if (a === 'again') {
+    if (!armed && !G.over && G.hist.length) { quiet(); armed = true }
+    else { quiet(); delete S.games[gridKey()]; sel = -1 }
+  }
+  else if (a === 'next') { quiet(); sel = -1; S.at[kind()] = (S.at[kind()] || 1) + 1 }
+  else if (a === 'up') { quiet(); sel = -1; up(); while (S.games[gridKey()]?.over) S.at[kind()] = (S.at[kind()] || 1) + 1 }
+  else if (a === 'set') {
+    const v = d.v === 'true' ? true : d.v === 'false' ? false : /^\d+$/.test(d.v) ? +d.v : d.v;
+    quiet(); S[d.k] = v;
+    if (['N', 'rule', 'level', 'boxes'].includes(d.k)) { sel = -1; noting = false }
+    const L = levelsOf(S.N, S.rule); if (!L.includes(S.level)) S.level = L[L.length - 1];
+  }
+  save(); render();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) act(b.dataset.act, b.dataset) });
+document.addEventListener('keydown', e => {
+  if (!S || e.ctrlKey || e.metaKey || e.altKey) return;
+  const n = divisors(S.N).length, G = game(); if (G.over) return;
+  const d = {ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0]}[e.key];
+  const inGrid = sel >= 0 || document.activeElement?.dataset?.act === 'cell';
+  if (d && inGrid) {
+    e.preventDefault(); const p = Math.max(sel, 0), r = Math.floor(p / n) + d[0], c = p % n + d[1];
+    if (r >= 0 && c >= 0 && r < n && c < n) { act('cell', {v: r * n + c}); app.querySelector(`[data-act=cell][data-v="${sel}"]`)?.focus({preventScroll: true}) }
+  } else if (/^[1-9]$/.test(e.key) && +e.key <= n) act('key', {v: e.key - 1});
+  else if (e.key === 'n' || e.key === 'N') act('note', {});
+  else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); act('del', {}) }
+});
+/* The time counts only while the page is looked at and the grid has been touched. */
+setInterval(() => { if (!S || document.hidden) return; const G = S.games[gridKey()]; if (G && !G.over && (sel >= 0 || G.hist.length)) { G.sec++; if (G.sec % 5 === 0) save() } }, 1000);
+
+function start(hot) {
+  const kept = load() || (hot && hot.v === 1 ? hot : null);
+  S = Object.assign(blank(), kept || {});
+  window.claude?.hot?.snapshot?.(() => S);
+  render();
+}
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
+}
+</script>
+</body>
+</html>

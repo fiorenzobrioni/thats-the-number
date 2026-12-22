@@ -129,7 +129,7 @@ The owner asked for a game of the family of the nine-by-nine number grid, with l
 
 - Every grid belongs to a number. Its symbols are **that number's divisors**, and its side is how many they are: the grid of 12 is six by six (1, 2, 3, 4, 6, 12), the grid of 36 is nine by nine.
 - Every row and every column holds each divisor once.
-- The clues are signs between neighbouring cells, "this one divides that one", and a few numbers given.
+- The clues are signs between neighbouring cells, "this one divides that one", and a few numbers given. Every sign is drawn, so two neighbours with none between them say something too: neither divides the other (the owner, on the prototype, 22 Dec 2026).
 - "Divides" is an order with branches: 4 and 6 both divide 12, and neither divides the other. The number's shape is the level's character: the grid of 8 (1, 2, 4, 8) is a simple chain and is the first lesson; the grid of 6 brings the first pair that cannot be compared; then 12, 30, 36.
 - Levels in a ladder, generated and frozen, each with one solution reached by reasoning alone. The card at the end is the number's.
 
@@ -249,6 +249,7 @@ Note: these are informed assessments, not legal advice.
 12. **The home-screen card, 20 Dec 2026**: one card in Phase 3, as the twin's, which on the home screen are "omogenei e coerenti tra loro" and say which of today's games are done and which are still to play ("Magari basta un solo widget per questa app"; PLANNING.md §8 and §15).
 13. **The versions, 20 Dec 2026**: nothing is published until the owner decides to ("La release 1.0 non la pubblico. Vorrei fare prima le altre fasi"), so every phase is a 0.x version, 0.10 to 0.80, and 1.0 is the first release published on GitHub, after whichever phase it comes ("preferisco fare versioni 0.x per ogni fase e lasciare la 1.0 solo nel momento che decido di pubblicare una release"). This changes answers 3 and 4's numbers, not their rhythm (PLANNING.md §11 and §15).
 14. **Slide on its prototype, 21 Dec 2026**: played ("Ho fatto la partita classica… 330 mosse, tessera più alta 256"), and its open questions closed on two versions of it: the Problems' new tile entering on the side opposite the push, where it enters always shown ("aiuta"), one move allowed over the fewest and the levels moved up ("ora vanno bene"); the game of the day «Make the 256»; no undo in the classic ("No"); Quotients kept and Signs left ("Ok per Quozienti, è un gioco diverso"; PLANNING.md §4.10 and §15, Open 9).
+15. **The Lattice on its prototype, 22 Dec 2026**: played, and every proposal taken ("Ho provato e accetto le tue proposte. Poi giocandoci di più al massimo calibriamo meglio"): every sign drawn, no boxes, three levels by the hardest step of reasoning, notes by hand or by the app, the keys in the number's shape, a clash seen at once and a help that says why. The levels may still be calibrated by playing (PLANNING.md §4.11 and §15, Open 10 and 87 to 90).
 
 ## References
 

@@ -13,3 +13,11 @@ Italian. Its engine sits between `engine:start` and `engine:end`; its Problems a
 `slide_problems.mjs` (`node tools/prototype/slide_problems.mjs`), which writes them into the page
 between `problems:start` and `problems:end`, and `tools/measure/slide_prototype.mjs` measures the
 day's game, Signs and Quotients on the same engine.
+
+`lattice.html` is the Lattice's, «Reticolo», drawn on 22 December 2026 for the owner to play before
+Phase 5 is planned (PLANNING.md §15, «The Lattice's prototype»; Open 10, 32 and 87 to 90): grids of
+eight numbers from 8 to 36 at three levels, three rules for the signs, the boxes on the 36, the notes
+and the keys in two ways each, in Italian. It makes its grids itself, with the engine between
+`engine:start` and `engine:end`; `tools/measure/lattice_prototype.mjs` measures them and solves each
+again with a second solver. The owner played it the same day and took every proposal (PLANNING.md §15,
+«The Lattice's prototype played»); `tools/measure/lattice_pool.py` measures the rules that were kept.
