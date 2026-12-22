@@ -34,6 +34,7 @@ import com.callbackdev.thatsthenumber.core.model.LatticeHint
 import com.callbackdev.thatsthenumber.core.model.LatticeMove
 import com.callbackdev.thatsthenumber.core.model.LatticeState
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
 import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.almost
 import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.clashing
@@ -370,6 +371,44 @@ class LatticeHandTest {
         pass(300)
         give(set(almost, last, almost.grid.solution[last]))
         assertThat(told(2)[1]).isEqualTo("The lattice is whole.")
+    }
+
+    @Test
+    fun `the end comes once the lattice has shown itself whole, told once with its milestone`() {
+        val almost = grid().almost()
+        val last = almost.open().single()
+        draw(LatticeUiState.of(almost, chosen = last))
+        fun ended() = compose.onAllNodesWithTag(PageTags.END_CARD).fetchSemanticsNodes().isNotEmpty()
+        val solved = set(almost, last, almost.grid.solution[last])
+        give(solved)
+        pass(350)
+        assertWithMessage("the numbers still lift").that(ended()).isFalse()
+        // The milestone is answered by the database, after the move.
+        give(solved.copy(milestones = listOf(Milestone.EVERY_SHAPE)))
+        val sentences = told(3)
+        assertThat(ended()).isTrue()
+        assertThat(sentences.filter { "The lattice is whole." in it }).hasSize(1)
+        assertThat(sentences.last()).contains("Every shape")
+        val before = compose.onNodeWithTag(LatticeTags.BOARD).fetchSemanticsNode().boundsInRoot
+        pass(1_500)
+        compose.writeScreenshot("hand-lattice-end")
+        assertWithMessage("the board stays in sight over its end").that(before.bottom).isGreaterThan(0f)
+
+        drawing++
+        frame()
+        frame()
+        assertWithMessage("opened solved, the end is there at once").that(ended()).isTrue()
+    }
+
+    @Test
+    fun `under reduced motion the end comes at once`() {
+        val almost = grid().almost()
+        val last = almost.open().single()
+        draw(LatticeUiState.of(almost, chosen = last), reduced = true)
+        give(set(almost, last, almost.grid.solution[last]))
+        frame()
+        frame()
+        assertThat(compose.onAllNodesWithTag(PageTags.END_CARD).fetchSemanticsNodes()).isNotEmpty()
     }
 
     @Test

@@ -6,7 +6,9 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
+import com.callbackdev.thatsthenumber.core.domain.lattice.DivisorNet
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeFrame
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeSpot
 import com.callbackdev.thatsthenumber.core.domain.lattice.Lattices
 import com.callbackdev.thatsthenumber.core.model.LatticeLine
 import com.callbackdev.thatsthenumber.core.model.LatticeMove
@@ -209,7 +211,7 @@ internal fun keyRead(resources: Resources, key: LatticeKeyUi, noting: Boolean): 
 
 /**
  * What TalkBack is told of the last touch, sentence by sentence; nothing for a cell chosen, whose own
- * label says it.
+ * label says it. A grid solved is told with its end, once that comes (`TellEnd`).
  */
 internal fun momentRead(resources: Resources, state: LatticeUiState, what: LatticeMoment.What): List<String> =
     when (what) {
@@ -219,7 +221,6 @@ internal fun momentRead(resources: Resources, state: LatticeUiState, what: Latti
             "${putRead(resources, state.game, what.cell, what.divisor)}.",
             what.clash?.let { sayingText(resources, it) },
             state.fill?.takeIf { it == LatticeFill.Full }?.let { "${fillText(resources, it)}." },
-            resources.getString(R.string.lattice_solved).takeIf { state.solved },
         )
 
         is LatticeMoment.What.Cleared -> listOf(cellHolds(resources, state.cells[what.cell]))
@@ -247,6 +248,31 @@ internal fun momentRead(resources: Resources, state: LatticeUiState, what: Latti
 
         LatticeMoment.What.StartedAgain -> listOf(resources.getString(DSR.string.said_started_again))
     }
+
+/** How a grid was solved, with no full stop: a sentence on the end card, a line of what is shared. */
+internal fun howText(resources: Resources, helps: Int): String = if (helps == 0) {
+    resources.getString(R.string.lattice_solved_alone)
+} else {
+    resources.getQuantityString(R.plurals.lattice_solved_helped, helps, helps)
+}
+
+/** What the figure's lines say, with two numbers no line joins, or that here each is joined to the next. */
+internal fun figureText(resources: Resources, net: DivisorNet): String {
+    val lines = resources.getString(R.string.lattice_figure_lines)
+    val more = net.apart?.let { (first, second) -> resources.getString(R.string.lattice_figure_apart, first, second) }
+        ?: resources.getString(R.string.lattice_figure_chain)
+    return "$lines $more"
+}
+
+/** "Next: grid 8"; on another level or number, that is named: "Next: Intermediate, grid 1". */
+internal fun nextText(resources: Resources, state: LatticeUiState, next: LatticeSpot): String {
+    val where = when {
+        next.number != state.number -> next.number.toString()
+        next.level != state.level -> resources.getString(levelName(next.level))
+        else -> return resources.getString(R.string.lattice_next, next.place + 1)
+    }
+    return resources.getString(R.string.lattice_next_elsewhere, where, next.place + 1)
+}
 
 private fun moveRead(resources: Resources, game: LatticeState, move: LatticeMove): String {
     val frame = Lattices.of(game.grid)

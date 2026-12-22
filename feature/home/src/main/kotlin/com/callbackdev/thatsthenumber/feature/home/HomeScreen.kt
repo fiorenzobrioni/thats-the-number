@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -82,8 +83,8 @@ import com.callbackdev.thatsthenumber.core.designsystem.R as DSR
 
 /**
  * The start page (PLANNING.md §7.11), drawn from [state]: the name, today's card with its streaks,
- * the calendar (§7.12), free play, the Notebook's card and Slide's, one column in a scrolling page, centred on an
- * open foldable.
+ * the calendar (§7.12), free play, the Notebook's card, Slide's and the Lattice's, one column in a
+ * scrolling page, centred on an open foldable.
  * The streaks are the door to the progress page ([onProgress]).
  * Nothing on it moves when it is drawn: a number found in a game is found here at rest; what moves
  * is what is touched.
@@ -104,6 +105,7 @@ fun HomeScreen(
     onProgress: () -> Unit,
     onSettings: () -> Unit,
     onSlide: () -> Unit,
+    onLattice: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Surface(modifier.fillMaxSize()) {
@@ -124,6 +126,7 @@ fun HomeScreen(
             FreeCard(state.free, onLevel, onTakeUpFree, onNewFree)
             state.notebook?.let { NotebookCard(it, onNotebook) }
             SlideCard(state.slide, onSlide)
+            LatticeCard(state.lattice, onLattice)
         }
     }
 }
@@ -580,24 +583,69 @@ private fun NotebookCard(notebook: NotebookCardUi, onNotebook: () -> Unit) {
     }
 }
 
-/**
- * Slide's card (PLANNING.md §7.11), the last, since the daily is the first thing seen: its name, its
- * line, how its day stands, and the ink button that opens its page. TalkBack hears the line and the
- * day as one sentence.
- */
+/** Slide's card (PLANNING.md §7.11): its line, how its day stands, and its page's door. */
 @Composable
 private fun SlideCard(slide: SlideCardUi?, onSlide: () -> Unit) {
-    val line = stringResource(R.string.home_slide_line)
     val day = slide?.let {
         stringResource(R.string.home_slide_day, stringResource(slideStanding(it.make)), it.problems, it.quotients)
     }
-    val said = listOfNotNull(line, day?.replace(" · ", ", ")?.plus(".")).joinToString(" ")
-    Group(Modifier.testTag(HomeTags.SLIDE)) {
-        Eyebrow(stringResource(DSR.string.slide_name))
+    GameCard(
+        name = stringResource(DSR.string.slide_name),
+        line = stringResource(R.string.home_slide_line),
+        standing = day,
+        standingRead = day?.replace(" · ", ", ")?.plus("."),
+        open = stringResource(R.string.home_slide_open),
+        onOpen = onSlide,
+        tag = HomeTags.SLIDE,
+        standingTag = HomeTags.SLIDE_DAY,
+        openTag = HomeTags.SLIDE_OPEN,
+    )
+}
+
+/**
+ * The Lattice's card (PLANNING.md §7.11), the last: its line, how many of its grids are solved, or the
+ * one under way played last, and its page's door.
+ */
+@Composable
+private fun LatticeCard(lattice: LatticeCardUi, onLattice: () -> Unit) {
+    val standing = latticeStanding(lattice)
+    GameCard(
+        name = stringResource(DSR.string.lattice_name),
+        line = stringResource(R.string.home_lattice_line),
+        standing = standing,
+        standingRead = "${standing.removeSuffix(".")}.",
+        open = stringResource(R.string.home_lattice_open),
+        onOpen = onLattice,
+        tag = HomeTags.LATTICE,
+        standingTag = HomeTags.LATTICE_STANDING,
+        openTag = HomeTags.LATTICE_OPEN,
+    )
+}
+
+/**
+ * A game with a page of its own (PLANNING.md §7.11), after the daily, which is the first thing seen:
+ * its [name], its [line], how it stands, and the ink button that opens its page. TalkBack hears the
+ * line and the [standingRead] as one sentence.
+ */
+@Composable
+private fun GameCard(
+    name: String,
+    line: String,
+    standing: String?,
+    standingRead: String?,
+    open: String,
+    onOpen: () -> Unit,
+    tag: String,
+    standingTag: String,
+    openTag: String,
+) {
+    val said = listOfNotNull(line, standingRead).joinToString(" ")
+    Group(Modifier.testTag(tag)) {
+        Eyebrow(name)
         Spacer(Modifier.height(8.dp))
         Column(
             Modifier
-                .testTag(HomeTags.SLIDE_DAY)
+                .testTag(standingTag)
                 .clearAndSetSemantics { contentDescription = said },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -607,10 +655,11 @@ private fun SlideCard(slide: SlideCardUi?, onSlide: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
-            if (day != null) {
+            if (standing != null) {
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    text = day.brokenAtDots(),
+                    // Its parts hold together while they fit a line; written large they break where they must.
+                    text = if (LocalDensity.current.fontScale <= HELD_UP_TO) standing.brokenAtDots() else standing,
                     style = MaterialTheme.typography.titleSmall.balanced(),
                     textAlign = TextAlign.Center,
                 )
@@ -618,17 +667,13 @@ private fun SlideCard(slide: SlideCardUi?, onSlide: () -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
         Button(
-            onClick = onSlide,
+            onClick = onOpen,
             colors = inkButtonColors(),
             modifier = Modifier
                 .heightIn(min = 56.dp)
-                .testTag(HomeTags.SLIDE_OPEN),
+                .testTag(openTag),
         ) {
-            Text(
-                stringResource(R.string.home_slide_open),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
+            Text(open, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         }
     }
 }
@@ -654,6 +699,9 @@ object HomeTags {
     const val SLIDE = "home_slide"
     const val SLIDE_DAY = "home_slide_day"
     const val SLIDE_OPEN = "home_slide_open"
+    const val LATTICE = "home_lattice"
+    const val LATTICE_STANDING = "home_lattice_standing"
+    const val LATTICE_OPEN = "home_lattice_open"
 
     fun today(kind: GameKind) = "home_today_${kind.name.lowercase()}"
 
@@ -670,3 +718,6 @@ private val SECTION_GAP = 16.dp
 
 /** The number met last, on the Notebook's card: a cell of the notebook, large enough to read at a glance. */
 private val LATEST_CELL = 48.dp
+
+/** Past this text size a card's standing no longer holds its parts together on a line. */
+private const val HELD_UP_TO = 1.15f

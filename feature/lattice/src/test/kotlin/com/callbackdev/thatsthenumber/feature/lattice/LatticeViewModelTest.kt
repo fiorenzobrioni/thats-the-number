@@ -11,7 +11,9 @@ import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
 import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeLadder
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeNotesOf
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeSpot
 import com.callbackdev.thatsthenumber.core.model.Clash
 import com.callbackdev.thatsthenumber.core.model.LatticeHint
 import com.callbackdev.thatsthenumber.core.model.LatticeMove
@@ -19,11 +21,13 @@ import com.callbackdev.thatsthenumber.core.model.LatticeNotes
 import com.callbackdev.thatsthenumber.core.model.LatticeState
 import com.callbackdev.thatsthenumber.core.model.LatticeStatus
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.clashing
 import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.grid
 import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.open
 import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.put
 import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.quietlyWrong
+import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.solved
 import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.withGiven
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.CoroutineScope
@@ -54,7 +58,7 @@ import java.time.ZoneId
  * The Lattice played through its page's view model, Room and the real engine (PLANNING.md §11, Phase 5,
  * step 4): a grid filled, closed in the middle and taken up again; every touch that is no move, said and
  * not stored; the notes of either writer; the help, "Set it" and the check, their count kept; undo and
- * start again; a practice.
+ * start again; a practice; and from its end the next grid, and the milestones reached (step 5).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -412,5 +416,70 @@ class LatticeViewModelTest {
         val none = open(9_999)
         assertThat(runBlocking { withTimeout(10_000) { none.missing.first { it } } }).isTrue()
         assertThat(none.state.value).isNull()
+    }
+
+    /** Every open cell of [model]'s grid filled with its own number, by its page's touches. */
+    private fun fill(model: LatticeViewModel, id: Long) {
+        model.awaitState()
+        val game = kept(id)
+        for (cell in game.open()) {
+            model.choose(cell)
+            model.touch(game.grid.solution[cell])
+        }
+        settle(id) { it.status == LatticeStatus.SOLVED }
+    }
+
+    private fun LatticeViewModel.opened(): Long = runBlocking { withTimeout(10_000) { next.filterNotNull().first() } }
+
+    @Test
+    fun `from its end the next grid not solved is opened, and this one again as practice`() {
+        // The one after it is solved already: the next is the third.
+        val second = begun(8, Level.BASE, 1)
+        fill(open(second), second)
+        val id = begun(8, Level.BASE, 0)
+        val model = open(id)
+        assertThat(model.awaitState().next).isNull()
+        model.playNext()
+        model.playPractice()
+        assertThat(model.next.value).isNull()
+        fill(model, id)
+        assertThat(model.awaitState { it.solved && it.next != null }.next).isEqualTo(LatticeSpot(8, Level.BASE, 2))
+        model.playNext()
+        // One grid is opened, whatever is touched after.
+        model.playPractice()
+        val next = kept(model.opened())
+        assertThat(next.grid.place).isEqualTo(2)
+        assertThat(next.moves).isEmpty()
+
+        val again = open(id)
+        assertThat(again.awaitState().shareable).isTrue()
+        again.playPractice()
+        val practice = again.opened()
+        assertThat(practice).isNotEqualTo(id)
+        assertThat(kept(practice).grid).isEqualTo(kept(id).grid)
+        val page = open(practice)
+        assertThat(page.awaitState().practice).isTrue()
+        fill(page, practice)
+        assertThat(page.awaitState { it.solved }.shareable).isFalse()
+    }
+
+    @Test
+    fun `a milestone reached is on the end card, and still there after the process is gone`() {
+        for (number in LatticeLadder.NUMBERS.filter { it != 8 }) {
+            val level = LatticeLadder.levels(number).first()
+            runBlocking {
+                val id = lattices().grid(number, level, 0)
+                lattices().save(id, kept(id).solved())
+            }
+        }
+        val id = begun(8, Level.BASE, 0)
+        val saved = SavedStateHandle()
+        val model = open(id, saved)
+        fill(model, id)
+        assertThat(model.awaitState { it.milestones.isNotEmpty() }.milestones)
+            .containsExactly(Milestone.EVERY_SHAPE)
+        assertThat(open(id, saved).awaitState { it.solved }.milestones).containsExactly(Milestone.EVERY_SHAPE)
+        // Opened another day it is an end like any other.
+        assertThat(open(id).awaitState { it.solved }.milestones).isEmpty()
     }
 }

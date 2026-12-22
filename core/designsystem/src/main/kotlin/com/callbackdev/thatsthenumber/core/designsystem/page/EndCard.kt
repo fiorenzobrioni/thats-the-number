@@ -75,13 +75,21 @@ data class WhatNext(
 )
 
 /**
- * The words of the end card's two buttons that change with the game: in Italian and in Spanish what
- * is played again, or another of, has a gender, and the classic's next one is "A new game".
+ * What comes after a game whose next one the game itself names (PLANNING.md §7.29): "Next: grid 8", its
+ * [text] already written, the first of what comes next.
+ */
+data class Onward(val text: String, val onClick: () -> Unit)
+
+/**
+ * The words of the end card that change with the game: in Italian and in Spanish what is played again,
+ * or another of, has a gender, and the classic's next one is "A new game"; and [kept], what a practice
+ * leaves as it was: the day's first result, or a grid's.
  */
 @Immutable
 data class NextWords(
     @param:StringRes val practice: Int = R.string.next_practice,
     @param:StringRes val another: Int = R.string.next_another,
+    @param:StringRes val kept: Int = R.string.end_practice,
 )
 
 /**
@@ -113,6 +121,7 @@ fun EndCard(
     factors: List<Long> = emptyList(),
     card: NumberCard? = null,
     words: NextWords = NextWords(),
+    onward: Onward? = null,
     lineModifier: Modifier = Modifier,
     cardModifier: Modifier = Modifier,
     milestones: List<Milestone> = emptyList(),
@@ -160,13 +169,13 @@ fun EndCard(
             how()
             if (practice) {
                 Text(
-                    text = stringResource(R.string.end_practice),
+                    text = stringResource(words.kept),
                     style = MaterialTheme.typography.bodyMedium.balanced(),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
             }
-            Next(next, words, onLevel, onPractice, onAnother, onStartPlaying)
+            Next(next, words, onward, onLevel, onPractice, onAnother, onStartPlaying)
             onShare?.let { Share(it) }
         }
         card?.let {
@@ -283,14 +292,15 @@ fun EndHow(text: String) {
 }
 
 /**
- * What comes next (PLANNING.md §7.5), in the page's ink: the day's nearest level still to play,
- * the day played again as practice, or another free game. The next game takes this one's place.
+ * What comes next (PLANNING.md §7.5), in the page's ink: the grid after this one, the day's nearest
+ * level still to play, the same played again as practice, or another free game. The next game takes this one's place.
  * The guided game's one button, "Start playing", opens the start page in its place (§4.17).
  */
 @Composable
 private fun Next(
     next: WhatNext,
     words: NextWords,
+    onward: Onward?,
     onLevel: (Level) -> Unit,
     onPractice: () -> Unit,
     onAnother: () -> Unit,
@@ -300,6 +310,15 @@ private fun Next(
         Modifier.fillMaxWidth().padding(top = 4.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        onward?.let {
+            Button(
+                onClick = it.onClick,
+                colors = inkButtonColors(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(PageTags.NEXT_ONWARD),
+            ) {
+                Text(it.text, textAlign = TextAlign.Center)
+            }
+        }
         next.level?.let { level ->
             Button(
                 onClick = { onLevel(level) },

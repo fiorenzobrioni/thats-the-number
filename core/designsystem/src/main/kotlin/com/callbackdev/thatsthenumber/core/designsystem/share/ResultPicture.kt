@@ -22,6 +22,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.AccentColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.PieceColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.SlideTones
 import com.callbackdev.thatsthenumber.core.designsystem.theme.dressScheme
+import com.callbackdev.thatsthenumber.core.designsystem.theme.lattice
 import com.callbackdev.thatsthenumber.core.designsystem.theme.slideBoard
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.Direction
@@ -46,7 +47,22 @@ sealed interface PictureShape {
 
     /** Slide's board, its cells in reading order: each a tile's tone, a step of `SlideTones`, or null for none. */
     data class Board(val tones: List<Int?>) : PictureShape
+
+    /**
+     * A grid of the Lattice as it begins (PLANNING.md §7.29), [side] cells wide: the cells whose number
+     * was [given], blank like the others, and its [signs]. What the puzzle shows, never a number of it.
+     */
+    data class Lattice(val side: Int, val given: Set<Int>, val signs: List<LatticeSign>) : PictureShape
+
+    /** Whether the result under the shape is a sentence, not a score: "Solved without help". */
+    val told: Boolean get() = this is Lattice
 }
+
+/**
+ * A sign of the Lattice: between the cell [first] and the one on its right ([across]) or below it, its
+ * tip toward the one that divides, [first] when [divides].
+ */
+data class LatticeSign(val first: Int, val across: Boolean, val divides: Boolean)
 
 /**
  * What the shared picture says (PLANNING.md §4.16, §7.19): the words already in the player's
@@ -54,7 +70,7 @@ sealed interface PictureShape {
  *
  * @property line the game's line: "Target · #28 · Intermediate", "Riddle · Free play · Base".
  * @property date a daily's date in the locale's long pattern; null for a free game, which has no day.
- * @property score "3 steps", "3/5", "X".
+ * @property score "3 steps", "3/5", "X", "Solved without help".
  * @property extras "with one help", "fewest 4", or null.
  * @property starred a star after the score: a Problem of Slide's won in its fewest.
  */
@@ -89,7 +105,8 @@ fun longDate(day: LocalDate): String {
  * own moment); the game's line; the date. Target's steps as blank tiles joined by their operations'
  * keys, the last result the amber tile; the riddle's attempts as cells with their arrows, the number
  * found amber, the attempts left empty frames; Slide's board as blank tiles in their tones, its cells
- * empty where none stands. Then the score, large. A tile is as large as the
+ * empty where none stands; a grid of the Lattice as it begins, its signs and its cells blank. Then the
+ * score, large. A tile is as large as the
  * picture's width and height both allow, 112 px at the most, the margin kept on every side.
  */
 object ResultPicture {
@@ -110,6 +127,19 @@ object ResultPicture {
     private const val BOARD_ACROSS = 4
     private const val BOARD_GAP_SHARE = 0.026f
 
+    /** The Lattice's grid, as Slide's board; its shares are the game page's (PLANNING.md §7.2). */
+    private const val LATTICE = 740f
+    private const val LATTICE_MARGIN = 0.08f
+    private const val LATTICE_MARGIN_NARROW = 0.10f
+    private const val LATTICE_NARROW_FROM = 8
+    private const val SIGN_HEIGHT = 0.11f
+    private const val SIGN_DEPTH = 0.06f
+    private const val SIGN_WIDTH = 0.055f
+
+    /** A result that is a sentence is written smaller than a score. */
+    private const val SCORE = 96f
+    private const val TOLD = 56f
+
     private const val STAR = 76f
     private const val STAR_POINTS = 5
     private const val STAR_INNER = 0.42f
@@ -126,7 +156,13 @@ object ResultPicture {
         val name = text(face, weight = 700, size = 50f, color = paper.onSurface, tracking = 0.12f)
         val line = text(face, weight = 500, size = 34f, color = paper.onSurfaceVariant, tracking = 0.04f)
         val date = text(face, weight = 400, size = 38f, color = paper.onSurface)
-        val score = text(face, weight = 700, size = 96f, color = paper.onSurface, tracking = -0.02f).apply {
+        val score = text(
+            face,
+            weight = 700,
+            size = if (spec.shape.told) TOLD else SCORE,
+            color = paper.onSurface,
+            tracking = -0.02f,
+        ).apply {
             fontFeatureSettings = "tnum"
         }
         val extras = text(face, weight = 500, size = 34f, color = paper.onSurfaceVariant)
@@ -144,6 +180,7 @@ object ResultPicture {
             is PictureShape.Steps -> Pieces.of(spec.shape.operations.size, PER_ROW, room).height
             is PictureShape.Attempts -> attemptsOf(spec.shape, room).height
             is PictureShape.Board -> minOf(BOARD, room)
+            is PictureShape.Lattice -> minOf(LATTICE, room)
         }
         var y = (HEIGHT - (header + SPACE + shape + SPACE + footer)) / 2f
 
@@ -165,6 +202,7 @@ object ResultPicture {
             is PictureShape.Steps -> steps(canvas, spec.shape, y, room, sign)
             is PictureShape.Attempts -> attempts(canvas, spec.shape, y, room, sign)
             is PictureShape.Board -> board(canvas, spec.shape, (WIDTH - shape) / 2f, y, shape)
+            is PictureShape.Lattice -> lattice(canvas, spec.shape, (WIDTH - shape) / 2f, y, shape)
         }
         y += shape + SPACE
         val star = if (spec.starred) score.measureText(" ") + STAR else 0f
@@ -263,6 +301,48 @@ object ResultPicture {
                 val tone = SlideTones.of(step)
                 piece(canvas, left, top, cell, tone.ground, tone.edge, SLIDE_CORNER)
             }
+        }
+    }
+
+    /** The Lattice's grid, [side] wide: its cells blank, the ones given ink blue, its signs between them. */
+    private fun lattice(canvas: Canvas, shape: PictureShape.Lattice, x: Float, y: Float, side: Float) {
+        val colors = paper.lattice()
+        val pitch = side / shape.side
+        val margin = pitch * if (shape.side >= LATTICE_NARROW_FROM) LATTICE_MARGIN_NARROW else LATTICE_MARGIN
+        val cell = pitch - margin * 2
+        val corner = cell * CORNER_SHARE
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        paint.color = colors.board.toArgb()
+        canvas.drawRoundRect(RectF(x, y, x + side, y + side), corner + margin, corner + margin, paint)
+        paint.color = colors.open.toArgb()
+        for (index in 0 until shape.side * shape.side) {
+            val left = x + index % shape.side * pitch + margin
+            val top = y + index / shape.side * pitch + margin
+            if (index in shape.given) {
+                piece(canvas, left, top, cell, PieceColors.Number, PieceColors.NumberEdge)
+            } else {
+                canvas.drawRoundRect(RectF(left, top, left + cell, top + cell), corner, corner, paint)
+            }
+        }
+        val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = pitch * SIGN_WIDTH
+            strokeCap = Paint.Cap.ROUND
+            strokeJoin = Paint.Join.ROUND
+            color = colors.ink.toArgb()
+        }
+        for (sign in shape.signs) {
+            val column = sign.first % shape.side + if (sign.across) 1f else 0.5f
+            val row = sign.first / shape.side + if (sign.across) 0.5f else 1f
+            val tip = pitch * SIGN_DEPTH * if (sign.divides) -1f else 1f
+            val half = pitch * SIGN_HEIGHT
+            val path = Path()
+            listOf(-tip to -half, tip to 0f, -tip to half).forEachIndexed { index, (along, aside) ->
+                val px = x + column * pitch + if (sign.across) along else aside
+                val py = y + row * pitch + if (sign.across) aside else along
+                if (index == 0) path.moveTo(px, py) else path.lineTo(px, py)
+            }
+            canvas.drawPath(path, stroke)
         }
     }
 

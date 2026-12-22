@@ -164,4 +164,7 @@
     <string name="slide_mode_problem">Problem</string>
     <string name="slide_mode_quotients">Quotients</string>
     <string name="slide_problems">Problems</string>
+
+    <!-- The Lattice (PLANNING.md §7.27): its name, on its pages, on the start page and in what is shared. -->
+    <string name="lattice_name">Lattice</string>
 </resources>

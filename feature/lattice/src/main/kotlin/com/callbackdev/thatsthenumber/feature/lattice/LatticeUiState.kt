@@ -5,6 +5,7 @@ import com.callbackdev.thatsthenumber.core.domain.lattice.Clashes
 import com.callbackdev.thatsthenumber.core.domain.lattice.KeyShape
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeFrame
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeNotesOf
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeSpot
 import com.callbackdev.thatsthenumber.core.domain.lattice.Lattices
 import com.callbackdev.thatsthenumber.core.model.Clash
 import com.callbackdev.thatsthenumber.core.model.LatticeHint
@@ -14,6 +15,7 @@ import com.callbackdev.thatsthenumber.core.model.LatticeNotes
 import com.callbackdev.thatsthenumber.core.model.LatticeReason
 import com.callbackdev.thatsthenumber.core.model.LatticeState
 import com.callbackdev.thatsthenumber.core.model.Level
+import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Relation
 
 /** One of a cell's four neighbours, in the order its borders are read (PLANNING.md §7.28). */
@@ -146,7 +148,8 @@ data class LatticeMoment(val id: Int, val what: What) {
 /**
  * The grid's whole page from one game (PLANNING.md §7.28): the cells as they are drawn and read, their
  * borders, the keys in the number's shape, the line over the grid and the one under it, what the last
- * touch did, and whether starting again is asked about.
+ * touch did, and whether starting again is asked about; once solved, the milestones it reached and the
+ * grid that comes [next], null with every one solved.
  */
 @Immutable
 data class LatticeUiState(
@@ -161,10 +164,15 @@ data class LatticeUiState(
     val line: LatticeSaying?,
     val moment: LatticeMoment?,
     val asking: Boolean,
+    val milestones: List<Milestone> = emptyList(),
+    val next: LatticeSpot? = null,
 ) {
     val number: Int get() = game.grid.number
     val level: Level get() = game.grid.level
     val solved: Boolean get() = game.status.finished
+
+    /** Solved, and not a practice: only a counted grid is shared (PLANNING.md §7.29). */
+    val shareable: Boolean get() = solved && !practice
     val hasMoves: Boolean get() = game.moves.isNotEmpty()
     val side: Int get() = frame.side
     val divisors: List<Int> get() = frame.divisors
@@ -188,6 +196,8 @@ data class LatticeUiState(
             answer: LatticeSaying.Answer? = null,
             moment: LatticeMoment? = null,
             asking: Boolean = false,
+            milestones: List<Milestone> = emptyList(),
+            next: LatticeSpot? = null,
         ): LatticeUiState {
             val frame = Lattices.of(game.grid)
             val clashes = Clashes.of(game)
@@ -216,6 +226,8 @@ data class LatticeUiState(
                 },
                 moment = moment,
                 asking = asking,
+                milestones = milestones,
+                next = next.takeIf { game.status.finished },
             )
         }
 

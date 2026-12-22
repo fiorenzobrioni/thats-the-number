@@ -271,6 +271,7 @@ object PageTags {
     const val END_LINE = "game_end_line"
     const val END_CARD = "game_end_card"
     const val END_NUMBER = "game_end_number"
+    const val NEXT_ONWARD = "game_next_onward"
     const val NEXT_LEVEL = "game_next_level"
     const val NEXT_PRACTICE = "game_next_practice"
     const val NEXT_ANOTHER = "game_next_another"

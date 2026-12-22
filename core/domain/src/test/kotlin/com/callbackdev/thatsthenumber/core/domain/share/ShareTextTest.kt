@@ -1,6 +1,9 @@
 package com.callbackdev.thatsthenumber.core.domain.share
 
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
+import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeGrids
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticePlay
 import com.callbackdev.thatsthenumber.core.domain.level.FreePlay
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
@@ -11,6 +14,7 @@ import com.callbackdev.thatsthenumber.core.domain.target.Target
 import com.callbackdev.thatsthenumber.core.domain.target.TargetPlay
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeMove
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.RiddleState
@@ -137,5 +141,17 @@ class ShareTextTest {
         assertThrows(IllegalArgumentException::class.java) { ShareText.of(day, slideWords) }
         val classic = Slide.start(SlideGames.classic(37)).copy(status = SlideStatus.ENDED)
         assertThrows(IllegalArgumentException::class.java) { ShareText.of(classic, slideWords) }
+    }
+
+    @Test
+    fun `a grid of the Lattice's says which it is and how it went, never one under way`() {
+        val words = LatticeShareWords("That's The Number", "Lattice", "Advanced", "Grid 7", "Solved without help")
+        val start = Lattice.start(LatticeGrids.at(36, Level.ADVANCED, 6))
+        assertThrows(IllegalArgumentException::class.java) { ShareText.of(start, words) }
+        val solved = start.numbers.indices.filter { start.numbers[it] == 0 }.fold(start) { state, cell ->
+            (Lattice.play(state, LatticeMove.Put(cell, state.grid.solution[cell])) as LatticePlay.Moved).state
+        }
+        assertThat(ShareText.of(solved, words))
+            .isEqualTo("That's The Number · Lattice · 36 · Advanced · Grid 7\nSolved without help")
     }
 }
