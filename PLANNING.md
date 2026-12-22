@@ -63,7 +63,9 @@
 - **Built**: Phase 4's step 6, the progress page, Settings and Your data (§15, 21 Dec 2026, «Phase 4, step 6: the progress page, Settings and Your data»): Slide the third game of the statistics, its four modes in a block, and its six milestones; Slide's two levels and its part of how to play in Settings; the question before a restore saying the games under way.
 - **Answered**: Open 84 (a copy with games under way alone), 85 (how near a tile's milestone is) and 86 (a short choice beside one on two lines), the proposals taken and built (§15, 22 Dec 2026, «Open 84 to 86 closed»).
 - **Built**: Phase 4's step 7, TalkBack, and version 0.40.0 (§15, 22 Dec 2026, «Phase 4, step 7: TalkBack, and version 0.40.0»): a game of each of Slide's modes walked by what TalkBack hears; the page's voice mended, of which the phone had heard one sentence in three since 0.30.0, in every game; the number's card read in words; Slide's rows saying what they ask; `CHANGELOG.md`'s 0.40.0, the README's features, roadmap and pictures. **Phase 4 is built.**
-- **Next**: the owner's acceptance of Phase 4 on a phone, with CI's APK of 0.40.0 (§11); then Phase 5, the Lattice, after its prototype.
+- **Accepted**: Phase 4, on the owner's word (§11; §15, 22 Dec 2026, «Phase 4 accepted»).
+- **Drawn**: the Lattice's prototype (§15, 22 Dec 2026, «The Lattice's prototype»), `tools/prototype/lattice.html`, for the owner to play: eight numbers from 8 to 36, three levels, three rules for the signs and the boxes side by side (Open 10).
+- **Next**: the owner plays the Lattice's prototype and answers Open 10 and 87 to 90; then Phase 5's planning session, which brings §4.11 and the Lattice's pages to Phase 1's detail.
 
 ---
 
@@ -447,7 +449,20 @@ Under `SUM` the rule is the classic's: 2 2 2 2 pushed left becomes 4 4, 4 2 2 be
 
 - A number whose primes can be swapped (6, 30, 36) always needs a number given: the signs alone cannot tell 2 from 3. A number that is a prime's power (8, 16, 64) is a chain, where "divides" is "is smaller than": the first lesson.
 - **The ladder**: the chains, then the first branch (6, 10, 15), then six divisors (12, 18, 20, 28, 45, 50), eight (24, 30, 40, 42), nine (36, 100, 196, 225); within a size, fewer clues.
-- To be tried on the prototype (Open 10, Open 32): a second sign for two neighbours whose product is N; boxes on the nine-by-nine grid.
+- **On the prototype** (§15, 22 Dec 2026, «The Lattice's prototype»; Open 10 and 87 to 90, not yet rules): a second sign for two neighbours whose product is N; every sign drawn, so that a border without one says "neither divides the other"; boxes on the nine-by-nine grid; three levels by the hardest step a grid asks, one, two or three below.
+- **The steps of reasoning** (the prototype's solver; none guesses, so a grid it finishes has one solution): **1**, a cell with one divisor left, or a divisor with one cell left in a line, looking at the numbers on the grid and the signs beside them; **2**, a sign between two open cells, what one may be narrowing the other; **3**, two or three cells of a line that share as many divisors, two divisors that share two cells, or a divisor that a box holds in one line.
+- **Second measure** (`tools/measure/lattice_prototype.mjs`, twenty grids of each kind, 1420 in all, each solved again by a second solver that only counts: one solution, every time). A grid takes less than half a second to make, at every size. Ranges of twenty grids; "open" is how many cells can be told at a time by step 1, on average, the median:
+
+| Grid of | Rule of the signs | Signs, intermediate level | Given | Open |
+|---|---|---|---|---|
+| 12 (60 borders) | some, "divides" | 10 to 19 | 1 to 3 | 2.8 |
+| | some, and the pair | 10 to 16 | 1 or 2 | 2.9 |
+| | all of them | 41 to 53 | none | 5.2 |
+| 36 (144 borders) | some, "divides" | 34 to 45 | 2 to 7 | 2.9 |
+| | some, and the pair | 33 to 46 | 1 or 2 | 3.0 |
+| | all of them | 104 to 118 | 1 or 2 | 6.0 |
+
+- **What the small grids cannot ask**: on 6 and 8 the third step is rare (an advanced grid took tens or hundreds of draws, or was not found in four hundred), and on 16 with every sign drawn too, so they have two levels, and 6 with every sign drawn has one.
 
 ### 4.12 Edge cases (all need unit tests)
 
@@ -1293,15 +1308,16 @@ Planned to the detail a session builds from (§15, 21 Dec 2026, «Phase 4 planne
 - [x] **Step 6, progress and settings** (21 Dec 2026; §15, «Phase 4, step 6: the progress page, Settings and Your data»). The progress page's Slide (§7.17) and its six milestones; Settings' two rows and how to play's Slide (§7.22, §7.23); Your data's question before a restore, which counts the games under way (§7.18, Open 77). Tested as Phase 2's and 3's pages are.
 - [x] **Step 7, TalkBack, and version 0.40.0** (22 Dec 2026; §15, «Phase 4, step 7: TalkBack, and version 0.40.0»). A game of each mode walked by what TalkBack hears (`SlideTalkBackTest`: the keys pushing, every push's sentence, a cell where a tile will enter, the end card read through), what it finds mended; `thatsthenumber.versionName` to 0.40.0; `CHANGELOG.md`'s 0.40.0; the README's features, roadmap and pictures.
 
-**Acceptance:**
-- [ ] On a phone: Make the 256 played to its end and its practice; today's three Problems, an undo and a way seen; today's three Quotients boards; a classic of a few hundred moves, smooth, with its first 256 greeted at once and kept as a milestone; the same day's 256 played with the same moves on a second phone (or after a reinstall) gives the same board.
-- [ ] An update over 0.30.0 keeps every game and milestone; a copy saved and brought back keeps Slide's games, which play on.
-- [ ] At twice the text size and on an open foldable nothing is cut on Slide's page, the board and its end; the board's numerals stay sized by their tiles.
-- [ ] TalkBack through a game of each mode, with the four keys. The owner's, on CI's APK of 0.40.0.
+**Acceptance** (the owner's, §15, 22 Dec 2026, «Phase 4 accepted»):
+- [x] On a phone: Make the 256 played to its end and its practice; today's three Problems, an undo and a way seen; today's three Quotients boards; a classic of a few hundred moves, smooth, with its first 256 greeted at once and kept as a milestone; the same day's 256 played with the same moves on a second phone (or after a reinstall) gives the same board.
+- [x] An update over 0.30.0 keeps every game and milestone; a copy saved and brought back keeps Slide's games, which play on.
+- [x] At twice the text size and on an open foldable nothing is cut on Slide's page, the board and its end; the board's numerals stay sized by their tiles.
+- [x] TalkBack through a game of each mode, with the four keys. The owner's, on CI's APK of 0.40.0.
 
 ### Phase 5 — The Lattice (0.50.0)
 
-- [ ] A prototype played by the owner (Open 32), with Open 10 tried on it
+- [ ] A prototype played by the owner (Open 32), with Open 10 tried on it: drawn (§15, 22 Dec 2026, «The Lattice's prototype»), the owner's play still to come
+- [ ] Planned in its own entry of the log before it is built, from what the owner felt
 - [ ] The solver by reasoning and the generator; the ladder's first hundred grids, frozen and tested
 - [ ] `:feature:lattice`: the grid, notes in a cell, the sign, the end card
 
@@ -1372,7 +1388,7 @@ Not scheduled.
 What is still to decide, in one place, each with a proposal. A new question is written here and asked before it is built. The questions the first period closed are in `docs/planning/01-2026-12-18-to-19.md` (Open 1 to 7, 11, 14 to 23), the second's in `docs/planning/02-2026-12-19-to-20.md` (Open 8, 12, 13, 24 to 64).
 
 - [x] **9. Slide's Problems and Game of the day**: where a tile enters in a problem; the day's game's length; whether the classic has an undo. Proposals after the prototype; no undo. **Closed by the owner on the prototype** (§15, 21 Dec 2026, «Slide's prototype played: Open 9 closed»): the side opposite the push, where it enters always shown, one move allowed over the minimum; «Make the 256»; no undo.
-- [ ] **10. The Lattice's second sign and the boxes** (§4.11).
+- [ ] **10. The Lattice's signs and the boxes** (§4.11; on the prototype, §15, 22 Dec 2026). Three rules for the signs, side by side: some signs, "divides" alone; some signs, and a second one, ×, for two neighbours whose product is N; every sign drawn, a border without one saying that neither divides the other. On the 36, boxes of nine or none. **Proposal, before the owner plays**: every sign drawn, since it is the only rule in which "neither divides the other", what this grid has and a plain one has not, is a clue, and since it opens about twice the cells at a time; what it costs is a fuller drawing on the large grids, which the hand judges. No boxes: they are the nine-by-nine genre's rule, not the number's.
 - [x] **65. The first run's last page** (§7.20; found by step 3's board). Drawn as §7.20 says, «Your first game» is a title and one line in the middle of a whole screen, the emptiest page of the run. **Proposal**: the guided game shown on it at rest, the target 13 over the four tiles 2, 3, 7, 8, drawn with the game's pieces as the welcome draws the mark, so the page shows what its button opens. The alternative: words only, as drawn (the twin's last page is words only). **Closed by the owner** (§15, 20 Dec 2026, «Phase 3, step 3: the board seen»): the proposal taken.
 - [x] **66. «As the phone» in three segments** (§7.22; found by the board). In Settings' Theme and Motion, three `ChoiceSegments` on a 360 dp phone, «As the phone» and «Come il telefono» stand on two lines, in both languages, as on the twin's settings, which use the same words. **Proposal**: keep them so, as the twin's: the name stays whole and reads. The alternative: one word, «Phone» / «Telefono» / «Teléfono», on one line. **Closed by the owner** (§15, 20 Dec 2026, «Phase 3, step 3: the board seen»): the proposal taken.
 
@@ -1396,6 +1412,10 @@ What is still to decide, in one place, each with a proposal. A new question is w
 - [x] **84. A copy with games under way alone** (§7.18; found by Phase 4's step 6). Open 77 mended the question before a restore; the same flaw stands on the copy's side and on the page: a copy whose only games are under way is said to hold "your choices, and no game", and "On this phone" says "No game played yet.". **Proposal**: both say them, "one game under way" / "%d games under way" («una partita in corso» / «%d partite in corso», «una partida en curso» / «%d partidas en curso»), only when no game is over, as the question does. The alternative: as it is. **Closed by the owner** (§15, 22 Dec 2026, «Open 84 to 86 closed»): the proposal taken.
 - [x] **85. How near a tile's milestone is** (§4.8, §7.17; found by step 6). Built as planned, in doublings: with a 512 made, the first 1024 has its line nine tenths full and says "9 of 10", which says nothing to who does not count in doublings (step 3's board, on its sample games, showed "Not yet"). **Proposal**: the line stays, and its words are "Highest tile 512" («Tessera più alta 512», «Ficha más alta 512»), the classic's own; "Not yet" before any tile. The alternative: as it is. **Closed by the owner** (§15, 22 Dec 2026, «Open 84 to 86 closed»): the proposal taken.
 - [x] **86. A short choice beside one on two lines** (§7.22; found by step 6, there since Phase 3). In Settings' Motion and Theme "As the phone" stands on two lines (Open 66), and the other two names stand in its first line's height, above the middle of the track. **Proposal**: they stand in the middle, everywhere `ChoiceSegments` is. The alternative: as it is. **Closed by the owner** (§15, 22 Dec 2026, «Open 84 to 86 closed»): the proposal taken.
+- [ ] **87. The Lattice's levels and its ladder** (§4.11; on the prototype). Eight numbers, 8, 6, 16, 12, 18, 24, 30, 36, and in each up to three levels, by the hardest step a grid asks. **Proposal**: the levels as drawn, and the ladder begun at 8 and 6 with few grids each, 16 left out if it adds nothing to 8; settled on the times the owner reads at the end of each grid.
+- [ ] **88. The notes in a cell** (on the prototype). By hand, or written by the app from the numbers and signs placed; on the grids of eight and nine as dots, each in its divisor's place on the keys, or as small numerals (about 6 dp on a 360 dp phone). **Proposal**: by hand, the app's own as a switch; dots on the large grids.
+- [ ] **89. The keys** (on the prototype). In the number's shape (12 as 1 2 4 over 3 6 12, so that a key divides those to its right and below it), or in a row by size. **Proposal**: the shape: it teaches what the grid asks without a word.
+- [ ] **90. A mistake and the help** (on the prototype). Two numbers that cannot stand together shown at once, or only when "Check" is touched; the help says where the next number is and why, and a second touch sets it. **Proposal**: a clash shown at once, since it is there to be seen; a number wrong but not yet in a clash only on asking; the help as drawn, its use marked as Target's is.
 
 ### Log since 20 Dec 2026, Phase 3's step 3
 
@@ -1688,3 +1708,24 @@ The log until «Open 24 to 31 closed, and the later games kept» (18 and 19 Dec 
 - **What a test cannot hear**: the voice of the phone itself. The acceptance of Phase 3 had passed with TalkBack (§15, «Phase 3 accepted»); Target and the Riddle are worth hearing again on 0.40.0 with Slide.
 - **Phase 4 is built.** Its acceptance (§11) is the owner's, on a phone with CI's APK of 0.40.0. Nothing is tagged: 0.40.0 is not published.
 - **Next**: the owner's acceptance of Phase 4; then Phase 5, the Lattice, after its prototype (Open 32), planned in a session of its own.
+
+### 22 Dec 2026 — Phase 4 accepted (owner: "Confermo l'accettazione della fase 4. Continua con il piano e pianifica la fase 5.")
+
+- **Ticked**, on the owner's word: Phase 4's acceptance whole (§11): Slide's four modes, an update over 0.30.0 and a copy brought back, the pages at twice the text size and on a foldable, TalkBack through a game of each mode.
+- **Not yet**: a tag of 0.40.0, pushed only when the owner asks (§11); the first release, 1.0.0, after whichever phase the owner chooses.
+- **Phase 5 opens with its prototype, not with its plan**: a game is played before its phase is planned (Open 32, the owner's; How it is made), as Slide was. The next entry.
+
+### 22 Dec 2026 — The Lattice's prototype (owner: the same words)
+
+- **Drawn**: `tools/prototype/lattice.html`, «Reticolo», one page in Italian as the two before it; also on the owner's claude.ai as a private page, «Prototipo del Reticolo». Never shipped, never read by the build. Its engine sits between `engine:start` and `engine:end`.
+  - **Eight numbers**: 8 and 6 (four by four), 16 (five), 12 and 18 (six), 24 and 30 (eight), 36 (nine), each at up to three levels: Facile asks step 1 alone and keeps about a third more signs than it needs, Medio needs step 2, Difficile step 3 (§4.11). Grids without end, made in the page, the same for everyone by their number.
+  - **Three rules for the signs** and the boxes on the 36, side by side (Open 10). The sign is a tip that looks at the divisor, 2 < 12, as "smaller than" does on a chain; it fades once its two cells respect it.
+  - **To feel in both ways**: the notes by hand or written by the app, as dots or numerals on the large grids (88); the keys in the number's shape or in a row (89); a clash shown at once or on asking (90).
+  - **The help reasons aloud**: it chooses the next cell the solver can tell, says why in one sentence («In questa riga il 4 può stare solo qui.»), and sets it only at a second touch; with a wrong number on the grid it shows that first.
+  - **The end** has the number's factors, its pairs, and its divisors drawn as a figure, each joined to its multiples. The time taken is said **only to set the levels**: the app has no clock (VISION §15).
+- **Decided where the plan said nothing**, each only for the prototype: the numbers given are taken away before the signs, so that a grid speaks by its signs; a neighbour whose product with it is N carries the × and not the tip; the page's words.
+- **Changed from §4.11's first measure**: its squares were shuffled cyclic ones and its solver could guess; here a square is drawn at random and no step guesses.
+- **Checked**: `tools/measure/lattice_prototype.mjs`, 1420 grids solved again by a second solver, none wrong (§4.11's table); in a browser, at 360 and 412 px, light and dark, the hardest grid of 6, 16, 18, 24, 30 and 36 at each rule of the signs finished by its helps alone, and a mistake, an undo, a note, the keyboard and a reload.
+- **Found for the plan**: on a 360 dp phone a cell of the nine-by-nine grid is 36 dp wide with its margins, under the 48 dp the app asks of a target, as the Riddle's and the Notebook's dense boards are; and a grid is made in less than half a second, so freezing them is for their contract (§6.5), not for their cost.
+- **Asked of the owner**, after playing it: Open 10 and 87 to 90, each with a proposal.
+- **Next**: the owner plays and answers; then Phase 5's planning session (How it is made), which also archives this log if it has passed ~80 KB.
