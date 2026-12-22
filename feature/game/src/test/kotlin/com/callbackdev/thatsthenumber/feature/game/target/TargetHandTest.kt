@@ -30,14 +30,14 @@ import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.TargetState
+import com.callbackdev.thatsthenumber.core.testing.spoken
+import com.callbackdev.thatsthenumber.core.testing.voiceIsPolite
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
 import com.callbackdev.thatsthenumber.feature.game.GameTags
 import com.callbackdev.thatsthenumber.feature.game.Said
-import com.callbackdev.thatsthenumber.feature.game.spoken
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.places
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.start
 import com.callbackdev.thatsthenumber.feature.game.target.Targets.step
-import com.callbackdev.thatsthenumber.feature.game.voiceIsPolite
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Rule

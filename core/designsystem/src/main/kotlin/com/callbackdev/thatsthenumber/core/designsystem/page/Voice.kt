@@ -1,6 +1,7 @@
 package com.callbackdev.thatsthenumber.core.designsystem.page
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +47,9 @@ fun rememberVoice(): Voice = remember { Voice() }
  * of its own before the next comes, and each goes to the next of three nodes in turn, the others
  * falling silent, so that the same sentence twice (one refusal made twice, "2 plus 2 makes 4"
  * twice) is a change, and heard twice.
+ *
+ * The three stand side by side, never one on another: a node lying whole under one drawn after it is
+ * not on the page for the phone, which says nothing of its words.
  */
 @Composable
 fun Announcer(voice: Voice, modifier: Modifier = Modifier) {
@@ -60,7 +64,7 @@ fun Announcer(voice: Voice, modifier: Modifier = Modifier) {
             delay(LOOK_MILLIS)
         }
     }
-    Box(modifier) {
+    Row(modifier) {
         for (slot in 0 until VOICES) {
             val words = if (said.count % VOICES == slot) said.words else ""
             Box(

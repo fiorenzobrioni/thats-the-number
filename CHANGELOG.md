@@ -13,6 +13,11 @@ whichever phase the owner chooses, its section saying what the app is by then.
 
 ## [Unreleased]
 
+## [0.40.0] - 2026-12-22
+
+Slide, the first game beside the daily: tiles that slide and add up, once a day, as puzzles, or
+without end.
+
 ### Added
 
 - **Slide**, a new game, from its card at the foot of the start page. Push the tiles with a swipe,
@@ -29,10 +34,18 @@ whichever phase the owner chooses, its section saying what the app is by then.
 - **Slide on the progress page**, beside Target and the Riddle: the classic's best score and the
   tiles you reached, the days you made the 256, and how many Problems and Quotients boards you
   solved in the fewest moves, level by level. Its six milestones stand with the other five.
+- **Slide with TalkBack**: every push says what met, what vanished and where the new tile entered; a
+  Problem's cell says that the next tile would enter there, and after which push; the end, a
+  milestone and a board that can no longer be emptied are said as they come.
 - **Slide in Settings**: the levels of its Problems and of Quotients, and its part of how to play.
 
 ### Fixed
 
+- **TalkBack missed most of what a game said.** Of the sentences said as a game is played (a step, a
+  refusal, an attempt's direction, the end) only about one in three reached it, in Target and the
+  Riddle too, since 0.30.0. All of them are heard now.
+- The number's card and its notes are read in words: "A square: 12 times 12.", where the sign was
+  read.
 - Before a copy is brought back, a phone with only games under way is told that they will be
   replaced, no more that nothing is lost; Your data says them on this phone and in a copy too.
 - In Settings, a choice on one line stands in the middle beside one on two.

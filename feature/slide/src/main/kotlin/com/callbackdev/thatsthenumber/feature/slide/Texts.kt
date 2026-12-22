@@ -196,9 +196,16 @@ internal fun rowStanding(resources: Resources, row: PuzzleRowUi): String {
     }
 }
 
-/** A row as TalkBack hears it, one sentence: "Problem, Advanced: solved in 10." */
-internal fun rowRead(resources: Resources, mode: String, level: String, standing: String): String {
+/** What one of the day's three asks: "9 moves, 10 allowed", "10 tiles". */
+internal fun rowAsks(resources: Resources, row: PuzzleRowUi): String = if (row.mode == SlideMode.PROBLEM) {
+    resources.getString(R.string.slide_row_problem, row.fewest, row.allowed)
+} else {
+    resources.getString(R.string.slide_row_quotients, row.tiles)
+}
+
+/** A row as TalkBack hears it, how it stands and what it asks: "Problem, Advanced: solved in 10. 9 moves, 10 allowed." */
+internal fun rowRead(resources: Resources, mode: String, level: String, standing: String, asks: String): String {
     val locale = resources.configuration.locales[0]
     val inside = standing.replaceFirstChar { it.lowercase(locale) }.replace(" · ", ", ")
-    return resources.getString(R.string.slide_row_said, mode, level, inside)
+    return resources.getString(R.string.slide_row_said, mode, level, inside, asks)
 }

@@ -67,6 +67,9 @@
     <string name="card_roman">In numeri romani</string>
     <string name="card_binary">In binario</string>
     <string name="card_times">per</string>
+    <string name="card_plus">più</string>
+    <string name="card_minus">meno</string>
+    <string name="card_divided">diviso</string>
     <string name="card_written">%1$s: %2$s</string>
 
     <!-- I traguardi (PLANNING.md §4.8, §7.17). -->

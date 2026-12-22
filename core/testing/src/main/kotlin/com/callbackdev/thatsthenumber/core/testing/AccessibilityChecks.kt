@@ -29,6 +29,9 @@ import kotlin.math.roundToInt
  *   first lines, opened by a touch) says so by its `maxLines` and `TextOverflow.Ellipsis`, and
  *   TalkBack still reads it whole.
  *
+ * - **Nothing covered**: no words on screen lie whole under what is drawn after them, where the
+ *   phone does not give them to TalkBack at all.
+ *
  * Contrast is the theme's, pinned by `ContrastTest` in `:core:designsystem`. A control cut by the
  * edge of a scrolling list is measured when it is scrolled into view, as the Scanner does.
  *
@@ -51,6 +54,7 @@ fun SemanticsNodeInteractionsProvider.assertAccessible() {
         }
         visit(root, dense = false, ancestors = emptyList(), viewport = null)
         problems += problemsOf(controls)
+        problems += root.coveredWords().map { "«${it.take(TEXT_IN_MESSAGE)}» is covered: TalkBack never reads it" }
     }
     // Every text of its own, unmerged: a button's label is cut as surely as a paragraph.
     for (root in onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes()) {

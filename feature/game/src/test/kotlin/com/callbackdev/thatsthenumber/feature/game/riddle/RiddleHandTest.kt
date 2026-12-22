@@ -26,12 +26,12 @@ import com.callbackdev.thatsthenumber.core.designsystem.sound.SoundPlayer
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.RiddleState
+import com.callbackdev.thatsthenumber.core.testing.spoken
 import com.callbackdev.thatsthenumber.core.testing.writeScreenshot
 import com.callbackdev.thatsthenumber.feature.game.GameTags
 import com.callbackdev.thatsthenumber.feature.game.Said
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles.start
 import com.callbackdev.thatsthenumber.feature.game.riddle.Riddles.tried
-import com.callbackdev.thatsthenumber.feature.game.spoken
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Rule

@@ -87,6 +87,18 @@ fun factorsRead(factors: List<Number>): String {
     return factors.joinToString(" $times ") { numbers.format(it) }
 }
 
+/**
+ * A sentence as TalkBack reads it, the signs between its numbers in words: "A square: 8 times 8.",
+ * "1 plus 2 plus 4". A voice may pass over a sign, or name it as a sign. The equals sign, which every
+ * voice reads, stays.
+ */
+@Composable
+fun signsRead(text: String): String = text
+    .replace(" \u00D7 ", " ${stringResource(R.string.card_times)} ")
+    .replace(" \u00F7 ", " ${stringResource(R.string.card_divided)} ")
+    .replace(" + ", " ${stringResource(R.string.card_plus)} ")
+    .replace(" \u2212 ", " ${stringResource(R.string.card_minus)} ")
+
 /** Numbers as TalkBack reads a list of them, a pause between each: "1, 2, 4, 8". */
 @Composable
 fun numbersRead(values: List<Number>): String {
