@@ -166,6 +166,43 @@ class BackupCodecTest {
     }
 
     @Test
+    fun `the Lattice's games and its notes travel beside the others, and a copy without them has none`() {
+        val lattice = listOf(
+            BackupLattice(
+                number = 8,
+                level = 2,
+                place = 9,
+                grid = "3021021321301302",
+                given = listOf(10, 11, 13, 14),
+                moves = "p003n012c010",
+                helps = 1,
+                status = "playing",
+                startedAtMillis = 1_797_500_000_000,
+                startedOn = "2026-12-22",
+                playedAtMillis = 1_797_500_050_000,
+            ),
+            BackupLattice(
+                number = 12,
+                level = 1,
+                place = 0,
+                grid = "035241301524452310214053543102120435",
+                status = "playing",
+                startedAtMillis = 1_797_500_000_000,
+                startedOn = "2026-12-22",
+            ),
+        )
+        val copy = backup.copy(settings = backup.settings.copy(latticeNotes = "app"), lattice = lattice)
+        val text = BackupCodec.encode(copy)
+        assertThat(BackupCodec.decode(text)).isEqualTo(BackupRead.Ok(copy))
+        assertThat(text).contains("\"version\": 1")
+        assertThat(text).contains("\"latticeNotes\": \"app\"")
+        val older = text.replace("\"lattice\"", "\"later\"").replace("\"latticeNotes\"", "\"laterNotes\"")
+        assertThat(BackupCodec.decode(older)).isEqualTo(BackupRead.Ok(backup))
+        val broken = copy.copy(lattice = listOf(lattice[0].copy(startedOn = "2026-02-30")))
+        assertThat(BackupCodec.decode(BackupCodec.encode(broken))).isEqualTo(BackupRead.Damaged)
+    }
+
+    @Test
     fun `a file that is not JSON, or JSON of another app, is no copy`() {
         assertThat(BackupCodec.decode("")).isEqualTo(BackupRead.NotABackup)
         assertThat(BackupCodec.decode("A shopping list: milk, bread.")).isEqualTo(BackupRead.NotABackup)

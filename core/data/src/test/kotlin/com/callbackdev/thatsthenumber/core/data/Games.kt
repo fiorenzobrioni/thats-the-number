@@ -3,6 +3,8 @@ package com.callbackdev.thatsthenumber.core.data
 import android.content.Context
 import androidx.room.Room
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
+import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticePlay
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
 import com.callbackdev.thatsthenumber.core.domain.slide.Slide
@@ -12,6 +14,8 @@ import com.callbackdev.thatsthenumber.core.domain.target.TargetHelp
 import com.callbackdev.thatsthenumber.core.domain.target.TargetPlay
 import com.callbackdev.thatsthenumber.core.model.GameState
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeMove
+import com.callbackdev.thatsthenumber.core.model.LatticeState
 import com.callbackdev.thatsthenumber.core.model.Operation
 import com.callbackdev.thatsthenumber.core.model.Push
 import com.callbackdev.thatsthenumber.core.model.RiddleState
@@ -76,3 +80,14 @@ fun SlideState.corner(): SlideState = listOf(Push.LEFT, Push.DOWN, Push.RIGHT, P
 
 /** A Problem or a board played along its file's way, to its win in the fewest pushes. */
 fun SlideState.alongTheWay(): SlideState = checkNotNull(setup.way).fold(this) { state, push -> state.pushed(push) }
+
+/** The Lattice's moves played in their order; each must be one. */
+fun LatticeState.played(vararg moves: LatticeMove): LatticeState = moves.fold(this) { state, move ->
+    (Lattice.play(state, move) as LatticePlay.Moved).state
+}
+
+/** The solution's number put in the first cell still open. */
+fun LatticeState.oneRight(): LatticeState = numbers.indexOf(0).let { played(LatticeMove.Put(it, grid.solution[it])) }
+
+/** Every open cell filled with the solution's number, in reading order, to the grid solved. */
+fun LatticeState.filled(): LatticeState = generateSequence(this) { if (it.toFill == 0) null else it.oneRight() }.last()

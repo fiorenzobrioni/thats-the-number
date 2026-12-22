@@ -4,18 +4,23 @@ import androidx.room.withTransaction
 import com.callbackdev.thatsthenumber.core.data.db.AttemptEntity
 import com.callbackdev.thatsthenumber.core.data.db.GameEntity
 import com.callbackdev.thatsthenumber.core.data.db.GameWithMoves
+import com.callbackdev.thatsthenumber.core.data.db.LatticeEntity
 import com.callbackdev.thatsthenumber.core.data.db.MilestoneEntity
 import com.callbackdev.thatsthenumber.core.data.db.SlideEntity
 import com.callbackdev.thatsthenumber.core.data.db.StepEntity
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.backup.Backup
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupGame
+import com.callbackdev.thatsthenumber.core.domain.backup.BackupLattice
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupMilestone
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupSlide
 import com.callbackdev.thatsthenumber.core.domain.backup.BackupStep
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
 import com.callbackdev.thatsthenumber.core.domain.game.Guided
+import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeLadder
+import com.callbackdev.thatsthenumber.core.domain.lattice.Reasoner
 import com.callbackdev.thatsthenumber.core.domain.riddle.Clues
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddleLevel
@@ -25,6 +30,7 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameSetup
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.RiddlePuzzle
 import com.callbackdev.thatsthenumber.core.model.SlideMode
@@ -41,8 +47,8 @@ import javax.inject.Inject
 import javax.inject.Provider
 
 /**
- * What a copy holds, and what a phone does (PLANNING.md §7.18): the counted games, Slide's among them,
- * the numbers in the Notebook, the milestones.
+ * What a copy holds, and what a phone does (PLANNING.md §7.18): the counted games, Slide's and the
+ * Lattice's among them, the numbers in the Notebook, the milestones.
  *
  * @property underWay the games under way, of either kind and any mode, with a move made: a game
  *   opened and never played still waits, and nothing is lost with it. A restore takes them away, so
@@ -68,21 +74,27 @@ class BackupRepository @Inject constructor(
 ) {
     private val dao = database.games()
     private val slides = database.slides()
+    private val lattices = database.lattices()
 
     /** What this phone holds, as it changes. */
     val contents: Flow<DataContents> =
         combine(
             dao.observeRecords(),
-            slides.observeRecords(),
+            combine(slides.observeRecords(), lattices.observeRecords()) { slide, lattice ->
+                slide.size + lattice.size
+            },
             dao.observeMilestones(),
-            dao.observeUnderWayCount(Stored.of(GameStatus.PLAYING)),
-            slides.observeUnderWayCount(Stored.of(SlideStatus.PLAYING)),
-        ) { records, slide, milestones, underWay, slideUnderWay ->
+            combine(
+                dao.observeUnderWayCount(Stored.of(GameStatus.PLAYING)),
+                slides.observeUnderWayCount(Stored.of(SlideStatus.PLAYING)),
+                lattices.observeUnderWayCount(Stored.of(LatticeStatus.PLAYING)),
+            ) { counts -> counts.sum() },
+        ) { records, others, milestones, underWay ->
             DataContents(
-                games = records.size + slide.size,
+                games = records.size + others,
                 numbers = records.map { it.number }.distinct().size,
                 milestones = milestones.size,
-                underWay = underWay + slideUnderWay,
+                underWay = underWay,
             )
         }.distinctUntilChanged()
 
@@ -93,18 +105,19 @@ class BackupRepository @Inject constructor(
      */
     suspend fun backup(app: String): Backup {
         val now = calendar.get()
-        val (games, slide, milestones) = database.withTransaction {
-            Triple(dao.everything(), slides.everything(), dao.milestones())
+        val choices = settings.backup()
+        return database.withTransaction {
+            Backup(
+                exportedAtMillis = now.now().toEpochMilli(),
+                zone = now.zone().id,
+                app = app,
+                settings = choices,
+                games = dao.everything().map(::backupOf),
+                milestones = dao.milestones().map { BackupMilestone(it.id, it.unlockedAt) },
+                slide = slides.everything().map(::backupOf),
+                lattice = lattices.everything().map(::backupOf),
+            )
         }
-        return Backup(
-            exportedAtMillis = now.now().toEpochMilli(),
-            zone = now.zone().id,
-            app = app,
-            settings = settings.backup(),
-            games = games.map(::backupOf),
-            milestones = milestones.map { BackupMilestone(it.id, it.unlockedAt) },
-            slide = slide.map(::backupOf),
-        )
     }
 
     /** What [backup] holds, as the question before a restore says it. */
@@ -113,15 +126,18 @@ class BackupRepository @Inject constructor(
             it.practice == 0 && it.status != Stored.of(GameStatus.PLAYING) && it.mode != Stored.of(GameMode.GUIDED)
         }
         val slide = backup.slide.count { it.practice == 0 && it.status != Stored.of(SlideStatus.PLAYING) }
+        val lattice = backup.lattice.count { it.practice == 0 && it.status != Stored.of(LatticeStatus.PLAYING) }
         val underWay = backup.games.count {
             it.status == Stored.of(GameStatus.PLAYING) && (it.steps.isNotEmpty() || it.attempts.isNotEmpty())
         }
         val slideUnderWay = backup.slide.count { it.status == Stored.of(SlideStatus.PLAYING) && it.pushes.isNotEmpty() }
+        val latticeUnderWay =
+            backup.lattice.count { it.status == Stored.of(LatticeStatus.PLAYING) && it.moves.isNotEmpty() }
         return DataContents(
-            games = counted.size + slide,
+            games = counted.size + slide + lattice,
             numbers = counted.map { it.number }.distinct().size,
             milestones = backup.milestones.size,
-            underWay = underWay + slideUnderWay,
+            underWay = underWay + slideUnderWay + latticeUnderWay,
         )
     }
 
@@ -132,7 +148,8 @@ class BackupRepository @Inject constructor(
      * a date, its practices only once it is over; one free game under way a kind; a daily's date
      * from the first daily to the copy's own day; every milestone a name this version knows, once.
      * Slide's games the same (§5): each played again into its status, its score and its highest tile,
-     * its puzzle's own way making what it says in the fewest pushes.
+     * its puzzle's own way making what it says in the fewest pushes. The Lattice's too: each on a grid of
+     * the ladder that its level's steps finish, its moves played again into its status.
      *
      * Any fault is the copy's, whatever it is: a name unknown, a move the engine refuses, a number
      * past what a level gives. So any failure of the check reads as a copy damaged, never as an app
@@ -158,6 +175,7 @@ class BackupRepository @Inject constructor(
         database.withTransaction {
             dao.deleteAll()
             slides.deleteAll()
+            lattices.deleteAll()
             dao.deleteMilestones()
             for (game in backup.games) {
                 val id = dao.insertGame(entityOf(game))
@@ -169,6 +187,7 @@ class BackupRepository @Inject constructor(
                 dao.insertAttempts(game.attempts.mapIndexed { position, value -> AttemptEntity(id, position, value) })
             }
             for (game in backup.slide) slides.insert(entityOf(game))
+            for (game in backup.lattice) lattices.insert(entityOf(game))
             dao.insertMilestones(backup.milestones.map { MilestoneEntity(it.id, it.unlockedAtMillis) })
         }
         settings.restore(backup.settings)
@@ -203,6 +222,7 @@ class BackupRepository @Inject constructor(
         ) { "two guided games under way" }
 
         checkSlide(backup.slide, fileDay)
+        checkLattice(backup.lattice)
 
         val milestones = backup.milestones.map { Stored.milestone(it.id) }
         require(milestones.distinct().size == milestones.size) { "a milestone twice" }
@@ -288,6 +308,65 @@ class BackupRepository @Inject constructor(
         // Its own way must win, and at its last push: a way that wins sooner has a push after the end.
         Slide.resume(setup, way, SlideStatus.WON, left = false)
     }
+
+    /** The Lattice's games of a copy: each on its own, then a grid's counted once, its practices after it. */
+    private fun checkLattice(games: List<BackupLattice>) {
+        games.forEach(::checkLatticeGame)
+
+        for ((grid, played) in games.groupBy { Triple(it.number, it.level, it.place) }) {
+            require(played.distinctBy { it.practice }.size == played.size) { "a grid's game twice: $grid" }
+            val counted = played.firstOrNull { it.practice == 0 }
+            require(counted != null && (played.size == 1 || counted.status != Stored.of(LatticeStatus.PLAYING))) {
+                "a practice of a grid not solved: $grid"
+            }
+        }
+    }
+
+    /** One game of the Lattice of a copy: its place on the ladder, its grid, and its moves played again. */
+    private fun checkLatticeGame(game: BackupLattice) {
+        // The place first: a number off the ladder is never asked for its divisors.
+        require(LatticeLadder.has(game.number, Stored.level(game.level), game.place)) { "no such grid on the ladder" }
+        val state = latticeStateOf(entityOf(game))
+        val start = Lattice.start(state.grid)
+        require(start.toFill > 0) { "a grid with nothing to fill" }
+        // Never asked to be the file's today: but a grid its level's steps do not finish could have a second solution.
+        require(Reasoner(start.grid, start.numbers).finishes(start.grid.level)) { "a grid its level does not finish" }
+        require(game.practice >= 0) { "a practice before the first" }
+        require((game.finishedAtMillis != null) == state.status.finished) { "an end without its instant" }
+        require((game.playedAtMillis != null) == state.moves.isNotEmpty()) { "a move without its instant" }
+    }
+
+    private fun backupOf(game: LatticeEntity) = BackupLattice(
+        number = game.number,
+        level = game.level,
+        place = game.place,
+        grid = game.grid,
+        given = Stored.given(game.given).toList(),
+        moves = game.moves,
+        helps = game.helps,
+        status = game.status,
+        startedAtMillis = game.startedAt,
+        startedOn = LocalDate.ofEpochDay(game.startedOn).toString(),
+        playedAtMillis = game.playedAt,
+        finishedAtMillis = game.finishedAt,
+        practice = game.practice,
+    )
+
+    private fun entityOf(game: BackupLattice) = LatticeEntity(
+        number = game.number,
+        level = game.level,
+        place = game.place,
+        grid = game.grid,
+        given = Stored.given(game.given),
+        moves = game.moves,
+        helps = game.helps,
+        status = game.status,
+        startedAt = game.startedAtMillis,
+        startedOn = LocalDate.parse(game.startedOn).toEpochDay(),
+        playedAt = game.playedAtMillis,
+        finishedAt = game.finishedAtMillis,
+        practice = game.practice,
+    )
 
     private fun backupOf(game: SlideEntity) = BackupSlide(
         mode = game.mode,

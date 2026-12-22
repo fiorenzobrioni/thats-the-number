@@ -11,6 +11,7 @@ import com.callbackdev.thatsthenumber.core.domain.backup.BackupSettings
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.LatticeNotes
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Motion
 import com.callbackdev.thatsthenumber.core.model.SlideMode
@@ -254,6 +255,29 @@ class SettingsRepositoryTest {
                 assertThat(runCatching { settings.setLevel(mode, Level.BASE) }.exceptionOrNull())
                     .isInstanceOf(IllegalArgumentException::class.java)
             }
+        }
+    }
+
+    @Test
+    fun `the Lattice's notes are by hand until the app is asked for, kept, copied and brought back`() = runTest {
+        opened { settings, store ->
+            assertThat(settings.current().latticeNotes).isEqualTo(LatticeNotes.HAND)
+            settings.setLatticeNotes(LatticeNotes.APP)
+            assertThat(store.data.first().asMap().mapKeys { it.key.name }).containsExactly("lattice_notes", "app")
+        }
+        opened { settings, store ->
+            assertThat(settings.current().latticeNotes).isEqualTo(LatticeNotes.APP)
+            val copy = settings.backup()
+            assertThat(copy.latticeNotes).isEqualTo("app")
+            // A copy saved before the Lattice has none, and one of a later version may have another.
+            for (other in listOf(copy.copy(latticeNotes = null), copy.copy(latticeNotes = "both"))) {
+                settings.restore(copy)
+                assertThat(settings.current().latticeNotes).isEqualTo(LatticeNotes.APP)
+                settings.restore(other)
+                assertThat(settings.current().latticeNotes).isEqualTo(LatticeNotes.HAND)
+            }
+            store.edit { it[stringPreferencesKey("lattice_notes")] = "both" }
+            assertThat(settings.current().latticeNotes).isEqualTo(LatticeNotes.HAND)
         }
     }
 

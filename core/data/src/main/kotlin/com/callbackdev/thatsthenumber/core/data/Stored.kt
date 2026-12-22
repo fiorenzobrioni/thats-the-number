@@ -1,5 +1,6 @@
 package com.callbackdev.thatsthenumber.core.data
 
+import com.callbackdev.thatsthenumber.core.domain.lattice.Lattices
 import com.callbackdev.thatsthenumber.core.domain.riddle.Clues
 import com.callbackdev.thatsthenumber.core.domain.slide.WayLetters
 import com.callbackdev.thatsthenumber.core.model.AppFont
@@ -8,6 +9,9 @@ import com.callbackdev.thatsthenumber.core.model.Clue
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeMove
+import com.callbackdev.thatsthenumber.core.model.LatticeNotes
+import com.callbackdev.thatsthenumber.core.model.LatticeStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Motion
@@ -80,6 +84,18 @@ internal object Stored {
     /** The settings file's key for the player's level at Slide's [mode]. */
     fun levelKey(mode: SlideMode): String = "level_${choice(mode)}"
 
+    /** A grid of the Lattice's status, as the `lattice_games` table and a copy keep it: it is never lost. */
+    fun of(status: LatticeStatus): String = when (status) {
+        LatticeStatus.PLAYING -> "playing"
+        LatticeStatus.SOLVED -> "solved"
+    }
+
+    /** Who writes the Lattice's notes, as the settings file and a copy keep it. */
+    fun of(notes: LatticeNotes): String = when (notes) {
+        LatticeNotes.HAND -> "hand"
+        LatticeNotes.APP -> "app"
+    }
+
     fun of(status: GameStatus): String = when (status) {
         GameStatus.PLAYING -> "playing"
         GameStatus.WON -> "won"
@@ -146,6 +162,9 @@ internal object Stored {
     fun slideStatus(name: String): SlideStatus =
         SlideStatus.entries.firstOrNull { of(it) == name } ?: unknown("Slide status", name)
 
+    fun latticeStatus(name: String): LatticeStatus =
+        LatticeStatus.entries.firstOrNull { of(it) == name } ?: unknown("Lattice status", name)
+
     /** A Slide game's level read back: null for 0. */
     fun slideLevel(number: Int): Level? = if (number == 0) null else level(number)
 
@@ -165,6 +184,8 @@ internal object Stored {
     fun font(name: String): AppFont? = AppFont.entries.firstOrNull { of(it) == name }
 
     fun motion(name: String): Motion? = Motion.entries.firstOrNull { of(it) == name }
+
+    fun latticeNotes(name: String): LatticeNotes? = LatticeNotes.entries.firstOrNull { of(it) == name }
 
     fun levelSetting(name: String): Level? = Level.entries.firstOrNull { setting(it) == name }
 
@@ -189,6 +210,59 @@ internal object Stored {
     fun pushes(pushes: List<Push>): String = pushes.joinToString("") { WayLetters.of(it).toString() }
 
     fun pushes(text: String): List<Push> = text.map { WayLetters.push(it) ?: unknown("push", it.toString()) }
+
+    /** A grid of [number] as it is kept: a digit a cell, the divisor's place among the number's, as in its file. */
+    fun solution(number: Int, solution: List<Int>): String {
+        val divisors = Lattices.of(number).divisors
+        return solution.joinToString("") { "${divisors.indexOf(it).also { place -> check(place in 0..9) }}" }
+    }
+
+    fun solution(number: Int, text: String): List<Int> {
+        val divisors = Lattices.of(number).divisors
+        return text.map { divisors.getOrNull(it - '0') ?: unknown("divisor of $number", it.toString()) }
+    }
+
+    /** A grid's given cells, a space between; nothing with none. */
+    fun given(cells: Collection<Int>): String = numbers(cells.sorted())
+
+    fun given(text: String): Set<Int> = if (text.isEmpty()) emptySet() else numbers(text).toSet()
+
+    /**
+     * The Lattice's moves on a grid of [number], as they are kept, four characters each (PLANNING.md
+     * §5): `p` a number put, `c` a cell cleared, `n` a note, `s` a strike; then the row, the column and
+     * the divisor's place among the number's, a digit each, `0` where a clear has none.
+     */
+    fun latticeMoves(number: Int, moves: List<LatticeMove>): String {
+        val frame = Lattices.of(number)
+        return moves.joinToString("") { move ->
+            val (letter, divisor) = when (move) {
+                is LatticeMove.Put -> 'p' to move.divisor
+                is LatticeMove.Clear -> 'c' to frame.divisors.first()
+                is LatticeMove.Note -> 'n' to move.divisor
+                is LatticeMove.Strike -> 's' to move.divisor
+            }
+            "$letter${frame.row(move.cell)}${frame.column(move.cell)}${frame.divisors.indexOf(divisor)}"
+        }
+    }
+
+    fun latticeMoves(number: Int, text: String): List<LatticeMove> {
+        val frame = Lattices.of(number)
+        return text.chunked(4).map { move ->
+            // The row, the column and the divisor's place all count from 0 to the side.
+            val places = move.drop(1).map { it - '0' }
+            if (places.size != 3 || places.any { it !in 0 until frame.side }) unknown("move", move)
+            val (row, column, place) = places
+            val cell = row * frame.side + column
+            val divisor = frame.divisors[place]
+            when (move.first()) {
+                'p' -> LatticeMove.Put(cell, divisor)
+                'c' -> if (place == 0) LatticeMove.Clear(cell) else unknown("move", move)
+                'n' -> LatticeMove.Note(cell, divisor)
+                's' -> LatticeMove.Strike(cell, divisor)
+                else -> unknown("move", move)
+            }
+        }
+    }
 
     // A game's own words are never guessed at: a database this version cannot read says so.
     private fun unknown(what: String, name: String): Nothing = error("no $what is stored as «$name»")

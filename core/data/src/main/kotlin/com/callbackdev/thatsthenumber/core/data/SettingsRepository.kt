@@ -13,6 +13,7 @@ import com.callbackdev.thatsthenumber.core.domain.backup.BackupSettings
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.LatticeNotes
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Motion
 import com.callbackdev.thatsthenumber.core.model.SlideMode
@@ -32,8 +33,9 @@ import javax.inject.Inject
 
 /**
  * What the player chose (PLANNING.md §5), in the `settings` file: the look, the phone's light or
- * dark, the dress and the typeface; the player's level, one a game (Open 37), and Slide's two (Phase 4); the feel, the sounds,
- * the vibration and the motion (Phase 3); and the phone's two flags, the first run done and the
+ * dark, the dress and the typeface; the player's level, one a game (Open 37), and Slide's two
+ * (Phase 4); who writes the Lattice's notes (Phase 5); the feel, the sounds, the vibration and the
+ * motion (Phase 3); and the phone's two flags, the first run done and the
  * first Riddle's lines said (§4.17). What was never chosen reads as its default, and the defaults
  * are [UserSettings]'s own.
  *
@@ -60,6 +62,7 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
             slideLevels = SLIDE_LEVELS.mapValues { (mode, key) ->
                 preferences.text(key)?.let(Stored::levelSetting) ?: defaults.level(mode)
             },
+            latticeNotes = preferences.text(LATTICE_NOTES)?.let(Stored::latticeNotes) ?: defaults.latticeNotes,
             sound = preferences.flag(SOUND) ?: defaults.sound,
             haptics = preferences.flag(HAPTICS) ?: defaults.haptics,
             motion = preferences.text(MOTION)?.let(Stored::motion) ?: defaults.motion,
@@ -99,6 +102,11 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         store.edit { it[SLIDE_LEVELS.getValue(mode)] = Stored.setting(level) }
     }
 
+    /** Who writes the notes in the Lattice's cells (PLANNING.md §4.11): changing it loses neither's. */
+    suspend fun setLatticeNotes(notes: LatticeNotes) {
+        store.edit { it[LATTICE_NOTES] = Stored.of(notes) }
+    }
+
     /** The game's sounds (PLANNING.md §6.6), on or off. */
     suspend fun setSound(on: Boolean) {
         store.edit { it[SOUND] = on }
@@ -124,8 +132,8 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
     }
 
     /**
-     * The choices as a copy carries them (PLANNING.md §4.15): the look, a level a game, Slide's two
-     * and the feel, by their stored names. The phone's two flags stay the phone's.
+     * The choices as a copy carries them (PLANNING.md §4.15): the look, a level a game, Slide's two,
+     * the Lattice's notes and the feel, by their stored names. The phone's two flags stay the phone's.
      */
     suspend fun backup(): BackupSettings {
         val current = current()
@@ -138,6 +146,7 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
             sound = current.sound,
             haptics = current.haptics,
             motion = Stored.of(current.motion),
+            latticeNotes = Stored.of(current.latticeNotes),
         )
     }
 
@@ -162,6 +171,7 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
                 put(key, settings.levels[Stored.choice(mode)]) { Stored.levelSetting(it) != null }
             }
             put(MOTION, settings.motion) { Stored.motion(it) != null }
+            put(LATTICE_NOTES, settings.latticeNotes) { Stored.latticeNotes(it) != null }
             fun flag(key: Preferences.Key<Boolean>, on: Boolean?) {
                 if (on != null) preferences[key] = on else preferences.remove(key)
             }
@@ -178,6 +188,7 @@ class SettingsRepository @Inject constructor(private val store: DataStore<Prefer
         val LEVELS = GameKind.entries.associateWith { stringPreferencesKey(Stored.levelKey(it)) }
         val SLIDE_LEVELS = SlideMode.entries.filter { it.leveled }
             .associateWith { stringPreferencesKey(Stored.levelKey(it)) }
+        val LATTICE_NOTES = stringPreferencesKey("lattice_notes")
         val SOUND = booleanPreferencesKey("sound")
         val HAPTICS = booleanPreferencesKey("haptics")
         val MOTION = stringPreferencesKey("motion")
