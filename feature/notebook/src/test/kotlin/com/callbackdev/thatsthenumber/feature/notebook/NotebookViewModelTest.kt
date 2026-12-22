@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.data.GameRepository
+import com.callbackdev.thatsthenumber.core.data.LatticeRepository
 import com.callbackdev.thatsthenumber.core.data.ProgressRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
@@ -77,8 +78,10 @@ class NotebookViewModelTest {
 
     private val games by lazy { GameRepository(database) { DailyCalendar(clock) } }
 
+    private val lattices by lazy { LatticeRepository(database) { DailyCalendar(clock) } }
+
     private fun page(saved: SavedStateHandle = SavedStateHandle()) =
-        NotebookViewModel(ProgressRepository(database), saved)
+        NotebookViewModel(ProgressRepository(database), lattices, saved)
 
     private fun NotebookViewModel.await(until: (NotebookUiState) -> Boolean = { true }): NotebookUiState =
         runBlocking { withTimeout(10_000) { state.filterNotNull().first(until) } }

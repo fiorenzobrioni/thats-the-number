@@ -21,7 +21,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
-import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeSpot
 import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
@@ -113,6 +112,8 @@ class HomeScreenTest {
                 game(GameKind.TARGET, d(23), Outcome.WON),
                 game(GameKind.RIDDLE, d(23), Outcome.UNDER_WAY, misses = 2),
             ),
+            slides = Scenes.slides(d(23)),
+            ladder = Scenes.ladder(31),
         )
     }
 
@@ -329,64 +330,103 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `Slide's card says how its day stands, and opens Slide's page`() {
-        draw(state(notebook = Scenes.notebook(), slides = Scenes.slides()))
-        compose.onNodeWithTag(HomeTags.SLIDE).performScrollTo()
-        assertThat(said(HomeTags.SLIDE_DAY)).isEqualTo(
-            "Tiles that slide and add up. Make the 256: under way, Problems: 1 of 3, Quotients: 2 of 3.",
-        )
-        val card = compose.onNodeWithTag(HomeTags.SLIDE).fetchSemanticsNode().boundsInRoot
-        val notebook = compose.onNodeWithTag(HomeTags.NOTEBOOK).fetchSemanticsNode().boundsInRoot
-        assertThat(card.top).isAtLeast(notebook.bottom)
-        compose.onNodeWithTag(HomeTags.SLIDE_OPEN).performScrollTo().assert(hasText("Open Slide")).performClick()
-        assertThat(slide).isEqualTo(1)
-        compose.writeScreenshot("home-slide")
+    fun `the other games stand right under today's card, a row each, heard as one sentence`() {
+        draw(state(notebook = Scenes.notebook(), slides = Scenes.slides(), ladder = Scenes.ladder(31)))
+        compose.onNodeWithContentDescription("Other games").assertExists()
+        assertThat(said(HomeTags.SLIDE)).isEqualTo("Slide, Tiles to push. Today, 3 games of 7 played.")
+        assertThat(said(HomeTags.LATTICE)).isEqualTo("Lattice, Divisors in a grid. 31 grids solved of 780.")
+        compose.onNodeWithText("Today 3 of 7", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("31 of 780", useUnmergedTree = true).assertExists()
+        fun bounds(tag: String) = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+        assertThat(bounds(HomeTags.OTHERS).top).isAtLeast(bounds(HomeTags.TODAY).bottom)
+        assertThat(bounds(HomeTags.CALENDAR).top).isAtLeast(bounds(HomeTags.OTHERS).bottom)
+        assertThat(bounds(HomeTags.LATTICE).top).isAtLeast(bounds(HomeTags.SLIDE).bottom)
+        // The daily keeps the page's one button in the app's colour.
+        compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assertExists()
+        compose.onNodeWithTag(HomeTags.SLIDE).performScrollTo().assertHasClickAction().performClick()
+        assertThat(slide to lattice).isEqualTo(1 to 0)
+        compose.onNodeWithTag(HomeTags.LATTICE).performScrollTo().assertHasClickAction().performClick()
+        assertThat(slide to lattice).isEqualTo(1 to 1)
+        compose.writeScreenshot("home-others")
         compose.assertAccessible()
     }
 
     @Test
-    fun `before the first daily Slide's card is a door alone`() {
-        draw(state(date = LocalDate.of(2026, 12, 10), games = emptyList()))
-        assertThat(said(HomeTags.SLIDE_DAY)).isEqualTo("Tiles that slide and add up.")
-        compose.onNodeWithTag(HomeTags.SLIDE_OPEN).performScrollTo().performClick()
-        assertThat(slide).isEqualTo(1)
-    }
-
-    @Test
-    fun `the Lattice's card, the last, counts the grids solved, and opens the Lattice's page`() {
-        draw(state(ladder = Scenes.ladder(31)))
-        compose.onNodeWithTag(HomeTags.LATTICE).performScrollTo()
-        assertThat(said(HomeTags.LATTICE_STANDING)).isEqualTo(
-            "A number’s divisors in a grid, and signs that say who divides whom. 31 grids solved of 780.",
-        )
-        val card = compose.onNodeWithTag(HomeTags.LATTICE).fetchSemanticsNode().boundsInRoot
-        val above = compose.onNodeWithTag(HomeTags.SLIDE).fetchSemanticsNode().boundsInRoot
-        assertThat(card.top).isAtLeast(above.bottom)
-        compose.onNodeWithTag(HomeTags.LATTICE_OPEN).performScrollTo().assert(hasText("Open the Lattice"))
-            .performClick()
-        assertThat(lattice).isEqualTo(1)
-        compose.writeScreenshot("home-lattice")
-        compose.assertAccessible()
-    }
-
-    @Test
-    fun `the Lattice with none solved, and one under way played last`() {
+    fun `the other games not begun yet - Slide's day whole to play, the Lattice's grids counted`() {
         draw(state(ladder = Scenes.ladder(0)))
-        assertThat(said(HomeTags.LATTICE_STANDING)).endsWith("divides whom. No grid solved yet.")
-        assertThat(LatticeCardUi.of(Scenes.ladder(1, underWay = true)).underWay)
-            .isEqualTo(LatticeSpot(12, Level.INTERMEDIATE, 6))
+        assertThat(said(HomeTags.SLIDE)).isEqualTo("Slide, Tiles to push. Today, 0 games of 7 played.")
+        assertThat(said(HomeTags.LATTICE)).isEqualTo("Lattice, Divisors in a grid. 780 grids.")
+        compose.onNodeWithText("Today 0 of 7", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("780 grids", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
+    fun `before the first daily Slide's row is a door alone`() {
+        draw(state(date = LocalDate.of(2026, 12, 10), games = emptyList()))
+        assertThat(said(HomeTags.SLIDE)).isEqualTo("Slide, Tiles to push.")
+        compose.onNodeWithTag(HomeTags.SLIDE).performScrollTo().performClick()
+        assertThat(slide).isEqualTo(1)
+        compose.assertAccessible()
     }
 
     @Test
     @Config(qualifiers = "it-rIT-w360dp-h800dp-xxhdpi")
-    fun `the Lattice under way in Italian, on a dark page`() {
-        draw(state(ladder = Scenes.ladder(1, underWay = true)), dark = true)
-        assertThat(said(HomeTags.LATTICE_STANDING)).isEqualTo(
-            "I divisori di un numero in una griglia, e segni che dicono chi divide chi. " +
-                "In corso: 12, Intermedio, griglia 7.",
-        )
-        compose.onNodeWithTag(HomeTags.LATTICE_OPEN).performScrollTo()
-        compose.writeScreenshot("home-lattice-under-way-it")
+    fun `on a small phone each standing keeps its row, in Italian, on a dark page`() = smallPhone(
+        dark = true,
+        underWay = true,
+        slide = "Scorri, Tessere da spingere. Oggi, 3 partite giocate su 7.",
+        lattice = "Reticolo, Divisori in griglia. In corso.",
+        standings = listOf("Oggi 3 su 7", "In corso"),
+    )
+
+    @Test
+    @Config(qualifiers = "es-rES-w360dp-h800dp-xxhdpi")
+    fun `on a small phone each standing keeps its row, in Spanish`() = smallPhone(
+        slide = "Desliza, Fichas que empujar. Hoy, 3 partidas jugadas de 7.",
+        lattice = "Retículo, Divisores en cuadrícula. 31 cuadrículas completadas de 780.",
+        standings = listOf("Hoy 3 de 7", "31 de 780"),
+    )
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h800dp-xxhdpi")
+    fun `on a small phone each standing keeps its row, in English`() = smallPhone(
+        slide = "Slide, Tiles to push. Today, 3 games of 7 played.",
+        lattice = "Lattice, Divisors in a grid. 31 grids solved of 780.",
+        standings = listOf("Today 3 of 7", "31 of 780"),
+    )
+
+    @Test
+    @Config(qualifiers = "es-rES-w360dp-h800dp-xxhdpi")
+    fun `on a small phone the longest standing goes whole under its name, in Spanish`() {
+        draw(state(ladder = Scenes.ladder(0)))
+        compose.onNodeWithTag(HomeTags.LATTICE).performScrollTo()
+        compose.onNodeWithText("780 cuadrículas", useUnmergedTree = true).assertExists()
+        compose.writeScreenshot("home-others-360-780-cuadriculas")
+        compose.assertAccessible()
+    }
+
+    /** Each row heard so, and at 360 dp its standing beside its name, not under it. */
+    private fun smallPhone(
+        slide: String,
+        lattice: String,
+        standings: List<String>,
+        dark: Boolean = false,
+        underWay: Boolean = false,
+    ) {
+        draw(state(slides = Scenes.slides(), ladder = Scenes.ladder(31, underWay)), dark)
+        assertThat(said(HomeTags.SLIDE)).isEqualTo(slide)
+        assertThat(said(HomeTags.LATTICE)).isEqualTo(lattice)
+        // Both rows on the screen, so that none of what is measured is cut by its edge.
+        compose.onNodeWithTag(HomeTags.LATTICE).performScrollTo()
+        listOf(HomeTags.SLIDE, HomeTags.LATTICE).zip(standings).forEach { (tag, standing) ->
+            val row = compose.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+            val text = compose.onNode(
+                hasText(standing) and hasAnyAncestor(hasTestTag(tag)),
+                useUnmergedTree = true,
+            ).fetchSemanticsNode().boundsInRoot
+            assertThat(text.center.y).isWithin(2f).of(row.center.y)
+        }
+        compose.writeScreenshot("home-others-360-${standings.last().lowercase().replace(' ', '-')}")
         compose.assertAccessible()
     }
 
@@ -408,10 +448,9 @@ class HomeScreenTest {
     @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
     fun `in Italian`() {
         draw(state(opened = LocalDate.of(2027, 1, 7), slides = Scenes.slides()))
-        assertThat(said(HomeTags.SLIDE_DAY)).isEqualTo(
-            "Tessere che scorrono e si sommano. Fai il 256: in corso, Problemi: 1 su 3, Quozienti: 2 su 3.",
-        )
         compose.onNodeWithContentDescription("I numeri di oggi · #33").assertExists()
+        compose.onNodeWithContentDescription("Altri giochi").assertExists()
+        compose.onNodeWithText("780 griglie", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Torna a Indovinello"))
         assertThat(said(HomeTags.today(GameKind.TARGET))).isEqualTo("Bersaglio, Intermedio. Trovato con aiuto.")
         assertThat(said(HomeTags.today(GameKind.RIDDLE)))
@@ -431,8 +470,9 @@ class HomeScreenTest {
     fun `in Spanish`() {
         val target = Scenes.free(GameKind.TARGET, Level.ADVANCED, moves = 1)
         draw(state(free = mapOf(GameKind.TARGET to target), ladder = Scenes.ladder(1)))
-        assertThat(said(HomeTags.LATTICE_STANDING)).endsWith(" Una cuadrícula completada de 780.")
+        assertThat(said(HomeTags.LATTICE)).endsWith(" 1 cuadrícula completada de 780.")
         compose.onNodeWithContentDescription("Los números de hoy · #33").assertExists()
+        compose.onNodeWithContentDescription("Otros juegos").assertExists()
         compose.onNodeWithTag(HomeTags.TODAY_BUTTON).assert(hasText("Vuelve a Adivinanza"))
         assertThat(said(HomeTags.today(GameKind.TARGET))).isEqualTo("Diana, Intermedio. Encontrado con ayuda.")
         compose.onNodeWithText("Enero de 2027").performScrollTo()
@@ -454,7 +494,7 @@ class HomeScreenTest {
     @Test
     @Config(qualifiers = "en-rGB-w320dp-h568dp-xhdpi")
     fun `on a narrow phone the two marks fit a day`() {
-        draw(state(opened = LocalDate.of(2027, 1, 7)))
+        draw(state(opened = LocalDate.of(2027, 1, 7), slides = Scenes.slides(), ladder = Scenes.ladder(31)))
         compose.walkPage(page, "home-320", maxScreens = 20)
     }
 

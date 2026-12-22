@@ -6,9 +6,10 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -42,6 +44,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.geometry.Rect
@@ -58,6 +61,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -69,6 +73,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.designsystem.components.NumberCardView
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
+import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
@@ -83,12 +88,14 @@ import com.callbackdev.thatsthenumber.core.model.NumberFact
 /**
  * The Notebook (PLANNING.md §7.16), drawn from [state]: the top bar with the count, the sentence,
  * the find field, the lenses in a row that scrolls sideways, the hundred with its numbers and the
- * key, and the number opened with its history and its card. One column that scrolls, centred on an
+ * key, and the number opened with its history, its card and, for one of the Lattice's numbers, the
+ * door to its grids. One column that scrolls, centred on an
  * open foldable. Nothing moves when it is drawn: a hundred turned slides, a number opened fades in.
  *
  * @param onFind the number typed looked for; true when it was met, and opened.
  * @param onHundred a hundred turned to, by its place among the pages.
  * @param onNumber a number met touched: opened, or closed when it was.
+ * @param onGrids the number whose grids are asked for, from the door under its card.
  */
 @Composable
 fun NotebookScreen(
@@ -99,6 +106,7 @@ fun NotebookScreen(
     onLens: (NumberFact) -> Unit,
     onHundred: (Int) -> Unit,
     onNumber: (Int) -> Unit,
+    onGrids: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val reduced = reducedMotion()
@@ -149,7 +157,7 @@ fun NotebookScreen(
                 }
                 Spacer(Modifier.height(14.dp))
                 NotebookKey()
-                Opened(state.opened, reduced)
+                Opened(state.opened, reduced, onGrids)
             }
         }
     }
@@ -323,7 +331,7 @@ private fun HundredButton(target: Int?, previous: Boolean, onHundred: (Int) -> U
  * the card is seen without losing the hundred. Nothing moves when the page is drawn.
  */
 @Composable
-private fun Opened(opened: OpenedNumberUi?, reduced: Boolean) {
+private fun Opened(opened: OpenedNumberUi?, reduced: Boolean, onGrids: (Int) -> Unit) {
     val requester = remember { BringIntoViewRequester() }
     val head = with(LocalDensity.current) { HEAD.toPx() }
     // The number opened when the page was drawn is at rest; only a later one is brought into view.
@@ -344,7 +352,7 @@ private fun Opened(opened: OpenedNumberUi?, reduced: Boolean) {
         label = "opened",
     ) { number ->
         if (number != null) {
-            Box(Modifier.padding(top = 20.dp)) {
+            Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NumberCardView(
                     card = number.card,
                     note = Notes.noteOf(number.number),
@@ -352,10 +360,50 @@ private fun Opened(opened: OpenedNumberUi?, reduced: Boolean) {
                     history = history(number.entry),
                     modifier = Modifier.testTag(NotebookTags.OPENED),
                 )
+                number.grids?.let { GridsDoor(number.number, it, onGrids) }
             }
         } else {
             Spacer(Modifier.fillMaxWidth())
         }
+    }
+}
+
+/**
+ * The door to [number]'s grids in the Lattice (PLANNING.md §7.16; Open 108), a row on the card's ground
+ * under it: which grids, how many of them are solved, and a chevron. The whole row is the button,
+ * heard as one sentence.
+ */
+@Composable
+private fun GridsDoor(number: Int, grids: GridsUi, onGrids: (Int) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(GroupShape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .testTag(NotebookTags.GRIDS)
+            .clickable(role = Role.Button) { onGrids(number) }
+            .padding(start = 20.dp, end = 16.dp, top = 14.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = gridsOf(number),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = pluralStringResource(R.plurals.notebook_grids_solved, grids.solved, grids.solved, grids.grids),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Icon(
+            GameIcons.Open,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 
@@ -373,6 +421,7 @@ object NotebookTags {
     const val HUNDRED_NEXT = "notebook_hundred_next"
     const val KEY = "notebook_key"
     const val OPENED = "notebook_opened"
+    const val GRIDS = "notebook_grids"
 
     fun lens(fact: NumberFact) = "notebook_lens_${fact.name.lowercase()}"
 

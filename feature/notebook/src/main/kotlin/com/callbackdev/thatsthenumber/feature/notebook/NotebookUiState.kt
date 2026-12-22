@@ -1,6 +1,7 @@
 package com.callbackdev.thatsthenumber.feature.notebook
 
 import com.callbackdev.thatsthenumber.core.domain.facts.of
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeLadder
 import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.model.NotebookEntry
 import com.callbackdev.thatsthenumber.core.model.NumberCard
@@ -37,8 +38,17 @@ data class HundredUi(val hundred: Int, val range: IntRange, val cells: List<Note
  */
 data class LensUi(val fact: NumberFact, val count: Int, val met: Int)
 
-/** The number opened under the key (PLANNING.md §7.16): its history and its card. */
-data class OpenedNumberUi(val entry: NotebookEntry, val card: NumberCard) {
+/**
+ * The door to a number's grids in the Lattice (PLANNING.md §7.16; Open 108): how many of its [grids] are
+ * [solved].
+ */
+data class GridsUi(val solved: Int, val grids: Int)
+
+/**
+ * The number opened under the key (PLANNING.md §7.16): its history, its card and, for one of the
+ * Lattice's seven, the door to its [grids]; null for any other.
+ */
+data class OpenedNumberUi(val entry: NotebookEntry, val card: NumberCard, val grids: GridsUi? = null) {
     val number: Int get() = entry.number
 }
 
@@ -85,6 +95,8 @@ data class NotebookUiState(
          *   an empty notebook. A hundred past the last is brought back to it.
          * @param opened the number opened, once the page has opened; kept only when it is met and on
          *   the hundred shown.
+         * @param solved how many of the Lattice's grids are solved, a number of its ladder each; a
+         *   number not in it has none.
          */
         fun of(
             notebook: Notebook,
@@ -93,6 +105,7 @@ data class NotebookUiState(
             lens: NumberFact? = null,
             query: String = "",
             missing: Int? = null,
+            solved: Map<Int, Int> = emptyMap(),
         ): NotebookUiState {
             val latest = notebook.latest
             val shown = (hundred ?: latest?.let(Notebook::hundredOf) ?: 0).coerceIn(0, notebook.hundreds - 1)
@@ -114,7 +127,17 @@ data class NotebookUiState(
                 previous = (shown - 1).takeIf { it >= 0 },
                 next = (shown + 1).takeIf { it < notebook.hundreds },
                 lens = lensed?.let { LensUi(it.fact, it.numbers.size, it.met) },
-                opened = open?.let { OpenedNumberUi(notebook.entries.getValue(it), NumberCard.of(it)) },
+                opened = open?.let { number ->
+                    OpenedNumberUi(
+                        entry = notebook.entries.getValue(number),
+                        card = NumberCard.of(number),
+                        grids = if (number in LatticeLadder.NUMBERS) {
+                            GridsUi(solved[number] ?: 0, LatticeLadder.grids(number))
+                        } else {
+                            null
+                        },
+                    )
+                },
                 query = query,
                 missing = missing,
                 numbers = notebook.entries.keys,

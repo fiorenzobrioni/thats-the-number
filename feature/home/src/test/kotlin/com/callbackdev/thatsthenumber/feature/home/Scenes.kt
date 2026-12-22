@@ -212,6 +212,26 @@ internal object Scenes {
         )
     }
 
+    /** Slide's day whole, its seven over: Make the 256 played till it ends, every puzzle's way seen. */
+    fun wholeDay(date: LocalDate = TODAY): List<SlideState> {
+        val make = generateSequence(Slide.start(SlideGames.day(date))) { state ->
+            if (state.status.finished) {
+                null
+            } else {
+                moved(
+                    state,
+                    Push.entries.first {
+                        Slide.push(state, it) is SlidePlay.Moved
+                    },
+                )
+            }
+        }.last()
+        val puzzles = listOf(SlideMode.PROBLEM, SlideMode.QUOTIENTS).flatMap { mode ->
+            Level.entries.map { Slide.seeTheWay(Slide.start(SlideGames.daily(mode, it, date))) }
+        }
+        return puzzles + make
+    }
+
     /**
      * The Notebook of [games]' counted dailies (PLANNING.md §4.14), those over, each ended a second
      * after the one listed before it.

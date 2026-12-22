@@ -18,6 +18,7 @@
     <string name="home_row_later">%1$s, dopo</string>
     <string name="home_row_said">%1$s, %2$s. %3$s.</string>
     <string name="home_row_said_action">%1$s, %2$s. %3$s. %4$s.</string>
+    <string name="home_row_said_alone">%1$s, %2$s.</string>
     <plurals name="home_row_said_steps">
         <item quantity="one">In corso, %d passo fatto</item>
         <item quantity="many">In corso, %d passi fatti</item>
@@ -106,21 +107,22 @@
     </plurals>
     <string name="home_notebook_open">Apri il quaderno</string>
 
-    <string name="home_slide_line">Tessere che scorrono e si sommano.</string>
-    <string name="home_slide_day">Fai il 256: %1$s · Problemi: %2$d su 3 · Quozienti: %3$d su 3</string>
-    <string name="home_slide_waiting">ti aspetta</string>
-    <string name="home_slide_under_way">in corso</string>
-    <string name="home_slide_made">fatto</string>
-    <string name="home_slide_missed">mancato</string>
-    <string name="home_slide_open">Apri Scorri</string>
-
-    <string name="home_lattice_line">I divisori di un numero in una griglia, e segni che dicono chi divide chi.</string>
-    <string name="home_lattice_none">Ancora nessuna griglia completata.</string>
-    <plurals name="home_lattice_solved">
-        <item quantity="one">Una griglia completata su %2$d</item>
+    <!-- Gli altri giochi, subito sotto i numeri di oggi (PLANNING.md §7.11). -->
+    <string name="home_others">Altri giochi</string>
+    <string name="home_slide_line">Tessere da spingere</string>
+    <string name="home_slide_today">Oggi %1$d su %2$d</string>
+    <plurals name="home_slide_said">
+        <item quantity="one">Oggi, %1$d partita giocata su %2$d</item>
+        <item quantity="many">Oggi, %1$d partite giocate su %2$d</item>
+        <item quantity="other">Oggi, %1$d partite giocate su %2$d</item>
+    </plurals>
+    <string name="home_lattice_line">Divisori in griglia</string>
+    <string name="home_lattice_under_way">In corso</string>
+    <string name="home_lattice_of">%1$s su %2$s</string>
+    <string name="home_lattice_grids">%1$s griglie</string>
+    <plurals name="home_lattice_said">
+        <item quantity="one">%1$d griglia completata su %2$d</item>
         <item quantity="many">%1$d griglie completate su %2$d</item>
         <item quantity="other">%1$d griglie completate su %2$d</item>
     </plurals>
-    <string name="home_lattice_under_way">In corso: %1$d, %2$s, griglia %3$d</string>
-    <string name="home_lattice_open">Apri Reticolo</string>
 </resources>

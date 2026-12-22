@@ -90,7 +90,7 @@ data object SettingsKey : NavKey
 @Serializable
 data object LicencesKey : NavKey
 
-/** Slide's page (`:feature:slide`, PLANNING.md §7.24), from its card on the start page. */
+/** Slide's page (`:feature:slide`, PLANNING.md §7.24), from its row on the start page. */
 @Serializable
 data object SlideKey : NavKey
 
@@ -98,9 +98,12 @@ data object SlideKey : NavKey
 @Serializable
 data class SlideGameKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
 
-/** The Lattice's page (`:feature:lattice`, PLANNING.md §7.27), from its card on the start page. */
+/**
+ * The Lattice's page (`:feature:lattice`, PLANNING.md §7.27), from its row on the start page; on a
+ * [number] of its ladder, from that number's card in the Notebook (§7.16).
+ */
 @Serializable
-data object LatticeKey : NavKey
+data class LatticeKey(val number: Int? = null) : NavKey
 
 /** A grid of the Lattice by its game's id, counted or a practice. */
 @Serializable
@@ -174,7 +177,7 @@ fun ThatsTheNumberRoot(
                         onOpenProgress = { open(ProgressKey) },
                         onOpenSettings = { open(SettingsKey) },
                         onOpenSlide = { open(SlideKey) },
-                        onOpenLattice = { open(LatticeKey) },
+                        onOpenLattice = { open(LatticeKey()) },
                     )
                 }
                 entry<SlideKey> {
@@ -200,11 +203,12 @@ fun ThatsTheNumberRoot(
                         },
                     )
                 }
-                entry<LatticeKey> {
+                entry<LatticeKey> { key ->
                     LatticePageRoute(
                         onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
                         // One page at a time, as from the start page.
-                        onOpen = { id -> if (backStack.lastOrNull() == LatticeKey) backStack.add(LatticeGridKey(id)) },
+                        onOpen = { id -> if (backStack.lastOrNull() == key) backStack.add(LatticeGridKey(id)) },
+                        number = key.number,
                     )
                 }
                 entry<LatticeGridKey> { key ->
@@ -219,7 +223,11 @@ fun ThatsTheNumberRoot(
                     )
                 }
                 entry<NotebookKey> {
-                    NotebookRoute(onBack = { if (backStack.size > 1) backStack.removeLastOrNull() })
+                    NotebookRoute(
+                        onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
+                        // Over the Notebook: Back from the grids is the number's card.
+                        onOpenGrids = { if (backStack.lastOrNull() == NotebookKey) backStack.add(LatticeKey(it)) },
+                    )
                 }
                 entry<ProgressKey> {
                     ProgressRoute(

@@ -34,6 +34,8 @@
          day opened, what a touch does follows: "… Found. See." -->
     <string name="home_row_said">%1$s, %2$s. %3$s.</string>
     <string name="home_row_said_action">%1$s, %2$s. %3$s. %4$s.</string>
+    <!-- Slide's row before the first daily, which has no count: its name and its line alone. -->
+    <string name="home_row_said_alone">%1$s, %2$s.</string>
     <plurals name="home_row_said_steps">
         <item quantity="one">Under way, %d step made</item>
         <item quantity="other">Under way, %d steps made</item>
@@ -133,22 +135,21 @@
     </plurals>
     <string name="home_notebook_open">Open the notebook</string>
 
-    <!-- Slide's card (PLANNING.md §7.11): how its day stands, a part a mode, each a sentence's piece of its own. -->
-    <string name="home_slide_line">Tiles that slide and add up.</string>
-    <string name="home_slide_day">Make the 256: %1$s · Problems: %2$d of 3 · Quotients: %3$d of 3</string>
-    <string name="home_slide_waiting">waiting</string>
-    <string name="home_slide_under_way">under way</string>
-    <string name="home_slide_made">made</string>
-    <string name="home_slide_missed">missed</string>
-    <string name="home_slide_open">Open Slide</string>
-
-    <!-- The Lattice's card, the last (PLANNING.md §7.11): how many of its grids are solved, or the one under way: its number, its level, which. -->
-    <string name="home_lattice_line">A number’s divisors in a grid, and signs that say who divides whom.</string>
-    <string name="home_lattice_none">No grid solved yet.</string>
-    <plurals name="home_lattice_solved">
-        <item quantity="one">One grid solved of %2$d</item>
+    <!-- The other games, right under today's card (PLANNING.md §7.11): Slide and the Lattice, a row each: a
+         quiet line, and how it stands, one count. What TalkBack hears of a count is a sentence of its own. -->
+    <string name="home_others">Other games</string>
+    <string name="home_slide_line">Tiles to push</string>
+    <string name="home_slide_today">Today %1$d of %2$d</string>
+    <plurals name="home_slide_said">
+        <item quantity="one">Today, %1$d game of %2$d played</item>
+        <item quantity="other">Today, %1$d games of %2$d played</item>
+    </plurals>
+    <string name="home_lattice_line">Divisors in a grid</string>
+    <string name="home_lattice_under_way">Under way</string>
+    <string name="home_lattice_of">%1$s of %2$s</string>
+    <string name="home_lattice_grids">%1$s grids</string>
+    <plurals name="home_lattice_said">
+        <item quantity="one">%1$d grid solved of %2$d</item>
         <item quantity="other">%1$d grids solved of %2$d</item>
     </plurals>
-    <string name="home_lattice_under_way">Under way: %1$d, %2$s, grid %3$d</string>
-    <string name="home_lattice_open">Open the Lattice</string>
 </resources>

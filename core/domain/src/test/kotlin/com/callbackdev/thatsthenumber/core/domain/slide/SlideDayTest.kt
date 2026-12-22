@@ -40,7 +40,8 @@ class SlideDayTest {
     fun `the day finds each of its games, and counts the puzzles over, the way seen too`() {
         val none = SlideDay(emptyList())
         assertThat(none.make).isNull()
-        assertThat(none.over(SlideMode.PROBLEM)).isEqualTo(0)
+        assertThat(none.over).isEqualTo(0)
+        assertThat(SlideDay.PUZZLES).isEqualTo(7)
         val make = Slide.start(SlideGames.day(date)).pushed()
         val won = start(SlideMode.PROBLEM, Level.BASE).solved()
         val underWay = start(SlideMode.PROBLEM, Level.ADVANCED).pushed()
@@ -50,8 +51,8 @@ class SlideDayTest {
         assertThat(day.puzzle(SlideMode.PROBLEM, Level.BASE)).isEqualTo(won)
         assertThat(day.puzzle(SlideMode.PROBLEM, Level.INTERMEDIATE)).isNull()
         assertThat(day.puzzle(SlideMode.QUOTIENTS, Level.INTERMEDIATE)).isEqualTo(seen)
-        assertThat(day.over(SlideMode.PROBLEM)).isEqualTo(1)
-        assertThat(day.over(SlideMode.QUOTIENTS)).isEqualTo(1)
+        // Make the 256 and a Problem still under way are not over.
+        assertThat(day.over).isEqualTo(2)
     }
 
     @Test

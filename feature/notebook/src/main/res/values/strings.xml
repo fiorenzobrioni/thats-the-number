@@ -48,4 +48,13 @@
     <string name="notebook_history_found">Found: %d</string>
     <string name="notebook_history_with_help">With help: %d</string>
     <string name="notebook_history_missed">Missed: %d</string>
+
+    <!-- The door under the card of one of the Lattice's numbers (§7.16): its grids, how many are solved. -->
+    <string name="notebook_grids">The grids of %1$d, in Lattice</string>
+    <!-- 8 has its own: Italian elides the article before it, and before no other number of the seven. -->
+    <string name="notebook_grids_of_8">The grids of 8, in Lattice</string>
+    <plurals name="notebook_grids_solved">
+        <item quantity="one">%1$d of %2$d solved</item>
+        <item quantity="other">%1$d of %2$d solved</item>
+    </plurals>
 </resources>

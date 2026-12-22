@@ -133,11 +133,11 @@
     <string name="how_again">Play the first game again</string>
     <string name="how_target">Reach the target from a few numbers. Two of them and an operation make a new one in their place; each number once, and not all are needed.</string>
     <string name="how_riddle">Find the hidden number. Each attempt missed says higher or lower and brings a clue; all the clues together leave one number only.</string>
-    <string name="how_slide">Push the tiles: two equal ones that meet become their sum. Each day make a 256, solve three Problems and empty three Quotients boards; the classic has no end.</string>
+    <string name="how_slide">Push the tiles: two equal ones that meet become their sum. In Quotients you empty the board: two equal ones vanish, and one that divides the other leaves the quotient.</string>
     <string name="how_lattice">Fill the grid with a number’s divisors, each once in every row and column. A sign between two cells looks at the one that divides the other; where there is no sign, neither does.</string>
     <string name="how_target_said">An example: %1$s times %2$s makes %3$s.</string>
     <string name="how_riddle_said">An example: %1$s, the number is lower; %2$s, it is higher; %3$s, found.</string>
-    <string name="how_slide_said">An example: %1$s and %1$s make %2$s.</string>
+    <string name="how_slide_said">An example: %1$s and %1$s make %2$s. In Quotients, %3$s and %4$s leave %2$s.</string>
     <string name="how_lattice_said">An example: %1$s divides %2$s; between %3$s and %4$s, neither divides the other.</string>
 
     <!-- Licences and sources. -->

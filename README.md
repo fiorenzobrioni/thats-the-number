@@ -84,7 +84,7 @@ More number games are planned around the daily, each in its own version: see [Ro
   <tr>
     <td align="center"><img src="docs/screenshots/target-found.png" width="250" alt="Target 176 reached: the tile 176 in amber beside the 10 left over, the steps 25 + 6 = 31, 31 × 6 = 186 and 186 - 10 = 176, the line That's the number. in the app's colour, and the card with 176 written large, its factors 2 × 2 × 2 × 2 × 11, Built in 3 steps., Play Advanced and Play it again, as practice"><br><sub><b>That's the number.</b> The way, and the number's factors</sub></td>
     <td align="center"><img src="docs/screenshots/dark.png" width="250" alt="A Riddle found in the dark theme: six clues, the attempts 50 lower, 20 higher and 31, the line That's the number., and the card with 31 written large, a prime, Found in 3 attempts, with 4 clues., Play Intermediate, Play it again, as practice and Share the result"><br><sub><b>Light and dark</b></sub></td>
-    <td align="center"><img src="docs/screenshots/start.png" width="250" alt="The start page on Wednesday 23 December 2026: the settings button in the upper corner, the name in wide capitals, the subtitle A number to build, a number to find., the date, and the card of today's numbers, #6: Target at the intermediate level, found; Riddle at the intermediate level, under way, 2 of 5; the button Take up Riddle in the app's peacock blue; the streaks, 6 for Target and 1 for Riddle, with Win today's to keep them going. and a chevron to the progress page; under it the calendar of December 2026, two small marks under each day played"><br><sub><b>The start page</b>: today's two games, the streaks, the calendar</sub></td>
+    <td align="center"><img src="docs/screenshots/start.png" width="250" alt="The start page on Wednesday 23 December 2026: the settings button in the upper corner, the name in wide capitals, the subtitle A number to build, a number to find., the date, and the card of today's numbers, #6: Target at the intermediate level, found; Riddle at the intermediate level, under way, 2 of 5; the button Take up Riddle in the app's peacock blue; the streaks, 6 for Target and 1 for Riddle, with Win today's to keep them going. and a chevron to the progress page; under it the other games, Slide, tiles to push, today 3 of 7, and Lattice, divisors in a grid, 31 of 780, each with a small picture of its board"><br><sub><b>The start page</b>: today's two games, the streaks, the other games</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/slide.png" width="250" alt="Slide's page: Tiles that slide and add up: one game a day, puzzles, and the endless one.; Make the 256, number 28, under way after 87 moves, with the button Take it up; the Problems: Base, 5 moves, 6 allowed, perfect; Intermediate, 7 moves, 8 allowed, under way, 3 of 8; Advanced, 9 moves, 10 allowed, waiting; under them the free ones' level and the button Another one, at Intermediate"><br><sub><b>Slide</b>: a game of the day, puzzles, the endless one</sub></td>
@@ -102,8 +102,8 @@ More number games are planned around the daily, each in its own version: see [Ro
     <td align="center"><img src="docs/screenshots/progress.png" width="250" alt="Your progress: the days in a row, Target 9 (longest 13) and Riddle 5 (longest 6); the statistics of Target, Riddle, Slide or the Lattice, Target chosen, at the intermediate level: 28 numbers found out of 30, 93%, of them 27 of the day and 3 free; built in 3 steps 24 games, the latest lit in ink blue, in 4 steps 4, not found 2; with help 2, on a shortest way 24"><br><sub><b>Your progress</b>: the streaks, each level's statistics, the milestones</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/first-run.png" width="250" alt="The first run's welcome: three small tiles at the top, the first in amber; the mark, an amber 6 set down over the tiles 2 and 3; the name in wide capitals and A number to build, a number to find.; three promises (Two numbers a day, Something true about each, Nothing else: no account, no ads, That's The Number sends nothing) and the button Begin"><br><sub><b>The first run</b>: what it is, a level, a guided first game</sub></td>
-    <td align="center"><img src="docs/screenshots/settings.png" width="250" alt="Settings: how to play, Target with its example 2 × 3 = 6 in the game's tiles and Riddle with 50 lower, 25 higher and 37 found, Slide with 2 and 2 pushed left to make 4, and the Lattice with 3 and 12 joined by a sign and 4 and 6 with none"><br><sub><b>Settings</b>: how to play, the levels, sound, the look</sub></td>
+    <td align="center"><img src="docs/screenshots/first-run.png" width="250" alt="The first run's welcome: three small tiles at the top, the first in amber; the mark, an amber 6 set down over the tiles 2 and 3; the name in wide capitals and A number to build, a number to find.; three promises (Two numbers a day, with Slide and Lattice beside them, Something true about each, Nothing else: no account, no ads, That's The Number sends nothing) and the button Begin"><br><sub><b>The first run</b>: what it is, a level, a guided first game</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.png" width="250" alt="Settings: how to play, Target with its example 2 × 3 = 6 in the game's tiles and Riddle with 50 lower, 25 higher and 37 found, Slide with 2 and 2 pushed left to make 4 and, in Quotients, 12 and 3 to leave 4, and the Lattice below"><br><sub><b>Settings</b>: how to play, the levels, sound, the look</sub></td>
     <td align="center"><img src="docs/screenshots/home-card.png" width="250" alt="The card's settings page in the dark theme: the card Today's numbers, #13, Wednesday 30 December, on azure: Target at the intermediate level, found with help, a square mark; Riddle, under way, 2 of 5, an amber disc; In a row: Target 6, Riddle 2; under it its sizes from 2×1 to 4×3, and what it stands on: light, dark, as the phone or a colour, azure chosen among seven"><br><sub><b>A card on the home screen</b>: today's two games, at a glance</sub></td>
   </tr>
 </table>
@@ -153,7 +153,8 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   against its source.
 - 📓 **The Notebook**: every number a game ended on, in pages of a hundred, each found, found with
   help or missed, with how often it was met and its card. A number is found by typing it, and the
-  card's facts (primes, squares, cubes and the rest) light up where they fall on each hundred.
+  card's facts (primes, squares, cubes and the rest) light up where they fall on each hundred. The
+  card of one of the Lattice's seven numbers opens its grids.
 - 📈 **Your progress**: the daily games' streaks and the longest there have been; their statistics
   at each level, the share of numbers found and how many steps or attempts they took; Slide's, mode
   by mode; the Lattice's, number by number; and fourteen milestones, each said once, in the game that reached it, and kept with its
@@ -167,8 +168,8 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   picker hands the file over.
 - 💾 **A game is kept as it is played**: every move is saved the moment it is made, so a game
   closed in the middle is found where it was left. It is kept on the phone and nowhere else.
-- 👋 **A first run**: at the first launch, three pages (what the app is, the level to start both
-  games at, a first game), then a guided Target on 2, 3, 7 and 8 whose rules are said one at a
+- 👋 **A first run**: at the first launch, three pages (what the app is, the level to start the
+  day's two games at, a first game), then a guided Target on 2, 3, 7 and 8 whose rules are said one at a
   time as you meet them, where the rule stands. It counts nowhere. Your first Riddle says its
   rules too, each when it comes, once. A phone that already holds games goes straight to its start
   page.
@@ -186,6 +187,7 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   nothing running in between.
 - 🏠 **A start page** with today's Target and Riddle at your level and how each stands, one button
   for the thing to do today, and the streaks: the days in a row each game was won on its own day.
+  Right under it Slide and the Lattice, each with how it stands.
 - 📆 **The calendar**: every day since the first, a small mark a game, said by shape as well as
   colour (a square found, a sunken tile missed, a disc under way). A day touched opens with its
   two games, to play from the archive, to take up or to see. A day caught up later is its day's

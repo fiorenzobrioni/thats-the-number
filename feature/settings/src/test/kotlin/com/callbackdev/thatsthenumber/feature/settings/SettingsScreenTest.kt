@@ -131,10 +131,12 @@ class SettingsScreenTest {
         assertThat(said(SettingsTags.RIDDLE_PICTURE))
             .isEqualTo("An example: 50, the number is lower; 25, it is higher; 37, found.")
         compose.onNodeWithText(
-            "Push the tiles: two equal ones that meet become their sum. Each day make a 256, solve three Problems " +
-                "and empty three Quotients boards; the classic has no end.",
+            "Push the tiles: two equal ones that meet become their sum. In Quotients you empty the board: two equal " +
+                "ones vanish, and one that divides the other leaves the quotient.",
         ).assertExists()
-        assertThat(said(SettingsTags.SLIDE_PICTURE)).isEqualTo("An example: 2 and 2 make 4.")
+        assertThat(
+            said(SettingsTags.SLIDE_PICTURE),
+        ).isEqualTo("An example: 2 and 2 make 4. In Quotients, 12 and 3 leave 4.")
         compose.onNodeWithText(
             "Fill the grid with a number’s divisors, each once in every row and column. A sign between two cells " +
                 "looks at the one that divides the other; where there is no sign, neither does.",
@@ -357,7 +359,8 @@ class SettingsScreenTest {
         assertThat(said(SettingsTags.TARGET_PICTURE)).isEqualTo("Un esempio: 2 per 3 fa 6.")
         assertThat(said(SettingsTags.RIDDLE_PICTURE))
             .isEqualTo("Un esempio: 50, il numero è più basso; 25, è più alto; 37, trovato.")
-        assertThat(said(SettingsTags.SLIDE_PICTURE)).isEqualTo("Un esempio: 2 e 2 fanno 4.")
+        assertThat(said(SettingsTags.SLIDE_PICTURE))
+            .isEqualTo("Un esempio: 2 e 2 fanno 4. Nei Quozienti, 12 e 3 lasciano 4.")
         assertThat(said(SettingsTags.LATTICE_PICTURE))
             .isEqualTo("Un esempio: 3 divide 12; tra 4 e 6, nessuno dei due divide l’altro.")
         compose.onNodeWithText("Problemi di Scorri").assertExists()
@@ -378,7 +381,8 @@ class SettingsScreenTest {
         assertThat(said(SettingsTags.TARGET_PICTURE)).isEqualTo("Un ejemplo: 2 por 3 da 6.")
         assertThat(said(SettingsTags.RIDDLE_PICTURE))
             .isEqualTo("Un ejemplo: 50, el número es menor; 25, es mayor; 37, encontrado.")
-        assertThat(said(SettingsTags.SLIDE_PICTURE)).isEqualTo("Un ejemplo: 2 y 2 hacen 4.")
+        assertThat(said(SettingsTags.SLIDE_PICTURE))
+            .isEqualTo("Un ejemplo: 2 y 2 hacen 4. En Cocientes, 12 y 3 dejan 4.")
         assertThat(said(SettingsTags.LATTICE_PICTURE))
             .isEqualTo("Un ejemplo: 3 divide a 12; entre 4 y 6, ninguno divide al otro.")
         compose.onNodeWithText("Problemas de Desliza").assertExists()

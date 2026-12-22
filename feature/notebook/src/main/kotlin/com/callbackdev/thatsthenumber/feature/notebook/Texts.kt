@@ -86,3 +86,8 @@ private fun metDate(date: LocalDate, withYear: Boolean): String {
         DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(date)
     }
 }
+
+/** The door to [number]'s grids: "The grids of 12, in Lattice". Italian elides before 8, "dell’8". */
+@Composable
+internal fun gridsOf(number: Int): String =
+    if (number == 8) stringResource(R.string.notebook_grids_of_8) else stringResource(R.string.notebook_grids, number)

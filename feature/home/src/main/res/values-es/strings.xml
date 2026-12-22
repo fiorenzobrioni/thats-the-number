@@ -18,6 +18,7 @@
     <string name="home_row_later">%1$s, después</string>
     <string name="home_row_said">%1$s, %2$s. %3$s.</string>
     <string name="home_row_said_action">%1$s, %2$s. %3$s. %4$s.</string>
+    <string name="home_row_said_alone">%1$s, %2$s.</string>
     <plurals name="home_row_said_steps">
         <item quantity="one">En curso, %d paso hecho</item>
         <item quantity="many">En curso, %d pasos hechos</item>
@@ -106,21 +107,22 @@
     </plurals>
     <string name="home_notebook_open">Abrir el cuaderno</string>
 
-    <string name="home_slide_line">Fichas que se deslizan y se suman.</string>
-    <string name="home_slide_day">Haz el 256: %1$s · Problemas: %2$d de 3 · Cocientes: %3$d de 3</string>
-    <string name="home_slide_waiting">te espera</string>
-    <string name="home_slide_under_way">en curso</string>
-    <string name="home_slide_made">hecho</string>
-    <string name="home_slide_missed">fallado</string>
-    <string name="home_slide_open">Abrir Desliza</string>
-
-    <string name="home_lattice_line">Los divisores de un número en una cuadrícula, y signos que dicen quién divide a quién.</string>
-    <string name="home_lattice_none">Aún ninguna cuadrícula completada.</string>
-    <plurals name="home_lattice_solved">
-        <item quantity="one">Una cuadrícula completada de %2$d</item>
+    <!-- Los otros juegos, justo bajo los números de hoy (PLANNING.md §7.11). -->
+    <string name="home_others">Otros juegos</string>
+    <string name="home_slide_line">Fichas que empujar</string>
+    <string name="home_slide_today">Hoy %1$d de %2$d</string>
+    <plurals name="home_slide_said">
+        <item quantity="one">Hoy, %1$d partida jugada de %2$d</item>
+        <item quantity="many">Hoy, %1$d partidas jugadas de %2$d</item>
+        <item quantity="other">Hoy, %1$d partidas jugadas de %2$d</item>
+    </plurals>
+    <string name="home_lattice_line">Divisores en cuadrícula</string>
+    <string name="home_lattice_under_way">En curso</string>
+    <string name="home_lattice_of">%1$s de %2$s</string>
+    <string name="home_lattice_grids">%1$s cuadrículas</string>
+    <plurals name="home_lattice_said">
+        <item quantity="one">%1$d cuadrícula completada de %2$d</item>
         <item quantity="many">%1$d cuadrículas completadas de %2$d</item>
         <item quantity="other">%1$d cuadrículas completadas de %2$d</item>
     </plurals>
-    <string name="home_lattice_under_way">En curso: %1$d, %2$s, cuadrícula %3$d</string>
-    <string name="home_lattice_open">Abrir Retículo</string>
 </resources>

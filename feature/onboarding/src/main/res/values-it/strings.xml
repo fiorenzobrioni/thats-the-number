@@ -3,13 +3,13 @@
     <string name="onboarding_progress">Passo %1$d di %2$d</string>
     <string name="onboarding_subtitle">Un numero da costruire, uno da trovare.</string>
     <string name="onboarding_promise_daily">Due numeri al giorno</string>
-    <string name="onboarding_promise_daily_line">Uno da costruire, uno da trovare, uguali per tutti su tre livelli.</string>
+    <string name="onboarding_promise_daily_line">Uguali per tutti, su tre livelli. E accanto, senza fretta, Scorri e Reticolo.</string>
     <string name="onboarding_promise_true">Qualcosa di vero su ciascuno</string>
     <string name="onboarding_promise_true_line">Ogni numero trovato ha la sua scheda: i fattori, che cos’è, a volte una storia.</string>
     <string name="onboarding_promise_nothing">Nient’altro</string>
     <string name="onboarding_promise_nothing_line">Nessun account, nessuna pubblicità. That’s The Number non invia nulla.</string>
     <string name="onboarding_level_title">Da dove cominciamo?</string>
-    <string name="onboarding_level_body">Per tutti e due i giochi. Ognuno si potrà cambiare poi, da solo.</string>
+    <string name="onboarding_level_body">Per i due giochi del giorno. Ognuno si potrà cambiare poi, da solo.</string>
     <string name="onboarding_level_base_line">Numeri piccoli e partite brevi: un primo passo.</string>
     <string name="onboarding_level_intermediate_line">Il gioco di tutti i giorni.</string>
     <string name="onboarding_level_advanced_line">Numeri più grandi, per una mano esperta.</string>

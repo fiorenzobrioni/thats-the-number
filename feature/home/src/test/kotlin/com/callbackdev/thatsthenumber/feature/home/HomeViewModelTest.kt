@@ -18,7 +18,6 @@ import com.callbackdev.thatsthenumber.core.domain.daily.DayPlace
 import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
 import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticePlay
-import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeSpot
 import com.callbackdev.thatsthenumber.core.domain.riddle.Riddle
 import com.callbackdev.thatsthenumber.core.domain.riddle.RiddlePlay
 import com.callbackdev.thatsthenumber.core.domain.target.Solver
@@ -287,19 +286,18 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `the Lattice's card follows its ladder`() {
+    fun `the Lattice's row follows its ladder`() {
         val start = page()
-        assertThat(start.await().lattice).isEqualTo(LatticeCardUi(0, 780, null))
+        assertThat(start.await().lattice).isEqualTo(LatticeRowUi(0, 780, underWay = false))
         val id = runBlocking { lattices.grid(12, Level.INTERMEDIATE, 6) }
         val state = runBlocking { checkNotNull(lattices.load(id)).state }
         fun put(state: LatticeState, cell: Int) =
             (Lattice.play(state, LatticeMove.Put(cell, state.grid.solution[cell])) as LatticePlay.Moved).state
         val open = state.numbers.indices.filter { state.numbers[it] == 0 }
         runBlocking { lattices.save(id, put(state, open.first())) }
-        assertThat(start.await { it.lattice.underWay != null }.lattice.underWay)
-            .isEqualTo(LatticeSpot(12, Level.INTERMEDIATE, 6))
+        assertThat(start.await { it.lattice.underWay }.lattice.solved).isEqualTo(0)
         runBlocking { lattices.save(id, open.fold(state, ::put)) }
-        assertThat(start.await { it.lattice.solved == 1 }.lattice).isEqualTo(LatticeCardUi(1, 780, null))
+        assertThat(start.await { it.lattice.solved == 1 }.lattice).isEqualTo(LatticeRowUi(1, 780, underWay = false))
     }
 
     @Test

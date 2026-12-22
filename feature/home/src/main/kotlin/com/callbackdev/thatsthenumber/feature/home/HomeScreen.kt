@@ -42,7 +42,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -59,7 +58,6 @@ import com.callbackdev.thatsthenumber.core.designsystem.components.ChoiceRow
 import com.callbackdev.thatsthenumber.core.designsystem.components.ChoiceSegments
 import com.callbackdev.thatsthenumber.core.designsystem.components.StandingCell
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
-import com.callbackdev.thatsthenumber.core.designsystem.page.brokenAtDots
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
@@ -79,12 +77,11 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import java.time.LocalDate
 import java.time.YearMonth
-import com.callbackdev.thatsthenumber.core.designsystem.R as DSR
 
 /**
  * The start page (PLANNING.md §7.11), drawn from [state]: the name, today's card with its streaks,
- * the calendar (§7.12), free play, the Notebook's card, Slide's and the Lattice's, one column in a
- * scrolling page, centred on an open foldable.
+ * the other games right under it, the calendar (§7.12), free play and the Notebook's card, one column
+ * in a scrolling page, centred on an open foldable.
  * The streaks are the door to the progress page ([onProgress]).
  * Nothing on it moves when it is drawn: a number found in a game is found here at rest; what moves
  * is what is touched.
@@ -122,11 +119,10 @@ fun HomeScreen(
         ) {
             Header(state.date, onSettings)
             state.today?.let { TodayCard(it, state, onDaily, onProgress) }
+            OtherGames(state.slide, state.lattice, onSlide, onLattice)
             Calendar(state, onMonth, onDay, onDaily)
             FreeCard(state.free, onLevel, onTakeUpFree, onNewFree)
             state.notebook?.let { NotebookCard(it, onNotebook) }
-            SlideCard(state.slide, onSlide)
-            LatticeCard(state.lattice, onLattice)
         }
     }
 }
@@ -273,13 +269,40 @@ private fun TodayCard(
 
 /**
  * A game of a day at the player's level (PLANNING.md §7.11): its name, under it the level alone,
- * quiet, and at its end how it stands, with what a touch does on a day opened ([withAction]), and
- * a chevron. The whole row is the button, heard as one sentence.
+ * quiet, and at its end how it stands, with what a touch does on a day opened ([withAction]).
+ */
+@Composable
+internal fun DayRow(row: DayRowUi, withAction: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    GameRow(
+        name = stringResource(gameName(row.kind)),
+        line = stringResource(levelName(row.level)),
+        standing = standing(row),
+        played = row.result == DayResult.WON || row.result == DayResult.UNDER_WAY,
+        said = rowSaid(row, withAction),
+        onClick = onClick,
+        modifier = modifier,
+        action = if (withAction) stringResource(actionText(row.action)) else null,
+    )
+}
+
+/**
+ * A row that opens a game (PLANNING.md §7.11): its [name] over a quiet [line], at its end how it stands,
+ * quiet too until it is [played], with the [action] of a touch under it, and a chevron; a small
+ * [picture] first, if it has one. The whole row is the button, heard as one sentence, [said].
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun DayRow(row: DayRowUi, withAction: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val said = rowSaid(row, withAction)
+internal fun GameRow(
+    name: String,
+    line: String,
+    standing: String?,
+    played: Boolean,
+    said: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    action: String? = null,
+    picture: (@Composable () -> Unit)? = null,
+) {
     Row(
         modifier
             .fillMaxWidth()
@@ -290,6 +313,10 @@ internal fun DayRow(row: DayRowUi, withAction: Boolean, onClick: () -> Unit, mod
             .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (picture != null) {
+            picture()
+            Spacer(Modifier.width(12.dp))
+        }
         // The name and the standing side by side while both fit; at a large text size the standing
         // goes under the name rather than breaking either inside a word.
         FlowRow(
@@ -300,31 +327,33 @@ internal fun DayRow(row: DayRowUi, withAction: Boolean, onClick: () -> Unit, mod
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.padding(end = 8.dp)) {
-                Text(stringResource(gameName(row.kind)), style = MaterialTheme.typography.titleMedium)
+                Text(name, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = stringResource(levelName(row.level)),
+                    text = line,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    text = standing(row),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = if (row.result == DayResult.WON || row.result == DayResult.UNDER_WAY) {
-                        MaterialTheme.colorScheme.onSurface
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    textAlign = TextAlign.End,
-                )
-                if (withAction) {
+            if (standing != null) {
+                Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = stringResource(actionText(row.action)),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = standing,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (played) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         textAlign = TextAlign.End,
                     )
+                    if (action != null) {
+                        Text(
+                            text = action,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.End,
+                        )
+                    }
                 }
             }
         }
@@ -583,101 +612,6 @@ private fun NotebookCard(notebook: NotebookCardUi, onNotebook: () -> Unit) {
     }
 }
 
-/** Slide's card (PLANNING.md §7.11): its line, how its day stands, and its page's door. */
-@Composable
-private fun SlideCard(slide: SlideCardUi?, onSlide: () -> Unit) {
-    val day = slide?.let {
-        stringResource(R.string.home_slide_day, stringResource(slideStanding(it.make)), it.problems, it.quotients)
-    }
-    GameCard(
-        name = stringResource(DSR.string.slide_name),
-        line = stringResource(R.string.home_slide_line),
-        standing = day,
-        standingRead = day?.replace(" · ", ", ")?.plus("."),
-        open = stringResource(R.string.home_slide_open),
-        onOpen = onSlide,
-        tag = HomeTags.SLIDE,
-        standingTag = HomeTags.SLIDE_DAY,
-        openTag = HomeTags.SLIDE_OPEN,
-    )
-}
-
-/**
- * The Lattice's card (PLANNING.md §7.11), the last: its line, how many of its grids are solved, or the
- * one under way played last, and its page's door.
- */
-@Composable
-private fun LatticeCard(lattice: LatticeCardUi, onLattice: () -> Unit) {
-    val standing = latticeStanding(lattice)
-    GameCard(
-        name = stringResource(DSR.string.lattice_name),
-        line = stringResource(R.string.home_lattice_line),
-        standing = standing,
-        standingRead = "${standing.removeSuffix(".")}.",
-        open = stringResource(R.string.home_lattice_open),
-        onOpen = onLattice,
-        tag = HomeTags.LATTICE,
-        standingTag = HomeTags.LATTICE_STANDING,
-        openTag = HomeTags.LATTICE_OPEN,
-    )
-}
-
-/**
- * A game with a page of its own (PLANNING.md §7.11), after the daily, which is the first thing seen:
- * its [name], its [line], how it stands, and the ink button that opens its page. TalkBack hears the
- * line and the [standingRead] as one sentence.
- */
-@Composable
-private fun GameCard(
-    name: String,
-    line: String,
-    standing: String?,
-    standingRead: String?,
-    open: String,
-    onOpen: () -> Unit,
-    tag: String,
-    standingTag: String,
-    openTag: String,
-) {
-    val said = listOfNotNull(line, standingRead).joinToString(" ")
-    Group(Modifier.testTag(tag)) {
-        Eyebrow(name)
-        Spacer(Modifier.height(8.dp))
-        Column(
-            Modifier
-                .testTag(standingTag)
-                .clearAndSetSemantics { contentDescription = said },
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                text = line,
-                style = MaterialTheme.typography.bodyMedium.balanced(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-            if (standing != null) {
-                Spacer(Modifier.height(12.dp))
-                Text(
-                    // Its parts hold together while they fit a line; written large they break where they must.
-                    text = if (LocalDensity.current.fontScale <= HELD_UP_TO) standing.brokenAtDots() else standing,
-                    style = MaterialTheme.typography.titleSmall.balanced(),
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
-        Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = onOpen,
-            colors = inkButtonColors(),
-            modifier = Modifier
-                .heightIn(min = 56.dp)
-                .testTag(openTag),
-        ) {
-            Text(open, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        }
-    }
-}
-
 /** What the tests find the page's parts by. */
 object HomeTags {
     const val PAGE = "home_page"
@@ -696,12 +630,9 @@ object HomeTags {
     const val NOTEBOOK = "home_notebook"
     const val NOTEBOOK_LATEST = "home_notebook_latest"
     const val NOTEBOOK_OPEN = "home_notebook_open"
+    const val OTHERS = "home_others"
     const val SLIDE = "home_slide"
-    const val SLIDE_DAY = "home_slide_day"
-    const val SLIDE_OPEN = "home_slide_open"
     const val LATTICE = "home_lattice"
-    const val LATTICE_STANDING = "home_lattice_standing"
-    const val LATTICE_OPEN = "home_lattice_open"
 
     fun today(kind: GameKind) = "home_today_${kind.name.lowercase()}"
 
@@ -718,6 +649,3 @@ private val SECTION_GAP = 16.dp
 
 /** The number met last, on the Notebook's card: a cell of the notebook, large enough to read at a glance. */
 private val LATEST_CELL = 48.dp
-
-/** Past this text size a card's standing no longer holds its parts together on a line. */
-private const val HELD_UP_TO = 1.15f

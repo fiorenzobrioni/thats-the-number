@@ -175,24 +175,35 @@ private fun Equals() {
 }
 
 /**
- * Slide's picture: two tiles of 2 side by side, the key that pushes them left, and the 4 they make,
- * in Slide's own tiles and tones (PLANNING.md §7.2) and its page's own key (§7.25).
+ * Slide's picture (PLANNING.md §7.23), its two rules one under the other, in Slide's own tiles and tones
+ * (§7.2) and its page's own key (§7.25): 2 and 2 pushed left make a 4; in Quotients, 12 and 3 leave a 4.
  */
 @Composable
 private fun SlidePicture() {
-    val said = stringResource(R.string.how_slide_said, "2", "4")
-    Row(
+    val said = stringResource(R.string.how_slide_said, "2", "4", "12", "3")
+    Column(
         Modifier
             .testTag(SettingsTags.SLIDE_PICTURE)
             .clearAndSetSemantics { contentDescription = said },
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        SlidePush(2 to 0, 2 to 0, 4 to 1)
+        SlidePush(12 to 2, 3 to 0, 4 to 1)
+    }
+}
+
+/** Two tiles side by side, the key that pushes them left, and what they leave; each its number and its tone's step. */
+@Composable
+private fun SlidePush(first: Pair<Int, Int>, second: Pair<Int, Int>, made: Pair<Int, Int>) {
+    Row(
         horizontalArrangement = Arrangement.spacedBy(PICTURE_GAP),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        repeat(2) { SlideTile(2, SlideTones.of(0), size = PIECE) }
+        for ((value, step) in listOf(first, second)) SlideTile(value, SlideTones.of(step), size = PIECE)
         // Its label is never heard: the picture is one sentence.
-        GameActionKey(GameIcons.ArrowLeft, label = said, onClick = null, modifier = Modifier.size(PIECE))
+        GameActionKey(GameIcons.ArrowLeft, label = "", onClick = null, modifier = Modifier.size(PIECE))
         Equals()
-        SlideTile(4, SlideTones.of(1), size = PIECE)
+        SlideTile(made.first, SlideTones.of(made.second), size = PIECE)
     }
 }
 
