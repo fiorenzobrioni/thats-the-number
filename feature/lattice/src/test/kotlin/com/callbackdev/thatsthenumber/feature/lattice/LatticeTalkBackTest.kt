@@ -38,6 +38,7 @@ import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.filled
 import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.numbers
 import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.open
 import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.quietlyWrong
+import com.callbackdev.thatsthenumber.feature.lattice.LatticeGame.solved
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import kotlinx.coroutines.CoroutineScope
@@ -72,7 +73,9 @@ import java.time.ZoneId
  * what is read, every touch followed by the sentences the phone would speak ([TalkBack]): a cell with
  * its borders, a number set and taken away, each clash, the notes of both hands, the help with the cells
  * it names and its second touch, the check, an undo of each move, the question, a grid full and not
- * right; then the end card read through as a swipe reads it, and the Lattice's page.
+ * right; then the end card read through as a swipe reads it, and the Lattice's page. A first grid is
+ * walked by its lines (§4.17), said as they happen and once (Phase 6, step 3); the others are walked on a
+ * phone past them.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -116,8 +119,12 @@ class LatticeTalkBackTest {
 
     private fun lattices() = LatticeRepository(database) { calendar }
 
-    /** Game [id]'s page, from its view model, the clock the test's; and what TalkBack hears of it. */
-    private fun page(id: Long): TalkBack {
+    /**
+     * Game [id]'s page, from its view model, the clock the test's; and what TalkBack hears of it. On a
+     * phone past the first lines, a grid of 18 solved, unless the grid is a [first] one.
+     */
+    private fun page(id: Long, first: Boolean = false): TalkBack {
+        if (!first) played(LatticeGame.grid(18, Level.BASE, 49).solved())
         model = LatticeViewModel(id, SavedStateHandle(), lattices(), settings)
         compose.mainClock.autoAdvance = false
         compose.setContent {
@@ -489,6 +496,84 @@ class LatticeTalkBackTest {
             "2 times 2 times 3 times 3",
             "Solved without help.",
             "The divisors of 36, each joined to its multiples.",
+        ).inOrder()
+        talk.assertWhole()
+    }
+
+    // -- A first grid, by its lines -------------------------------------------------------------
+
+    @Test
+    fun `a first grid of 8 says the cell, the sign as it is read, what a note is and the help, each once`() {
+        val talk = page(begun(8, Level.BASE), first = true)
+        val cell = "Touch a cell, then a number. Each stands once in every row and column."
+        val sign = "Each cell says which neighbour divides which. 1 divides them all, and all divide 8: " +
+            "start with those."
+        val note = "A note is a reminder for you: the numbers still possible in a cell."
+        val help = "Stuck? Help says where the next number goes, and why. A mistake costs nothing."
+        // At rest as the page opens: read in its place, said by nothing.
+        assertThat(talk.listen()).isEmpty()
+        assertThat(talk.read(LatticeTags.SAYING)).containsExactly(cell)
+        // A touch that is no move is answered first, and the lesson comes back unsaid.
+        assertThat(talk.key(1)).containsExactly("Choose a cell first.")
+        val open = game().open()
+        assertThat(talk.touch(LatticeTags.cell(open[0]))).containsExactly(sign)
+        assertThat(talk.read(LatticeTags.SAYING)).containsExactly(sign)
+        assertThat(talk.touch(LatticeTags.NOTES)).containsExactly(note)
+        assertThat(talk.touch(LatticeTags.NOTES)).isEmpty()
+        assertThat(talk.read(LatticeTags.SAYING)).containsExactly(sign)
+
+        fun put(cell: Int) = "${solution(cell)} in row ${cell / 4 + 1}, column ${cell % 4 + 1}."
+        assertThat(talk.key(solution(open[0]))).containsExactly(put(open[0]), help).inOrder()
+        assertThat(talk.touch(LatticeTags.cell(open[1]))).isEmpty()
+        assertThat(talk.key(solution(open[1]))).containsExactly(put(open[1]))
+        assertThat(talk.read(LatticeTags.SAYING)).containsExactly(help)
+        // The question hides it, and it is back as it was.
+        assertThat(talk.touch(LatticeTags.START_AGAIN)).containsExactly("Start this grid again?")
+        assertThat(talk.touch(PageTags.LEAVE_NO)).isEmpty()
+        assertThat(talk.read(LatticeTags.SAYING)).containsExactly(help)
+        talk.assertWhole()
+    }
+
+    @Test
+    fun `the first grid after one of 8 says the silent border's alone, and a clash goes before a lesson`() {
+        played(LatticeGame.grid(8, Level.BASE, 0).solved())
+        val silent = "Where there is no sign, neither divides the other: 2 and 3, for example."
+        val talk = page(begun(6, Level.BASE), first = true)
+        assertThat(talk.listen()).isEmpty()
+        assertThat(talk.read(LatticeTags.SAYING)).containsExactly(silent)
+        val (cell, divisor) = game().clashing<Clash.Twice>()
+        assertThat(talk.touch(LatticeTags.cell(cell))).isEmpty()
+        assertThat(talk.key(divisor)).hasSize(2)
+        assertThat(talk.read(LatticeTags.SAYING).single()).contains("is already in this")
+        // Taken back, the grid is not begun: the line is there again, and not said.
+        assertThat(talk.touch(LatticeTags.UNDO)).hasSize(1)
+        assertThat(talk.read(LatticeTags.SAYING)).containsExactly(silent)
+        assertThat(talk.key(solution(cell))).hasSize(1)
+        assertThat(talk.read(LatticeTags.SAYING).single()).startsWith("Each divisor of 6 stands once")
+        talk.assertWhole()
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `in Italian, a first grid that is not of 8 says the silent border's from its first number to its third`() {
+        val talk = page(begun(6, Level.BASE), first = true)
+        val silent = "Dove non c’è segno, nessuno dei due divide l’altro: 2 e 3, per esempio."
+        val help = "Se ti fermi, Aiuto dice dove va il prossimo numero, e perché. Un errore non costa nulla."
+        val open = game().open()
+        assertThat(talk.touch(LatticeTags.cell(open[0]))).containsExactly(
+            "Ogni casella dice chi divide chi, tra lei e le vicine. L’1 divide tutti, e tutti dividono 6: " +
+                "comincia da loro.",
+        )
+        val said = open.take(5).map { cell ->
+            talk.touch(LatticeTags.cell(cell))
+            talk.key(solution(cell)).drop(1)
+        }
+        assertThat(said).containsExactly(
+            listOf(silent),
+            emptyList<String>(),
+            emptyList<String>(),
+            listOf(help),
+            emptyList<String>(),
         ).inOrder()
         talk.assertWhole()
     }

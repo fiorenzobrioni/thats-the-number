@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
+import com.callbackdev.thatsthenumber.core.domain.game.SlideLesson
 import com.callbackdev.thatsthenumber.core.domain.slide.SlideStanding
 import com.callbackdev.thatsthenumber.core.model.Push
 import com.callbackdev.thatsthenumber.core.model.SlideBoard
@@ -50,6 +51,22 @@ internal fun ruleOf(mode: SlideMode): Int = when (mode) {
     SlideMode.PROBLEM -> R.string.slide_rule_problem
     SlideMode.QUOTIENTS -> R.string.slide_rule_quotients
 }
+
+/** A first game's lesson, in the rule's place (PLANNING.md §7.21). */
+@StringRes
+internal fun lessonOf(lesson: SlideLesson): Int = when (lesson) {
+    SlideLesson.PUSH -> R.string.slide_lesson_push
+    SlideLesson.JOIN -> R.string.slide_lesson_join
+    SlideLesson.ENTERS -> R.string.slide_lesson_enters
+    SlideLesson.MOVES -> R.string.slide_lesson_moves
+    SlideLesson.PAIR -> R.string.slide_lesson_pair
+    SlideLesson.APART -> R.string.slide_lesson_apart
+}
+
+/** The same as TalkBack hears it: a Problem's first speaks of what is read, not of the ring and the arrows. */
+@StringRes
+internal fun lessonRead(lesson: SlideLesson): Int =
+    if (lesson == SlideLesson.ENTERS) R.string.slide_lesson_enters_read else lessonOf(lesson)
 
 internal fun lineText(resources: Resources, line: SlideLine): String = when (line) {
     is SlideLine.Spent -> resources.getString(R.string.slide_spent, line.goal.toString())

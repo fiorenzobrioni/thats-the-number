@@ -28,6 +28,8 @@ import com.callbackdev.thatsthenumber.core.designsystem.sound.LocalFeel
 import com.callbackdev.thatsthenumber.core.designsystem.sound.LocalSoundPlayer
 import com.callbackdev.thatsthenumber.core.designsystem.sound.SoundPlayer
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
+import com.callbackdev.thatsthenumber.core.domain.game.LatticeLesson
+import com.callbackdev.thatsthenumber.core.domain.game.LatticeLinesDue
 import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
 import com.callbackdev.thatsthenumber.core.model.Clash
 import com.callbackdev.thatsthenumber.core.model.LatticeHint
@@ -417,5 +419,67 @@ class LatticeHandTest {
         pass(600)
         assertThat(heard).isEmpty()
         assertThat(said()).isEmpty()
+    }
+
+    // -- A first grid's lesson (PLANNING.md §7.21) -----------------------------------------------
+
+    private fun lessonBox(): Rect = compose.onNodeWithTag(PageTags.LESSON_BOX).fetchSemanticsNode().boundsInRoot
+
+    /** The first grid on its page: opened, a cell chosen, Notes on, a number set. */
+    private fun firstPages(): List<LatticeUiState> {
+        val due = LatticeLinesDue.of(emptySet())
+        val start = grid(12, Level.BASE, 0)
+        val cell = start.open().first()
+        val next = start.put(cell, start.grid.solution[cell])
+        val chosen = LatticeMoment(1, LatticeMoment.What.Chosen(cell))
+        val set = LatticeMoment(2, LatticeMoment.What.Set(cell, start.grid.solution[cell], null))
+        return listOf(
+            LatticeUiState.of(start, due = due),
+            LatticeUiState.of(start, chosen = cell, moment = chosen, due = due),
+            LatticeUiState.of(start, chosen = cell, moment = chosen, notesOn = true, due = due),
+            LatticeUiState.of(next, chosen = cell, moment = set, due = due),
+        )
+    }
+
+    @Test
+    fun `a lesson that changes rises into its place, and the keys stay still`() {
+        val pages = firstPages()
+        assertThat(pages.map { it.lesson })
+            .containsExactly(LatticeLesson.CELL, LatticeLesson.SIGN, LatticeLesson.NOTE, LatticeLesson.SILENT)
+            .inOrder()
+        draw(pages.first())
+        pass(1_000)
+        assertThat(said()).isEmpty()
+        val keys = compose.onNodeWithTag(LatticeTags.KEYS).fetchSemanticsNode().boundsInRoot
+        for (page in pages.drop(1)) {
+            give(page)
+            frame()
+            val arriving = lessonBox()
+            repeat(60) {
+                assertThat(compose.onNodeWithTag(LatticeTags.KEYS).fetchSemanticsNode().boundsInRoot).isEqualTo(keys)
+                frame()
+            }
+            assertWithMessage("${page.lesson} rises from under its place")
+                .that(arriving.top).isGreaterThan(lessonBox().top + 5f)
+        }
+        val rested = lessonBox()
+        // The page opened anew has its lesson at rest, and says nothing of it.
+        drawing++
+        Snapshot.sendApplyNotifications()
+        frame()
+        frame()
+        assertThat(lessonBox()).isEqualTo(rested)
+        pass(1_000)
+        assertThat(said()).isEmpty()
+    }
+
+    @Test
+    fun `under reduced motion a lesson that changes stands in its place at once`() {
+        val (opened, chosen) = firstPages()
+        draw(opened, reduced = true)
+        val middle = lessonBox().center.y
+        give(chosen)
+        frame()
+        assertThat(lessonBox().center.y).isWithin(1.5f).of(middle)
     }
 }

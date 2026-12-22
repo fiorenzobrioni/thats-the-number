@@ -39,6 +39,9 @@ import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.designsystem.components.KeyGap
 import com.callbackdev.thatsthenumber.core.designsystem.components.KeyHeight
 import com.callbackdev.thatsthenumber.core.designsystem.components.NumberKey
+import com.callbackdev.thatsthenumber.core.designsystem.page.LESSON_SIDES
+import com.callbackdev.thatsthenumber.core.designsystem.page.LESSON_UNDER_BOARD
+import com.callbackdev.thatsthenumber.core.designsystem.page.LessonBox
 import com.callbackdev.thatsthenumber.core.designsystem.page.QuietAction
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
@@ -73,7 +76,8 @@ internal fun Fill(fill: LatticeFill?, small: Boolean) {
 }
 
 /**
- * The rule, quiet, until there is something to say; then the line in the page's ink (PLANNING.md §7.28).
+ * The rule, quiet, until there is something to say; then the line in the page's ink (PLANNING.md §7.28);
+ * in a first grid, with no line to say, the moment's lesson in its box (§7.21).
  * The place keeps the room of the tallest it may say, so the keys never move under the finger when it
  * speaks, and a page too short for it is brought to it.
  */
@@ -85,7 +89,10 @@ internal fun Saying(state: LatticeUiState, momentAtStart: Int?, reduced: Boolean
     val ruleRead = ruleText(resources, state.number, read = true)
     // The same said again is said anew: each touch that is answered has its own.
     val spoken = state.moment?.takeIf { it.what.speaks }?.id
-    val fresh = state.moment?.id != momentAtStart
+    val lesson = state.lesson
+    val lessonAtStart = remember { lesson }
+    // Notes turned on is no moment of the board's, and brings its lesson.
+    val fresh = state.moment?.id != momentAtStart || lesson != lessonAtStart
     val sight = remember { BringIntoViewRequester() }
     LaunchedEffect(line, spoken) { if (fresh && line != null) runCatching { sight.bringIntoView() } }
 
@@ -94,29 +101,43 @@ internal fun Saying(state: LatticeUiState, momentAtStart: Int?, reduced: Boolean
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxWidth().testTag(LatticeTags.SAYING).bringIntoViewRequester(sight)) {
         val width = constraints.maxWidth
-        val room = remember(resources.configuration, density, style, width, state.number, state.level) {
+        val room = remember(resources.configuration, density, style, width, state.number, state.level, state.due) {
             val all = sayingsOf(state.number, state.level).map { sayingText(resources, it) } + rule
-            all.maxOf { measurer.measure(it, style, constraints = Constraints(maxWidth = width)).size.height }
+            val sides = with(density) { LESSON_SIDES.roundToPx() } * 2
+            val above = with(density) { LESSON_UNDER_BOARD.roundToPx() } * 2
+            val lessons = lessonsOf(state.number, state.due).map { lessonText(resources, it, state.number) }
+            fun tall(text: String, within: Int) =
+                measurer.measure(text, style, constraints = Constraints(maxWidth = within)).size.height
+            (all.map { tall(it, width) } + lessons.map { tall(it, width - sides) + above }).max()
         }
         Box(
             Modifier.fillMaxWidth().heightIn(min = with(density) { room.toDp() }),
             contentAlignment = Alignment.Center,
         ) {
-            key(line, spoken) {
+            key(line, spoken, lesson) {
                 val arrived = remember { Animatable(if (fresh) 0f else 1f) }
                 LaunchedEffect(Unit) { arrived.animateTo(1f, ThatsTheNumberMotion.effects(reduced)) }
                 val shown = Modifier.fillMaxWidth().graphicsLayer { alpha = arrived.value.coerceIn(0f, 1f) }
-                Text(
-                    text = line ?: rule,
-                    style = style,
-                    color = with(MaterialTheme.colorScheme) { if (line == null) onSurfaceVariant else onSurface },
-                    textAlign = TextAlign.Center,
-                    modifier = if (line == null) {
-                        shown.testTag(LatticeTags.RULE).semantics { contentDescription = ruleRead }
-                    } else {
-                        shown.testTag(LatticeTags.LINE)
-                    },
-                )
+                if (line == null && lesson != null) {
+                    LessonBox(
+                        lines = listOf(lessonText(resources, lesson, state.number)),
+                        read = lessonText(resources, lesson, state.number, read = true),
+                        above = LESSON_UNDER_BOARD,
+                        arriving = fresh,
+                    )
+                } else {
+                    Text(
+                        text = line ?: rule,
+                        style = style,
+                        color = with(MaterialTheme.colorScheme) { if (line == null) onSurfaceVariant else onSurface },
+                        textAlign = TextAlign.Center,
+                        modifier = if (line == null) {
+                            shown.testTag(LatticeTags.RULE).semantics { contentDescription = ruleRead }
+                        } else {
+                            shown.testTag(LatticeTags.LINE)
+                        },
+                    )
+                }
             }
         }
     }

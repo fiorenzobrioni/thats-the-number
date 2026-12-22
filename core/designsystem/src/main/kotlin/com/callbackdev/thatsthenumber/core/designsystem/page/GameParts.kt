@@ -268,6 +268,7 @@ object PageTags {
     const val LEAVE_YES = "game_leave_yes"
     const val LEAVE_NO = "game_leave_no"
     const val ANNOUNCER = "game_announcer"
+    const val LESSON_BOX = "game_lesson_box"
     const val END_LINE = "game_end_line"
     const val END_CARD = "game_end_card"
     const val END_NUMBER = "game_end_number"

@@ -52,6 +52,8 @@ import com.callbackdev.thatsthenumber.core.designsystem.components.KeyGap
 import com.callbackdev.thatsthenumber.core.designsystem.components.SLIDE_CORNER
 import com.callbackdev.thatsthenumber.core.designsystem.components.SlideTile
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
+import com.callbackdev.thatsthenumber.core.designsystem.page.LESSON_UNDER_BOARD
+import com.callbackdev.thatsthenumber.core.designsystem.page.LessonBox
 import com.callbackdev.thatsthenumber.core.designsystem.page.MilestoneNote
 import com.callbackdev.thatsthenumber.core.designsystem.page.QUIET_ALPHA
 import com.callbackdev.thatsthenumber.core.designsystem.page.QuietAction
@@ -64,6 +66,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
 import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
 import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
 import com.callbackdev.thatsthenumber.core.designsystem.words.numbersRead
+import com.callbackdev.thatsthenumber.core.domain.game.SlideLesson
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Push
 import com.callbackdev.thatsthenumber.core.model.SlideMode
@@ -253,14 +256,16 @@ private fun Coming(counts: SlideCounts.Problem) {
 
 /**
  * The rule, quiet, until there is something to say; then the line in the page's ink, or a milestone
- * reached in the middle of the game (PLANNING.md §7.25; Open 79). The place keeps the room of the
- * tallest it may say, so the keys never move under the finger when it speaks.
+ * reached in the middle of the game (PLANNING.md §7.25; Open 79); in a first game of its kind, with
+ * neither to say, the moment's lesson in its box (§7.21). The place keeps the room of the tallest it
+ * may say, so the keys never move under the finger when it speaks.
  */
 @Composable
 internal fun Saying(state: SlideUiState, momentAtStart: Int?, reduced: Boolean) {
     val resources = LocalResources.current
     val rule = stringResource(ruleOf(state.mode))
     val line = state.line?.let { lineText(resources, it) }
+    val lesson = state.lesson
     val noteAtStart = remember { state.note }
     val lineAtStart = remember { state.line }
     val sight = remember { BringIntoViewRequester() }
@@ -275,7 +280,7 @@ internal fun Saying(state: SlideUiState, momentAtStart: Int?, reduced: Boolean) 
     LaunchedEffect(note, line) {
         if (fresh && (note != null || line != null)) runCatching { sight.bringIntoView() }
     }
-    val room = remember(state.game.setup) { sayingsOf(state) }
+    val room = remember(state.game.setup, state.teaching) { sayingsOf(state) }
     Layout(
         contents = listOf(
             {
@@ -284,18 +289,34 @@ internal fun Saying(state: SlideUiState, momentAtStart: Int?, reduced: Boolean) 
                 for (each in room.lines) {
                     Box(Modifier.clearAndSetSemantics {}) { Sentence(lineText(resources, each), quiet = false) }
                 }
+                for (each in room.lessons) {
+                    Box(Modifier.clearAndSetSemantics {}) {
+                        LessonBox(listOf(stringResource(lessonOf(each))), above = LESSON_UNDER_BOARD)
+                    }
+                }
                 for (each in room.notes) {
                     Box(Modifier.clearAndSetSemantics {}) { MilestoneNote(each, arriving = false) }
                 }
             },
             {
-                key(note, line) {
+                key(note, line, lesson) {
                     val arrived = remember { Animatable(if (fresh) 0f else 1f) }
                     LaunchedEffect(Unit) { arrived.animateTo(1f, ThatsTheNumberMotion.effects(reduced)) }
-                    Box(Modifier.graphicsLayer { alpha = arrived.value.coerceIn(0f, 1f) }) {
+                    // A lesson fades itself in, since it rises from under its place.
+                    val fades = note != null || line != null || lesson == null
+                    Box(if (fades) Modifier.graphicsLayer { alpha = arrived.value.coerceIn(0f, 1f) } else Modifier) {
                         when {
                             note != null -> MilestoneNote(note, arriving = fresh)
+
                             line != null -> Sentence(line, quiet = false, Modifier.testTag(SlideTags.LINE))
+
+                            lesson != null -> LessonBox(
+                                lines = listOf(stringResource(lessonOf(lesson))),
+                                read = stringResource(lessonRead(lesson)),
+                                above = LESSON_UNDER_BOARD,
+                                arriving = fresh,
+                            )
+
                             else -> Sentence(rule, quiet = true, Modifier.testTag(SlideTags.RULE))
                         }
                     }
@@ -314,23 +335,38 @@ internal fun Saying(state: SlideUiState, momentAtStart: Int?, reduced: Boolean) 
     }
 }
 
-/** What the place under the board may say in a game of this mode, besides its rule. */
-private class Sayings(val lines: List<SlideLine>, val notes: List<Milestone> = emptyList())
+/** What the place under the board may say in a game of this mode, besides its rule; its [lessons] in a first one. */
+private class Sayings(
+    val lines: List<SlideLine>,
+    val lessons: List<SlideLesson>,
+    val notes: List<Milestone> = emptyList(),
+)
 
-private fun sayingsOf(state: SlideUiState): Sayings = when (state.mode) {
-    SlideMode.CLASSIC -> Sayings(
-        lines = emptyList(),
-        notes = listOf(Milestone.TILE_256, Milestone.TILE_512, Milestone.TILE_1024, Milestone.TILE_2048),
-    )
+private fun sayingsOf(state: SlideUiState): Sayings {
+    val lessons = if (state.teaching) lessonsOf(state.mode) else emptyList()
+    return when (state.mode) {
+        SlideMode.CLASSIC -> Sayings(
+            lines = emptyList(),
+            lessons = lessons,
+            notes = listOf(Milestone.TILE_256, Milestone.TILE_512, Milestone.TILE_1024, Milestone.TILE_2048),
+        )
 
-    SlideMode.DAY -> Sayings(emptyList())
+        SlideMode.DAY -> Sayings(emptyList(), lessons)
 
-    SlideMode.PROBLEM -> {
-        val goal = (state.game.setup.puzzle as SlideProblem).goal
-        Sayings(listOf(SlideLine.Spent(goal), SlideLine.Stuck))
+        SlideMode.PROBLEM -> {
+            val goal = (state.game.setup.puzzle as SlideProblem).goal
+            Sayings(listOf(SlideLine.Spent(goal), SlideLine.Stuck), lessons)
+        }
+
+        SlideMode.QUOTIENTS -> Sayings(listOf(SlideLine.Stuck, SlideLine.Hopeless), lessons)
     }
+}
 
-    SlideMode.QUOTIENTS -> Sayings(listOf(SlideLine.Stuck, SlideLine.Hopeless))
+/** The lessons a first game of [mode] says, each at its moment (PLANNING.md §4.17). */
+internal fun lessonsOf(mode: SlideMode): List<SlideLesson> = when (mode) {
+    SlideMode.CLASSIC, SlideMode.DAY -> listOf(SlideLesson.PUSH, SlideLesson.JOIN)
+    SlideMode.PROBLEM -> listOf(SlideLesson.ENTERS, SlideLesson.MOVES)
+    SlideMode.QUOTIENTS -> listOf(SlideLesson.PAIR, SlideLesson.APART)
 }
 
 @Composable

@@ -146,4 +146,12 @@
     <string name="lattice_share_grid">Grid %d</string>
     <string name="lattice_share_line">The grid as it begins, without its solution.</string>
     <string name="lattice_share_picture_description">The picture to share: the grid as it begins, without its solution.</string>
+
+    <!-- A first grid's lessons, in the rule's place (PLANNING.md §7.21): two lines at the most on a 360dp phone. The sign's "tip" is for the eye: TalkBack hears it in other words. %1$d is the grid's number. -->
+    <string name="lattice_lesson_cell">Touch a cell, then a number. Each stands once in every row and column.</string>
+    <string name="lattice_lesson_sign">The tip looks at the one that divides. 1 divides them all, and all divide %1$d: start with those.</string>
+    <string name="lattice_lesson_silent">Where there is no sign, neither divides the other: 2 and 3, for example.</string>
+    <string name="lattice_lesson_help">Stuck? Help says where the next number goes, and why. A mistake costs nothing.</string>
+    <string name="lattice_lesson_note">A note is a reminder for you: the numbers still possible in a cell.</string>
+    <string name="lattice_lesson_sign_read">Each cell says which neighbour divides which. 1 divides them all, and all divide %1$d: start with those.</string>
 </resources>

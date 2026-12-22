@@ -37,6 +37,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.page.Announcer
 import com.callbackdev.thatsthenumber.core.designsystem.page.GameTopBar
 import com.callbackdev.thatsthenumber.core.designsystem.page.PageQuestion
 import com.callbackdev.thatsthenumber.core.designsystem.page.TellEnd
+import com.callbackdev.thatsthenumber.core.designsystem.page.TellLesson
 import com.callbackdev.thatsthenumber.core.designsystem.page.Voice
 import com.callbackdev.thatsthenumber.core.designsystem.page.rememberVoice
 import com.callbackdev.thatsthenumber.core.designsystem.sound.GameSound
@@ -187,7 +188,7 @@ private fun Question(actions: LatticeActions, tap: () -> Unit) = PageQuestion(
 /**
  * What TalkBack is told (PLANNING.md §7.8, §7.28), as it happens: a number set and the clash it brought,
  * a cell cleared or noted as it now is, why a touch was no move, what the help and the check say, an
- * undo; the question. The grid solved is told with its end. A cell chosen is told by its own label.
+ * undo; a first grid's lesson, after the move it comes with; the question. The grid solved is told with its end. A cell chosen is told by its own label.
  */
 @Composable
 private fun TellMoment(state: LatticeUiState, momentAtStart: Int?, voice: Voice) {
@@ -197,6 +198,7 @@ private fun TellMoment(state: LatticeUiState, momentAtStart: Int?, voice: Voice)
         if (moment == null || moment.id == momentAtStart) return@LaunchedEffect
         momentRead(resources, state, moment.what).forEach(voice::tell)
     }
+    TellLesson(voice, state.lesson?.let { lessonText(resources, it, state.number, read = true) })
     val question = stringResource(R.string.lattice_again_title)
     LaunchedEffect(state.asking) { if (state.asking) voice.tell(question) }
 }

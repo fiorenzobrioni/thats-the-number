@@ -140,4 +140,12 @@
     <string name="slide_classic_best">Récord %1$s · Ficha más alta %2$s</string>
     <string name="slide_classic_none">Aún ninguna partida.</string>
     <string name="slide_classic_under_way">En curso · Puntos %1$s</string>
+
+    <string name="slide_lesson_push">Desliza el dedo por el tablero, o toca una flecha: todas las fichas van hacia ese lado.</string>
+    <string name="slide_lesson_join">Dos iguales que se encuentran se vuelven su suma. Luego entra una nueva.</string>
+    <string name="slide_lesson_enters">La próxima ficha es la rodeada. Las flechas ámbar dicen dónde entra.</string>
+    <string name="slide_lesson_enters_read">La próxima ficha es la primera de las que llegan. Una casilla dice cuándo entraría allí.</string>
+    <string name="slide_lesson_moves">Tienes un movimiento más que el mínimo. Deshaz cuanto quieras y vuelve a probar.</string>
+    <string name="slide_lesson_pair">Dos iguales desaparecen; si una divide a la otra queda el cociente: 15 y 3 dan 5.</string>
+    <string name="slide_lesson_apart">Dos que no se dividen se quedan al lado. Deshaz cuanto quieras hasta vaciar el tablero.</string>
 </resources>

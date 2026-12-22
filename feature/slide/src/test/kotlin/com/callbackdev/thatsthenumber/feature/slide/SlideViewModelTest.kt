@@ -12,6 +12,7 @@ import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.SlideRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.game.SlideLesson
 import com.callbackdev.thatsthenumber.core.domain.slide.Slide
 import com.callbackdev.thatsthenumber.core.domain.slide.SlidePlay
 import com.callbackdev.thatsthenumber.core.model.Level
@@ -432,6 +433,33 @@ class SlideViewModelTest {
         again.playAnother()
         assertThat(again.awaitNext()).isEqualTo(second)
         assertThat(kept(second).status).isEqualTo(SlideStatus.PLAYING)
+    }
+
+    // -- A first game's lines (PLANNING.md §4.17) ------------------------------------------------
+
+    @Test
+    fun `a first game says its lines to its end, taken up at its moment, and the next of its kind none`() {
+        val id = quotients()
+        val first = open(id)
+        assertThat(first.awaitState().lesson).isEqualTo(SlideLesson.PAIR)
+        val way = checkNotNull(first.awaitState().game.setup.way)
+        first.push(way[0])
+        assertThat(first.awaitState { it.game.moves == 1 }.lesson).isEqualTo(SlideLesson.APART)
+        settle(id) { it.moves == 1 }
+
+        val second = open(id)
+        assertThat(second.awaitState().lesson).isEqualTo(SlideLesson.APART)
+        second.undo()
+        assertThat(second.awaitState { it.game.moves == 0 }.lesson).isEqualTo(SlideLesson.PAIR)
+        second.seeTheWay()
+        assertThat(second.awaitState { it.finished }.lesson).isNull()
+        settle(id) { it.status.finished }
+
+        // Over: the next board has none, nor has this one played again; another kind's are still due.
+        assertThat(open(quotients(Level.ADVANCED)).awaitState().teaching).isFalse()
+        second.playPractice()
+        assertThat(open(second.awaitNext()).awaitState().teaching).isFalse()
+        assertThat(open(problem()).awaitState().lesson).isEqualTo(SlideLesson.ENTERS)
     }
 
     private companion object {

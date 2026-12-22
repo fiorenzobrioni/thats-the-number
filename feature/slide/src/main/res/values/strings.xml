@@ -148,4 +148,13 @@
     <string name="slide_classic_best">Best score %1$s · Highest tile %2$s</string>
     <string name="slide_classic_none">No game yet.</string>
     <string name="slide_classic_under_way">Under way · Score %1$s</string>
+
+    <!-- A first game's lessons, in the rule's place (PLANNING.md §7.21): two lines at the most on a 360dp phone. The ring and the amber arrows of "enters" are for the eye: TalkBack hears it in other words. -->
+    <string name="slide_lesson_push">Swipe across the board, or touch an arrow: every tile goes that way.</string>
+    <string name="slide_lesson_join">Two equal ones that meet become their sum. Then a new one enters.</string>
+    <string name="slide_lesson_enters">The next tile is the ringed one. The amber arrows say where it enters.</string>
+    <string name="slide_lesson_enters_read">The next tile is the first of those coming. A cell says when it would enter there.</string>
+    <string name="slide_lesson_moves">You have one move more than the fewest. Undo as often as you like, and try again.</string>
+    <string name="slide_lesson_pair">Two equal ones vanish; if one divides the other, the quotient is left: 15 and 3 make 5.</string>
+    <string name="slide_lesson_apart">Two that do not divide stay side by side. Undo freely: the board is to be emptied.</string>
 </resources>

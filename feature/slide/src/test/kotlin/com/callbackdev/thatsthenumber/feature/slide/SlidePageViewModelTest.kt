@@ -173,7 +173,8 @@ class SlidePageViewModelTest {
         runBlocking { slides.save(id, SlideGame.corner(kept(id), 10_000)) }
         val over = kept(id)
         assertThat(over.status).isEqualTo(SlideStatus.ENDED)
-        val classic = page.await { it.classic.bestScore != null }.classic
+        // The records and the game under way are two flows: the page is whole once both have come.
+        val classic = page.await { it.classic.bestScore != null && it.classic.underWay == null }.classic
         assertThat(classic).isEqualTo(ClassicUi(over.score, over.top, null))
     }
 

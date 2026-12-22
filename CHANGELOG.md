@@ -17,6 +17,10 @@ whichever phase the owner chooses, its section saying what the app is by then.
 
 - **From a number to its grids.** In the Notebook, the card of 6, 8, 12, 18, 24, 30 or 36 has a row
   under it that opens that number's grids in the Lattice, and says how many are solved.
+- **A first game says its rules as they happen**, in Slide and in the Lattice as in the Riddle: a line
+  or two under the board, one at a time, each when its moment comes and once. Slide has them for its
+  sum, for the Problems and for Quotients. The game counts as any other, and a phone that has played
+  one already does not hear them.
 
 ### Changed
 

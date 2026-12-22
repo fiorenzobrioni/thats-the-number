@@ -128,4 +128,11 @@
     <string name="lattice_share_grid">Cuadrícula %d</string>
     <string name="lattice_share_line">La cuadrícula como empieza, sin la solución.</string>
     <string name="lattice_share_picture_description">La imagen para compartir: la cuadrícula como empieza, sin la solución.</string>
+
+    <string name="lattice_lesson_cell">Toca una casilla, luego un número. Cada uno está una sola vez en cada fila y columna.</string>
+    <string name="lattice_lesson_sign">La punta mira al que divide. El 1 divide a todos, y todos dividen a %1$d: empieza por ahí.</string>
+    <string name="lattice_lesson_silent">Donde no hay signo, ninguno divide al otro: 2 y 3, por ejemplo.</string>
+    <string name="lattice_lesson_help">Si te atascas, Ayuda dice dónde va el próximo número, y por qué. Un error no cuesta nada.</string>
+    <string name="lattice_lesson_note">Una nota es un recordatorio para ti: los números aún posibles en una casilla.</string>
+    <string name="lattice_lesson_sign_read">Cada casilla dice quién divide a quién, entre ella y las vecinas. El 1 divide a todos, y todos dividen a %1$d: empieza por ellos.</string>
 </resources>

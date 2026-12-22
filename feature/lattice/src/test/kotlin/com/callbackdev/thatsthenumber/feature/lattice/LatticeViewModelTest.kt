@@ -10,6 +10,8 @@ import com.callbackdev.thatsthenumber.core.data.LatticeRepository
 import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.data.db.ThatsTheNumberDatabase
 import com.callbackdev.thatsthenumber.core.domain.daily.DailyCalendar
+import com.callbackdev.thatsthenumber.core.domain.game.LatticeLesson
+import com.callbackdev.thatsthenumber.core.domain.game.LatticeLinesDue
 import com.callbackdev.thatsthenumber.core.domain.lattice.Lattice
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeLadder
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeNotesOf
@@ -481,5 +483,42 @@ class LatticeViewModelTest {
         assertThat(open(id, saved).awaitState { it.solved }.milestones).containsExactly(Milestone.EVERY_SHAPE)
         // Opened another day it is an end like any other.
         assertThat(open(id).awaitState { it.solved }.milestones).isEmpty()
+    }
+
+    // -- A first grid's lines (PLANNING.md §4.17) ------------------------------------------------
+
+    @Test
+    fun `a first grid says its lines to its end, taken up at its moment, and the next only what is left`() {
+        val id = begun(8, Level.BASE, 0)
+        val start = kept(id)
+        val (cell, other) = start.open()
+        val first = open(id)
+        assertThat(first.awaitState().lesson).isEqualTo(LatticeLesson.CELL)
+        first.touch(1)
+        assertThat(first.awaitState { it.line != null }.lesson).isNull()
+        first.choose(cell)
+        assertThat(first.awaitState { it.chosen == cell }.lesson).isEqualTo(LatticeLesson.SIGN)
+        first.toggleNotes()
+        assertThat(first.awaitState { it.notesOn }.lesson).isEqualTo(LatticeLesson.NOTE)
+        first.toggleNotes()
+        first.touch(start.grid.solution[cell])
+        assertThat(first.awaitState { it.game.moves.size == 1 }.lesson).isEqualTo(LatticeLesson.HELP)
+        settle(id) { it.moves.size == 1 }
+
+        val second = open(id)
+        assertThat(second.awaitState().lesson).isEqualTo(LatticeLesson.HELP)
+        for (open in start.open() - cell) {
+            assertThat(second.awaitState().lesson).isEqualTo(LatticeLesson.HELP)
+            second.choose(open)
+            second.touch(start.grid.solution[open])
+        }
+        assertThat(second.awaitState { it.solved }.lesson).isNull()
+        settle(id) { it.status.finished }
+        assertThat(other).isNotEqualTo(cell)
+
+        // Played again it has none; the first grid with a silent border has that one alone.
+        second.playPractice()
+        assertThat(open(second.opened()).awaitState().due).isEqualTo(LatticeLinesDue.NONE)
+        assertThat(open(begun(6, Level.BASE, 0)).awaitState().lesson).isEqualTo(LatticeLesson.SILENT)
     }
 }

@@ -44,6 +44,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.page.LeaveQuestion
 import com.callbackdev.thatsthenumber.core.designsystem.page.PageQuestion
 import com.callbackdev.thatsthenumber.core.designsystem.page.SETTLE_MILLIS
 import com.callbackdev.thatsthenumber.core.designsystem.page.TellEnd
+import com.callbackdev.thatsthenumber.core.designsystem.page.TellLesson
 import com.callbackdev.thatsthenumber.core.designsystem.page.Voice
 import com.callbackdev.thatsthenumber.core.designsystem.page.milestoneSaid
 import com.callbackdev.thatsthenumber.core.designsystem.page.rememberVoice
@@ -244,7 +245,8 @@ private fun Question(state: SlideUiState, actions: SlideActions, tap: () -> Unit
 /**
  * What TalkBack is told (PLANNING.md §7.8, §7.25), as it happens: a push with what met and what
  * entered, then the line it brought; a push that moves nothing; one refused, its line again; a push
- * taken back; a milestone in the middle of the game; the question.
+ * taken back; a first game's lesson, after the push it comes with; a milestone in the middle of the
+ * game; the question.
  */
 @Composable
 private fun TellMoment(state: SlideUiState, momentAtStart: Int?, voice: Voice) {
@@ -257,6 +259,7 @@ private fun TellMoment(state: SlideUiState, momentAtStart: Int?, voice: Voice) {
             state.line?.let { voice.tell(lineText(resources, it)) }
         }
     }
+    TellLesson(voice, state.lesson?.let { stringResource(lessonRead(it)) })
     val noteAtStart = remember { state.note }
     val note = state.note?.let { milestoneSaid(it) }
     LaunchedEffect(state.note) { if (state.note != noteAtStart) voice.tell(note) }

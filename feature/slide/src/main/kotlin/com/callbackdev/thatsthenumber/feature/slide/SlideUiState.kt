@@ -4,6 +4,8 @@ import androidx.compose.runtime.Immutable
 import com.callbackdev.thatsthenumber.core.designsystem.page.WhatNext
 import com.callbackdev.thatsthenumber.core.domain.daily.Dailies
 import com.callbackdev.thatsthenumber.core.domain.facts.primeFactors
+import com.callbackdev.thatsthenumber.core.domain.game.Lessons
+import com.callbackdev.thatsthenumber.core.domain.game.SlideLesson
 import com.callbackdev.thatsthenumber.core.domain.slide.Entered
 import com.callbackdev.thatsthenumber.core.domain.slide.Join
 import com.callbackdev.thatsthenumber.core.domain.slide.Slide
@@ -30,6 +32,8 @@ import com.callbackdev.thatsthenumber.core.model.SlideStatus
  * @property milestones every milestone this page's pushes reached, for the end card.
  * @property end what the end card says, once the game is over (§7.26).
  * @property levels the levels the day's segments offer; none for a game of no level or of no day.
+ * @property teaching a first game of its kind, which says its rules as they happen (§4.17), and
+ *   [lesson] the one its moment asks for, in the rule's place: none while anything answers a push there.
  */
 @Immutable
 data class SlideUiState(
@@ -49,6 +53,8 @@ data class SlideUiState(
     val levels: List<Level>,
     val asking: Boolean,
     val end: SlideEnd? = null,
+    val teaching: Boolean = false,
+    val lesson: SlideLesson? = null,
 ) {
     val mode: SlideMode get() = game.setup.mode
     val level: Level? get() = game.setup.level
@@ -82,7 +88,9 @@ data class SlideUiState(
             },
             asking: Boolean = false,
             dayToPlay: Level? = null,
+            teaching: Boolean = false,
         ): SlideUiState {
+            val line = SlideLine.of(game, moment)
             val entering = Slide.entering(game)
             val next = game.next
             return SlideUiState(
@@ -103,13 +111,15 @@ data class SlideUiState(
                         EntryUi(cell, pushes.sortedBy { it.ordinal }, next, empty = game.board[cell] == 0)
                     }
                 },
-                line = SlideLine.of(game, moment),
+                line = line,
                 moment = moment,
                 note = note.takeUnless { game.status.finished },
                 milestones = milestones,
                 levels = levels,
                 asking = asking && !game.status.finished,
                 end = SlideEnd.of(game, dayToPlay),
+                teaching = teaching,
+                lesson = if (teaching && line == null && note == null && !asking) Lessons.slide(game) else null,
             )
         }
     }
