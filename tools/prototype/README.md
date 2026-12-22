@@ -19,4 +19,5 @@ Phase 5 is planned (PLANNING.md §15, «The Lattice's prototype»; Open 10, 32 a
 eight numbers from 8 to 36 at three levels, three rules for the signs, the boxes on the 36, the notes
 and the keys in two ways each, in Italian. It makes its grids itself, with the engine between
 `engine:start` and `engine:end`; `tools/measure/lattice_prototype.mjs` measures them and solves each
-again with a second solver.
+again with a second solver. The owner played it the same day and took every proposal (PLANNING.md §15,
+«The Lattice's prototype played»); `tools/measure/lattice_pool.py` measures the rules that were kept.
