@@ -12,6 +12,10 @@
         <item quantity="one">one game played</item>
         <item quantity="other">%d games played</item>
     </plurals>
+    <plurals name="data_under_way">
+        <item quantity="one">one game under way</item>
+        <item quantity="other">%d games under way</item>
+    </plurals>
     <plurals name="data_numbers">
         <item quantity="one">one number in the notebook</item>
         <item quantity="other">%d numbers in the notebook</item>
@@ -38,6 +42,10 @@
     <string name="data_question_holds_choices">Saved on %1$s, it holds your choices, and no game.</string>
     <string name="data_question_replaces">It will take the place of what this phone holds: %1$s.</string>
     <string name="data_question_nothing_lost">This phone holds nothing yet: nothing is lost.</string>
+    <plurals name="data_question_under_way">
+        <item quantity="one">It will take the place of the game under way on this phone.</item>
+        <item quantity="other">It will take the place of the %d games under way on this phone.</item>
+    </plurals>
     <string name="data_question_yes">Bring it back</string>
     <string name="data_question_no">Not now</string>
 
@@ -58,6 +66,7 @@
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
     <string name="settings_games">The games</string>
+    <string name="settings_slide_problems">Slide’s Problems</string>
     <string name="settings_games_line">The level today’s game opens at, and free play’s.</string>
     <!-- Home screen (PLANNING.md §8): the card added by a touch, on the home screen, or added by hand. -->
     <string name="settings_card_section">Home screen</string>
@@ -123,8 +132,10 @@
     <string name="how_again">Play the first game again</string>
     <string name="how_target">Reach the target from a few numbers. Two of them and an operation make a new one in their place; each number once, and not all are needed.</string>
     <string name="how_riddle">Find the hidden number. Each attempt missed says higher or lower and brings a clue; all the clues together leave one number only.</string>
+    <string name="how_slide">Push the tiles: two equal ones that meet become their sum. Each day make a 256, solve three Problems and empty three Quotients boards; the classic has no end.</string>
     <string name="how_target_said">An example: %1$s times %2$s makes %3$s.</string>
     <string name="how_riddle_said">An example: %1$s, the number is lower; %2$s, it is higher; %3$s, found.</string>
+    <string name="how_slide_said">An example: %1$s and %1$s make %2$s.</string>
 
     <!-- Licences and sources. -->
     <string name="licences_intro">That’s The Number is free software, and stands on free work. Each is credited here, as its licence asks.</string>

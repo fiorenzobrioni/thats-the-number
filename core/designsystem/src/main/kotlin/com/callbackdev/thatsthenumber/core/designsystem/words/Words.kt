@@ -46,6 +46,13 @@ fun slideModeName(mode: SlideMode): Int = when (mode) {
     SlideMode.QUOTIENTS -> R.string.slide_mode_quotients
 }
 
+/** A mode of Slide's as a page names its games together: "Make the 256", "Problems". */
+@StringRes
+fun slideGamesName(mode: SlideMode): Int = when (mode) {
+    SlideMode.PROBLEM -> R.string.slide_problems
+    else -> slideModeName(mode)
+}
+
 /** A level's line, by game (PLANNING.md §7.9): "Five numbers, the four operations, a target up to 200." */
 @StringRes
 fun levelLine(kind: GameKind, level: Level): Int = when (kind) {

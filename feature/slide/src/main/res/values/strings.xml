@@ -107,7 +107,6 @@
     <string name="slide_page_line">Tiles that slide and add up: one game a day, puzzles, and the endless one.</string>
     <string name="slide_page_make">Make the 256 · #%1$d</string>
     <string name="slide_page_make_line">Today’s tiles, the same for everyone. Make a 256 in as few moves as you can.</string>
-    <string name="slide_page_problems">Problems</string>
     <string name="slide_page_problems_line">A tile to make in a count of moves, one more than the fewest. Today’s three are the same for everyone.</string>
     <string name="slide_page_quotients_line">Empty the board: two equal tiles vanish, a divisor leaves the quotient.</string>
     <string name="slide_page_classic_line">The endless one: as high as you can go.</string>

@@ -95,7 +95,6 @@
     <string name="slide_page_line">Tessere che scorrono e si sommano: una partita al giorno, rompicapi e quella senza fine.</string>
     <string name="slide_page_make">Fai il 256 · #%1$d</string>
     <string name="slide_page_make_line">Le tessere di oggi, uguali per tutti. Fai un 256 nel minor numero di mosse.</string>
-    <string name="slide_page_problems">Problemi</string>
     <string name="slide_page_problems_line">Una tessera da fare in un numero di mosse, una in più del minimo. I tre di oggi sono uguali per tutti.</string>
     <string name="slide_page_quotients_line">Svuota la tavola: due tessere uguali spariscono, un divisore lascia il quoziente.</string>
     <string name="slide_page_classic_line">Quella senza fine: più in alto che puoi.</string>

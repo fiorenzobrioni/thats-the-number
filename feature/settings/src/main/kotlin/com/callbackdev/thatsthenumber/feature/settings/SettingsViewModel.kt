@@ -10,6 +10,7 @@ import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Motion
+import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.callbackdev.thatsthenumber.core.model.UserSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -43,6 +44,9 @@ class SettingsViewModel @Inject constructor(
 
     /** A game's level: the one today's game opens at and free play is played at (Open 37). */
     fun setLevel(kind: GameKind, level: Level) = write { setLevel(kind, level) }
+
+    /** The level of Slide's Problems or of Quotients: the one Slide's page keeps too (§4.10). */
+    fun setLevel(mode: SlideMode, level: Level) = write { setLevel(mode, level) }
 
     fun setSound(on: Boolean) = write { setSound(on) }
 

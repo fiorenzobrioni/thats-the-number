@@ -46,6 +46,7 @@ fun SettingsRoute(
     val actions = remember(viewModel) {
         SettingsActions(
             level = viewModel::setLevel,
+            slideLevel = viewModel::setLevel,
             appLanguage = { context.openOutside(SettingsIntents.appLanguage(context)) },
             sound = viewModel::setSound,
             haptics = viewModel::setHaptics,

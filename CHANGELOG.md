@@ -26,6 +26,16 @@ whichever phase the owner chooses, its section saying what the app is by then.
 - Slide's games end on the card of the tile you reached, or on the fewest way when yours was
   longer. A game of the day can be played again as practice, and a result shared as a picture of
   the board, without its numbers, or as text. Six new milestones.
+- **Slide on the progress page**, beside Target and the Riddle: the classic's best score and the
+  tiles you reached, the days you made the 256, and how many Problems and Quotients boards you
+  solved in the fewest moves, level by level. Its six milestones stand with the other five.
+- **Slide in Settings**: the levels of its Problems and of Quotients, and its part of how to play.
+
+### Fixed
+
+- Before a copy is brought back, a phone with only games under way is told that they will be
+  replaced, no more that nothing is lost; Your data says them on this phone and in a copy too.
+- In Settings, a choice on one line stands in the middle beside one on two.
 
 ## [0.30.0] - 2026-12-20
 

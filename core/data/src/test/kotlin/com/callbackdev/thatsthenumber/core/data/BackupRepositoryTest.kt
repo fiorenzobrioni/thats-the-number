@@ -148,7 +148,9 @@ class BackupRepositoryTest {
             assertThat(copy.slide).hasSize(9)
             assertThat(copy.milestones.map { it.id }).containsExactly("both_in_a_day", "tile_256", "perfect_shot")
             assertThat(copy.zone).isEqualTo("Europe/Rome")
-            assertThat(backups().contentsOf(copy)).isEqualTo(DataContents(games = 10, numbers = 5, milestones = 3))
+            // Under way: a practice and a free Target; Slide's practice, a board, a free Problem, the classic.
+            assertThat(backups().contentsOf(copy))
+                .isEqualTo(DataContents(games = 10, numbers = 5, milestones = 3, underWay = 6))
             assertThat(backups().contents.first()).isEqualTo(backups().contentsOf(copy))
 
             val text = BackupCodec.encode(copy)
@@ -216,6 +218,24 @@ class BackupRepositoryTest {
         val held = DataContents(games = 1, numbers = 0, milestones = 0)
         assertThat(backups().contents.first()).isEqualTo(held)
         assertThat(held.empty).isFalse()
+        assertThat(backups().contentsOf(backups().backup("0.40.0"))).isEqualTo(held)
+    }
+
+    @Test
+    fun `a phone with games under way alone has something to lose, one only opened has not`() = runTest {
+        val target = games().dailyGame(GameKind.TARGET, Level.BASE, first)
+        val classic = slideGames().classic()
+        // Opened and never played, a game still waits: it comes again.
+        assertThat(backups().contents.first()).isEqualTo(DataContents(0, 0, 0))
+        assertThat(backups().contents.first().nothingToLose).isTrue()
+        games().save(target, state(target).oneMove())
+        slideGames().save(classic, checkNotNull(slideGames().load(classic)).state.corner())
+        val guided = games().guidedGame()
+        games().save(guided, state(guided).oneMove())
+        val held = backups().contents.first()
+        assertThat(held).isEqualTo(DataContents(0, 0, 0, underWay = 3))
+        assertThat(held.empty).isTrue()
+        assertThat(held.nothingToLose).isFalse()
         assertThat(backups().contentsOf(backups().backup("0.40.0"))).isEqualTo(held)
     }
 

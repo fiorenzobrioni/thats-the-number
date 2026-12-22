@@ -95,7 +95,6 @@
     <string name="slide_page_line">Fichas que se deslizan y se suman: una partida al día, rompecabezas y la que no acaba.</string>
     <string name="slide_page_make">Haz el 256 · #%1$d</string>
     <string name="slide_page_make_line">Las fichas de hoy, las mismas para todos. Haz un 256 en los menos movimientos posibles.</string>
-    <string name="slide_page_problems">Problemas</string>
     <string name="slide_page_problems_line">Una ficha que hacer en unos movimientos, uno más que el mínimo. Los tres de hoy son los mismos para todos.</string>
     <string name="slide_page_quotients_line">Vacía el tablero: dos fichas iguales desaparecen, un divisor deja el cociente.</string>
     <string name="slide_page_classic_line">La que no acaba: tan alto como puedas.</string>

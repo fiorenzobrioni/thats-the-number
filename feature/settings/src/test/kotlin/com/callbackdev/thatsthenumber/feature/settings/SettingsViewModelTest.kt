@@ -18,6 +18,7 @@ import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Motion
+import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.callbackdev.thatsthenumber.core.model.UserSettings
@@ -131,6 +132,21 @@ class SettingsViewModelTest {
         model.setLevel(GameKind.RIDDLE, Level.ADVANCED)
         val both = settle { it.level(GameKind.TARGET) == Level.BASE && it.level(GameKind.RIDDLE) == Level.ADVANCED }
         assertThat(both.levels).containsExactly(GameKind.TARGET, Level.BASE, GameKind.RIDDLE, Level.ADVANCED)
+    }
+
+    @Test
+    fun `Slide's two levels are written, and read back, apart from the games'`() {
+        val leveled = SlideMode.entries.filter { it.leveled }
+        for (mode in leveled) {
+            for (level in Level.entries) {
+                model.setLevel(mode, level)
+                settle { it.level(mode) == level }
+            }
+        }
+        model.setLevel(SlideMode.PROBLEM, Level.BASE)
+        val both = settle { it.level(SlideMode.PROBLEM) == Level.BASE }
+        assertThat(both.level(SlideMode.QUOTIENTS)).isEqualTo(Level.ADVANCED)
+        assertThat(GameKind.entries.map(both::level).distinct()).containsExactly(Level.INTERMEDIATE)
     }
 
     @Test

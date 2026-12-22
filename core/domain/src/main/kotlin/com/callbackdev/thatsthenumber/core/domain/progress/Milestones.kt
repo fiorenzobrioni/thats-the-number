@@ -36,9 +36,22 @@ object Milestones {
     /** Slide's six, which read Slide's counted games alone. */
     val SLIDE: Set<Milestone> = TILES.keys + Milestone.PERFECT_SHOT + Milestone.CLEAN_SWEEP
 
-    /** How near each milestone is, from the counted [games] and Slide's counted [slides], in the list's order. */
-    fun nearness(games: Collection<GameRecord>, slides: Collection<SlideRecord>): Map<Milestone, Nearness> =
-        Milestone.entries.associateWith { nearness(games, slides, it) }
+    /**
+     * How near each milestone is, from the counted [games] and Slide's counted [slides], in the list's
+     * order. A tile in [unlocked] has been made, even by a classic still under way, which is not counted
+     * yet: the tiles after it are as near as it brings them.
+     */
+    fun nearness(
+        games: Collection<GameRecord>,
+        slides: Collection<SlideRecord>,
+        unlocked: Set<Milestone> = emptySet(),
+    ): Map<Milestone, Nearness> {
+        val made = doublings(unlocked.maxOfOrNull { TILES[it] ?: 0 } ?: 0)
+        return Milestone.entries.associateWith { milestone ->
+            val near = nearness(games, slides, milestone)
+            if (milestone in TILES) near.copy(count = maxOf(near.count, minOf(made, near.target))) else near
+        }
+    }
 
     /** How near [milestone] is, from the counted [games] and [slides]. */
     fun nearness(games: Collection<GameRecord>, slides: Collection<SlideRecord>, milestone: Milestone): Nearness =

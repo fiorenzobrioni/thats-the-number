@@ -6,7 +6,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
+import com.callbackdev.thatsthenumber.core.designsystem.words.slideGamesName
+import com.callbackdev.thatsthenumber.core.model.ClassicRecords
 import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.PuzzleRow
+import com.callbackdev.thatsthenumber.core.model.SlideMode
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -39,12 +44,66 @@ internal fun rowHeading(kind: GameKind, moves: Int?): String = when {
     else -> pluralStringResource(R.plurals.progress_row_attempts, moves, moves)
 }
 
-/** A row as TalkBack hears it: "In 3 steps: 12 games. Your latest game." */
+/** A row as TalkBack hears it, its [heading] first: "In 3 steps: 12 games. Your latest game." */
 @Composable
-internal fun rowSaid(kind: GameKind, row: DistributionRowUi): String {
-    val games = pluralStringResource(R.plurals.progress_row_games, row.count, row.count)
-    val said = stringResource(R.string.progress_row, rowHeading(kind, row.moves), games)
-    return if (row.latest) stringResource(R.string.progress_row_latest, said) else said
+internal fun rowSaid(heading: String, count: Int, latest: Boolean): String {
+    val games = pluralStringResource(R.plurals.progress_row_games, count, count)
+    val said = stringResource(R.string.progress_row, heading, games)
+    return if (latest) stringResource(R.string.progress_row_latest, said) else said
+}
+
+/** What a row of Slide's counts, in words: "128 or less", "Made", "One more". */
+@Composable
+internal fun slideRowName(row: SlideRow): String = when (row) {
+    is SlideRow.Reached -> when (row.tile) {
+        ClassicRecords.REACHED.first() -> stringResource(R.string.progress_slide_or_less, row.tile.toString())
+        ClassicRecords.REACHED.last() -> stringResource(R.string.progress_slide_or_more, row.tile.toString())
+        else -> row.tile.toString()
+    }
+
+    is SlideRow.Day -> stringResource(if (row.made) R.string.progress_slide_made else R.string.progress_slide_missed)
+
+    is SlideRow.Puzzle -> stringResource(
+        when (row.row) {
+            PuzzleRow.IN_FEWEST -> R.string.progress_slide_in_fewest
+            PuzzleRow.ONE_MORE -> R.string.progress_slide_one_more
+            PuzzleRow.TWO_OR_MORE -> R.string.progress_slide_two_or_more
+            PuzzleRow.WAY_SEEN -> R.string.progress_slide_way_seen
+        },
+    )
+}
+
+/** What a mode of Slide's comes to: "Classic: 8 games.", "Problems, Advanced: 10 solved out of 12." */
+@Composable
+internal fun slideSentence(shown: SlideStatisticsUi): String {
+    val name = stringResource(slideGamesName(shown.mode))
+    val puzzles = shown.puzzles
+    return when (shown.mode) {
+        SlideMode.CLASSIC -> pluralStringResource(R.plurals.progress_slide_classic, shown.played, name, shown.played)
+
+        SlideMode.DAY -> {
+            val made = shown.records.day.made
+            pluralStringResource(R.plurals.progress_slide_day, made, name, made, shown.played)
+        }
+
+        SlideMode.PROBLEM, SlideMode.QUOTIENTS -> {
+            val won = puzzles?.won ?: 0
+            pluralStringResource(
+                if (shown.mode ==
+                    SlideMode.PROBLEM
+                ) {
+                    R.plurals.progress_slide_solved
+                } else {
+                    R.plurals.progress_slide_emptied
+                },
+                won,
+                name,
+                shown.level?.let { stringResource(levelName(it)) }.orEmpty(),
+                won,
+                shown.played,
+            )
+        }
+    }
 }
 
 /**

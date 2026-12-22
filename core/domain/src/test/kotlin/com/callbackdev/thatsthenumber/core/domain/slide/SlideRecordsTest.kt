@@ -9,6 +9,7 @@ import com.callbackdev.thatsthenumber.core.model.Level.INTERMEDIATE
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.Nearness
 import com.callbackdev.thatsthenumber.core.model.PuzzleRecords
+import com.callbackdev.thatsthenumber.core.model.PuzzleRow
 import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.model.SlideMode.CLASSIC
 import com.callbackdev.thatsthenumber.core.model.SlideMode.DAY
@@ -73,10 +74,14 @@ class SlideRecordsTest {
     @Test
     fun `nothing played makes empty records, every row and level there`() {
         val records = SlideRecords.of(emptyList())
-        assertThat(records.classic).isEqualTo(ClassicRecords(0, null, null, ClassicRecords.REACHED.map { it to 0 }))
+        assertThat(records.classic).isEqualTo(
+            ClassicRecords(0, null, null, ClassicRecords.REACHED.map { it to 0 }, latest = null),
+        )
         assertThat(records.day).isEqualTo(DayRecords(0, 0, 0, null, null))
         assertThat(records.problems.keys).containsExactlyElementsIn(Level.entries)
-        assertThat(records.quotients.getValue(INTERMEDIATE)).isEqualTo(PuzzleRecords(0, 0, 0, 0, 0, 0, 0))
+        assertThat(records.quotients.getValue(INTERMEDIATE)).isEqualTo(
+            PuzzleRecords(0, 0, 0, 0, 0, 0, 0, latest = null),
+        )
     }
 
     @Test
@@ -89,6 +94,10 @@ class SlideRecordsTest {
         assertThat(classic.bestScore).isEqualTo(6000)
         assertThat(classic.highest).isEqualTo(4096)
         assertThat(classic.reached).containsExactly(128 to 2, 256 to 2, 512 to 1, 1024 to 0, 2048 to 1).inOrder()
+        assertThat(classic.latest).isEqualTo(2048)
+        // The latest is the one ended last, wherever it stands in the list.
+        assertThat(SlideRecords.of(games.dropLast(1).reversed()).classic.latest).isEqualTo(512)
+        assertThat(SlideRecords.of(games.take(1)).classic.latest).isEqualTo(128)
     }
 
     @Test
@@ -113,9 +122,16 @@ class SlideRecordsTest {
             record(QUOTIENTS, WON, moves = 7, fewest = 6),
         )
         val records = SlideRecords.of(games)
-        assertThat(records.problems.getValue(ADVANCED)).isEqualTo(PuzzleRecords(4, 2, 1, 1, 0, 1, 1))
-        assertThat(records.problems.getValue(INTERMEDIATE)).isEqualTo(PuzzleRecords(1, 1, 1, 0, 0, 0, 0))
-        assertThat(records.quotients.getValue(ADVANCED)).isEqualTo(PuzzleRecords(3, 3, 1, 1, 1, 0, 0))
+        assertThat(records.problems.getValue(ADVANCED))
+            .isEqualTo(PuzzleRecords(4, 2, 1, 1, 0, 1, 1, latest = null))
+        assertThat(records.problems.getValue(INTERMEDIATE))
+            .isEqualTo(PuzzleRecords(1, 1, 1, 0, 0, 0, 0, latest = PuzzleRow.IN_FEWEST))
+        assertThat(records.quotients.getValue(ADVANCED))
+            .isEqualTo(PuzzleRecords(3, 3, 1, 1, 1, 0, 0, latest = PuzzleRow.ONE_MORE))
+        // A free one left is played, in no row, and lights none when it is the latest.
+        val seen = SlideRecords.of(games.take(3)).problems.getValue(ADVANCED)
+        assertThat(seen.latest).isEqualTo(PuzzleRow.WAY_SEEN)
+        assertThat(PuzzleRow.entries.map(seen::count)).containsExactly(1, 1, 0, 1).inOrder()
     }
 
     @Test
@@ -164,6 +180,19 @@ class SlideRecordsTest {
         assertThat(Milestones.tilesMade(1024))
             .containsExactly(Milestone.TILE_256, Milestone.TILE_512, Milestone.TILE_1024)
         assertThat(Milestones.tilesMade(4096)).isEqualTo(Milestones.TILES.keys)
+    }
+
+    @Test
+    fun `a tile unlocked by a classic under way brings the next ones nearer`() {
+        val ended = listOf(record(CLASSIC, ENDED, top = 128))
+        val near = Milestones.nearness(emptyList(), ended, setOf(Milestone.TILE_256, Milestone.TILE_512))
+        assertThat(near.getValue(Milestone.TILE_256)).isEqualTo(Nearness(8, 8))
+        assertThat(near.getValue(Milestone.TILE_512)).isEqualTo(Nearness(9, 9))
+        assertThat(near.getValue(Milestone.TILE_1024)).isEqualTo(Nearness(9, 10))
+        assertThat(near.getValue(Milestone.TILE_2048)).isEqualTo(Nearness(9, 11))
+        assertThat(near.getValue(Milestone.PERFECT_SHOT)).isEqualTo(Nearness(0, 1))
+        // Without it, the counted games alone.
+        assertThat(Milestones.nearness(emptyList(), ended).getValue(Milestone.TILE_1024)).isEqualTo(Nearness(7, 10))
     }
 
     @Test

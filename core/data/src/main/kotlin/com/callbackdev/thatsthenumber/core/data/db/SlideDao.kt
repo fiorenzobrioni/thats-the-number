@@ -66,6 +66,10 @@ interface SlideDao {
     @Query("SELECT * FROM slide_games WHERE daily_date IS NULL AND status = :playing ORDER BY id")
     fun observeUnderWay(playing: String): Flow<List<SlideEntity>>
 
+    /** How many games under way have a push, whatever their mode: one with none still waits. */
+    @Query("SELECT COUNT(*) FROM slide_games WHERE status = :playing AND pushes != ''")
+    fun observeUnderWayCount(playing: String): Flow<Int>
+
     /** Every game kept, practices and games under way among them: what a copy holds. */
     @Query("SELECT * FROM slide_games ORDER BY id")
     suspend fun everything(): List<SlideEntity>

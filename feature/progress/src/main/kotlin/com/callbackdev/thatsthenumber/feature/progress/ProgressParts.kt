@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,6 +40,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
 import com.callbackdev.thatsthenumber.core.designsystem.theme.PieceColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.RIM_WIDTH
@@ -63,56 +65,97 @@ import java.time.LocalDate
  * Each row is one sentence for TalkBack: "In 3 steps: 12 games. Your latest game."
  */
 @Composable
-internal fun Distribution(state: ProgressUiState, reduced: Boolean, modifier: Modifier = Modifier) {
-    val longest = state.longest.coerceAtLeast(1)
+internal fun Distribution(shown: DailyStatisticsUi, reduced: Boolean, modifier: Modifier = Modifier) {
+    val longest = shown.longest.coerceAtLeast(1)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        state.rows.forEach { row ->
-            DistributionBar(state, row, row.count.toFloat() / longest, reduced)
+        shown.rows.forEach { row ->
+            val said = rowSaid(rowHeading(shown.kind, row.moves), row.count, row.latest)
+            Row(
+                Modifier.countedRow(ProgressTags.row(row.moves), said),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RowLabel(
+                    row.moves?.let {
+                        numberFormat().format(it)
+                    } ?: stringResource(R.string.progress_not_found_mark),
+                )
+                Spacer(Modifier.width(12.dp))
+                BarAndCount(row.count, longest, row.latest, reduced)
+            }
         }
     }
 }
 
+/**
+ * Slide's rows (PLANNING.md §7.17), as [Distribution]'s but for their labels, which are words ("One
+ * more") and stand in a column of their own; at a large text size each stands over its bar instead,
+ * so no word is broken and the bar keeps its room.
+ */
 @Composable
-private fun DistributionBar(state: ProgressUiState, row: DistributionRowUi, fraction: Float, reduced: Boolean) {
+internal fun SlideRows(shown: SlideStatisticsUi, reduced: Boolean, modifier: Modifier = Modifier) {
+    val longest = shown.longest.coerceAtLeast(1)
+    val density = LocalDensity.current
+    val over = density.fontScale > LABEL_BESIDE
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        shown.rows.forEach { row ->
+            val label = slideRowName(row.row)
+            val counted = Modifier.countedRow(ProgressTags.row(row.row), rowSaid(label, row.count, row.latest))
+            val words = @Composable { place: Modifier ->
+                Text(label, style = MaterialTheme.typography.bodyMedium, modifier = place)
+            }
+            if (over) {
+                Column(counted, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    words(Modifier)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BarAndCount(row.count, longest, row.latest, reduced)
+                    }
+                }
+            } else {
+                Row(counted, verticalAlignment = Alignment.CenterVertically) {
+                    words(Modifier.width(with(density) { LABEL_WORDS.toDp() }))
+                    Spacer(Modifier.width(8.dp))
+                    BarAndCount(row.count, longest, row.latest, reduced)
+                }
+            }
+        }
+    }
+}
+
+/** A row that counts games: one sentence for TalkBack, a label tile's height at the least. */
+private fun Modifier.countedRow(tag: String, said: String): Modifier = fillMaxWidth()
+    .heightIn(min = LABEL_TILE)
+    .testTag(tag)
+    .clearAndSetSemantics { contentDescription = said }
+
+/** A row's bar, drawn against the [longest] row's, lit when the latest game is in it, and its [count]. */
+@Composable
+private fun RowScope.BarAndCount(count: Int, longest: Int, lit: Boolean, reduced: Boolean) {
     val colors = MaterialTheme.colorScheme
-    val said = rowSaid(state.kind, row)
     // A row stays in its place as a game or a level is chosen, and grows from its old length.
     val length by animateFloatAsState(
-        targetValue = fraction,
+        targetValue = count.toFloat() / longest,
         animationSpec = if (reduced) snap() else ThatsTheNumberMotion.spatial(),
         label = "bar",
     )
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = LABEL_TILE)
-            .testTag(ProgressTags.row(row.moves))
-            .clearAndSetSemantics { contentDescription = said },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RowLabel(row.moves?.let { numberFormat().format(it) } ?: stringResource(R.string.progress_not_found_mark))
-        Spacer(Modifier.width(12.dp))
-        BoxWithConstraints(Modifier.weight(1f)) {
-            val shape = RoundedCornerShape(BAR_CORNER)
-            val lit = row.latest
-            val rim = if (lit) numberRim() else null
-            Box(
-                Modifier
-                    .width((maxWidth * length).coerceAtLeast(MIN_BAR))
-                    .height(BAR_HEIGHT)
-                    .background(if (lit) PieceColors.Number else colors.surfaceContainerHighest, shape)
-                    .then(if (rim != null) Modifier.border(RIM_WIDTH, rim, shape) else Modifier),
-            )
-        }
-        Spacer(Modifier.width(12.dp))
-        Text(
-            text = numberFormat().format(row.count),
-            style = MaterialTheme.typography.labelLarge.tabular(),
-            color = if (row.count > 0) colors.onSurface else colors.onSurfaceVariant,
-            textAlign = TextAlign.End,
-            modifier = Modifier.widthIn(min = COUNT_ROOM),
+    BoxWithConstraints(Modifier.weight(1f)) {
+        val shape = RoundedCornerShape(BAR_CORNER)
+        val rim = if (lit) numberRim() else null
+        Box(
+            Modifier
+                .width((maxWidth * length).coerceAtLeast(MIN_BAR))
+                .height(BAR_HEIGHT)
+                .background(if (lit) PieceColors.Number else colors.surfaceContainerHighest, shape)
+                .then(if (rim != null) Modifier.border(RIM_WIDTH, rim, shape) else Modifier),
         )
     }
+    Spacer(Modifier.width(12.dp))
+    Text(
+        text = numberFormat().format(count),
+        style = MaterialTheme.typography.labelLarge.tabular(),
+        color = if (count > 0) colors.onSurface else colors.onSurfaceVariant,
+        textAlign = TextAlign.End,
+        modifier = Modifier.widthIn(min = COUNT_ROOM),
+    )
 }
 
 /** A row's label on a small tile of the keys' ground, its figure sized by the tile, never by the text size. */
@@ -196,16 +239,23 @@ private fun Badge(reached: Boolean) {
     }
 }
 
-/** How near a milestone is: its tiles filled so far, or its line, and the words "3 of 7"; "Not yet" for one of one. */
+/**
+ * How near a milestone is: its tiles filled so far, or its line, and the words "3 of 7"; "Not yet" for
+ * one of one. A tile of Slide's has its line, in doublings, and says the highest tile made (Open 85).
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Nearness(milestone: MilestoneUi) {
     val colors = MaterialTheme.colorScheme
     val near = milestone.nearness
-    val words = if (near.target <= 1) {
-        stringResource(R.string.progress_not_yet)
-    } else {
-        stringResource(R.string.progress_near, near.count, near.target)
+    val highest = milestone.highestTile
+    val words = when {
+        // A tile's numeral has no thousands separator (§7.2).
+        highest != null -> stringResource(R.string.progress_slide_highest, highest.toString())
+
+        near.target <= 1 || milestone.tile -> stringResource(R.string.progress_not_yet)
+
+        else -> stringResource(R.string.progress_near, near.count, near.target)
     }
     val label = @Composable {
         Text(words, style = MaterialTheme.typography.labelLarge.tabular(), color = colors.onSurfaceVariant)
@@ -274,6 +324,10 @@ private val LABEL_TILE = 36.dp
 
 /** A row label's figure, as a share of its tile's side. */
 private const val LABEL_SHARE = 0.44f
+
+/** The room of a label in words, grown with the text, and the text size past which it stands over its bar. */
+private val LABEL_WORDS = 96.sp
+private const val LABEL_BESIDE = 1.3f
 private val BAR_HEIGHT = 24.dp
 private val BAR_CORNER = 6.dp
 private val MIN_BAR = 4.dp
