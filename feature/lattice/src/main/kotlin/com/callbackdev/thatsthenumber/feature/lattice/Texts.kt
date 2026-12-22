@@ -171,7 +171,11 @@ internal fun cellHolds(resources: Resources, cell: LatticeCellUi): String {
 
         else -> number
     }
-    val read = if (cell.marked) resources.getString(R.string.lattice_cell_again, holds) else holds
+    val read = when {
+        cell.marked -> resources.getString(R.string.lattice_cell_again, holds)
+        cell.named -> resources.getString(R.string.lattice_cell_named, holds)
+        else -> holds
+    }
     return "${resources.getString(R.string.lattice_cell, cell.row + 1, cell.column + 1, read)}."
 }
 
@@ -210,12 +214,14 @@ internal fun keyRead(resources: Resources, key: LatticeKeyUi, noting: Boolean): 
 }
 
 /**
- * What TalkBack is told of the last touch, sentence by sentence; nothing for a cell chosen, whose own
- * label says it. A grid solved is told with its end, once that comes (`TellEnd`).
+ * What TalkBack is told of the last touch, sentence by sentence; nothing for a cell touched, whose own
+ * label says it; one an arrow came to is read whole, borders too, since they are why it is looked at.
+ * A grid solved is told with its end, once that comes (`TellEnd`).
  */
 internal fun momentRead(resources: Resources, state: LatticeUiState, what: LatticeMoment.What): List<String> =
     when (what) {
-        is LatticeMoment.What.Chosen -> emptyList()
+        is LatticeMoment.What.Chosen ->
+            if (what.stepped) listOf(cellRead(resources, state.cells[what.cell])) else emptyList()
 
         is LatticeMoment.What.Set -> listOfNotNull(
             "${putRead(resources, state.game, what.cell, what.divisor)}.",
@@ -229,11 +235,12 @@ internal fun momentRead(resources: Resources, state: LatticeUiState, what: Latti
 
         is LatticeMoment.What.Answered -> listOfNotNull(state.line?.let { sayingText(resources, it) })
 
-        // "Here" is a cell for the eye: the voice says which, and which numbers are marked.
+        // "Here" is a cell for the eye, and so are the rings: the voice says which cells they are.
         LatticeMoment.What.Helped -> when (val line = state.line) {
             is LatticeSaying.Help -> listOfNotNull(
                 state.chosen?.let { cellHolds(resources, state.cells[it]) },
                 sayingText(resources, line),
+                namedRead(resources, state.cells.filter { it.named }),
             )
 
             is LatticeSaying.Wrong ->
@@ -244,7 +251,7 @@ internal fun momentRead(resources: Resources, state: LatticeUiState, what: Latti
         }
 
         is LatticeMoment.What.Undone ->
-            listOf(resources.getString(DSR.string.said_undone, moveRead(resources, state.game, what.move)))
+            listOf(resources.getString(DSR.string.said_undone, undoneRead(resources, state.game, what.move)))
 
         LatticeMoment.What.StartedAgain -> listOf(resources.getString(DSR.string.said_started_again))
     }
@@ -274,13 +281,37 @@ internal fun nextText(resources: Resources, state: LatticeUiState, next: Lattice
     return resources.getString(R.string.lattice_next_elsewhere, where, next.place + 1)
 }
 
-private fun moveRead(resources: Resources, game: LatticeState, move: LatticeMove): String {
+/** The cells the help names, whose rings TalkBack does not see: "Those cells: row 2, column 3; row 2, column 5." */
+private fun namedRead(resources: Resources, cells: List<LatticeCellUi>): String? {
+    if (cells.isEmpty()) return null
+    val places = cells.joinToString("; ") {
+        resources.getString(R.string.lattice_help_place, it.row + 1, it.column + 1)
+    }
+    return resources.getString(R.string.lattice_help_cells, places)
+}
+
+/**
+ * What the [move] taken back had done, read from the [game] as it is without it: a key touched again
+ * takes its number or its note away, so one that stands there now had been taken away.
+ */
+private fun undoneRead(resources: Resources, game: LatticeState, move: LatticeMove): String {
     val frame = Lattices.of(game.grid)
+    val cleared = { resources.getString(R.string.lattice_cleared, frame.rowOf(move), frame.columnOf(move)) }
     return when (move) {
-        is LatticeMove.Put -> putRead(resources, game, move.cell, move.divisor)
-        is LatticeMove.Clear -> resources.getString(R.string.lattice_cleared, frame.rowOf(move), frame.columnOf(move))
-        is LatticeMove.Note -> noteRead(resources, frame, move, move.divisor)
-        is LatticeMove.Strike -> noteRead(resources, frame, move, move.divisor)
+        is LatticeMove.Put ->
+            if (game.numbers[move.cell] == move.divisor) {
+                cleared()
+            } else {
+                putRead(resources, game, move.cell, move.divisor)
+            }
+
+        is LatticeMove.Clear -> cleared()
+
+        is LatticeMove.Note ->
+            noteRead(resources, frame, move, move.divisor, taken = move.divisor in game.notes[move.cell])
+
+        is LatticeMove.Strike ->
+            noteRead(resources, frame, move, move.divisor, taken = move.divisor !in game.strikes[move.cell])
     }
 }
 
@@ -289,8 +320,18 @@ private fun putRead(resources: Resources, game: LatticeState, cell: Int, divisor
     return resources.getString(R.string.lattice_put, divisor, frame.row(cell) + 1, frame.column(cell) + 1)
 }
 
-private fun noteRead(resources: Resources, frame: LatticeFrame, move: LatticeMove, divisor: Int): String =
-    resources.getString(R.string.lattice_noted, divisor, frame.rowOf(move), frame.columnOf(move))
+private fun noteRead(
+    resources: Resources,
+    frame: LatticeFrame,
+    move: LatticeMove,
+    divisor: Int,
+    taken: Boolean,
+): String = resources.getString(
+    if (taken) R.string.lattice_unnoted else R.string.lattice_noted,
+    divisor,
+    frame.rowOf(move),
+    frame.columnOf(move),
+)
 
 private fun LatticeFrame.rowOf(move: LatticeMove) = row(move.cell) + 1
 

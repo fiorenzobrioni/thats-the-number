@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assert
@@ -119,6 +122,27 @@ class NumberCardViewTest {
         compose.onNodeWithText("Met once, on 14 January.").assertExists()
         compose.onNodeWithText("Below 97", substring = true).assertDoesNotExist()
         compose.writeScreenshot("card-97-head")
+    }
+
+    @Test
+    fun `a small triangular number writes its sum whole, a larger one its ends`() {
+        fun triangular(n: Int, last: Int) = NumberCard(
+            n, NumberKind.COMPOSITE, emptyList(), listOf(1, n), 1, Abundance.DEFICIENT,
+            null, null, last, null, null, false, "", "",
+        )
+        var card by mutableStateOf(triangular(3, 2))
+        compose.setContent { ThatsTheNumberTheme { NumberCardView(card) } }
+        for ((shown, sum) in listOf(
+            triangular(3, 2) to "1 + 2",
+            triangular(6, 3) to "1 + 2 + 3",
+            triangular(10, 4) to "1 + 2 + 3 + 4",
+            triangular(36, 8) to "1 + 2 + … + 8",
+        )) {
+            card = shown
+            compose.waitForIdle()
+            compose.onNodeWithText("Triangular: $sum.").assertExists()
+        }
+        compose.onNodeWithContentDescription("Triangular: 1 plus 2 plus … plus 8.").assertExists()
     }
 
     @Test

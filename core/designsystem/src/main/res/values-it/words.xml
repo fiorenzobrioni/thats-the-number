@@ -57,7 +57,7 @@
     <string name="card_deficient">Quelli sotto %1$s fanno %2$s: meno di %1$s, quindi è difettivo.</string>
     <string name="card_square">Un quadrato: %1$s × %1$s.</string>
     <string name="card_cube">Un cubo: %1$s × %1$s × %1$s.</string>
-    <string name="card_triangular">Triangolare: 1 + 2 + … + %s.</string>
+    <string name="card_triangular">Triangolare: %s.</string>
     <string name="card_fibonacci">Un numero di Fibonacci: %1$s + %2$s, i due che lo precedono.</string>
     <plurals name="card_power_of_two">
         <item quantity="one">Una potenza di 2: 2 stesso.</item>

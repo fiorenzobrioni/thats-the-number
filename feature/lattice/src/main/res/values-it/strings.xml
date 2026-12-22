@@ -36,6 +36,8 @@
     <string name="lattice_after_row_three">Tre caselle di una riga si dividono tre numeri.</string>
     <string name="lattice_after_column_two">Due caselle di una colonna si dividono due numeri.</string>
     <string name="lattice_after_column_three">Tre caselle di una colonna si dividono tre numeri.</string>
+    <string name="lattice_help_cells">Quelle caselle: %1$s.</string>
+    <string name="lattice_help_place">riga %1$d, colonna %2$d</string>
 
     <string name="lattice_right_so_far">Fin qui è tutto giusto.</string>
     <plurals name="lattice_wrong">
@@ -58,6 +60,7 @@
     <string name="lattice_cell">Riga %1$d, colonna %2$d: %3$s</string>
     <string name="lattice_cell_given">%1$s, dato</string>
     <string name="lattice_cell_again">%1$s, da rivedere</string>
+    <string name="lattice_cell_named">%1$s, indicata dall’aiuto</string>
     <string name="lattice_cell_empty">vuota</string>
     <plurals name="lattice_cell_notes">
         <item quantity="one">%1$s, nota %2$s</item>
@@ -83,7 +86,8 @@
 
     <string name="lattice_put">%1$d in riga %2$d, colonna %3$d</string>
     <string name="lattice_noted">nota %1$d in riga %2$d, colonna %3$d</string>
-    <string name="lattice_cleared">svuotata riga %1$d, colonna %2$d</string>
+    <string name="lattice_unnoted">nota %1$d tolta da riga %2$d, colonna %3$d</string>
+    <string name="lattice_cleared">casella svuotata in riga %1$d, colonna %2$d</string>
 
     <string name="lattice_page_line">Ogni griglia appartiene a un numero, e si riempie con i suoi divisori.</string>
     <string name="lattice_page_size">%1$d per %1$d</string>

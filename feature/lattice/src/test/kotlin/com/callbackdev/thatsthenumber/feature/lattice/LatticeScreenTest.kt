@@ -685,6 +685,25 @@ class LatticeScreenTest {
         assertThat(board.center.x / 2f).isWithin(1f).of(841 / 2f)
     }
 
+    // -- The README's ---------------------------------------------------------------------------
+
+    @Test
+    @Config(qualifiers = "en-rGB-w411dp-h891dp-xxhdpi")
+    fun `a grid half filled, as the README shows it`() {
+        val state = grid().filled(17).noted(5)
+        draw(LatticeUiState.of(state, chosen = state.open().first()))
+        compose.onNodeWithTag(LatticeTags.START_AGAIN).assertIsDisplayed()
+        compose.writeScreenshot("lattice-readme")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w411dp-h891dp-xxhdpi")
+    fun `a grid's end, as the README shows it`() {
+        draw(LatticeUiState.of(grid().solved(), next = LatticeSpot(12, Level.INTERMEDIATE, 7)))
+        compose.onNodeWithTag(PageTags.NEXT_ONWARD).performScrollTo()
+        compose.writeScreenshot("lattice-end-readme")
+    }
+
     private companion object {
         /** xxhdpi's pixels a dp. */
         const val DENSITY = 3f

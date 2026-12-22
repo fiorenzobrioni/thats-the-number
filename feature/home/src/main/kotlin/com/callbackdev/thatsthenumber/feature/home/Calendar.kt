@@ -252,7 +252,8 @@ private fun Day(day: ArchiveDay, today: Boolean, opened: Boolean, onDay: (LocalD
             .testTag(HomeTags.day(day.date))
             .semantics {
                 contentDescription = said
-                if (day.playable) selected = opened
+                // Said of the day opened alone: of every other the phone would say "not selected" first.
+                if (day.playable && opened) selected = true
             }
             .clip(shape)
             .then(if (day.playable) Modifier.clickable { onDay(day.date) } else Modifier)

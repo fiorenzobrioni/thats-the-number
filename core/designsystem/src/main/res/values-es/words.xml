@@ -57,7 +57,7 @@
     <string name="card_deficient">Los menores que %1$s suman %2$s: menos que %1$s, así que es deficiente.</string>
     <string name="card_square">Un cuadrado: %1$s × %1$s.</string>
     <string name="card_cube">Un cubo: %1$s × %1$s × %1$s.</string>
-    <string name="card_triangular">Triangular: 1 + 2 + … + %s.</string>
+    <string name="card_triangular">Triangular: %s.</string>
     <string name="card_fibonacci">Un número de Fibonacci: %1$s + %2$s, los dos anteriores.</string>
     <plurals name="card_power_of_two">
         <item quantity="one">Una potencia de 2: el propio 2.</item>

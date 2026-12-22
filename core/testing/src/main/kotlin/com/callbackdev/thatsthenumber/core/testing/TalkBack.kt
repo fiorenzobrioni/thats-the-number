@@ -82,6 +82,16 @@ class TalkBack(private val compose: ComposeTestRule) {
     fun readPage(): List<String> = compose.onRoot().fetchSemanticsNode().stops()
 
     /**
+     * How the part of the page tagged [tag] stands, as the phone puts it before its words: "Selected",
+     * "Off"; null when it says nothing.
+     */
+    fun state(tag: String): String? {
+        val node = compose.onNodeWithTag(tag).fetchSemanticsNode()
+        val view = (node.root as ViewRootForTest).view
+        return view.accessibilityNodeProvider?.createAccessibilityNodeInfo(node.id)?.stateDescription?.toString()
+    }
+
+    /**
      * The words on screen that TalkBack never comes to, their node lying whole under others: none, on
      * a page made well. What is scrolled out of sight is not counted, since a swipe scrolls to it.
      */

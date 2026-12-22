@@ -234,7 +234,8 @@ private fun Cell(
             .then(touch)
             .clearAndSetSemantics {
                 contentDescription = label
-                selected = cell.chosen
+                // Said of the cell chosen alone: of every other the phone would say "not selected" first.
+                if (cell.chosen) selected = true
                 if (onCell != null) {
                     role = Role.Button
                     onClick {

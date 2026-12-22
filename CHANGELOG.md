@@ -13,6 +13,42 @@ whichever phase the owner chooses, its section saying what the app is by then.
 
 ## [Unreleased]
 
+## [0.50.0] - 2026-12-22
+
+The Lattice, the slow game: a grid to fill with the divisors of a number, where every border between
+two cells is a clue.
+
+### Added
+
+- **The Lattice**, a new game, from its card at the foot of the start page. Each divisor of a number
+  stands once in every row and column, as 1, 2, 3, 4, 6 and 12 on a grid of 12. The sign between two
+  cells looks at the one that divides the other, and no sign says that neither does.
+- **A ladder of 780 grids** on seven numbers, 8, 6, 12, 18, 24, 30 and 36, from four by four to nine
+  by nine, at up to three levels. Every grid is open from the start, has one solution, and is
+  reached by reasoning alone. No grid is lost and none has a clock: leave as many as you like half
+  filled, and each is found as it was.
+- **Notes** in a cell, by hand or written by the app, as you choose.
+- **A help that says why**: which cell comes next, and what tells it; a second touch sets the
+  number. Two numbers that cannot stand together are shown at once, and "Check" finds one that is
+  wrong and does not show it yet.
+- A grid solved ends on **the figure of its number's divisors**, each joined to its next multiples,
+  and on the number's card; it can be shared as a picture of how it begins, never its solution, and
+  played again as practice. Three new milestones.
+- **The Lattice on the progress page**, a row a number: how many of its grids are solved, and how
+  many without help. In Settings, who writes its notes, and its part of how to play.
+- **The Lattice with TalkBack**: a cell is read with what each of its borders says; a number set, a
+  clash, the help with the cells it speaks of, an undo and the end are said as they come. It is
+  played from a hardware keyboard too.
+
+### Fixed
+
+- **TalkBack said "not selected" before every day of the calendar and every number met in the
+  Notebook.** Only the one opened says that it is selected now.
+- The card of a small triangular number wrote its sum wrong: "1 + 2 + … + 2" for 3, "1 + 2 + … + 3"
+  for 6. A short sum is written whole.
+- At twice the text size, the words of a choice are as large as they should be, and a game's name is
+  no longer broken over its streak.
+
 ## [0.40.0] - 2026-12-22
 
 Slide, the first game beside the daily: tiles that slide and add up, once a day, as puzzles, or
