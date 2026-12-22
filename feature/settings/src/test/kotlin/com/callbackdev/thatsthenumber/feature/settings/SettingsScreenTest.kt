@@ -291,7 +291,10 @@ class SettingsScreenTest {
     fun `your data, about and the credits open their pages`() {
         draw()
         compose.onNodeWithTag(SettingsTags.DATA).performScrollTo().performClick()
-        compose.onNodeWithText("That’s The Number sends nothing: your games stay on this phone.").performScrollTo()
+        compose.onNodeWithText(
+            "That’s The Number sends nothing. A copy of your games leaves this phone only when you save one, " +
+                "or when Android’s own backup takes it.",
+        ).performScrollTo()
         compose.onNodeWithTag(SettingsTags.VERSION).performScrollTo()
         compose.onNodeWithText("0.30.0").assertExists()
         compose.onNodeWithText("Callback Dev").assertExists()

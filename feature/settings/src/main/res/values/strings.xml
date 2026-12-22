@@ -112,7 +112,7 @@
     <string name="settings_data">Your data</string>
     <string name="settings_data_line">Save a copy of your games, or bring one back.</string>
     <string name="settings_about">About</string>
-    <string name="settings_privacy">That’s The Number sends nothing: your games stay on this phone.</string>
+    <string name="settings_privacy">That’s The Number sends nothing. A copy of your games leaves this phone only when you save one, or when Android’s own backup takes it.</string>
     <string name="settings_version">Version</string>
     <string name="settings_developer">Developer</string>
     <string name="settings_copyright">Copyright</string>

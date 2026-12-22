@@ -39,6 +39,8 @@ and the last version of the road before the first release.
 
 ### Fixed
 
+- **Settings** says when a copy of your games leaves the phone: when you save one, or when Android's
+  own backup takes it. It said that they stay on the phone, which the backup makes untrue.
 - **Your data** no longer says "No game played yet." for a moment as it opens on a phone that holds
   games.
 - **In Italian, a date on the 8th or the 11th** takes its article as it is said: "l'8 gennaio",

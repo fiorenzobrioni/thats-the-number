@@ -111,7 +111,7 @@
     <string name="settings_data">I tuoi dati</string>
     <string name="settings_data_line">Salva una copia delle tue partite, o riprendine una.</string>
     <string name="settings_about">Informazioni</string>
-    <string name="settings_privacy">That’s The Number non invia nulla: le tue partite restano su questo telefono.</string>
+    <string name="settings_privacy">That’s The Number non invia nulla. Una copia delle tue partite lascia il telefono solo se la salvi tu, o se la prende il backup di Android.</string>
     <string name="settings_version">Versione</string>
     <string name="settings_developer">Sviluppo</string>
     <string name="settings_copyright">Copyright</string>
