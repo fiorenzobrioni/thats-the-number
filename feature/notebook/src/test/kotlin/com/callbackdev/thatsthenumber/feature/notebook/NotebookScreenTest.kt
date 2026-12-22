@@ -33,6 +33,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.LocalDate
 
 /**
  * The Notebook drawn from its states (PLANNING.md §7.16): the first hundred with every standing, a
@@ -52,6 +53,7 @@ class NotebookScreenTest {
     private val hundreds = mutableListOf<Int>()
     private val numbers = mutableListOf<Int>()
     private var backs = 0
+    private val grids = mutableListOf<Int>()
 
     private fun draw(state: NotebookUiState = NotebookUiState.of(month), dark: Boolean = false) {
         compose.setContent {
@@ -67,6 +69,7 @@ class NotebookScreenTest {
                     onLens = { lenses += it },
                     onHundred = { hundreds += it },
                     onNumber = { numbers += it },
+                    onGrids = { grids += it },
                 )
             }
         }
@@ -105,6 +108,39 @@ class NotebookScreenTest {
         compose.onNodeWithText("2 × 2 × 3").assertExists()
         compose.onNodeWithTag(CardTags.NOTE, useUnmergedTree = true).assertExists()
         compose.writeScreenshot("notebook-opened")
+    }
+
+    @Test
+    fun `under the card of one of the Lattice's numbers a row opens its grids`() {
+        draw(NotebookUiState.of(month, solved = mapOf(12 to 3)))
+        val door = compose.onNodeWithTag(NotebookTags.GRIDS).performScrollTo()
+        // One button, heard as one sentence.
+        assertThat(door.fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text })
+            .containsExactly("The grids of 12, in Lattice", "3 of 150 solved").inOrder()
+        val card = compose.onNodeWithTag(NotebookTags.OPENED).fetchSemanticsNode().boundsInRoot
+        assertThat(door.fetchSemanticsNode().boundsInRoot.top).isAtLeast(card.bottom)
+        compose.writeScreenshot("notebook-grids")
+        door.assertHasClickAction().performClick()
+        assertThat(grids).containsExactly(12)
+        compose.assertAccessible()
+    }
+
+    @Test
+    fun `any other number has no door`() {
+        draw(NotebookUiState.of(month, hundred = 0, opened = 28))
+        compose.onNodeWithTag(NotebookTags.GRIDS).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w360dp-h640dp-xhdpi", fontScale = 2f)
+    fun `the door in Italian, 8 with its own article, at twice the text size`() {
+        val eight = Pages.notebook(Triple(8, LocalDate.of(2027, 1, 14), Pages.Ended.FOUND))
+        draw(NotebookUiState.of(eight, solved = mapOf(8 to 1)))
+        val door = compose.onNodeWithTag(NotebookTags.GRIDS).performScrollTo()
+        assertThat(door.fetchSemanticsNode().config[SemanticsProperties.Text].map { it.text })
+            .containsExactly("Le griglie dell’8, in Reticolo", "1 completata su 20").inOrder()
+        compose.assertAccessible()
+        compose.writeScreenshot("notebook-grids-it-large")
     }
 
     @Test
@@ -207,6 +243,8 @@ class NotebookScreenTest {
         assertThat(said(NotebookTags.cell(28))).isEqualTo("28, trovato con aiuto")
         compose.onNodeWithText("Primi da 1 a 100: 25, di cui 4 incontrati.").performScrollTo()
         compose.onNodeWithText("Incontrato 3 volte dal 18 dicembre 2026. Trovato: 2 · Mancato: 1").performScrollTo()
+        compose.onNodeWithText("Le griglie del 12, in Reticolo").performScrollTo()
+        compose.onNodeWithText("0 completate su 150").assertExists()
         compose.walkPage(page, "notebook-it")
     }
 

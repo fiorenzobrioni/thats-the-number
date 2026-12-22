@@ -106,4 +106,17 @@ class NotebookUiStateTest {
         assertThat(page.page.met).isEqualTo(0)
         assertThat(page.opened).isNull()
     }
+
+    @Test
+    fun `one of the Lattice's seven numbers has a door to its grids, and no other`() {
+        // The ladder's seven have it, 12 among them, and 13 has none.
+        val games = (1..40).map { Triple(it, LocalDate.of(2027, 1, 14), Ended.FOUND) }
+        val notebook = Pages.notebook(*games.toTypedArray())
+        fun door(number: Int) =
+            checkNotNull(NotebookUiState.of(notebook, 0, number, solved = mapOf(12 to 3, 8 to 20)).opened).grids
+        assertThat((1..40).filter { door(it) != null }).containsExactly(6, 8, 12, 18, 24, 30, 36)
+        assertThat(door(12)).isEqualTo(GridsUi(3, 150))
+        assertThat(door(8)).isEqualTo(GridsUi(20, 20))
+        assertThat(door(36)).isEqualTo(GridsUi(0, 150))
+    }
 }

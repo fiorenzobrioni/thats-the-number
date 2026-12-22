@@ -9,12 +9,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
+import com.callbackdev.thatsthenumber.core.designsystem.words.numberFormat
 import com.callbackdev.thatsthenumber.core.domain.daily.ArchiveDay
 import com.callbackdev.thatsthenumber.core.domain.daily.ArchiveMonth
 import com.callbackdev.thatsthenumber.core.domain.daily.DayPlace
 import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
 import com.callbackdev.thatsthenumber.core.domain.daily.GameDay
-import com.callbackdev.thatsthenumber.core.domain.slide.SlideStanding
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import java.time.LocalDate
 import java.time.YearMonth
@@ -177,34 +177,34 @@ internal fun monthSentence(month: ArchiveMonth): String {
     return counts + " " + pluralStringResource(R.plurals.home_month_caught_up, month.caughtUp, month.caughtUp)
 }
 
-/** How Make the 256 stands, inside Slide's card's line: "waiting", "under way" (PLANNING.md §7.11). */
-@StringRes
-internal fun slideStanding(standing: SlideStanding): Int = when (standing) {
-    SlideStanding.WAITING -> R.string.home_slide_waiting
-    SlideStanding.UNDER_WAY -> R.string.home_slide_under_way
-    SlideStanding.WON -> R.string.home_slide_made
-    SlideStanding.LOST -> R.string.home_slide_missed
+/** How Slide's day stands at its row's end (PLANNING.md §7.11): "Today 3 of 7". */
+@Composable
+internal fun slideStanding(slide: SlideRowUi): String = stringResource(R.string.home_slide_today, slide.over, slide.of)
+
+/** The same, as it is heard: "Today, 3 games of 7 played". */
+@Composable
+internal fun slideStandingSaid(slide: SlideRowUi): String =
+    pluralStringResource(R.plurals.home_slide_said, slide.over, slide.over, slide.of)
+
+/**
+ * How the Lattice stands at its row's end (PLANNING.md §7.11): "Under way" with a grid under way, else
+ * "31 of 780", or "780 grids" before the first is solved.
+ */
+@Composable
+internal fun latticeStanding(lattice: LatticeRowUi): String {
+    val numbers = numberFormat()
+    val grids = numbers.format(lattice.grids)
+    return when {
+        lattice.underWay -> stringResource(R.string.home_lattice_under_way)
+        lattice.solved == 0 -> stringResource(R.string.home_lattice_grids, grids)
+        else -> stringResource(R.string.home_lattice_of, numbers.format(lattice.solved), grids)
+    }
 }
 
-/** How the Lattice stands on its card: the grid under way, or how many are solved, or that none is yet. */
+/** The same, as it is heard: "31 grids solved of 780". */
 @Composable
-internal fun latticeStanding(lattice: LatticeCardUi): String {
-    val underWay = lattice.underWay
-    return when {
-        underWay != null -> stringResource(
-            R.string.home_lattice_under_way,
-            underWay.number,
-            stringResource(levelName(underWay.level)),
-            underWay.place + 1,
-        )
-
-        lattice.solved == 0 -> stringResource(R.string.home_lattice_none)
-
-        else -> pluralStringResource(
-            R.plurals.home_lattice_solved,
-            lattice.solved,
-            lattice.solved,
-            lattice.grids,
-        )
-    }
+internal fun latticeStandingSaid(lattice: LatticeRowUi): String = if (lattice.underWay || lattice.solved == 0) {
+    latticeStanding(lattice)
+} else {
+    pluralStringResource(R.plurals.home_lattice_said, lattice.solved, lattice.solved, lattice.grids)
 }

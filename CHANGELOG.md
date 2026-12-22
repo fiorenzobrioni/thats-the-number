@@ -13,6 +13,19 @@ whichever phase the owner chooses, its section saying what the app is by then.
 
 ## [Unreleased]
 
+### Added
+
+- **From a number to its grids.** In the Notebook, the card of 6, 8, 12, 18, 24, 30 or 36 has a row
+  under it that opens that number's grids in the Lattice, and says how many are solved.
+
+### Changed
+
+- **Slide and the Lattice stand right under today's numbers** on the start page, in one card with a
+  row each: a small picture of the game, and how it stands. They were its last two cards.
+- **How to play says Quotients' rule**, with a picture of its own beside the sum's.
+- **The welcome** names Slide and the Lattice, and the level asked there says it is for the day's
+  two games.
+
 ## [0.50.0] - 2026-12-22
 
 The Lattice, the slow game: a grid to fill with the divisors of a number, where every border between

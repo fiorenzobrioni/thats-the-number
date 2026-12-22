@@ -3,6 +3,7 @@ package com.callbackdev.thatsthenumber.feature.notebook
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.callbackdev.thatsthenumber.core.data.LatticeRepository
 import com.callbackdev.thatsthenumber.core.data.ProgressRepository
 import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.model.NumberFact
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
@@ -24,8 +26,11 @@ import javax.inject.Inject
  * turns a hundred or touches a number, the page shows the number met last ([NotebookUiState.of]).
  */
 @HiltViewModel
-class NotebookViewModel @Inject constructor(progress: ProgressRepository, private val savedState: SavedStateHandle) :
-    ViewModel() {
+class NotebookViewModel @Inject constructor(
+    progress: ProgressRepository,
+    lattices: LatticeRepository,
+    private val savedState: SavedStateHandle,
+) : ViewModel() {
     /** What the player did on the page, as it is saved. */
     private val held: Flow<Held> = combine(
         savedState.getStateFlow<Int?>(HUNDRED, null),
@@ -37,9 +42,18 @@ class NotebookViewModel @Inject constructor(progress: ProgressRepository, privat
         Held(hundred, opened, lens?.let(NumberFact::valueOf), query, missing)
     }
 
+    /** The Lattice's grids solved, a number each: what the door under a card says (PLANNING.md §7.16). */
+    private val solved: Flow<Map<Int, Int>> = lattices.observeLadder()
+        .map { ladder -> ladder.filter { it.solved }.groupingBy { it.number }.eachCount() }
+        .distinctUntilChanged()
+
     /** The page; null until the games are read. */
-    val state: StateFlow<NotebookUiState?> = combine(progress.games.map(Notebook::of), held) { notebook, held ->
-        NotebookUiState.of(notebook, held.hundred, held.opened, held.lens, held.query, held.missing)
+    val state: StateFlow<NotebookUiState?> = combine(
+        progress.games.map(Notebook::of),
+        held,
+        solved,
+    ) { notebook, held, solved ->
+        NotebookUiState.of(notebook, held.hundred, held.opened, held.lens, held.query, held.missing, solved)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
     /** The hundred turned to; the number opened closes, as a day does when the calendar's month turns. */

@@ -8,34 +8,58 @@ import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeLadder
 import com.callbackdev.thatsthenumber.core.model.LatticeNotes
 import com.callbackdev.thatsthenumber.core.model.Level
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * The Lattice's page (PLANNING.md §7.27): the ladder read as it changes, the number and the level
  * looked at, which are the page's own and never a setting, and each grid's door.
+ *
+ * Opened on a [number] (the Notebook's door, §7.16), it is as if that number had been touched here:
+ * once, so a grid played after it moves the page to itself, and a page the system took away comes
+ * back where it was.
  */
-@HiltViewModel
-class LatticePageViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = LatticePageViewModel.Factory::class)
+class LatticePageViewModel @AssistedInject constructor(
+    @Assisted private val number: Int?,
     private val savedState: SavedStateHandle,
     private val lattices: LatticeRepository,
     private val settings: SettingsRepository,
 ) : ViewModel() {
+    @AssistedFactory
+    interface Factory {
+        fun create(number: Int?): LatticePageViewModel
+    }
+
     private val choice = MutableStateFlow(kept())
+
+    /** The choice, the number the page was opened on chosen first: it is never drawn on another. */
+    private val chosen: Flow<LadderChoice?> = flow {
+        if (number != null && choice.value == null) {
+            touch(number, LatticePageUiState.of(lattices.observeLadder().first()))
+        }
+        emitAll(choice)
+    }
 
     /** The page; null until what is kept is read. */
     val state: StateFlow<LatticePageUiState?> = combine(
         lattices.observeLadder(),
-        choice,
+        chosen,
         settings.settings.map { it.latticeNotes }.distinctUntilChanged(),
         LatticePageUiState::of,
     ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_MILLIS), null)
@@ -44,8 +68,7 @@ class LatticePageViewModel @Inject constructor(
 
     /** Another number of the ladder: at the level the page is on, where the number has it, else its highest. */
     fun chooseNumber(number: Int) {
-        val page = state.value ?: return
-        choose(LadderChoice(number, LatticeLadder.nearest(number, page.level), page.lastPlayed))
+        touch(number, state.value ?: return)
     }
 
     fun chooseLevel(level: Level) {
@@ -66,6 +89,9 @@ class LatticePageViewModel @Inject constructor(
         if (opening?.isActive == true) return
         opening = viewModelScope.launch { onOpen(lattices.grid(number, level, place)) }
     }
+
+    private fun touch(number: Int, page: LatticePageUiState) =
+        choose(LadderChoice(number, LatticeLadder.nearest(number, page.level), page.lastPlayed))
 
     private fun choose(chosen: LadderChoice) {
         choice.value = chosen

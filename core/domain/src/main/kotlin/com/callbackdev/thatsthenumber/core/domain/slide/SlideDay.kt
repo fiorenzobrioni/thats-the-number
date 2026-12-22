@@ -40,8 +40,11 @@ data class SlideDay(val games: List<SlideState>) {
     fun puzzle(mode: SlideMode, level: Level): SlideState? =
         games.firstOrNull { it.setup.mode == mode && it.setup.level == level }
 
-    /** How many of the day's three of [mode] are over, won or their way seen: the others are still to play. */
-    fun over(mode: SlideMode): Int = games.count { it.setup.mode == mode && it.status.finished }
+    /**
+     * How many of the day's [PUZZLES] are over, won or not, a way seen too (Open 83): the others are
+     * still to play.
+     */
+    val over: Int get() = games.count { it.status.finished }
 
     /**
      * The day's nearest level of [mode] still to play after the one [played]: the levels above it, the
@@ -51,4 +54,9 @@ data class SlideDay(val games: List<SlideState>) {
     fun nearestToPlay(mode: SlideMode, played: Level, open: Collection<Level> = Level.entries): Level? =
         (Level.entries.filter { it > played } + Level.entries.filter { it < played }.reversed())
             .firstOrNull { it in open && puzzle(mode, it)?.status?.finished != true }
+
+    companion object {
+        /** What a day of Slide's holds: Make the 256, and a Problem and a Quotients board at each level. */
+        val PUZZLES: Int = 1 + SlideMode.entries.count { it.leveled } * Level.entries.size
+    }
 }

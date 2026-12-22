@@ -5,13 +5,13 @@
     <string name="onboarding_progress">Step %1$d of %2$d</string>
     <string name="onboarding_subtitle">A number to build, a number to find.</string>
     <string name="onboarding_promise_daily">Two numbers a day</string>
-    <string name="onboarding_promise_daily_line">One to build, one to find, the same for everyone at three levels.</string>
+    <string name="onboarding_promise_daily_line">The same for everyone, at three levels. And beside them, unhurried, Slide and Lattice.</string>
     <string name="onboarding_promise_true">Something true about each</string>
     <string name="onboarding_promise_true_line">Every number found has its card: its factors, what it is, sometimes a story.</string>
     <string name="onboarding_promise_nothing">Nothing else</string>
     <string name="onboarding_promise_nothing_line">No account, no ads. That’s The Number sends nothing.</string>
     <string name="onboarding_level_title">Where shall we start?</string>
-    <string name="onboarding_level_body">For both games. Each can be changed later, on its own.</string>
+    <string name="onboarding_level_body">For the day’s two games. Each can be changed later, on its own.</string>
     <string name="onboarding_level_base_line">Small numbers and short games: a first step.</string>
     <string name="onboarding_level_intermediate_line">The everyday game.</string>
     <string name="onboarding_level_advanced_line">Larger numbers, for a practised hand.</string>

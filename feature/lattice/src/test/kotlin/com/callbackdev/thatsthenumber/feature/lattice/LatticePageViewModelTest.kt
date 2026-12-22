@@ -87,7 +87,8 @@ class LatticePageViewModelTest {
         }
     }
 
-    private fun page(saved: SavedStateHandle = SavedStateHandle()) = LatticePageViewModel(saved, lattices, settings)
+    private fun page(saved: SavedStateHandle = SavedStateHandle(), number: Int? = null) =
+        LatticePageViewModel(number, saved, lattices, settings)
 
     private fun LatticePageViewModel.await(until: (LatticePageUiState) -> Boolean = { true }): LatticePageUiState =
         runBlocking { withTimeout(10_000) { state.filterNotNull().first(until) } }
@@ -152,6 +153,33 @@ class LatticePageViewModelTest {
         // And a choice made after it holds again.
         page.chooseNumber(30)
         page.await { it.number == 30 }
+    }
+
+    @Test
+    fun `opened on a number, it is as if that number had been touched here`() {
+        // From 12's card in the Notebook, with 36 at the advanced level played last.
+        save(runBlocking { lattices.grid(36, Level.ADVANCED, 4) }) { it.filled(1) }
+        val saved = SavedStateHandle()
+        val page = page(saved, number = 12)
+        val first = page.await()
+        assertThat(first.number).isEqualTo(12)
+        assertThat(first.level).isEqualTo(Level.ADVANCED)
+        // 8 has no advanced level: its highest.
+        val eight = page(number = 8).await()
+        assertThat(eight.number to eight.level).isEqualTo(8 to Level.INTERMEDIATE)
+        // The door says where the page opens, no more: another number chosen there is kept with the page.
+        page.chooseNumber(30)
+        page.await { it.number == 30 }
+        assertThat(page(saved, number = 12).await().number).isEqualTo(30)
+        // And a grid played after moves it.
+        save(page.opened(24, Level.BASE, 2)) { it.filled(1) }
+        page.await { it.number == 24 }
+    }
+
+    @Test
+    fun `opened on a number with no grid played, it is on the number at the ladder's first level`() {
+        val page = page(number = 18).await()
+        assertThat(page.number to page.level).isEqualTo(18 to Level.BASE)
     }
 
     @Test

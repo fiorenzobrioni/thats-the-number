@@ -6,10 +6,16 @@ import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-/** The Lattice's page on screen, from its view model. [onOpen] takes the game of the grid touched. */
+/**
+ * The Lattice's page on screen, from its view model. [onOpen] takes the game of the grid touched;
+ * [number] is the one the page opens on, from its card in the Notebook (PLANNING.md §7.16), whatever
+ * grid was played last; without one it opens on that grid's.
+ */
 @Composable
-fun LatticePageRoute(onBack: () -> Unit, onOpen: (Long) -> Unit, modifier: Modifier = Modifier) {
-    val viewModel = hiltViewModel<LatticePageViewModel>()
+fun LatticePageRoute(onBack: () -> Unit, onOpen: (Long) -> Unit, modifier: Modifier = Modifier, number: Int? = null) {
+    val viewModel = hiltViewModel<LatticePageViewModel, LatticePageViewModel.Factory>(
+        creationCallback = { it.create(number) },
+    )
     val state by viewModel.state.collectAsStateWithLifecycle()
     val current = state ?: return
     LatticePageScreen(

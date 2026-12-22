@@ -132,11 +132,11 @@
     <string name="how_again">Volver a jugar la primera partida</string>
     <string name="how_target">Llega a la diana con unos pocos números. Dos de ellos y una operación hacen uno nuevo en su lugar; cada número una vez, y no hacen falta todos.</string>
     <string name="how_riddle">Encuentra el número escondido. Cada intento fallado dice si es mayor o menor y trae una pista; todas las pistas juntas dejan un solo número.</string>
-    <string name="how_slide">Empuja las fichas: dos iguales que se tocan se vuelven su suma. Cada día haz un 256, resuelve tres Problemas y vacía tres tableros de Cocientes; la clásica no tiene fin.</string>
+    <string name="how_slide">Empuja las fichas: dos iguales que se tocan se vuelven su suma. En Cocientes se vacía el tablero: dos iguales desaparecen, y una que divide a la otra deja el cociente.</string>
     <string name="how_lattice">Llena la cuadrícula con los divisores de un número, cada uno una vez en cada fila y columna. Un signo entre dos casillas mira a la que divide a la otra; donde no hay signo, ninguna de las dos.</string>
     <string name="how_target_said">Un ejemplo: %1$s por %2$s da %3$s.</string>
     <string name="how_riddle_said">Un ejemplo: %1$s, el número es menor; %2$s, es mayor; %3$s, encontrado.</string>
-    <string name="how_slide_said">Un ejemplo: %1$s y %1$s hacen %2$s.</string>
+    <string name="how_slide_said">Un ejemplo: %1$s y %1$s hacen %2$s. En Cocientes, %3$s y %4$s dejan %2$s.</string>
     <string name="how_lattice_said">Un ejemplo: %1$s divide a %2$s; entre %3$s y %4$s, ninguno divide al otro.</string>
 
     <!-- Licencias y fuentes. -->

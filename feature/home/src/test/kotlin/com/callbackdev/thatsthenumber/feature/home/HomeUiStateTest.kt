@@ -2,8 +2,11 @@ package com.callbackdev.thatsthenumber.feature.home
 
 import com.callbackdev.thatsthenumber.core.domain.daily.DayPlace
 import com.callbackdev.thatsthenumber.core.domain.daily.DayResult
+import com.callbackdev.thatsthenumber.core.domain.lattice.LatticeLadder
 import com.callbackdev.thatsthenumber.core.domain.notebook.Notebook
 import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.LatticeStanding
+import com.callbackdev.thatsthenumber.core.model.LatticeStatus
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.TargetState
 import com.callbackdev.thatsthenumber.feature.home.Scenes.TODAY
@@ -192,5 +195,31 @@ class HomeUiStateTest {
         val today = january.single { it.state.setup.date == TODAY && it.state.setup.kind == GameKind.TARGET }
         assertThat(card.latest).isEqualTo((today.state as TargetState).puzzle.target)
         assertThat(card.standing).isEqualTo(notebook.entries.getValue(card.latest).standing)
+    }
+
+    @Test
+    fun `Slide's row counts the day's puzzles over, and before the first daily has no count`() {
+        assertThat(state().slide).isEqualTo(SlideRowUi(over = 0, of = 7))
+        // Make the 256 under way is not over; a way seen is.
+        assertThat(state(slides = Scenes.slides()).slide).isEqualTo(SlideRowUi(over = 3, of = 7))
+        assertThat(state(slides = Scenes.wholeDay()).slide).isEqualTo(SlideRowUi(over = 7, of = 7))
+        assertThat(state(date = Scenes.FIRST.minusDays(1), games = emptyList()).slide).isNull()
+    }
+
+    @Test
+    fun `the Lattice's row counts the grids solved, and says one under way only once it has a move`() {
+        assertThat(state().lattice).isEqualTo(LatticeRowUi(0, 780, underWay = false))
+        // The scene's last grid was opened, and never played.
+        assertThat(state(ladder = Scenes.ladder(31)).lattice).isEqualTo(LatticeRowUi(31, 780, underWay = false))
+        assertThat(state(ladder = Scenes.ladder(1, underWay = true)).lattice)
+            .isEqualTo(LatticeRowUi(1, 780, underWay = true))
+        val whole = LatticeLadder.NUMBERS.flatMap { number ->
+            LatticeLadder.levels(number).flatMap { level ->
+                List(LatticeLadder.grids(number, level)) { Triple(number, level, it) }
+            }
+        }.mapIndexed { i, (number, level, place) ->
+            LatticeStanding(i + 1L, number, level, place, 0, LatticeStatus.SOLVED, i + 1L)
+        }
+        assertThat(state(ladder = whole).lattice).isEqualTo(LatticeRowUi(780, 780, underWay = false))
     }
 }

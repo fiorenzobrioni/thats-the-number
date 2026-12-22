@@ -71,6 +71,9 @@ class OnboardingScreenTest {
         compose.onNodeWithContentDescription("That’s The Number").assertIsDisplayed()
         compose.onNodeWithText("A number to build, a number to find.").assertIsDisplayed()
         compose.onNodeWithText("Two numbers a day").assertIsDisplayed()
+        compose.onNodeWithText(
+            "The same for everyone, at three levels. And beside them, unhurried, Slide and Lattice.",
+        ).assertIsDisplayed()
         compose.onNodeWithText("Something true about each").assertIsDisplayed()
         compose.onNodeWithText("No account, no ads. That’s The Number sends nothing.").assertIsDisplayed()
         compose.onNodeWithTag(OnboardingTags.SKIP).assertDoesNotExist()
@@ -88,10 +91,11 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `the level - one choice for both games, Intermediate until changed`() {
+    fun `the level - one choice for the day's two games, Intermediate until changed`() {
         draw(OnboardingStep.LEVEL)
         compose.onNode(heading("Step 2 of 3")).assertIsDisplayed()
         compose.onNodeWithText("Where shall we start?").assertIsDisplayed()
+        compose.onNodeWithText("For the day’s two games. Each can be changed later, on its own.").assertIsDisplayed()
         compose.onNodeWithTag(OnboardingTags.level(Level.INTERMEDIATE)).assertIsSelected()
         compose.onNodeWithTag(OnboardingTags.level(Level.BASE)).assertIsNotSelected()
         compose.onNodeWithText("Larger numbers, for a practised hand.").assertIsDisplayed()
@@ -171,10 +175,46 @@ class OnboardingScreenTest {
         draw(OnboardingStep.LEVEL)
         compose.onNode(heading("Passo 2 di 3")).assertIsDisplayed()
         compose.onNodeWithText("Da dove cominciamo?").assertIsDisplayed()
+        compose.onNodeWithText(
+            "Per i due giochi del giorno. Ognuno si potrà cambiare poi, da solo.",
+        ).assertIsDisplayed()
         compose.onNodeWithText("Intermedio").assertIsDisplayed()
         compose.onNodeWithText("Continua").assertIsDisplayed()
         compose.assertAccessible()
         compose.writeScreenshot("onboarding-level-it")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w360dp-h800dp-xxhdpi")
+    fun `the welcome whole on a small phone, in Italian`() = wholeWelcome(
+        "Uguali per tutti, su tre livelli. E accanto, senza fretta, Scorri e Reticolo.",
+        "Cominciamo",
+    )
+
+    @Test
+    @Config(qualifiers = "es-rES-w360dp-h800dp-xxhdpi")
+    fun `the welcome whole on a small phone, in Spanish`() = wholeWelcome(
+        "Los mismos para todos, en tres niveles. Y al lado, sin prisa, Desliza y Retículo.",
+        "Empezar",
+    )
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h800dp-xxhdpi")
+    fun `the welcome whole on a small phone, in English`() = wholeWelcome(
+        "The same for everyone, at three levels. And beside them, unhurried, Slide and Lattice.",
+        "Begin",
+    )
+
+    /** The page at 360 dp has nothing below what is seen: its promises stand whole over the button. */
+    private fun wholeWelcome(daily: String, begin: String) {
+        draw(OnboardingStep.WELCOME)
+        compose.onNodeWithText(daily).assertIsDisplayed()
+        compose.onNodeWithText(begin).assertIsDisplayed()
+        val scroll = compose.onNodeWithTag(OnboardingTags.PAGE).fetchSemanticsNode()
+            .config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)
+        assertThat(scroll?.maxValue?.invoke() ?: 0f).isEqualTo(0f)
+        compose.assertAccessible()
+        compose.writeScreenshot("onboarding-welcome-360-${begin.lowercase()}")
     }
 
     @Test

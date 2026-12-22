@@ -46,4 +46,12 @@
     <string name="notebook_history_found">Trovato: %d</string>
     <string name="notebook_history_with_help">Con aiuto: %d</string>
     <string name="notebook_history_missed">Mancato: %d</string>
+
+    <string name="notebook_grids">Le griglie del %1$d, in Reticolo</string>
+    <string name="notebook_grids_of_8">Le griglie dell’8, in Reticolo</string>
+    <plurals name="notebook_grids_solved">
+        <item quantity="one">%1$d completata su %2$d</item>
+        <item quantity="many">%1$d completate su %2$d</item>
+        <item quantity="other">%1$d completate su %2$d</item>
+    </plurals>
 </resources>
