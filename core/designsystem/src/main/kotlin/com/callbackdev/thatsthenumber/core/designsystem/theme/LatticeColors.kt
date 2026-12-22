@@ -59,5 +59,20 @@ internal fun ColorScheme.lattice(): LatticeColors {
     )
 }
 
+/**
+ * How the Lattice's grid is drawn wherever it is drawn (PLANNING.md §7.2): its page, the picture shared,
+ * how to play. Each a share of a cell with its margin.
+ */
+object LatticeShares {
+    /** What a cell leaves free on each side of it, and on the narrower cells of a grid of eight or nine. */
+    const val MARGIN: Float = 0.08f
+    const val MARGIN_NARROW: Float = 0.10f
+
+    /** A sign from its middle to its ends, and from its middle to its tip; its stroke. */
+    const val SIGN_HEIGHT: Float = 0.11f
+    const val SIGN_DEPTH: Float = 0.06f
+    const val SIGN_WIDTH: Float = 0.055f
+}
+
 /** How far the chosen cell's row and column go from their cells' ground to the board's. */
 private const val IN_LINE = 0.55f

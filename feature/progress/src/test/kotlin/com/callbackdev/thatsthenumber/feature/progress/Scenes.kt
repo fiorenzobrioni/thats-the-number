@@ -4,6 +4,7 @@ import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameRecord
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeRecord
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.SlideMode
@@ -168,6 +169,32 @@ internal object Scenes {
         }
     }
 
+    /**
+     * The Lattice's grids of the same month: 31 solved, 9 of 8, 4 of 6, 12 of 12, 4 of 18, one of 24 and
+     * one of 36 (an intermediate), none of 30; seven of them with a help; the latest a 12.
+     */
+    val lattices: List<LatticeRecord> by lazy {
+        val solved = listOf(8 to 9, 6 to 4, 18 to 4, 24 to 1, 36 to 1, 12 to 12)
+        solved.flatMap { (number, count) ->
+            List(count) { place -> number to place }
+        }.mapIndexed { i, (number, place) ->
+            LatticeRecord(
+                id = i + 1L,
+                number = number,
+                level = if (number == 36) Level.INTERMEDIATE else Level.BASE,
+                place = place,
+                helps = if (i % 5 == 4) {
+                    2
+                } else if (i == 0) {
+                    1
+                } else {
+                    0
+                },
+                finishedAt = january(10).atTime(20, 0).toInstant(ZoneOffset.UTC).toEpochMilli() + i,
+            )
+        }
+    }
+
     /** The milestones unlocked with Slide's games among them: its 256 and its 512 too. */
     val unlockedWithSlide: Map<Milestone, LocalDate> =
         unlocked + mapOf(Milestone.TILE_256 to january(1), Milestone.TILE_512 to january(3))
@@ -181,8 +208,15 @@ internal object Scenes {
         level: Level? = null,
         settings: UserSettings = Scenes.settings,
         today: LocalDate = TODAY,
-    ): ProgressUiState =
-        ProgressUiState.of(month, emptyList(), unlocked, settings, today, ProgressChoice(game, level = level))
+    ): ProgressUiState = ProgressUiState.of(
+        month,
+        emptyList(),
+        emptyList(),
+        unlocked,
+        settings,
+        today,
+        ProgressChoice(game, level = level),
+    )
 
     /** The page on the whole month, Slide's [mode] shown. */
     fun slidePage(
@@ -193,10 +227,25 @@ internal object Scenes {
     ): ProgressUiState = ProgressUiState.of(
         month,
         slides,
+        emptyList(),
         unlockedWithSlide,
         settings,
         TODAY,
         ProgressChoice(ProgressGame.SLIDE, mode, level),
+    )
+
+    /** The page on the daily's month and the Lattice's grids, the Lattice shown. */
+    fun latticePage(
+        lattices: List<LatticeRecord> = Scenes.lattices,
+        unlocked: Map<Milestone, LocalDate> = Scenes.unlocked,
+    ): ProgressUiState = ProgressUiState.of(
+        month,
+        emptyList(),
+        lattices,
+        unlocked,
+        settings,
+        TODAY,
+        ProgressChoice(ProgressGame.LATTICE),
     )
 }
 
@@ -205,3 +254,6 @@ internal val ProgressUiState.daily: DailyStatisticsUi get() = shown as DailyStat
 
 /** Slide's, the same way. */
 internal val ProgressUiState.slide: SlideStatisticsUi get() = shown as SlideStatisticsUi
+
+/** The Lattice's, the same way. */
+internal val ProgressUiState.lattice: LatticeStatisticsUi get() = shown as LatticeStatisticsUi

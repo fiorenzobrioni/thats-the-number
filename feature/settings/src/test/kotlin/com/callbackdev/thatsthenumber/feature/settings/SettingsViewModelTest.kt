@@ -16,6 +16,7 @@ import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.GameMode
 import com.callbackdev.thatsthenumber.core.model.GameStatus
+import com.callbackdev.thatsthenumber.core.model.LatticeNotes
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Motion
 import com.callbackdev.thatsthenumber.core.model.SlideMode
@@ -147,6 +148,14 @@ class SettingsViewModelTest {
         val both = settle { it.level(SlideMode.PROBLEM) == Level.BASE }
         assertThat(both.level(SlideMode.QUOTIENTS)).isEqualTo(Level.ADVANCED)
         assertThat(GameKind.entries.map(both::level).distinct()).containsExactly(Level.INTERMEDIATE)
+    }
+
+    @Test
+    fun `who writes the Lattice's notes is written, and read back`() {
+        model.setLatticeNotes(LatticeNotes.APP)
+        settle { it.latticeNotes == LatticeNotes.APP }
+        model.setLatticeNotes(LatticeNotes.HAND)
+        settle { it.latticeNotes == LatticeNotes.HAND }
     }
 
     @Test

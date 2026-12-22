@@ -97,9 +97,9 @@ class ProgressUiStateTest {
     fun `the milestones are each reached on its day, or as near as the games bring them`() {
         val page = Scenes.page()
         assertThat(page.reached).isEqualTo(2)
-        // The daily's five and Slide's six; the Lattice's three join the page with its statistics (step 6).
-        assertThat(page.milestones.map { it.milestone })
-            .containsExactlyElementsIn(Milestone.entries - Milestones.LATTICE).inOrder()
+        // The daily's five, Slide's six, the Lattice's three.
+        assertThat(page.milestones.map { it.milestone }).containsExactlyElementsIn(Milestone.entries).inOrder()
+        assertThat(page.milestones.takeLast(3).map { it.milestone }).containsExactlyElementsIn(Milestones.LATTICE)
         val byName = page.milestones.associateBy { it.milestone }
         assertThat(byName.getValue(Milestone.SEVEN_IN_A_ROW).reachedOn).isEqualTo(TODAY.minusDays(21))
         assertThat(byName.getValue(Milestone.BOTH_IN_A_DAY).reachedOn).isEqualTo(TODAY.minusDays(25))
@@ -112,7 +112,7 @@ class ProgressUiStateTest {
 
     @Test
     fun `with nothing played the page says so, and no milestone is reached`() {
-        val page = ProgressUiState.of(emptyList(), emptyList(), emptyMap(), UserSettings(), TODAY)
+        val page = ProgressUiState.of(emptyList(), emptyList(), emptyList(), emptyMap(), UserSettings(), TODAY)
         assertThat(page.nothingPlayed).isTrue()
         assertThat(page.streaks.map { it.current to it.longest }).containsExactly(0 to 0, 0 to 0)
         assertThat(page.reached).isEqualTo(0)
@@ -193,9 +193,64 @@ class ProgressUiStateTest {
             assertThat(empty.slide.rows.none { it.latest || it.count > 0 }).isTrue()
         }
         // With Slide's games alone the page is not empty, on Target too.
-        val alone = ProgressUiState.of(emptyList(), Scenes.slides, emptyMap(), UserSettings(), TODAY)
+        val alone = ProgressUiState.of(emptyList(), Scenes.slides, emptyList(), emptyMap(), UserSettings(), TODAY)
         assertThat(alone.nothingPlayed).isFalse()
         assertThat(alone.shown.empty).isTrue()
+    }
+
+    @Test
+    fun `the Lattice has a row a number, each of its own grids, and no level`() {
+        val page = Scenes.latticePage()
+        assertThat(page.game).isEqualTo(ProgressGame.LATTICE)
+        assertThat(page.shown.level).isNull()
+        assertThat(page.shown.empty).isFalse()
+        assertThat(page.lattice.records.solved).isEqualTo(31)
+        assertThat(page.lattice.records.grids).isEqualTo(780)
+        assertThat(page.lattice.records.withoutHelp).isEqualTo(24)
+        assertThat(page.lattice.rows).containsExactly(
+            LatticeRowUi(8, 9, 20, latest = false),
+            LatticeRowUi(6, 4, 10, latest = false),
+            LatticeRowUi(12, 12, 150, latest = true),
+            LatticeRowUi(18, 4, 150, latest = false),
+            LatticeRowUi(24, 1, 150, latest = false),
+            LatticeRowUi(30, 0, 150, latest = false),
+            LatticeRowUi(36, 1, 150, latest = false),
+        ).inOrder()
+        assertThat(page.lattice.rows.map { it.share }).containsExactly(
+            0.45f,
+            0.4f,
+            0.08f,
+            4 / 150f,
+            1 / 150f,
+            0f,
+            1 / 150f,
+        )
+            .inOrder()
+    }
+
+    @Test
+    fun `with no grid solved the Lattice keeps its rows, empty, and one alone fills the page`() {
+        val none = Scenes.latticePage(lattices = emptyList())
+        assertThat(none.shown.empty).isTrue()
+        assertThat(none.nothingPlayed).isFalse()
+        assertThat(none.lattice.rows).hasSize(7)
+        assertThat(none.lattice.rows.none { it.latest || it.solved > 0 }).isTrue()
+        val alone =
+            ProgressUiState.of(emptyList(), emptyList(), Scenes.lattices.take(1), emptyMap(), UserSettings(), TODAY)
+        assertThat(alone.nothingPlayed).isFalse()
+        assertThat(alone.shown.empty).isTrue()
+    }
+
+    @Test
+    fun `the Lattice's milestones are as near as its grids bring them`() {
+        val near = Scenes.latticePage().milestones.associate { it.milestone to it.nearness }
+        assertThat(near.getValue(Milestone.EVERY_SHAPE)).isEqualTo(Nearness(6, 7))
+        // The 36 solved is not an advanced one.
+        assertThat(near.getValue(Milestone.GREAT_LATTICE)).isEqualTo(Nearness(0, 1))
+        assertThat(near.getValue(Milestone.HUNDRED_GRIDS)).isEqualTo(Nearness(31, 100))
+        // Slide's and the daily's read none of them.
+        assertThat(near - Milestones.LATTICE)
+            .isEqualTo(Scenes.page().milestones.associate { it.milestone to it.nearness } - Milestones.LATTICE)
     }
 
     @Test

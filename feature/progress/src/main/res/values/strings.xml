@@ -73,6 +73,22 @@
     <string name="progress_slide_two_or_more">Two or more</string>
     <string name="progress_slide_way_seen">Way seen</string>
 
+    <!-- The Lattice’s statistics: its grids solved, a row a number, and the row as TalkBack reads it. -->
+    <string name="progress_lattice_nothing">No grid solved yet.</string>
+    <plurals name="progress_lattice_sentence">
+        <item quantity="one">One grid solved, of the ladder’s %2$d.</item>
+        <item quantity="other">%1$d grids solved, of the ladder’s %2$d.</item>
+    </plurals>
+    <plurals name="progress_lattice_solved">
+        <item quantity="one">grid solved</item>
+        <item quantity="other">grids solved</item>
+    </plurals>
+    <string name="progress_lattice_alone">Without help: %1$d</string>
+    <plurals name="progress_lattice_row">
+        <item quantity="one">Number %1$d: one grid solved of %3$d.</item>
+        <item quantity="other">Number %1$d: %2$d grids solved of %3$d.</item>
+    </plurals>
+
     <!-- The milestones; their names and lines are the end card's too. -->
     <string name="progress_milestones">Milestones</string>
     <string name="progress_milestones_none">None reached yet. Each one stays, once it is.</string>

@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import com.callbackdev.thatsthenumber.core.designsystem.R
 import com.callbackdev.thatsthenumber.core.model.Clue
 import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.LatticeNotes
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Milestone
 import com.callbackdev.thatsthenumber.core.model.NumberStanding
@@ -135,6 +136,13 @@ fun clueSentence(resources: Resources, clue: Clue, numbers: NumberFormat): Strin
     Clue.Palindrome -> resources.getString(R.string.clue_palindrome)
     Clue.DistinctDigits -> resources.getString(R.string.clue_distinct)
     Clue.RepeatedDigit -> resources.getString(R.string.clue_repeated)
+}
+
+/** Who writes the Lattice's notes (PLANNING.md §4.11): "By hand". */
+@StringRes
+fun latticeNotesName(notes: LatticeNotes): Int = when (notes) {
+    LatticeNotes.HAND -> R.string.lattice_notes_by_hand
+    LatticeNotes.APP -> R.string.lattice_notes_by_app
 }
 
 /** A milestone's name (PLANNING.md §4.8, §7.17): "Both in a day". */

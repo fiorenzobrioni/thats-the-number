@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
@@ -33,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -40,6 +42,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,7 +65,6 @@ import com.callbackdev.thatsthenumber.core.designsystem.words.slideGamesName
 import com.callbackdev.thatsthenumber.core.model.GameKind
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.SlideMode
-import com.callbackdev.thatsthenumber.core.designsystem.R as DSR
 
 /**
  * The progress page (PLANNING.md §7.17), drawn from [state]: the top bar, the streaks, a game's
@@ -165,6 +167,12 @@ private fun Eyebrow(text: String, modifier: Modifier = Modifier) {
 @Composable
 private fun StreaksCard(streaks: List<StreakUi>) {
     val numbers = numberFormat()
+    val style = MaterialTheme.typography.titleSmall
+    val measurer = rememberTextMeasurer()
+    // A name's line at its full size, as it is drawn.
+    val line = with(LocalDensity.current) {
+        measurer.measure(stringResource(gameName(GameKind.TARGET)), style, softWrap = false).size.height.toDp()
+    }
     Group(Modifier.testTag(ProgressTags.STREAKS)) {
         Eyebrow(stringResource(R.string.progress_streaks))
         Spacer(Modifier.height(12.dp))
@@ -179,7 +187,19 @@ private fun StreaksCard(streaks: List<StreakUi>) {
                         .clearAndSetSemantics { contentDescription = said },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(name, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+                    // One word, never broken: a long one steps down to fit its half of a small phone.
+                    Text(
+                        text = name,
+                        style = style,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        softWrap = false,
+                        autoSize = TextAutoSize.StepBased(minFontSize = SMALLEST_NAME, maxFontSize = style.fontSize),
+                        // A line's own height whatever its size, so the two figures stand level.
+                        modifier = Modifier
+                            .height(line)
+                            .wrapContentHeight(unbounded = true),
+                    )
                     Text(
                         text = numbers.format(streak.current),
                         style = ThatsTheNumberTheme.type.heroNumber.copy(fontSize = 48.sp, lineHeight = 54.sp),
@@ -202,10 +222,10 @@ private fun StreaksCard(streaks: List<StreakUi>) {
 }
 
 /**
- * A game's statistics (PLANNING.md §4.8, §7.17): the three games as segments, Slide's four modes in a
- * block of two rows while it is the one shown (Open 80), and the three levels of what is played at
- * one; then its figures, [DailyFigures] or [SlideFigures]. With nothing played at all, the sentence
- * that says how they gather, alone.
+ * A game's statistics (PLANNING.md §4.8, §7.17): the four games in a block of two rows (Open 96),
+ * Slide's four modes in another while it is the one shown (Open 80), and the three levels of what is
+ * played at one; then its figures, [DailyFigures], [SlideFigures] or [LatticeFigures]. With nothing
+ * played at all, the sentence that says how they gather, alone.
  */
 @Composable
 private fun StatisticsCard(
@@ -223,10 +243,10 @@ private fun StatisticsCard(
             )
             return@Group
         }
-        ChoiceSegments(
+        SegmentsBlock(
             options = ProgressGame.entries,
             selected = state.game,
-            label = { stringResource(it.kind?.let(::gameName) ?: DSR.string.slide_name) },
+            label = { stringResource(progressGameName(it)) },
             onSelect = onGame,
             tag = ProgressTags::game,
         )
@@ -254,12 +274,16 @@ private fun StatisticsCard(
         Spacer(Modifier.height(16.dp))
         val reduced = reducedMotion()
         // The figures change in place, the bars growing into their new lengths. Rows that count
-        // something else (another mode of Slide's, or a daily game after it) fade in instead, as
+        // something else (another mode of Slide's, the Lattice's numbers, or a daily game after them) fade in instead, as
         // every choice does under reduced motion, where the card takes its new height at once.
         AnimatedContent(
             targetState = shown,
             contentKey = {
-                val rows = (it as? SlideStatisticsUi)?.mode
+                val rows: Any? = when (it) {
+                    is SlideStatisticsUi -> it.mode
+                    is LatticeStatisticsUi -> ProgressGame.LATTICE
+                    is DailyStatisticsUi -> null
+                }
                 if (reduced) Triple(rows, (it as? DailyStatisticsUi)?.kind, it.level) else rows
             },
             transitionSpec = {
@@ -271,6 +295,7 @@ private fun StatisticsCard(
             when (figures) {
                 is DailyStatisticsUi -> DailyFigures(figures, reduced)
                 is SlideStatisticsUi -> SlideFigures(figures, reduced)
+                is LatticeStatisticsUi -> LatticeFigures(figures, reduced)
             }
         }
     }
@@ -370,6 +395,46 @@ private fun SlideFigures(shown: SlideStatisticsUi, reduced: Boolean) {
         if (shown.mode == SlideMode.DAY && fewest != null) {
             Spacer(Modifier.height(16.dp))
             Sentence(stringResource(R.string.progress_slide_fewest_moves, numbers.format(fewest)))
+        }
+    }
+}
+
+/**
+ * The Lattice's figures (PLANNING.md §4.11, §7.17; Open 96), in the same frame: the grids solved, of the
+ * ladder's, said and then large; a row a number, the latest's lit; the ones solved without help apart. No
+ * share won, since no grid is lost, and no time.
+ */
+@Composable
+private fun LatticeFigures(shown: LatticeStatisticsUi, reduced: Boolean) {
+    val records = shown.records
+    Column(Modifier.fillMaxWidth()) {
+        if (shown.empty) {
+            Sentence(stringResource(R.string.progress_lattice_nothing), Modifier.testTag(ProgressTags.LEVEL_NOTHING))
+        } else {
+            Sentence(
+                pluralStringResource(
+                    R.plurals.progress_lattice_sentence,
+                    records.solved,
+                    records.solved,
+                    records.grids,
+                ),
+            )
+            Spacer(Modifier.height(12.dp))
+            Hero(
+                numberFormat().format(records.solved),
+                pluralStringResource(R.plurals.progress_lattice_solved, records.solved),
+            )
+        }
+        Spacer(Modifier.height(20.dp))
+        LatticeRows(shown, reduced, Modifier.testTag(ProgressTags.DISTRIBUTION))
+        if (!shown.empty) {
+            Spacer(Modifier.height(20.dp))
+            Eyebrow(stringResource(R.string.progress_apart))
+            Spacer(Modifier.height(8.dp))
+            Sentence(
+                stringResource(R.string.progress_lattice_alone, records.withoutHelp),
+                Modifier.testTag(ProgressTags.APART),
+            )
         }
     }
 }
@@ -490,6 +555,9 @@ object ProgressTags {
         is SlideRow.Puzzle -> row.row.name.lowercase()
     }
 
+    /** A row of the Lattice's, by its number: "progress_lattice_12". */
+    fun lattice(number: Int) = "progress_lattice_$number"
+
     fun milestone(name: String) = "progress_milestone_${name.lowercase()}"
 }
 
@@ -497,3 +565,6 @@ private val SECTION_GAP = 16.dp
 
 /** A large figure is drawn no smaller than this to fit whole. */
 private val SMALLEST_FIGURE = 24.sp
+
+/** A game's name over its streak, the same way. */
+private val SMALLEST_NAME = 7.sp

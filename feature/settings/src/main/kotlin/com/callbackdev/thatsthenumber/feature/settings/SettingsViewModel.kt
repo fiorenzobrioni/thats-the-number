@@ -8,6 +8,7 @@ import com.callbackdev.thatsthenumber.core.data.SettingsRepository
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.LatticeNotes
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Motion
 import com.callbackdev.thatsthenumber.core.model.SlideMode
@@ -47,6 +48,9 @@ class SettingsViewModel @Inject constructor(
 
     /** The level of Slide's Problems or of Quotients: the one Slide's page keeps too (§4.10). */
     fun setLevel(mode: SlideMode, level: Level) = write { setLevel(mode, level) }
+
+    /** Who writes the Lattice's notes: the choice the Lattice's page keeps too (§4.11). */
+    fun setLatticeNotes(notes: LatticeNotes) = write { setLatticeNotes(notes) }
 
     fun setSound(on: Boolean) = write { setSound(on) }
 

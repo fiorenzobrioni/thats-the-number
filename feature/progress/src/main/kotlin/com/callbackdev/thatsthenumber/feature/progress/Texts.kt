@@ -1,11 +1,13 @@
 package com.callbackdev.thatsthenumber.feature.progress
 
 import android.text.format.DateFormat
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
 import com.callbackdev.thatsthenumber.core.designsystem.words.slideGamesName
 import com.callbackdev.thatsthenumber.core.model.ClassicRecords
@@ -16,6 +18,7 @@ import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.callbackdev.thatsthenumber.core.designsystem.R as DSR
 
 /*
  * The progress page's sentences (PLANNING.md §7.17): each a resource, its numbers written with the
@@ -50,6 +53,22 @@ internal fun rowSaid(heading: String, count: Int, latest: Boolean): String {
     val games = pluralStringResource(R.plurals.progress_row_games, count, count)
     val said = stringResource(R.string.progress_row, heading, games)
     return if (latest) stringResource(R.string.progress_row_latest, said) else said
+}
+
+/** A game's name among the four: "Target", "Slide". */
+@StringRes
+internal fun progressGameName(game: ProgressGame): Int = when (game) {
+    ProgressGame.TARGET -> gameName(GameKind.TARGET)
+    ProgressGame.RIDDLE -> gameName(GameKind.RIDDLE)
+    ProgressGame.SLIDE -> DSR.string.slide_name
+    ProgressGame.LATTICE -> DSR.string.lattice_name
+}
+
+/** A row of the Lattice's as TalkBack hears it: "Number 12: 12 grids solved of 150. Your latest game." */
+@Composable
+internal fun latticeRowSaid(row: LatticeRowUi): String {
+    val said = pluralStringResource(R.plurals.progress_lattice_row, row.solved, row.number, row.solved, row.grids)
+    return if (row.latest) stringResource(R.string.progress_row_latest, said) else said
 }
 
 /** What a row of Slide's counts, in words: "128 or less", "Made", "One more". */

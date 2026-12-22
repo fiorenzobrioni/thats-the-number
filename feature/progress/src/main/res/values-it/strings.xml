@@ -77,6 +77,21 @@
     <string name="progress_slide_two_or_more">Due o più</string>
     <string name="progress_slide_way_seen">Soluzione vista</string>
 
+    <string name="progress_lattice_nothing">Ancora nessuna griglia completata.</string>
+    <plurals name="progress_lattice_sentence">
+        <item quantity="one">Una griglia completata, delle %2$d della scala.</item>
+        <item quantity="other">%1$d griglie completate, delle %2$d della scala.</item>
+    </plurals>
+    <plurals name="progress_lattice_solved">
+        <item quantity="one">griglia completata</item>
+        <item quantity="other">griglie completate</item>
+    </plurals>
+    <string name="progress_lattice_alone">Senza aiuto: %1$d</string>
+    <plurals name="progress_lattice_row">
+        <item quantity="one">Numero %1$d: una griglia completata su %3$d.</item>
+        <item quantity="other">Numero %1$d: %2$d griglie completate su %3$d.</item>
+    </plurals>
+
     <string name="progress_milestones">Traguardi</string>
     <string name="progress_milestones_none">Nessuno ancora. Ognuno resta, una volta raggiunto.</string>
     <plurals name="progress_milestones_sentence">

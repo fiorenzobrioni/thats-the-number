@@ -69,6 +69,7 @@
     <string name="settings_games">Los juegos</string>
     <string name="settings_slide_problems">Problemas de Desliza</string>
     <string name="settings_games_line">El nivel en que se abre la partida de hoy, y el del juego libre.</string>
+    <string name="settings_lattice_notes">Las notas de Retículo</string>
     <string name="settings_card_section">Pantalla de inicio</string>
     <string name="settings_card_add">Añadir la tarjeta</string>
     <string name="settings_card_add_line">Los números de hoy, hechos y por jugar, y tus rachas, en tu pantalla de inicio.</string>
@@ -132,9 +133,11 @@
     <string name="how_target">Llega a la diana con unos pocos números. Dos de ellos y una operación hacen uno nuevo en su lugar; cada número una vez, y no hacen falta todos.</string>
     <string name="how_riddle">Encuentra el número escondido. Cada intento fallado dice si es mayor o menor y trae una pista; todas las pistas juntas dejan un solo número.</string>
     <string name="how_slide">Empuja las fichas: dos iguales que se tocan se vuelven su suma. Cada día haz un 256, resuelve tres Problemas y vacía tres tableros de Cocientes; la clásica no tiene fin.</string>
+    <string name="how_lattice">Llena la cuadrícula con los divisores de un número, cada uno una vez en cada fila y columna. Un signo entre dos casillas mira a la que divide a la otra; donde no hay signo, ninguna de las dos.</string>
     <string name="how_target_said">Un ejemplo: %1$s por %2$s da %3$s.</string>
     <string name="how_riddle_said">Un ejemplo: %1$s, el número es menor; %2$s, es mayor; %3$s, encontrado.</string>
     <string name="how_slide_said">Un ejemplo: %1$s y %1$s hacen %2$s.</string>
+    <string name="how_lattice_said">Un ejemplo: %1$s divide a %2$s; entre %3$s y %4$s, ninguno divide al otro.</string>
 
     <!-- Licencias y fuentes. -->
     <string name="licences_intro">That’s The Number es software libre, y se apoya en trabajo libre. Cada uno se cita aquí, como pide su licencia.</string>

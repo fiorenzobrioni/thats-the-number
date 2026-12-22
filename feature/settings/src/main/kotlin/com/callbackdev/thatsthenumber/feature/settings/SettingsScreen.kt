@@ -35,22 +35,26 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
 import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
 import com.callbackdev.thatsthenumber.core.designsystem.theme.systemReducedMotion
 import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
+import com.callbackdev.thatsthenumber.core.designsystem.words.latticeNotesName
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
 import com.callbackdev.thatsthenumber.core.designsystem.words.slideGamesName
 import com.callbackdev.thatsthenumber.core.model.AppFont
 import com.callbackdev.thatsthenumber.core.model.AppPalette
 import com.callbackdev.thatsthenumber.core.model.GameKind
+import com.callbackdev.thatsthenumber.core.model.LatticeNotes
 import com.callbackdev.thatsthenumber.core.model.Level
 import com.callbackdev.thatsthenumber.core.model.Motion
 import com.callbackdev.thatsthenumber.core.model.SlideMode
 import com.callbackdev.thatsthenumber.core.model.ThemeMode
 import com.callbackdev.thatsthenumber.core.model.UserSettings
+import com.callbackdev.thatsthenumber.core.designsystem.R as DSR
 
 /** What the page's rows ask for: the screen is a plain composable a test draws from a state. */
 @Immutable
 class SettingsActions(
     val level: (GameKind, Level) -> Unit = { _, _ -> },
     val slideLevel: (SlideMode, Level) -> Unit = { _, _ -> },
+    val latticeNotes: (LatticeNotes) -> Unit = {},
     val appLanguage: () -> Unit = {},
     val sound: (Boolean) -> Unit = {},
     val haptics: (Boolean) -> Unit = {},
@@ -136,7 +140,9 @@ fun SettingsScreen(
 
 /**
  * Each game with its three levels, the player's chosen (Open 37): the same choice the game page and
- * free play keep; then Slide's Problems and Quotients, the choice Slide's page keeps.
+ * free play keep; then Slide's Problems and Quotients, the choice Slide's page keeps, and the line that
+ * says what a level is for. Last, who writes the Lattice's notes, which has no level: the choice its page
+ * keeps (PLANNING.md §7.27).
  */
 @Composable
 private fun GamesSection(settings: UserSettings, actions: SettingsActions, modifier: Modifier = Modifier) {
@@ -176,6 +182,19 @@ private fun GamesSection(settings: UserSettings, actions: SettingsActions, modif
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
         )
+        RowDivider()
+        ChoiceBlock(
+            title = stringResource(R.string.settings_lattice_notes),
+            line = stringResource(DSR.string.lattice_notes_line),
+        ) {
+            ChoiceSegments(
+                options = LatticeNotes.entries,
+                selected = settings.latticeNotes,
+                label = { stringResource(latticeNotesName(it)) },
+                onSelect = actions.latticeNotes,
+                tag = SettingsTags::latticeNotes,
+            )
+        }
     }
 }
 
@@ -426,6 +445,7 @@ object SettingsTags {
     const val TARGET_PICTURE = "settings_how_target"
     const val RIDDLE_PICTURE = "settings_how_riddle"
     const val SLIDE_PICTURE = "settings_how_slide"
+    const val LATTICE_PICTURE = "settings_how_lattice"
     const val PLAY_GUIDED = "settings_play_guided"
     const val APP_LANGUAGE = "settings_app_language"
     const val HOME_CARD = "settings_home_card"
@@ -446,6 +466,8 @@ object SettingsTags {
     fun level(kind: GameKind, level: Level) = "settings_level_${kind.name.lowercase()}_${level.name.lowercase()}"
 
     fun level(mode: SlideMode, level: Level) = "settings_level_${mode.name.lowercase()}_${level.name.lowercase()}"
+
+    fun latticeNotes(notes: LatticeNotes) = "settings_lattice_notes_${notes.name.lowercase()}"
 
     fun motion(motion: Motion) = "settings_motion_${motion.name.lowercase()}"
 

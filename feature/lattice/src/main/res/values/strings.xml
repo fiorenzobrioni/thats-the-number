@@ -121,9 +121,6 @@
     <string name="lattice_page_grid_helped">Grid %d, solved with help</string>
     <!-- Who writes the notes. -->
     <string name="lattice_page_notes">The notes</string>
-    <string name="lattice_page_by_hand">By hand</string>
-    <string name="lattice_page_by_app">By the app</string>
-    <string name="lattice_page_notes_line">The app writes in each cell what the numbers placed and the signs leave it.</string>
 
     <!-- The end card (PLANNING.md §7.29): how it went, which takes a full stop there and none where it is shared; the figure of the divisors; what comes next, %1$s a level or a number. -->
     <string name="lattice_solved_alone">Solved without help</string>

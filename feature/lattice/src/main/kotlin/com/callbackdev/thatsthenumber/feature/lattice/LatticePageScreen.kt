@@ -73,6 +73,7 @@ import com.callbackdev.thatsthenumber.core.designsystem.theme.padding
 import com.callbackdev.thatsthenumber.core.designsystem.theme.pageGutter
 import com.callbackdev.thatsthenumber.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
+import com.callbackdev.thatsthenumber.core.designsystem.words.latticeNotesName
 import com.callbackdev.thatsthenumber.core.designsystem.words.levelName
 import com.callbackdev.thatsthenumber.core.model.LatticeNotes
 import com.callbackdev.thatsthenumber.core.model.Level
@@ -400,19 +401,12 @@ private fun NotesCard(notes: LatticeNotes, onNotes: (LatticeNotes) -> Unit) = Ca
     ChoiceSegments(
         options = LatticeNotes.entries,
         selected = notes,
-        label = {
-            stringResource(
-                when (it) {
-                    LatticeNotes.HAND -> R.string.lattice_page_by_hand
-                    LatticeNotes.APP -> R.string.lattice_page_by_app
-                },
-            )
-        },
+        label = { stringResource(latticeNotesName(it)) },
         onSelect = onNotes,
         tag = LatticePageTags::notes,
     )
     Spacer(Modifier.height(12.dp))
-    Quiet(stringResource(R.string.lattice_page_notes_line))
+    Quiet(stringResource(DSR.string.lattice_notes_line))
 }
 
 @Composable

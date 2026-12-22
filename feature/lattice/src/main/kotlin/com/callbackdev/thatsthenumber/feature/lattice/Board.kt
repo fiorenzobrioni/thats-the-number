@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatsthenumber.core.designsystem.components.DENSE_TARGETS_TAG
 import com.callbackdev.thatsthenumber.core.designsystem.theme.LatticeColors
+import com.callbackdev.thatsthenumber.core.designsystem.theme.LatticeShares
 import com.callbackdev.thatsthenumber.core.designsystem.theme.PieceColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.RIM_WIDTH
 import com.callbackdev.thatsthenumber.core.designsystem.theme.TILE_CORNER_PERCENT
@@ -161,7 +162,7 @@ private fun rememberFaces(state: LatticeUiState, pitch: Dp): Faces {
         val dots = shape.flatten().size >= DOTS_FROM
         Faces(
             pitch = pitch,
-            margin = pitch * if (dots) MARGIN_NARROW else MARGIN,
+            margin = pitch * if (dots) LatticeShares.MARGIN_NARROW else LatticeShares.MARGIN,
             numbers = written(NUMERAL, null),
             notes = if (dots) emptyMap() else written(NOTE, FontWeight.SemiBold),
             shape = shape,
@@ -423,16 +424,16 @@ private fun Sign(border: BorderUi, first: LatticeCellUi, pitch: Dp, colors: Latt
                 )
                 return@drawBehind
             }
-            val tip = unit * SIGN_DEPTH * if (border.says == Relation.DIVIDES) -1f else 1f
+            val tip = unit * LatticeShares.SIGN_DEPTH * if (border.says == Relation.DIVIDES) -1f else 1f
             val path = Path().apply {
-                val from = at(-tip, -unit * SIGN_HEIGHT)
+                val from = at(-tip, -unit * LatticeShares.SIGN_HEIGHT)
                 val point = at(tip, 0f)
-                val to = at(-tip, unit * SIGN_HEIGHT)
+                val to = at(-tip, unit * LatticeShares.SIGN_HEIGHT)
                 moveTo(from.x, from.y)
                 lineTo(point.x, point.y)
                 lineTo(to.x, to.y)
             }
-            val width = unit * if (border.clashing) SIGN_HEAVY else SIGN_WIDTH
+            val width = unit * if (border.clashing) SIGN_HEAVY else LatticeShares.SIGN_WIDTH
             drawPath(path, color, alpha, Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
         },
     )
@@ -494,15 +495,10 @@ private val TOUCH = 48.dp
 private const val DOTS_FROM = 8
 
 // The drawing, as step 3's board was approved (PLANNING.md §15, 22 Dec 2026). Of the pitch, a cell with its margin:
-private const val MARGIN = 0.08f
-private const val MARGIN_NARROW = 0.10f
 private const val NUMERAL = 0.44f
 private const val NOTE = 0.215f
 private const val DOT = 0.06f
 private const val DOT_NONE = 0.045f
-private const val SIGN_HEIGHT = 0.11f
-private const val SIGN_DEPTH = 0.06f
-private const val SIGN_WIDTH = 0.055f
 private const val SIGN_HEAVY = 0.09f
 private const val NO_SIGN_LENGTH = 0.34f
 private const val NO_SIGN_WIDTH = 0.07f

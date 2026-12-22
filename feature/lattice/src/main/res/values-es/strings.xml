@@ -105,9 +105,6 @@
     <string name="lattice_page_grid_solved">Cuadrícula %d, completada</string>
     <string name="lattice_page_grid_helped">Cuadrícula %d, completada con ayuda</string>
     <string name="lattice_page_notes">Las notas</string>
-    <string name="lattice_page_by_hand">A mano</string>
-    <string name="lattice_page_by_app">Por la app</string>
-    <string name="lattice_page_notes_line">La app escribe en cada casilla lo que le dejan los números puestos y los signos.</string>
 
     <string name="lattice_solved_alone">Completado sin ayuda</string>
     <plurals name="lattice_solved_helped">

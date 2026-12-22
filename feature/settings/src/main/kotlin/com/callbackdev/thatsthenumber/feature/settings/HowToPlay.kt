@@ -23,7 +23,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -43,12 +48,14 @@ import com.callbackdev.thatsthenumber.core.designsystem.components.SlideTile
 import com.callbackdev.thatsthenumber.core.designsystem.components.TileLook
 import com.callbackdev.thatsthenumber.core.designsystem.icons.GameIcons
 import com.callbackdev.thatsthenumber.core.designsystem.theme.GroupShape
+import com.callbackdev.thatsthenumber.core.designsystem.theme.LatticeShares
 import com.callbackdev.thatsthenumber.core.designsystem.theme.PieceColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.RIM_WIDTH
 import com.callbackdev.thatsthenumber.core.designsystem.theme.SlideTones
 import com.callbackdev.thatsthenumber.core.designsystem.theme.TILE_CORNER_PERCENT
 import com.callbackdev.thatsthenumber.core.designsystem.theme.ThatsTheNumberTheme
 import com.callbackdev.thatsthenumber.core.designsystem.theme.balanced
+import com.callbackdev.thatsthenumber.core.designsystem.theme.latticeColors
 import com.callbackdev.thatsthenumber.core.designsystem.theme.numberRim
 import com.callbackdev.thatsthenumber.core.designsystem.theme.tabular
 import com.callbackdev.thatsthenumber.core.designsystem.words.gameName
@@ -92,6 +99,8 @@ internal fun HowToPlay(onPlayGuided: () -> Unit, modifier: Modifier = Modifier) 
             GamePart(gameName(GameKind.RIDDLE), R.string.how_riddle) { RiddlePicture() }
             Spacer(Modifier.height(28.dp))
             GamePart(DSR.string.slide_name, R.string.how_slide) { SlidePicture() }
+            Spacer(Modifier.height(28.dp))
+            GamePart(DSR.string.lattice_name, R.string.how_lattice) { LatticePicture() }
             Spacer(Modifier.height(24.dp))
             OutlinedButton(
                 onClick = onPlayGuided,
@@ -210,12 +219,86 @@ private fun RiddlePicture() {
     }
 }
 
+/**
+ * The Lattice's picture: two neighbours of a grid, 3 given and 12, the sign between them looking at the 3,
+ * and beside them 4 and 6 with none, as its board draws them (PLANNING.md §7.2, §7.28).
+ */
+@Composable
+private fun LatticePicture() {
+    val numbers = numberFormat()
+    val (three, twelve, four, six) = listOf(3, 12, 4, 6).map { numbers.format(it) }
+    val said = stringResource(R.string.how_lattice_said, three, twelve, four, six)
+    Row(
+        Modifier
+            .testTag(SettingsTags.LATTICE_PICTURE)
+            .clearAndSetSemantics { contentDescription = said },
+        horizontalArrangement = Arrangement.spacedBy(NEIGHBOURS_GAP),
+    ) {
+        Neighbours(three, twelve, given = true, sign = true)
+        Neighbours(four, six, given = false, sign = false)
+    }
+}
+
+/** Two cells side by side on the grid's ground; the first a number [given], or as open as the second. */
+@Composable
+private fun Neighbours(first: String, second: String, given: Boolean, sign: Boolean) {
+    val colors = latticeColors()
+    val margin = LATTICE_CELL * LatticeShares.MARGIN
+    val side = LATTICE_CELL - margin * 2
+    Row(
+        Modifier
+            .background(colors.board, RoundedCornerShape(side * TILE_CORNER_PERCENT / 100 + margin))
+            .drawWithContent {
+                drawContent()
+                if (sign) {
+                    // On the border between the two, its tip toward the one that divides.
+                    val pitch = LATTICE_CELL.toPx()
+                    val tip = pitch * LatticeShares.SIGN_DEPTH
+                    val half = pitch * LatticeShares.SIGN_HEIGHT
+                    val path = Path().apply {
+                        moveTo(center.x + tip, center.y - half)
+                        lineTo(center.x - tip, center.y)
+                        lineTo(center.x + tip, center.y + half)
+                    }
+                    val stroke =
+                        Stroke(pitch * LatticeShares.SIGN_WIDTH, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                    drawPath(path, colors.ink, style = stroke)
+                }
+            }
+            .padding(margin),
+        horizontalArrangement = Arrangement.spacedBy(margin * 2),
+    ) {
+        if (given) GameTile(first, TileLook.NUMBER, size = side) else OpenCell(first, side)
+        OpenCell(second, side)
+    }
+}
+
+/** An open cell with its number, sized as the given one's beside it. */
+@Composable
+private fun OpenCell(number: String, side: Dp) = Cell(
+    number = number,
+    ground = latticeColors().open,
+    ink = latticeColors().ink,
+    arrow = null,
+    rim = null,
+    size = side,
+    figures = OPEN_FIGURES,
+)
+
 /** One cell of the board at rest, in the board's shares of its side. */
 @Composable
-private fun Cell(number: String, ground: Color, ink: Color, arrow: String?, rim: Color?, size: Dp = PIECE) {
+private fun Cell(
+    number: String,
+    ground: Color,
+    ink: Color,
+    arrow: String?,
+    rim: Color?,
+    size: Dp = PIECE,
+    figures: Float = FIGURES,
+) {
     val density = LocalDensity.current
     val shape = RoundedCornerShape(TILE_CORNER_PERCENT)
-    val figure = with(density) { (size * FIGURES).toSp() }
+    val figure = with(density) { (size * figures).toSp() }
     Box(
         Modifier
             .size(size)
@@ -264,6 +347,13 @@ private fun Cell(number: String, ground: Color, ink: Color, arrow: String?, rim:
 /** The pictures' pieces: smaller than the game's, a picture and not a table. */
 private val PIECE = 44.dp
 private val PICTURE_GAP = 8.dp
+
+/** A cell of the Lattice's with its margin, and what stands between its picture's two pairs. */
+private val LATTICE_CELL = 48.dp
+private val NEIGHBOURS_GAP = 28.dp
+
+/** A number in an open cell of the Lattice's, as a share of the cell: a given tile's. */
+private const val OPEN_FIGURES = 0.5f
 
 /** A picture's `=`, as a share of a piece. */
 private const val EQUALS = 0.5f
