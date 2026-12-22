@@ -99,6 +99,9 @@ internal object Stored {
         Milestone.TILE_2048 -> "tile_2048"
         Milestone.PERFECT_SHOT -> "perfect_shot"
         Milestone.CLEAN_SWEEP -> "clean_sweep"
+        Milestone.EVERY_SHAPE -> "every_shape"
+        Milestone.GREAT_LATTICE -> "great_lattice"
+        Milestone.HUNDRED_GRIDS -> "hundred_grids"
     }
 
     fun of(operation: Operation): String = when (operation) {

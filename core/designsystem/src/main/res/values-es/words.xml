@@ -95,6 +95,12 @@
     <string name="milestone_perfect_shot_line">Un Problema avanzado resuelto en el mínimo de movimientos.</string>
     <string name="milestone_clean_sweep">Tablero limpio</string>
     <string name="milestone_clean_sweep_line">Un tablero avanzado de Cocientes vaciado en el mínimo de movimientos.</string>
+    <string name="milestone_every_shape">Todas las formas</string>
+    <string name="milestone_every_shape_line">Una cuadrícula completada de cada uno de los siete números.</string>
+    <string name="milestone_great_lattice">El gran retículo</string>
+    <string name="milestone_great_lattice_line">Una cuadrícula avanzada del 36 completada sin ayuda.</string>
+    <string name="milestone_hundred_grids">Cien cuadrículas</string>
+    <string name="milestone_hundred_grids_line">Cien cuadrículas completadas.</string>
 
     <!-- Cómo está un número en el cuaderno (PLANNING.md §4.14, §7.16). -->
     <string name="standing_found">Encontrado</string>

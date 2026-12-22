@@ -9,3 +9,6 @@ gradlew text eol=lf
 
 # Slide's frozen files are written by tools/make_slide.py with LF on every machine (PLANNING.md §6.5).
 core/domain/src/main/resources/slide/*.txt text eol=lf
+
+# The Lattice's frozen files, written by tools/make_lattice.py, the same.
+core/domain/src/main/resources/lattice/*.txt text eol=lf

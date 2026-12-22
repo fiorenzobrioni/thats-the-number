@@ -95,6 +95,12 @@
     <string name="milestone_perfect_shot_line">Un Problema avanzato risolto nel minimo di mosse.</string>
     <string name="milestone_clean_sweep">Tavola pulita</string>
     <string name="milestone_clean_sweep_line">Una tavola avanzata di Quozienti svuotata nel minimo di mosse.</string>
+    <string name="milestone_every_shape">Ogni forma</string>
+    <string name="milestone_every_shape_line">Una griglia completata per ognuno dei sette numeri.</string>
+    <string name="milestone_great_lattice">Il grande reticolo</string>
+    <string name="milestone_great_lattice_line">Una griglia avanzata del 36 completata senza aiuto.</string>
+    <string name="milestone_hundred_grids">Cento griglie</string>
+    <string name="milestone_hundred_grids_line">Cento griglie completate.</string>
 
     <!-- Come sta un numero nel quaderno (PLANNING.md §4.14, §7.16). -->
     <string name="standing_found">Trovato</string>

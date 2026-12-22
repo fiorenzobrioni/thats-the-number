@@ -217,8 +217,10 @@ class GameRepository @Inject constructor(
         dao.finish(id, Stored.of(state.status), now, state.left)
         if (kept.game.practice > 0 || state.setup.mode == GameMode.GUIDED) return@withTransaction emptySet()
         val unlocked = dao.milestones().map { Stored.milestone(it.id) }.toSet()
-        // A Target or a Riddle that ends reaches none of Slide's milestones, which read Slide's games alone.
-        val reached = Milestones.newlyReached(dao.records().map(::recordOf), emptyList(), unlocked)
+        // A Target or a Riddle that ends reaches none of Slide's milestones nor of the Lattice's, which
+        // read their own games alone.
+        val reached =
+            Milestones.newlyReached(dao.records().map(::recordOf), emptyList(), emptyList(), unlocked)
         dao.insertMilestones(reached.map { MilestoneEntity(Stored.of(it), now) })
         reached
     }

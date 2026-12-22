@@ -94,8 +94,8 @@ data class NotebookEntry(
 }
 
 /**
- * The milestones (PLANNING.md §4.8; Open 49, 55 and 70), in their order on the progress page: the
- * daily's five, then Slide's six.
+ * The milestones (PLANNING.md §4.8; Open 49, 55, 70 and 95), in their order on the progress page: the
+ * daily's five, Slide's six, then the Lattice's three.
  */
 enum class Milestone {
     /** A game's streak reaches seven. */
@@ -130,6 +130,15 @@ enum class Milestone {
 
     /** An advanced Quotients board emptied in its fewest pushes. */
     CLEAN_SWEEP,
+
+    /** A grid solved for each of the Lattice's seven numbers (Open 95). */
+    EVERY_SHAPE,
+
+    /** An advanced grid of 36 solved without help. */
+    GREAT_LATTICE,
+
+    /** A hundred grids solved. */
+    HUNDRED_GRIDS,
 }
 
 /** How near a milestone is: [count] of [target], [count] never past it. */

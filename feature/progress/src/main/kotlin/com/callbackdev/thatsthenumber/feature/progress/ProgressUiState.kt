@@ -214,7 +214,7 @@ data class ProgressUiState(
         ): ProgressUiState {
             val game = choice.game ?: ProgressGame.TARGET
             val days = games.filter { it.mode == GameMode.DAILY }.map { it.counted() }
-            val near = Milestones.nearness(games, slides, milestones.keys)
+            val near = Milestones.nearness(games, slides, emptyList(), milestones.keys)
             return ProgressUiState(
                 today = today,
                 streaks = GameKind.entries.map {
@@ -229,7 +229,9 @@ data class ProgressUiState(
                     SlideStatisticsUi(mode, level, SlideRecords.of(slides))
                 },
                 nothingPlayed = games.isEmpty() && slides.isEmpty(),
-                milestones = Milestone.entries.map { MilestoneUi(it, milestones[it], near.getValue(it)) },
+                // The Lattice's three join the page with the Lattice's statistics (PLANNING.md §7.17).
+                milestones = Milestone.entries.filter { it !in Milestones.LATTICE }
+                    .map { MilestoneUi(it, milestones[it], near.getValue(it)) },
             )
         }
     }

@@ -151,6 +151,9 @@ fun milestoneName(milestone: Milestone): Int = when (milestone) {
     Milestone.TILE_2048 -> R.string.milestone_tile_2048
     Milestone.PERFECT_SHOT -> R.string.milestone_perfect_shot
     Milestone.CLEAN_SWEEP -> R.string.milestone_clean_sweep
+    Milestone.EVERY_SHAPE -> R.string.milestone_every_shape
+    Milestone.GREAT_LATTICE -> R.string.milestone_great_lattice
+    Milestone.HUNDRED_GRIDS -> R.string.milestone_hundred_grids
 }
 
 /** What a milestone asks, in a sentence: "Target and Riddle won on the same day." */
@@ -167,6 +170,9 @@ fun milestoneLine(milestone: Milestone): Int = when (milestone) {
     Milestone.TILE_2048 -> R.string.milestone_tile_2048_line
     Milestone.PERFECT_SHOT -> R.string.milestone_perfect_shot_line
     Milestone.CLEAN_SWEEP -> R.string.milestone_clean_sweep_line
+    Milestone.EVERY_SHAPE -> R.string.milestone_every_shape_line
+    Milestone.GREAT_LATTICE -> R.string.milestone_great_lattice_line
+    Milestone.HUNDRED_GRIDS -> R.string.milestone_hundred_grids_line
 }
 
 /** A number's standing in the notebook (PLANNING.md §4.14, §7.16); null, not met yet. */
