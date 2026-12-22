@@ -167,8 +167,9 @@ class SlideRepository @Inject constructor(
         val games = database.games()
         val unlocked = games.milestones().map { Stored.milestone(it.id) }.toSet()
         val reached = if (ended) {
-            // A Slide game that ends reaches none of the daily's milestones, which read its games alone.
-            Milestones.newlyReached(emptyList(), dao.records().map(::slideRecordOf), unlocked)
+            // A Slide game that ends reaches none of the daily's milestones nor of the Lattice's, which
+            // read their own games alone.
+            Milestones.newlyReached(emptyList(), dao.records().map(::slideRecordOf), emptyList(), unlocked)
         } else {
             Milestones.tilesMade(state.top) - unlocked
         }

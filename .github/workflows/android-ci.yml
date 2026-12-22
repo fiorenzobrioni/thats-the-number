@@ -57,6 +57,11 @@ jobs:
       - name: Sounds
         run: python3 tools/make_sounds.py --check
 
+      # The Lattice's grids are tools/make_lattice.py's output, never edited by hand (PLANNING.md
+      # §6.5): made again here, in half a minute, and compared.
+      - name: The Lattice's grids
+        run: python3 tools/make_lattice.py --check
+
       # Privacy is enforced, not promised: the merged manifest of every variant must hold no
       # network, location, exact-alarm, battery-exemption, advertising-id, camera, microphone,
       # SMS, contacts, calendar, storage or installed-apps permission. A library that brings one

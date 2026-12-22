@@ -49,6 +49,12 @@ class StoredTest {
             "perfect_shot",
             Milestone.CLEAN_SWEEP,
             "clean_sweep",
+            Milestone.EVERY_SHAPE,
+            "every_shape",
+            Milestone.GREAT_LATTICE,
+            "great_lattice",
+            Milestone.HUNDRED_GRIDS,
+            "hundred_grids",
         )
         for (milestone in Milestone.entries) assertThat(Stored.milestone(Stored.of(milestone))).isEqualTo(milestone)
         assertThrows(IllegalStateException::class.java) { Stored.milestone("a_hundred_numbers") }

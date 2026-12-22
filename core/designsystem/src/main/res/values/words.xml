@@ -105,6 +105,12 @@
     <string name="milestone_perfect_shot_line">An advanced Problem solved in its fewest moves.</string>
     <string name="milestone_clean_sweep">Clean sweep</string>
     <string name="milestone_clean_sweep_line">An advanced Quotients board emptied in its fewest moves.</string>
+    <string name="milestone_every_shape">Every shape</string>
+    <string name="milestone_every_shape_line">A grid solved for each of the seven numbers.</string>
+    <string name="milestone_great_lattice">The great lattice</string>
+    <string name="milestone_great_lattice_line">An advanced grid of 36 solved without help.</string>
+    <string name="milestone_hundred_grids">A hundred grids</string>
+    <string name="milestone_hundred_grids_line">A hundred grids solved.</string>
 
     <!-- A number's standing in the notebook (PLANNING.md §4.14, §7.16): the key's words and a
          cell's sentence, on the notebook and the start page's card. -->

@@ -57,7 +57,7 @@ class SlideRecordsTest {
     )
 
     private fun near(slides: List<SlideRecord>, milestone: Milestone) =
-        Milestones.nearness(emptyList(), slides, milestone)
+        Milestones.nearness(emptyList(), slides, emptyList(), milestone)
 
     @Test
     fun `a counted game is over, and its mode says its level, its date and its end`() {
@@ -144,10 +144,10 @@ class SlideRecordsTest {
             Milestone.PERFECT_SHOT,
             Milestone.CLEAN_SWEEP,
         )
-        assertThat(Milestone.entries.takeLast(6)).containsExactlyElementsIn(Milestones.SLIDE).inOrder()
+        assertThat(Milestone.entries.drop(5).take(6)).containsExactlyElementsIn(Milestones.SLIDE).inOrder()
         val everything = listOf(record(CLASSIC, ENDED, top = 4096), record(PROBLEM, WON, moves = 9, fewest = 9))
         assertThat(
-            Milestones.reached(emptyList(), everything),
+            Milestones.reached(emptyList(), everything, emptyList()),
         ).containsExactlyElementsIn(Milestones.SLIDE - Milestone.CLEAN_SWEEP)
     }
 
@@ -163,12 +163,14 @@ class SlideRecordsTest {
     @Test
     fun `the first 2048 with the three before it reached, and all four by one game`() {
         val before = listOf(record(CLASSIC, ENDED, top = 1024))
-        val unlocked = Milestones.newlyReached(emptyList(), before, emptySet())
+        val unlocked = Milestones.newlyReached(emptyList(), before, emptyList(), emptySet())
         assertThat(unlocked).containsExactly(Milestone.TILE_256, Milestone.TILE_512, Milestone.TILE_1024)
         val summit = before + record(CLASSIC, ENDED, top = 2048)
-        assertThat(Milestones.newlyReached(emptyList(), summit, unlocked)).containsExactly(Milestone.TILE_2048)
+        assertThat(
+            Milestones.newlyReached(emptyList(), summit, emptyList(), unlocked),
+        ).containsExactly(Milestone.TILE_2048)
         val past = listOf(record(CLASSIC, ENDED, top = 4096))
-        assertThat(Milestones.newlyReached(emptyList(), past, emptySet()))
+        assertThat(Milestones.newlyReached(emptyList(), past, emptyList(), emptySet()))
             .containsExactly(Milestone.TILE_256, Milestone.TILE_512, Milestone.TILE_1024, Milestone.TILE_2048)
         assertThat(near(past, Milestone.TILE_2048)).isEqualTo(Nearness(11, 11))
     }
@@ -185,29 +187,31 @@ class SlideRecordsTest {
     @Test
     fun `a tile unlocked by a classic under way brings the next ones nearer`() {
         val ended = listOf(record(CLASSIC, ENDED, top = 128))
-        val near = Milestones.nearness(emptyList(), ended, setOf(Milestone.TILE_256, Milestone.TILE_512))
+        val near = Milestones.nearness(emptyList(), ended, emptyList(), setOf(Milestone.TILE_256, Milestone.TILE_512))
         assertThat(near.getValue(Milestone.TILE_256)).isEqualTo(Nearness(8, 8))
         assertThat(near.getValue(Milestone.TILE_512)).isEqualTo(Nearness(9, 9))
         assertThat(near.getValue(Milestone.TILE_1024)).isEqualTo(Nearness(9, 10))
         assertThat(near.getValue(Milestone.TILE_2048)).isEqualTo(Nearness(9, 11))
         assertThat(near.getValue(Milestone.PERFECT_SHOT)).isEqualTo(Nearness(0, 1))
         // Without it, the counted games alone.
-        assertThat(Milestones.nearness(emptyList(), ended).getValue(Milestone.TILE_1024)).isEqualTo(Nearness(7, 10))
+        assertThat(
+            Milestones.nearness(emptyList(), ended, emptyList()).getValue(Milestone.TILE_1024),
+        ).isEqualTo(Nearness(7, 10))
     }
 
     @Test
     fun `Perfect shot only at the advanced level in the fewest, Clean sweep only in the fewest`() {
-        assertThat(Milestones.reached(emptyList(), listOf(record(PROBLEM, WON, level = INTERMEDIATE))))
+        assertThat(Milestones.reached(emptyList(), listOf(record(PROBLEM, WON, level = INTERMEDIATE)), emptyList()))
             .doesNotContain(Milestone.PERFECT_SHOT)
-        assertThat(Milestones.reached(emptyList(), listOf(record(PROBLEM, WON, moves = 10, fewest = 9))))
+        assertThat(Milestones.reached(emptyList(), listOf(record(PROBLEM, WON, moves = 10, fewest = 9)), emptyList()))
             .doesNotContain(Milestone.PERFECT_SHOT)
-        assertThat(Milestones.reached(emptyList(), listOf(record(PROBLEM, LOST, moves = 9, fewest = 9))))
+        assertThat(Milestones.reached(emptyList(), listOf(record(PROBLEM, LOST, moves = 9, fewest = 9)), emptyList()))
             .doesNotContain(Milestone.PERFECT_SHOT)
-        assertThat(Milestones.reached(emptyList(), listOf(record(PROBLEM, WON, moves = 9, fewest = 9))))
+        assertThat(Milestones.reached(emptyList(), listOf(record(PROBLEM, WON, moves = 9, fewest = 9)), emptyList()))
             .containsExactly(Milestone.PERFECT_SHOT)
-        assertThat(Milestones.reached(emptyList(), listOf(record(QUOTIENTS, WON, moves = 7, fewest = 6))))
+        assertThat(Milestones.reached(emptyList(), listOf(record(QUOTIENTS, WON, moves = 7, fewest = 6)), emptyList()))
             .doesNotContain(Milestone.CLEAN_SWEEP)
-        assertThat(Milestones.reached(emptyList(), listOf(record(QUOTIENTS, WON, moves = 6, fewest = 6))))
+        assertThat(Milestones.reached(emptyList(), listOf(record(QUOTIENTS, WON, moves = 6, fewest = 6)), emptyList()))
             .containsExactly(Milestone.CLEAN_SWEEP)
     }
 }
